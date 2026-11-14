@@ -14,7 +14,7 @@ describe("shadowing lessons", () => {
     for (const lesson of SHADOWING_LESSONS) {
       lesson.lines.forEach((line, i) => {
         expect(line.e).toBeGreaterThanOrEqual(line.s);
-        if (i > 0) expect(line.s).toBeGreaterThanOrEqual(lesson.lines[i - 1].s);
+        if (i > 0) expect(line.s).toBeGreaterThanOrEqual(lesson.lines[i - 1]?.s ?? 0);
       });
     }
   });
