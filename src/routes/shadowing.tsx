@@ -18,7 +18,7 @@ import {
 
 export const Route = createFileRoute("/shadowing")({
   validateSearch: (search: Record<string, unknown>): { bai?: string } =>
-    typeof search.bai === "string" && search.bai ? { bai: search.bai } : {},
+    typeof search["bai"] === "string" && search["bai"] ? { bai: search["bai"] } : {},
   head: () => ({
     meta: [
       { title: "Shadowing tiếng Hàn – nghe và nói theo" },
