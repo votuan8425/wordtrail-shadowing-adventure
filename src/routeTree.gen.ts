@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as NguPhapRouteImport } from './routes/ngu-phap'
+import { Route as TuCuaNgayRouteImport } from './routes/tu-cua-ngay'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const NguPhapRoute = NguPhapRouteImport.update({
   path: '/ngu-phap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TuCuaNgayRoute = TuCuaNgayRouteImport.update({
+  id: '/tu-cua-ngay',
+  path: '/tu-cua-ngay',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ngu-phap': typeof NguPhapRoute
+  '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ngu-phap': typeof NguPhapRoute
+  '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ngu-phap': typeof NguPhapRoute
+  '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ngu-phap'
+  fullPaths: '/' | '/ngu-phap' | '/tu-cua-ngay'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ngu-phap'
-  id: '__root__' | '/' | '/ngu-phap'
+  to: '/' | '/ngu-phap' | '/tu-cua-ngay'
+  id: '__root__' | '/' | '/ngu-phap' | '/tu-cua-ngay'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   NguPhapRoute: typeof NguPhapRoute
+  TuCuaNgayRoute: typeof TuCuaNgayRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NguPhapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tu-cua-ngay': {
+      id: '/tu-cua-ngay'
+      path: '/tu-cua-ngay'
+      fullPath: '/tu-cua-ngay'
+      preLoaderRoute: typeof TuCuaNgayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   NguPhapRoute: NguPhapRoute,
+  TuCuaNgayRoute: TuCuaNgayRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
