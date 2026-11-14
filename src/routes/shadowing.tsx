@@ -174,7 +174,7 @@ function LessonPlayer({
     () => (segmentMode ? segmentsFor(lesson.lines, selected) : []),
     [segmentMode, lesson.lines, selected],
   );
-  const shown = time + KARAOKE_LEAD;
+  const shown = playing ? time + KARAOKE_LEAD : time;
   const activeIndex = activeLineIndex(lesson.lines, shown);
 
   const play = useCallback(async () => {
