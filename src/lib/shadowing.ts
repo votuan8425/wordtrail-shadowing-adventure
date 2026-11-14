@@ -7,11 +7,22 @@ export function skip(time: number, direction: 1 | -1, duration: number) {
   return Math.max(0, Math.min(duration, time + direction * 5));
 }
 
-/** Selected line indexes → sorted playback segments. */
+/**
+ * Selected line indexes → sorted playback segments. Neighbouring lines merge into one
+ * segment so the natural pause between them (the learner's turn to repeat) is kept.
+ */
 export function segmentsFor(lines: ShadowingLine[], selected: number[]): Segment[] {
-  return [...new Set(selected)]
-    .sort((a, b) => a - b)
-    .flatMap((i) => (lines[i] ? [{ s: lines[i].s, e: lines[i].e }] : []));
+  const out: (Segment & { last: number })[] = [];
+  for (const i of [...new Set(selected)].sort((a, b) => a - b)) {
+    const line = lines[i];
+    if (!line) continue;
+    const prev = out.at(-1);
+    if (prev && prev.last === i - 1) {
+      prev.e = line.e;
+      prev.last = i;
+    } else out.push({ s: line.s, e: line.e, last: i });
+  }
+  return out.map(({ s, e }) => ({ s, e }));
 }
 
 /**
@@ -35,3 +46,37 @@ export function sortByFavorite(lessons: ShadowingLesson[], favorites: string[]) 
 
 export const formatTime = (t: number) =>
   `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+/**
+ * Words light up slightly before the measured onset: audio output latency plus reading
+ * reaction time make an exactly-on-time highlight feel late.
+ */
+export const KARAOKE_LEAD = 0.08;
+
+/** Index of the line being read at time t (stays on a line through the pause after it). */
+export function activeLineIndex(lines: ShadowingLine[], t: number) {
+  let lo = 0;
+  let hi = lines.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if ((lines[mid]?.s ?? Infinity) <= t) {
+      found = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  return found;
+}
+
+/** 0..1 fill of one word at time t. */
+export function wordProgress(t: number, start: number, end: number) {
+  if (t <= start) return 0;
+  if (t >= end) return 1;
+  return (t - start) / Math.max(0.01, end - start);
+}
+
+/** "💼 Phỏng vấn (알바 면접)" → { icon: "💼", name: "Phỏng vấn", kr: "알바 면접" }. */
+export function splitTitle(title: string) {
+  const m = /^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)?\s*(.*?)\s*(?:\(([^()]*)\))?$/u.exec(title);
+  return { icon: m?.[1] ?? "🎧", name: m?.[2] || title, kr: m?.[3] ?? "" };
+}
