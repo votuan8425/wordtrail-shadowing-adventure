@@ -177,7 +177,7 @@ function LessonPlayer({
   const shown = time + KARAOKE_LEAD;
   const activeIndex = activeLineIndex(lesson.lines, shown);
 
-  const play = async () => {
+  const play = useCallback(async () => {
     const audio = audioRef.current;
     if (!audio) return;
     setError("");
@@ -189,14 +189,14 @@ function LessonPlayer({
       setBuffering(false);
       setError("Không phát được âm thanh. Bấm phát để thử lại.");
     }
-  };
+  }, []);
 
-  const seek = (t: number) => {
+  const seek = useCallback((t: number) => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.currentTime = Math.max(0, Math.min(t, Number.isFinite(audio.duration) ? audio.duration : t));
     setTime(audio.currentTime);
-  };
+  }, []);
 
   // Smooth karaoke progress + segment jumping while playing.
   useEffect(() => {
@@ -246,17 +246,18 @@ function LessonPlayer({
   }, []);
 
   // Stable handlers so only the active line re-renders on each animation frame.
-  const pressRef = useRef<(i: number) => void>(() => {});
-  pressRef.current = (i: number) => {
-    if (selecting) {
-      toggleLine(i);
-      return;
-    }
-    setSegmentMode(false);
-    seek(lesson.lines[i]?.s ?? 0);
-    play();
-  };
-  const onLinePress = useCallback((i: number) => pressRef.current(i), []);
+  const onLinePress = useCallback(
+    (i: number) => {
+      if (selecting) {
+        toggleLine(i);
+        return;
+      }
+      setSegmentMode(false);
+      seek(lesson.lines[i]?.s ?? 0);
+      play();
+    },
+    [selecting, toggleLine, seek, play, lesson.lines],
+  );
   const setLineRef = useCallback((i: number, el: HTMLLIElement | null) => {
     lineRefs.current[i] = el;
   }, []);
