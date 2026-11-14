@@ -17,8 +17,10 @@ import {
 } from "@/lib/shadowing";
 
 export const Route = createFileRoute("/shadowing")({
-  validateSearch: (search: Record<string, unknown>): { bai?: string } =>
-    typeof search["bai"] === "string" && search["bai"] ? { bai: search["bai"] } : {},
+  validateSearch: (search: Record<string, unknown>): { bai?: string } => {
+    const bai = search["bai"];
+    return typeof bai === "string" && bai ? { bai } : {};
+  },
   head: () => ({
     meta: [
       { title: "Shadowing tiếng Hàn – nghe và nói theo" },
