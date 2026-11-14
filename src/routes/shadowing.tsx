@@ -7,6 +7,8 @@ import { SHADOWING_LESSONS, type ShadowingLesson } from "@/data/shadowing-lesson
 import { formatTime, nextJump, segmentsFor, skip, sortByFavorite } from "@/lib/shadowing";
 
 export const Route = createFileRoute("/shadowing")({
+  validateSearch: (search: Record<string, unknown>): { bai?: string } =>
+    typeof search.bai === "string" && search.bai ? { bai: search.bai } : {},
   head: () => ({
     meta: [
       { title: "Shadowing tiếng Hàn – nghe và nói theo" },
@@ -26,7 +28,9 @@ export const Route = createFileRoute("/shadowing")({
 const FAV_KEY = "kr_shadowing_favorites";
 
 function ShadowingPage() {
-  const [lesson, setLesson] = useState<ShadowingLesson | null>(null);
+  const { bai } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const lesson = SHADOWING_LESSONS.find((l) => l.id === bai) ?? null;
   const [favorites, setFavorites] = useState<string[]>([]);
 
   useEffect(() => {
@@ -37,6 +41,11 @@ function ShadowingPage() {
       /* ignore */
     }
   }, []);
+
+  // Opening a lesson or going back to the list starts at the top of the page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [lesson?.id]);
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => {
@@ -52,10 +61,12 @@ function ShadowingPage() {
 
   return (
     <div className="dark shadowing-theme relative z-10 min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-2xl px-4 pb-56 pt-5">
+      <div className={`mx-auto max-w-2xl px-4 pt-5 ${lesson ? "pb-56" : "pb-10"}`}>
         {lesson ? (
-          <Button variant="ghost" className="mb-5 px-0 text-muted-foreground" onClick={() => setLesson(null)}>
-            ← Danh sách bài
+          <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
+            <Link to="/shadowing" search={{}}>
+              ← Danh sách bài
+            </Link>
           </Button>
         ) : (
           <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
@@ -73,36 +84,53 @@ function ShadowingPage() {
         ) : (
           <>
             <h1 className="text-2xl font-extrabold">🎧 Shadowing</h1>
-            <div className="mt-5 space-y-3">
+            <p className="mt-1 text-sm text-muted-foreground">{SHADOWING_LESSONS.length} bài nghe · chạm vào bài để bắt đầu</p>
+            <ul className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
               {sortByFavorite(SHADOWING_LESSONS, favorites).map((l) => {
                 const fav = favorites.includes(l.id);
+                const { icon, name, kr } = splitTitle(l.title);
                 return (
-                  <div key={l.id} className="flex items-center gap-2 rounded-lg border border-border bg-card p-2">
-                    <Button
-                      variant="ghost"
-                      onClick={() => setLesson(l)}
-                      className="block h-auto min-w-0 flex-1 whitespace-normal p-2 text-left hover:bg-transparent"
+                  <li
+                    key={l.id}
+                    className={`relative flex min-w-0 flex-col rounded-lg border bg-card transition-colors hover:border-primary/60 focus-within:border-primary motion-reduce:transition-none ${
+                      fav ? "border-primary/50" : "border-border"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => navigate({ search: { bai: l.id } })}
+                      className="flex h-full min-w-0 flex-1 flex-col rounded-lg p-2 pt-2.5 text-left outline-none sm:p-3"
                     >
-                      <span className="block font-bold">{l.title}</span>
-                      <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                      <span className="text-2xl leading-none" aria-hidden>
+                        {icon}
+                      </span>
+                      <span className="mt-2 line-clamp-3 break-words text-[13px] font-bold leading-snug sm:text-sm">
+                        {name}
+                      </span>
+                      {kr && (
+                        <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground" lang="ko">
+                          {kr}
+                        </span>
+                      )}
+                      <span className="mt-auto pt-2 text-[11px] tabular-nums text-muted-foreground">
                         {l.lines.length} câu · {formatTime(l.lines.at(-1)?.e ?? 0)}
                       </span>
-                    </Button>
+                    </button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={fav ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground"}
+                      className={`absolute right-0.5 top-0.5 h-8 w-8 ${fav ? "text-primary" : "text-muted-foreground"}`}
                       onClick={() => toggleFavorite(l.id)}
-                      aria-label={`${fav ? "Bỏ yêu thích" : "Yêu thích"}: ${l.title}`}
+                      aria-label={`${fav ? "Bỏ yêu thích" : "Yêu thích"}: ${name}`}
                       aria-pressed={fav}
                       title="Yêu thích"
                     >
                       <Star className={fav ? "fill-current" : ""} />
                     </Button>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </>
         )}
       </div>
