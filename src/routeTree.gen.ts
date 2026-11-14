@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LuyenDichRouteImport } from './routes/luyen-dich'
 import { Route as NguPhapRouteImport } from './routes/ngu-phap'
+import { Route as ShadowingRouteImport } from './routes/shadowing'
 import { Route as TuCuaNgayRouteImport } from './routes/tu-cua-ngay'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const NguPhapRoute = NguPhapRouteImport.update({
   path: '/ngu-phap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShadowingRoute = ShadowingRouteImport.update({
+  id: '/shadowing',
+  path: '/shadowing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TuCuaNgayRoute = TuCuaNgayRouteImport.update({
   id: '/tu-cua-ngay',
   path: '/tu-cua-ngay',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/luyen-dich': typeof LuyenDichRoute
   '/ngu-phap': typeof NguPhapRoute
+  '/shadowing': typeof ShadowingRoute
   '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/luyen-dich': typeof LuyenDichRoute
   '/ngu-phap': typeof NguPhapRoute
+  '/shadowing': typeof ShadowingRoute
   '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,28 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/luyen-dich': typeof LuyenDichRoute
   '/ngu-phap': typeof NguPhapRoute
+  '/shadowing': typeof ShadowingRoute
   '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/luyen-dich' | '/ngu-phap' | '/tu-cua-ngay'
+  fullPaths: '/' | '/luyen-dich' | '/ngu-phap' | '/shadowing' | '/tu-cua-ngay'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/luyen-dich' | '/ngu-phap' | '/tu-cua-ngay'
-  id: '__root__' | '/' | '/luyen-dich' | '/ngu-phap' | '/tu-cua-ngay'
+  to: '/' | '/luyen-dich' | '/ngu-phap' | '/shadowing' | '/tu-cua-ngay'
+  id:
+    | '__root__'
+    | '/'
+    | '/luyen-dich'
+    | '/ngu-phap'
+    | '/shadowing'
+    | '/tu-cua-ngay'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LuyenDichRoute: typeof LuyenDichRoute
   NguPhapRoute: typeof NguPhapRoute
+  ShadowingRoute: typeof ShadowingRoute
   TuCuaNgayRoute: typeof TuCuaNgayRoute
 }
 
@@ -92,6 +108,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NguPhapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shadowing': {
+      id: '/shadowing'
+      path: '/shadowing'
+      fullPath: '/shadowing'
+      preLoaderRoute: typeof ShadowingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tu-cua-ngay': {
       id: '/tu-cua-ngay'
       path: '/tu-cua-ngay'
@@ -106,6 +129,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LuyenDichRoute: LuyenDichRoute,
   NguPhapRoute: NguPhapRoute,
+  ShadowingRoute: ShadowingRoute,
   TuCuaNgayRoute: TuCuaNgayRoute,
 }
 export const routeTree = rootRouteImport
