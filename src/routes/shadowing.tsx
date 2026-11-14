@@ -1,0 +1,475 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ListChecks, LoaderCircle, Pause, Play, Repeat, RotateCcw, RotateCw, Star, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { SHADOWING_LESSONS, type ShadowingLesson } from "@/data/shadowing-lessons";
+import { formatTime, nextJump, segmentsFor, skip, sortByFavorite } from "@/lib/shadowing";
+
+export const Route = createFileRoute("/shadowing")({
+  head: () => ({
+    meta: [
+      { title: "Shadowing tiếng Hàn – nghe và nói theo" },
+      {
+        name: "description",
+        content: "Luyện shadowing tiếng Hàn: nghe âm thanh, chữ chạy theo từng từ như karaoke.",
+      },
+      { property: "og:title", content: "Shadowing tiếng Hàn" },
+      { property: "og:description", content: "Nghe và nói theo, chữ sáng lên theo từng từ đang đọc." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ShadowingPage,
+});
+
+const FAV_KEY = "kr_shadowing_favorites";
+
+function ShadowingPage() {
+  const [lesson, setLesson] = useState<ShadowingLesson | null>(null);
+  const [favorites, setFavorites] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]");
+      if (Array.isArray(saved)) setFavorites(saved.filter((x) => typeof x === "string"));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  return (
+    <div className="dark shadowing-theme relative z-10 min-h-screen bg-background text-foreground">
+      <div className="mx-auto max-w-2xl px-4 pb-56 pt-5">
+        {lesson ? (
+          <Button variant="ghost" className="mb-5 px-0 text-muted-foreground" onClick={() => setLesson(null)}>
+            ← Danh sách bài
+          </Button>
+        ) : (
+          <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
+            <Link to="/">← Về trang học</Link>
+          </Button>
+        )}
+
+        {lesson ? (
+          <LessonPlayer
+            key={lesson.id}
+            lesson={lesson}
+            favorite={favorites.includes(lesson.id)}
+            onFavorite={() => toggleFavorite(lesson.id)}
+          />
+        ) : (
+          <>
+            <h1 className="text-2xl font-extrabold">🎧 Shadowing</h1>
+            <div className="mt-5 space-y-3">
+              {sortByFavorite(SHADOWING_LESSONS, favorites).map((l) => {
+                const fav = favorites.includes(l.id);
+                return (
+                  <div key={l.id} className="flex items-center gap-2 rounded-lg border border-border bg-card p-2">
+                    <Button
+                      variant="ghost"
+                      onClick={() => setLesson(l)}
+                      className="block h-auto min-w-0 flex-1 whitespace-normal p-2 text-left hover:bg-transparent"
+                    >
+                      <span className="block font-bold">{l.title}</span>
+                      <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                        {l.lines.length} câu · {formatTime(l.lines.at(-1)?.e ?? 0)}
+                      </span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={fav ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground"}
+                      onClick={() => toggleFavorite(l.id)}
+                      aria-label={`${fav ? "Bỏ yêu thích" : "Yêu thích"}: ${l.title}`}
+                      aria-pressed={fav}
+                      title="Yêu thích"
+                    >
+                      <Star className={fav ? "fill-current" : ""} />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LessonPlayer({
+  lesson,
+  favorite,
+  onFavorite,
+}: {
+  lesson: ShadowingLesson;
+  favorite: boolean;
+  onFavorite: () => void;
+}) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const lineRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [time, setTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [duration, setDuration] = useState(0);
+  const [showVi, setShowVi] = useState(true);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [segmentMode, setSegmentMode] = useState(false);
+  const [loop, setLoop] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const [error, setError] = useState("");
+
+  const segments = useMemo(
+    () => (segmentMode ? segmentsFor(lesson.lines, selected) : []),
+    [segmentMode, lesson.lines, selected],
+  );
+  const activeIndex = lesson.lines.reduce((acc, line, i) => (time >= line.s - 0.04 ? i : acc), -1);
+
+  const play = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setError("");
+    try {
+      await audio.play();
+    } catch {
+      setBuffering(false);
+      setError("Không phát được âm thanh. Bấm phát để thử lại.");
+    }
+  };
+
+  const seek = (t: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = Math.max(0, Math.min(t, Number.isFinite(audio.duration) ? audio.duration : t));
+    setTime(audio.currentTime);
+  };
+
+  // Smooth karaoke progress + segment jumping while playing.
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      const audio = audioRef.current;
+      if (audio) {
+        const jump = nextJump(audio.currentTime, segments, loop);
+        if (jump === "stop") audio.pause();
+        else if (typeof jump === "number") audio.currentTime = jump;
+        if (now - last >= 40) {
+          setTime(audio.currentTime);
+          last = now;
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, segments, loop]);
+
+  // Keep the active line visible above the player bar.
+  useEffect(() => {
+    if (!playing || selecting) return;
+    const el = lineRefs.current[activeIndex];
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < 70 || rect.bottom > window.innerHeight - 210) {
+      el.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        block: "center",
+      });
+    }
+  }, [activeIndex, playing, selecting]);
+
+  const playSelection = () => {
+    const first = segmentsFor(lesson.lines, selected)[0];
+    if (!first) return;
+    setSegmentMode(true);
+    setSelecting(false);
+    seek(first.s);
+    play();
+  };
+
+  const toggleLine = (i: number) => {
+    audioRef.current?.pause();
+    setSegmentMode(false);
+    setSelected((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
+  };
+
+  return (
+    <div>
+      <div className="flex items-start gap-2">
+        <h1 className="min-w-0 flex-1 text-xl font-extrabold">{lesson.title}</h1>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onFavorite}
+          aria-label={favorite ? "Bỏ yêu thích" : "Yêu thích"}
+          aria-pressed={favorite}
+          title="Yêu thích"
+          className={favorite ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground"}
+        >
+          <Star className={favorite ? "fill-current" : ""} />
+        </Button>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <input
+            type="checkbox"
+            className="accent-primary"
+            checked={showVi}
+            onChange={(e) => setShowVi(e.target.checked)}
+          />{" "}
+          Nghĩa tiếng Việt
+        </label>
+        <Button
+          size="sm"
+          variant={selecting ? "secondary" : "outline"}
+          onClick={() => setSelecting(!selecting)}
+          aria-pressed={selecting}
+        >
+          <ListChecks /> Chọn đoạn
+        </Button>
+      </div>
+
+      {selecting && (
+        <div className="sticky top-0 z-10 mt-3 flex items-center gap-2 border-y border-border bg-background py-3">
+          <span className="flex-1 text-sm text-muted-foreground">Đã chọn {selected.length} câu</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Bỏ chọn tất cả"
+            title="Bỏ chọn tất cả"
+            onClick={() => {
+              setSelected([]);
+              setSegmentMode(false);
+            }}
+          >
+            <X />
+          </Button>
+          <Button size="sm" disabled={!selected.length} onClick={playSelection}>
+            <Play /> Nghe đoạn
+          </Button>
+        </div>
+      )}
+
+      <audio
+        ref={audioRef}
+        src={lesson.audio}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onWaiting={() => setBuffering(true)}
+        onPlaying={() => setBuffering(false)}
+        onCanPlay={() => setBuffering(false)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onError={() => {
+          setBuffering(false);
+          setPlaying(false);
+          setError("Không tải được âm thanh. Vui lòng thử lại.");
+        }}
+        onEnded={() => {
+          if (loop) {
+            seek(segments[0]?.s ?? 0);
+            play();
+          } else {
+            setPlaying(false);
+            setBuffering(false);
+          }
+        }}
+      />
+
+      <ol className="mt-4 space-y-2">
+        {lesson.lines.map((line, i) => (
+          <li
+            key={i}
+            ref={(el) => {
+              lineRefs.current[i] = el;
+            }}
+            className={`flex items-start gap-2 rounded-lg border p-3 transition-colors motion-reduce:transition-none ${
+              i === activeIndex
+                ? "border-primary bg-card"
+                : selected.includes(i)
+                  ? "border-primary/50 bg-primary/5"
+                  : "border-transparent"
+            }`}
+          >
+            {selecting && (
+              <input
+                type="checkbox"
+                checked={selected.includes(i)}
+                onChange={() => toggleLine(i)}
+                aria-label={`Chọn câu ${i + 1}`}
+                className="mt-2 h-5 w-5 shrink-0 accent-primary"
+              />
+            )}
+            <Button
+              variant="ghost"
+              className="block h-auto min-w-0 flex-1 whitespace-normal p-0 text-left hover:bg-transparent"
+              onClick={() => {
+                if (selecting) {
+                  toggleLine(i);
+                  return;
+                }
+                setSegmentMode(false);
+                seek(line.s);
+                play();
+              }}
+              aria-label={`Nghe câu ${i + 1}: ${line.kr}`}
+            >
+              <span className="block text-xl font-bold leading-relaxed" lang="ko">
+                {line.w.map(([word, ws, we], wi) => {
+                  const progress =
+                    i === activeIndex
+                      ? Math.max(0, Math.min(1, (time - ws) / Math.max(0.05, we - ws)))
+                      : i < activeIndex
+                        ? 1
+                        : 0;
+                  return (
+                    <span
+                      key={wi}
+                      className="bg-clip-text text-transparent"
+                      style={{
+                        backgroundImage: `linear-gradient(90deg, var(--karaoke) ${progress * 100}%, var(--muted-foreground) ${progress * 100}%)`,
+                      }}
+                    >
+                      {word}{" "}
+                    </span>
+                  );
+                })}
+              </span>
+              {showVi && <span className="mt-1 block text-sm font-normal text-muted-foreground">{line.vi}</span>}
+            </Button>
+          </li>
+        ))}
+      </ol>
+
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 px-4 pb-6 pt-3 backdrop-blur">
+        <div className="mx-auto max-w-2xl">
+          {error && (
+            <p role="alert" className="mb-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <div className="mb-1 flex min-h-5 items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              {segmentMode ? `${selected.length} câu đã chọn` : "Toàn bài"}
+              {loop ? " · Lặp lại" : ""}
+            </span>
+            {segmentMode && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-6 px-2 text-xs"
+                onClick={() => {
+                  audioRef.current?.pause();
+                  setSegmentMode(false);
+                }}
+              >
+                Toàn bài <X />
+              </Button>
+            )}
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={duration || 1}
+            step={0.1}
+            value={Math.min(time, duration || time)}
+            onChange={(e) => {
+              const t = Number(e.target.value);
+              if (segmentMode && !segments.some((seg) => t >= seg.s && t < seg.e)) setSegmentMode(false);
+              seek(t);
+            }}
+            className="w-full accent-primary"
+            aria-label="Vị trí"
+          />
+          <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
+            <span>{formatTime(time)}</span>
+            <span>{formatTime(duration)}</span>
+          </div>
+          <div className="mt-2 flex items-center justify-center gap-4">
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              onClick={() => {
+                if (segmentMode) setSegmentMode(false);
+                seek(skip(time, -1, duration || time));
+              }}
+              aria-label="Lùi 5 giây"
+              title="Lùi 5 giây"
+            >
+              <span className="relative">
+                <RotateCcw className="size-6" />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px]">5</span>
+              </span>
+            </Button>
+            <Button
+              size="icon"
+              className="h-14 w-14 rounded-full"
+              onClick={() => {
+                if (playing) {
+                  audioRef.current?.pause();
+                } else {
+                  if (segmentMode && nextJump(time, segments, false) !== null) seek(segments[0]?.s ?? 0);
+                  play();
+                }
+              }}
+              aria-label={playing ? "Tạm dừng" : "Phát"}
+            >
+              {buffering ? (
+                <LoaderCircle className="size-6 animate-spin" />
+              ) : playing ? (
+                <Pause className="size-6 fill-current" />
+              ) : (
+                <Play className="size-6 fill-current" />
+              )}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              onClick={() => {
+                if (segmentMode) setSegmentMode(false);
+                seek(skip(time, 1, duration || time + 5));
+              }}
+              aria-label="Tiếp 5 giây"
+              title="Tiếp 5 giây"
+            >
+              <span className="relative">
+                <RotateCw className="size-6" />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px]">5</span>
+              </span>
+            </Button>
+            <Button
+              variant={loop ? "default" : "ghost"}
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              onClick={() => setLoop(!loop)}
+              aria-label="Nghe lặp lại"
+              aria-pressed={loop}
+              title={loop ? "Tắt lặp lại" : "Lặp toàn bài hoặc các câu đã chọn"}
+            >
+              <Repeat className="size-5" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

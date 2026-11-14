@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LuyenDichRouteImport } from './routes/luyen-dich'
 import { Route as NguPhapRouteImport } from './routes/ngu-phap'
 import { Route as TuCuaNgayRouteImport } from './routes/tu-cua-ngay'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LuyenDichRoute = LuyenDichRouteImport.update({
+  id: '/luyen-dich',
+  path: '/luyen-dich',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NguPhapRoute = NguPhapRouteImport.update({
@@ -31,30 +37,34 @@ const TuCuaNgayRoute = TuCuaNgayRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/luyen-dich': typeof LuyenDichRoute
   '/ngu-phap': typeof NguPhapRoute
   '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/luyen-dich': typeof LuyenDichRoute
   '/ngu-phap': typeof NguPhapRoute
   '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/luyen-dich': typeof LuyenDichRoute
   '/ngu-phap': typeof NguPhapRoute
   '/tu-cua-ngay': typeof TuCuaNgayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ngu-phap' | '/tu-cua-ngay'
+  fullPaths: '/' | '/luyen-dich' | '/ngu-phap' | '/tu-cua-ngay'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ngu-phap' | '/tu-cua-ngay'
-  id: '__root__' | '/' | '/ngu-phap' | '/tu-cua-ngay'
+  to: '/' | '/luyen-dich' | '/ngu-phap' | '/tu-cua-ngay'
+  id: '__root__' | '/' | '/luyen-dich' | '/ngu-phap' | '/tu-cua-ngay'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LuyenDichRoute: typeof LuyenDichRoute
   NguPhapRoute: typeof NguPhapRoute
   TuCuaNgayRoute: typeof TuCuaNgayRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/luyen-dich': {
+      id: '/luyen-dich'
+      path: '/luyen-dich'
+      fullPath: '/luyen-dich'
+      preLoaderRoute: typeof LuyenDichRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ngu-phap': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LuyenDichRoute: LuyenDichRoute,
   NguPhapRoute: NguPhapRoute,
   TuCuaNgayRoute: TuCuaNgayRoute,
 }
