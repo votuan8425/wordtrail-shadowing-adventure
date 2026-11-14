@@ -6,9 +6,10 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -81,14 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Học Từ Vựng Tiếng Hàn" },
+      {
+        name: "description",
+        content: "Học từ vựng tiếng Hàn theo chủ đề với flashcard, trắc nghiệm và ôn tập.",
+      },
+      { property: "og:title", content: "Học Từ Vựng Tiếng Hàn" },
+      {
+        property: "og:description",
+        content: "Flashcard, trắc nghiệm, công thức chia động từ chi tiết.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       {
@@ -106,7 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <head>
         <HeadContent />
       </head>
@@ -123,8 +128,59 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <LearningShell />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
+  );
+}
+
+/**
+ * The main study app is a standalone HTML page kept mounted in a full-screen iframe so its
+ * state survives navigation. Other pages render above it; the iframe asks the router to
+ * navigate by posting { krNav: "/path" }.
+ */
+function LearningShell() {
+  const router = useRouter();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const pending = useRouterState({ select: (s) => s.status === "pending" });
+  const [navigating, setNavigating] = useState(false);
+
+  useEffect(() => setNavigating(false), [pathname]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const to = (event.data as { krNav?: unknown } | null)?.krNav;
+      if (typeof to === "string" && to.startsWith("/")) {
+        setNavigating(true);
+        setTimeout(() => router.navigate({ to }), 30);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    router.preloadRoute({ to: "/luyen-dich" }).catch(() => {});
+    router.preloadRoute({ to: "/tu-cua-ngay" }).catch(() => {});
+    return () => window.removeEventListener("message", onMessage);
+  }, [router]);
+
+  const onHome = pathname === "/";
+
+  return (
+    <>
+      {(navigating || pending) && (
+        <div className="dark fixed inset-0 z-50 flex items-center justify-center bg-background/90">
+          <div
+            className="h-10 w-10 animate-spin rounded-full border-4 border-muted border-t-primary"
+            aria-label="Đang tải"
+          />
+        </div>
+      )}
+      <iframe
+        src="/hoc-tieng-han.html?v=19"
+        title="Học Từ Vựng Tiếng Hàn"
+        className="fixed inset-0 h-full w-full border-0"
+        style={{ visibility: onHome ? "visible" : "hidden", zIndex: onHome ? 0 : -1 }}
+      />
+    </>
   );
 }
