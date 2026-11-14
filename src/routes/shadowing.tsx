@@ -1,10 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ListChecks, LoaderCircle, Pause, Play, Repeat, RotateCcw, RotateCw, Star, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { SHADOWING_LESSONS, type ShadowingLesson } from "@/data/shadowing-lessons";
-import { formatTime, nextJump, segmentsFor, skip, sortByFavorite } from "@/lib/shadowing";
+import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine } from "@/data/shadowing-lessons";
+import {
+  KARAOKE_LEAD,
+  activeLineIndex,
+  formatTime,
+  nextJump,
+  segmentsFor,
+  skip,
+  sortByFavorite,
+  splitTitle,
+  wordProgress,
+} from "@/lib/shadowing";
 
 export const Route = createFileRoute("/shadowing")({
   validateSearch: (search: Record<string, unknown>): { bai?: string } =>
@@ -164,7 +174,8 @@ function LessonPlayer({
     () => (segmentMode ? segmentsFor(lesson.lines, selected) : []),
     [segmentMode, lesson.lines, selected],
   );
-  const activeIndex = lesson.lines.reduce((acc, line, i) => (time >= line.s - 0.04 ? i : acc), -1);
+  const shown = time + KARAOKE_LEAD;
+  const activeIndex = activeLineIndex(lesson.lines, shown);
 
   const play = async () => {
     const audio = audioRef.current;
@@ -172,7 +183,9 @@ function LessonPlayer({
     setError("");
     try {
       await audio.play();
-    } catch {
+    } catch (err) {
+      // A pause or new seek interrupting a pending play() is expected, not a failure.
+      if (err instanceof DOMException && err.name === "AbortError") return;
       setBuffering(false);
       setError("Không phát được âm thanh. Bấm phát để thử lại.");
     }
@@ -189,17 +202,13 @@ function LessonPlayer({
   useEffect(() => {
     if (!playing) return;
     let raf = 0;
-    let last = 0;
-    const tick = (now: number) => {
+    const tick = () => {
       const audio = audioRef.current;
       if (audio) {
         const jump = nextJump(audio.currentTime, segments, loop);
         if (jump === "stop") audio.pause();
         else if (typeof jump === "number") audio.currentTime = jump;
-        if (now - last >= 40) {
-          setTime(audio.currentTime);
-          last = now;
-        }
+        setTime(audio.currentTime);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -230,11 +239,27 @@ function LessonPlayer({
     play();
   };
 
-  const toggleLine = (i: number) => {
+  const toggleLine = useCallback((i: number) => {
     audioRef.current?.pause();
     setSegmentMode(false);
     setSelected((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
+  }, []);
+
+  // Stable handlers so only the active line re-renders on each animation frame.
+  const pressRef = useRef<(i: number) => void>(() => {});
+  pressRef.current = (i: number) => {
+    if (selecting) {
+      toggleLine(i);
+      return;
+    }
+    setSegmentMode(false);
+    seek(lesson.lines[i]?.s ?? 0);
+    play();
   };
+  const onLinePress = useCallback((i: number) => pressRef.current(i), []);
+  const setLineRef = useCallback((i: number, el: HTMLLIElement | null) => {
+    lineRefs.current[i] = el;
+  }, []);
 
   return (
     <div>
@@ -303,7 +328,7 @@ function LessonPlayer({
         onWaiting={() => setBuffering(true)}
         onPlaying={() => setBuffering(false)}
         onCanPlay={() => setBuffering(false)}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onSeeked={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onError={() => {
           setBuffering(false);
@@ -323,66 +348,19 @@ function LessonPlayer({
 
       <ol className="mt-4 space-y-2">
         {lesson.lines.map((line, i) => (
-          <li
+          <LessonLine
             key={i}
-            ref={(el) => {
-              lineRefs.current[i] = el;
-            }}
-            className={`flex items-start gap-2 rounded-lg border p-3 transition-colors motion-reduce:transition-none ${
-              i === activeIndex
-                ? "border-primary bg-card"
-                : selected.includes(i)
-                  ? "border-primary/50 bg-primary/5"
-                  : "border-transparent"
-            }`}
-          >
-            {selecting && (
-              <input
-                type="checkbox"
-                checked={selected.includes(i)}
-                onChange={() => toggleLine(i)}
-                aria-label={`Chọn câu ${i + 1}`}
-                className="mt-2 h-5 w-5 shrink-0 accent-primary"
-              />
-            )}
-            <Button
-              variant="ghost"
-              className="block h-auto min-w-0 flex-1 whitespace-normal p-0 text-left hover:bg-transparent"
-              onClick={() => {
-                if (selecting) {
-                  toggleLine(i);
-                  return;
-                }
-                setSegmentMode(false);
-                seek(line.s);
-                play();
-              }}
-              aria-label={`Nghe câu ${i + 1}: ${line.kr}`}
-            >
-              <span className="block text-xl font-bold leading-relaxed" lang="ko">
-                {line.w.map(([word, ws, we], wi) => {
-                  const progress =
-                    i === activeIndex
-                      ? Math.max(0, Math.min(1, (time - ws) / Math.max(0.05, we - ws)))
-                      : i < activeIndex
-                        ? 1
-                        : 0;
-                  return (
-                    <span
-                      key={wi}
-                      className="bg-clip-text text-transparent"
-                      style={{
-                        backgroundImage: `linear-gradient(90deg, var(--karaoke) ${progress * 100}%, var(--muted-foreground) ${progress * 100}%)`,
-                      }}
-                    >
-                      {word}{" "}
-                    </span>
-                  );
-                })}
-              </span>
-              {showVi && <span className="mt-1 block text-sm font-normal text-muted-foreground">{line.vi}</span>}
-            </Button>
-          </li>
+            index={i}
+            line={line}
+            time={i === activeIndex ? shown : 0}
+            state={i === activeIndex ? "active" : i < activeIndex ? "past" : "future"}
+            selected={selected.includes(i)}
+            selecting={selecting}
+            showVi={showVi}
+            onPress={onLinePress}
+            onToggle={toggleLine}
+            itemRef={setLineRef}
+          />
         ))}
       </ol>
 
@@ -501,3 +479,80 @@ function LessonPlayer({
     </div>
   );
 }
+
+
+type LineState = "past" | "active" | "future";
+
+const LessonLine = memo(function LessonLine({
+  index,
+  line,
+  time,
+  state,
+  selected,
+  selecting,
+  showVi,
+  onPress,
+  onToggle,
+  itemRef,
+}: {
+  index: number;
+  line: ShadowingLine;
+  /** Display time; only meaningful (non-zero) for the active line. */
+  time: number;
+  state: LineState;
+  selected: boolean;
+  selecting: boolean;
+  showVi: boolean;
+  onPress: (i: number) => void;
+  onToggle: (i: number) => void;
+  itemRef: (i: number, el: HTMLLIElement | null) => void;
+}) {
+  return (
+    <li
+      ref={(el) => itemRef(index, el)}
+      className={`flex items-start gap-2 rounded-lg border p-3 transition-colors motion-reduce:transition-none ${
+        state === "active"
+          ? "border-primary bg-card"
+          : selected
+            ? "border-primary/50 bg-primary/5"
+            : "border-transparent"
+      }`}
+    >
+      {selecting && (
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={() => onToggle(index)}
+          aria-label={`Chọn câu ${index + 1}`}
+          className="mt-2 h-5 w-5 shrink-0 accent-primary"
+        />
+      )}
+      <Button
+        variant="ghost"
+        className="block h-auto min-w-0 flex-1 whitespace-normal p-0 text-left hover:bg-transparent"
+        onClick={() => onPress(index)}
+        aria-label={`Nghe câu ${index + 1}: ${line.kr}`}
+        aria-current={state === "active" ? "true" : undefined}
+      >
+        <span className="block text-xl font-bold leading-relaxed" lang="ko">
+          {line.w.map(([word, ws, we], wi) => {
+            const progress = state === "active" ? wordProgress(time, ws, we) : state === "past" ? 1 : 0;
+            const pct = `${(progress * 100).toFixed(1)}%`;
+            return (
+              <span
+                key={wi}
+                className="bg-clip-text text-transparent"
+                style={{
+                  backgroundImage: `linear-gradient(90deg, var(--karaoke) ${pct}, var(--muted-foreground) ${pct})`,
+                }}
+              >
+                {word}{" "}
+              </span>
+            );
+          })}
+        </span>
+        {showVi && <span className="mt-1 block text-sm font-normal text-muted-foreground">{line.vi}</span>}
+      </Button>
+    </li>
+  );
+});
