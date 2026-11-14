@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
-import { activeLineIndex, wordProgress } from "@/lib/shadowing";
+import { activeLineIndex, segmentsFor, wordProgress } from "@/lib/shadowing";
 
 describe("shadowing lessons", () => {
   it("has no duplicate lessons", () => {
@@ -59,5 +59,21 @@ describe("karaoke timing", () => {
     expect(wordProgress(1, 2, 3)).toBe(0);
     expect(wordProgress(2.5, 2, 3)).toBe(0.5);
     expect(wordProgress(4, 2, 3)).toBe(1);
+  });
+});
+
+describe("playing selected lines", () => {
+  const line = (s: number, e: number) => ({ kr: "", vi: "", s, e, w: [] });
+  const lines = [line(0, 2), line(3, 5), line(6, 8), line(9, 11)];
+
+  it("keeps the pause between neighbouring lines", () => {
+    expect(segmentsFor(lines, [1, 0])).toEqual([{ s: 0, e: 5 }]);
+  });
+
+  it("skips lines that were not chosen", () => {
+    expect(segmentsFor(lines, [0, 2, 3])).toEqual([
+      { s: 0, e: 2 },
+      { s: 6, e: 11 },
+    ]);
   });
 });
