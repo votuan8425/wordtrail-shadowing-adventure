@@ -36,7 +36,9 @@ export function pickDailyWords(learned: LearnedMap, day = todayKey()) {
   const list = [...entries];
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
+    const tmp = list[i]!;
+    list[i] = list[j]!;
+    list[j] = tmp;
   }
   return list.slice(0, 3).map(([kr, v]) => ({ kr, vi: v.vi, topic: v.t }));
 }
