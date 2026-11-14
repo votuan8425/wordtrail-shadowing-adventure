@@ -7,11 +7,22 @@ export function skip(time: number, direction: 1 | -1, duration: number) {
   return Math.max(0, Math.min(duration, time + direction * 5));
 }
 
-/** Selected line indexes → sorted playback segments. */
+/**
+ * Selected line indexes → sorted playback segments. Neighbouring lines merge into one
+ * segment so the natural pause between them (the learner's turn to repeat) is kept.
+ */
 export function segmentsFor(lines: ShadowingLine[], selected: number[]): Segment[] {
-  return [...new Set(selected)]
-    .sort((a, b) => a - b)
-    .flatMap((i) => (lines[i] ? [{ s: lines[i].s, e: lines[i].e }] : []));
+  const out: (Segment & { last: number })[] = [];
+  for (const i of [...new Set(selected)].sort((a, b) => a - b)) {
+    const line = lines[i];
+    if (!line) continue;
+    const prev = out.at(-1);
+    if (prev && prev.last === i - 1) {
+      prev.e = line.e;
+      prev.last = i;
+    } else out.push({ s: line.s, e: line.e, last: i });
+  }
+  return out.map(({ s, e }) => ({ s, e }));
 }
 
 /**
