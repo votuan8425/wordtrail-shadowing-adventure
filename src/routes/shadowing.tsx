@@ -174,6 +174,7 @@ function LessonPlayer({
     () => (segmentMode ? segmentsFor(lesson.lines, selected) : []),
     [segmentMode, lesson.lines, selected],
   );
+  const title = splitTitle(lesson.title);
   const shown = playing ? time + KARAOKE_LEAD : time;
   const activeIndex = activeLineIndex(lesson.lines, shown);
 
@@ -215,6 +216,12 @@ function LessonPlayer({
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [playing, segments, loop]);
+
+  // Metadata can finish loading before hydration attaches the audio event handlers.
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (audio && audio.readyState >= 1 && Number.isFinite(audio.duration)) setDuration(audio.duration);
+  }, []);
 
   // Keep the active line visible above the player bar.
   useEffect(() => {
@@ -265,7 +272,15 @@ function LessonPlayer({
   return (
     <div>
       <div className="flex items-start gap-2">
-        <h1 className="min-w-0 flex-1 text-xl font-extrabold">{lesson.title}</h1>
+        <h1 className="min-w-0 flex-1 text-xl font-extrabold">
+          <span aria-hidden>{title.icon} </span>
+          {title.name}
+          {title.kr && (
+            <span className="mt-0.5 block text-base font-bold text-muted-foreground" lang="ko">
+              {title.kr}
+            </span>
+          )}
+        </h1>
         <Button
           variant="ghost"
           size="icon"
@@ -331,6 +346,10 @@ function LessonPlayer({
         onCanPlay={() => setBuffering(false)}
         onSeeked={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onDurationChange={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d)) setDuration(d);
+        }}
         onError={() => {
           setBuffering(false);
           setPlaying(false);
