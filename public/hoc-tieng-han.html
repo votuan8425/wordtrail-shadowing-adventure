@@ -162,6 +162,7 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 <div id="app"></div>
 
 <script src="/example-romanization.js?v=4"></script>
+<script src="/kr-related-examples.js?v=1"></script>
 <script src="/kr-synonyms.js?v=3"></script><script src="/kr-homonyms.js?v=1"></script>
 <script>
 const TOPICS = [
@@ -3202,12 +3203,24 @@ function splitGlossHTML(e){
 window._synAdd=[];
 function activeSess(){ return inReviewTab ? reviewSession : session; }
 function synAddBtn(o){ const i=window._synAdd.push(o)-1; const S=activeSess(); const inS=S&&S.words&&S.words.some(x=>x.kr===o.kr&&x.vi===o.vi); return `<button class="syn-add${inS?' done':''}" data-i="${i}" type="button" title="Thêm vào phiên học">${inS?'✓':'+'}</button>`; }
-function synFindWord(k,v,r){ for(const t of TOPICS){ const f=(t.words||[]).find(x=>x.kr===k); if(f) return {...f,_src:t.id,_topicId:t.id}; } return {kr:k,vi:v,roman:r||'',ex:[],_src:null,_topicId:null}; }
+function relatedContent(k){ return (window.KR_RELATED_EXAMPLES||{})[k]||null; }
+function synFindWord(k,v,r){
+  for(const t of TOPICS){ const f=(t.words||[]).find(x=>x.kr===k); if(f) return {...f,_src:t.id,_topicId:t.id}; }
+  const c=relatedContent(k);
+  return {kr:k,vi:v,roman:r||'',ex:c?.ex||[],_src:null,_topicId:null};
+}
 function synBlockHTML(w){
   const d=(window.KR_SYN||{})[w.kr]||{};
   const s=d.s||[], a=d.a||[], h=(window.KR_HOM||{})[w.kr]||[]; if(!s.length&&!a.length&&!h.length) return '';
-  const hl=h.map(([v,ek,ev,er])=>`<div class="syn-item"><div class="syn-top"><b>${w.kr}</b><span class="syn-vi">= ${v}</span>${synAddBtn({_src:null,_topicId:null,kr:w.kr,vi:v,roman:w.roman,ex:ek?[{kr:ek,vi:ev||'',roman:er}]:[]})}</div>${ek?`<div class="ex-kr-row" style="margin-top:4px"><div class="syn-vi" lang="ko">${ek}</div><button class="speak-btn-sm" data-kr="${ek}">🔊</button></div>${er?`<div class="syn-roman">${er}</div>`:''}<div class="syn-note">${ev||''}</div>`:''}</div>`).join('');
-  const list=(arr)=>arr.map(([k,v,r,n])=>`<div class="syn-item"><div class="syn-top"><b>${k}</b><button class="speak-btn-sm" data-kr="${k}">🔊</button>${synAddBtn(synFindWord(k,v,r))}</div>${r?`<div class="syn-roman">${r}</div>`:''}<div class="syn-vi">${v}</div>${n?`<div class="syn-note">💡 ${n}</div>`:''}</div>`).join('');
+  const hl=h.map(([v,ek,ev,er])=>{
+    const g=(window.KR_HOM_GLOSS||{})[ek]||'';
+    const ex=ek?[{kr:ek,vi:ev||'',roman:er,g}]:[];
+    return `<div class="syn-item"><div class="syn-top"><b>${w.kr}</b><span class="syn-vi">= ${v}</span>${synAddBtn({_src:null,_topicId:null,kr:w.kr,vi:v,roman:w.roman,ex})}</div>${ek?`<div class="ex-kr-row" style="margin-top:4px"><div class="syn-vi" lang="ko">${ek}</div><button class="speak-btn-sm" data-kr="${ek}">🔊</button></div>${er?`<div class="syn-roman">${er}</div>`:''}<div class="syn-note">${ev||''}</div>`:''}</div>`;
+  }).join('');
+  const list=(arr)=>arr.map(([k,v,r,n])=>{
+    const note=n||relatedContent(k)?.note||'';
+    return `<div class="syn-item"><div class="syn-top"><b>${k}</b><button class="speak-btn-sm" data-kr="${k}">🔊</button>${synAddBtn(synFindWord(k,v,r))}</div>${r?`<div class="syn-roman">${r}</div>`:''}<div class="syn-vi">${v}</div>${note?`<div class="syn-note">💡 ${note}</div>`:''}</div>`;
+  }).join('');
   return `<div class="syn-wrap"><div class="syn-title">Từ liên quan</div><div class="syn-row">${s.length?`<button class="syn-btn" data-t="s" type="button">≈ Đồng nghĩa (${s.length})</button>`:''}${a.length?`<button class="syn-btn" data-t="a" type="button">⇄ Trái nghĩa (${a.length})</button>`:''}${h.length?`<button class="syn-btn" data-t="h" type="button">✳ Nghĩa khác (${h.length})</button>`:''}</div>
   <div class="ex-more syn-panel" data-p="s"><div class="ex-more-in"><div class="vc-list">${list(s)}</div></div></div>
   <div class="ex-more syn-panel" data-p="a"><div class="ex-more-in"><div class="vc-list">${list(a)}</div></div></div>
