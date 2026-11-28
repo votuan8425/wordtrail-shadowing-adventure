@@ -65,14 +65,23 @@ export function sortLessons<T extends ShadowingLesson>(lessons: T[], favorites: 
 export const formatTime = (t: number) =>
   `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
-/** Playback speeds offered by the player, cycled in this order. */
-export const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
+/** Playback speeds offered by the player, in slider order. */
+export const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5] as const;
 export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
 
-/** Next speed in the cycle (wraps from 1.5× back to 0.75×). */
+/** Next speed in the cycle (wraps from 1.5× back to 0.25×). */
 export function nextPlaybackRate(rate: number): PlaybackRate {
   const i = PLAYBACK_RATES.indexOf(rate as PlaybackRate);
   return PLAYBACK_RATES[(i + 1) % PLAYBACK_RATES.length]!;
+}
+
+/** Snap a slider value to the nearest offered speed (slider steps are 0.25). */
+export function nearestPlaybackRate(value: number): PlaybackRate {
+  let best: PlaybackRate = PLAYBACK_RATES[0]!;
+  for (const r of PLAYBACK_RATES) {
+    if (Math.abs(r - value) < Math.abs(best - value)) best = r;
+  }
+  return best;
 }
 
 /**
@@ -155,17 +164,21 @@ export function visibleListQueue<T extends ShadowingLesson>(lessons: T[]): strin
   return lessons.map((l) => l.id);
 }
 
-/** Toggle a topic in a list (add when absent, remove when present). */
-export function toggleTopic(topics: ShadowingTopic[], topic: ShadowingTopic): ShadowingTopic[] {
-  return topics.includes(topic) ? topics.filter((t) => t !== topic) : [...topics, topic];
-}
-
-/** Parse a stored favorite-topics value: keep only known topic ids. */
-export function parseStoredTopics(value: unknown): ShadowingTopic[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter(
-    (x): x is ShadowingTopic => typeof x === "string" && SHADOWING_TOPICS.some((t) => t.id === x),
-  );
+/**
+ * Queue of favorited lessons, in the current list order (the same favorites-first
+ * + length sort the list page uses; every lesson here is a favorite, so in
+ * practice this follows the chosen length sort). Empty when nothing is starred.
+ */
+export function buildFavoritesQueue<T extends ShadowingLesson>(
+  lessons: T[],
+  favorites: string[],
+  order: LengthSortOrder,
+): string[] {
+  return sortLessons(
+    lessons.filter((l) => favorites.includes(l.id)),
+    favorites,
+    order,
+  ).map((l) => l.id);
 }
 
 /**

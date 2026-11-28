@@ -7,11 +7,12 @@ import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine, type Shado
 import {
   KARAOKE_LEAD,
   activeLineIndex,
+  buildFavoritesQueue,
   buildPlaylist,
   formatTime,
   nextJump,
-  nextPlaybackRate,
-  parseStoredTopics,
+  nearestPlaybackRate,
+  PLAYBACK_RATES,
   playlistStep,
   queueElapsed,
   queueSeekTarget,
@@ -21,7 +22,6 @@ import {
   SHADOWING_TOPICS,
   lessonDuration,
   sortLessons,
-  toggleTopic,
   type LengthSortOrder,
   type PlaybackRate,
   splitTitle,
@@ -51,7 +51,6 @@ export const Route = createFileRoute("/shadowing")({
 });
 
 const FAV_KEY = "kr_shadowing_favorites";
-const FAV_TOPICS_KEY = "kr_shadowing_favorite_topics";
 const SORT_LABELS: Record<LengthSortOrder, string> = {
   default: "⇅ Mặc định",
   asc: "↑ Ngắn nhất trước",
@@ -75,9 +74,10 @@ function ShadowingPage() {
   // single-topic view filter above). The queue survives moving between
   // lessons because this page stays mounted while only `bai` changes.
   const [playlistTopics, setPlaylistTopics] = useState<ShadowingTopic[]>([]);
-  const [favoriteTopics, setFavoriteTopics] = useState<ShadowingTopic[]>([]);
   const [queue, setQueue] = useState<string[] | null>(null);
   const [queueTopics, setQueueTopics] = useState<ShadowingTopic[]>([]);
+  /** True when the queue is the starred lessons (label "Bài yêu thích"). */
+  const [queueFavorites, setQueueFavorites] = useState(false);
   const [autoplay, setAutoplay] = useState(false);
   // Cross-lesson seek from the queue slider: { lesson to open, second in it }.
   // Cleared by the player once it has sought to it on mount.
@@ -90,18 +90,21 @@ function ShadowingPage() {
     return queue.map((id) => byId.get(id) ?? 0);
   }, [queue]);
   const queueLabel =
-    queue && queueTopics.length
-      ? SHADOWING_TOPICS.filter((t) => queueTopics.includes(t.id))
-          .map((t) => t.label)
-          .join(" + ")
-      : "";
+    queue && queueFavorites
+      ? "Bài yêu thích"
+      : queue && queueTopics.length
+        ? SHADOWING_TOPICS.filter((t) => queueTopics.includes(t.id))
+            .map((t) => t.label)
+            .join(" + ")
+        : "";
   const playlistCount = useMemo(
     () => SHADOWING_LESSONS.filter((l) => playlistTopics.includes(l.topic)).length,
     [playlistTopics],
   );
-  const favoriteTopicCount = useMemo(
-    () => SHADOWING_LESSONS.filter((l) => favoriteTopics.includes(l.topic)).length,
-    [favoriteTopics],
+  /** Starred lessons that still exist (old ids, e.g. merged lessons, drop out). */
+  const favoriteCount = useMemo(
+    () => SHADOWING_LESSONS.filter((l) => favorites.includes(l.id)).length,
+    [favorites],
   );
 
   const goToLesson = useCallback(
@@ -127,14 +130,17 @@ function ShadowingPage() {
     if (!ids.length) return;
     setQueue(ids);
     setQueueTopics(playlistTopics);
+    setQueueFavorites(false);
     goToLesson(ids[0]!, true);
   };
 
-  const startFavoritePlaylist = () => {
-    const ids = buildPlaylist(SHADOWING_LESSONS, favoriteTopics, favorites, sortOrder);
+  /** Play every starred lesson, in the current list order. */
+  const startFavoritesPlaylist = () => {
+    const ids = buildFavoritesQueue(SHADOWING_LESSONS, favorites, sortOrder);
     if (!ids.length) return;
     setQueue(ids);
-    setQueueTopics(favoriteTopics);
+    setQueueTopics([]);
+    setQueueFavorites(true);
     goToLesson(ids[0]!, true);
   };
 
@@ -142,11 +148,6 @@ function ShadowingPage() {
     try {
       const saved = JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]");
       if (Array.isArray(saved)) setFavorites(saved.filter((x) => typeof x === "string"));
-    } catch {
-      /* ignore */
-    }
-    try {
-      setFavoriteTopics(parseStoredTopics(JSON.parse(localStorage.getItem(FAV_TOPICS_KEY) ?? "[]")));
     } catch {
       /* ignore */
     }
@@ -162,18 +163,6 @@ function ShadowingPage() {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
       try {
         localStorage.setItem(FAV_KEY, JSON.stringify(next));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  };
-
-  const toggleFavoriteTopic = (id: ShadowingTopic) => {
-    setFavoriteTopics((prev) => {
-      const next = toggleTopic(prev, id);
-      try {
-        localStorage.setItem(FAV_TOPICS_KEY, JSON.stringify(next));
       } catch {
         /* ignore */
       }
@@ -229,33 +218,18 @@ function ShadowingPage() {
               </Button>
               {SHADOWING_TOPICS.map((t) => {
                 const on = selectedTopic === t.id;
-                const fav = favoriteTopics.includes(t.id);
                 const count = SHADOWING_LESSONS.filter((l) => l.topic === t.id).length;
                 return (
-                  <span key={t.id} className="flex shrink-0 items-center gap-0.5">
-                    <Button
-                      size="sm"
-                      variant={on ? "default" : "outline"}
-                      className="shrink-0 rounded-full"
-                      aria-pressed={on}
-                      onClick={() => setSelectedTopic(on ? "all" : t.id)}
-                    >
-                      {t.icon} {t.label} ({count})
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 shrink-0"
-                      onClick={() => toggleFavoriteTopic(t.id)}
-                      aria-label={`${fav ? "Bỏ chủ đề yêu thích" : "Đánh dấu chủ đề yêu thích"}: ${t.label}`}
-                      aria-pressed={fav}
-                      title={fav ? "Bỏ chủ đề yêu thích" : "Đánh dấu chủ đề yêu thích"}
-                    >
-                      <Star
-                        className={`size-4 ${fav ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`}
-                      />
-                    </Button>
-                  </span>
+                  <Button
+                    key={t.id}
+                    size="sm"
+                    variant={on ? "default" : "outline"}
+                    className="shrink-0 rounded-full"
+                    aria-pressed={on}
+                    onClick={() => setSelectedTopic(on ? "all" : t.id)}
+                  >
+                    {t.icon} {t.label} ({count})
+                  </Button>
                 );
               })}
             </div>
@@ -263,14 +237,14 @@ function ShadowingPage() {
               <Button
                 size="sm"
                 variant="secondary"
-                disabled={!favoriteTopics.length}
-                onClick={startFavoritePlaylist}
+                disabled={!favoriteCount}
+                onClick={startFavoritesPlaylist}
               >
-                <Play /> Chủ đề yêu thích
-                {favoriteTopics.length ? ` (${favoriteTopicCount} bài)` : ""}
+                <Play /> Bài yêu thích
+                {favoriteCount ? ` (${favoriteCount} bài)` : ""}
               </Button>
-              {!favoriteTopics.length && (
-                <p className="text-xs text-muted-foreground">Hãy đánh dấu sao ở chủ đề bạn thích.</p>
+              {!favoriteCount && (
+                <p className="text-xs text-muted-foreground">Hãy đánh dấu sao ở bài bạn thích.</p>
               )}
             </div>
             <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -346,6 +320,7 @@ function ShadowingPage() {
                         // in order, starting at the tapped lesson.
                         setQueue(visibleListQueue(visibleLessons));
                         setQueueTopics(selectedTopic === "all" ? [] : [selectedTopic]);
+                        setQueueFavorites(false);
                         goToLesson(l.id, false);
                       }}
                       className="flex h-full min-w-0 flex-1 flex-col rounded-lg p-2 pt-2.5 text-left outline-none sm:p-3"
@@ -853,16 +828,20 @@ function LessonPlayer({
             >
               <RefreshCw className="size-4" /> Phát lại
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-full"
-              onClick={() => setRate(nextPlaybackRate(rate))}
-              aria-label={`Tốc độ phát ${rate}×, bấm để đổi`}
-              title="Tốc độ phát"
-            >
-              {rate}×
-            </Button>
+            <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
+              <span className="shrink-0">Tốc độ</span>
+              <input
+                type="range"
+                min={PLAYBACK_RATES[0]}
+                max={PLAYBACK_RATES[PLAYBACK_RATES.length - 1]}
+                step={0.25}
+                value={rate}
+                onChange={(e) => setRate(nearestPlaybackRate(Number(e.target.value)))}
+                className="min-w-0 flex-1 accent-primary"
+                aria-label="Tốc độ phát"
+              />
+              <span className="w-9 shrink-0 text-right tabular-nums">{rate}×</span>
+            </label>
           </div>
         </div>
       </div>
