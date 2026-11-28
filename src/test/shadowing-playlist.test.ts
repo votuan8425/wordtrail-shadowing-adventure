@@ -5,6 +5,8 @@ import {
   buildPlaylist,
   nextPlaybackRate,
   playlistStep,
+  sortLessons,
+  visibleListQueue,
 } from "@/lib/shadowing";
 
 const lesson = (id: string, topic: ShadowingLesson["topic"], end: number): ShadowingLesson => ({
@@ -65,5 +67,31 @@ describe("playback speed", () => {
     expect(nextPlaybackRate(1)).toBe(1.25);
     expect(nextPlaybackRate(1.25)).toBe(1.5);
     expect(nextPlaybackRate(1.5)).toBe(0.75);
+  });
+});
+
+describe("opening from the visible list", () => {
+  // Same durations as the playlist queue above: a 30s, b 90s, c 60s, d 120s.
+  const lessons = [
+    lesson("a", "an-uong", 30),
+    lesson("b", "mua-sam", 90),
+    lesson("c", "an-uong", 60),
+    lesson("d", "doi-song", 120),
+  ];
+
+  it("queues the whole visible list, in its current order", () => {
+    // Default order: as listed. Desc: longest first.
+    expect(visibleListQueue(lessons)).toEqual(["a", "b", "c", "d"]);
+    expect(visibleListQueue(sortLessons(lessons, [], "desc"))).toEqual(["d", "b", "c", "a"]);
+    // Favorites stay first even when the list is length-sorted.
+    expect(visibleListQueue(sortLessons(lessons, ["c"], "desc"))).toEqual(["c", "d", "b", "a"]);
+  });
+
+  it("advances to the next lesson in the list and stops after the last", () => {
+    const queue = visibleListQueue(lessons);
+    // Opened mid-list at "b": next is "c", then "d", then stop.
+    expect(playlistStep(queue, "b", 1)).toBe("c");
+    expect(playlistStep(queue, "c", 1)).toBe("d");
+    expect(playlistStep(queue, "d", 1)).toBeNull();
   });
 });

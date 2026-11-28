@@ -22,6 +22,7 @@ import {
   type LengthSortOrder,
   type PlaybackRate,
   splitTitle,
+  visibleListQueue,
   wordProgress,
 } from "@/lib/shadowing";
 
@@ -310,9 +311,10 @@ function ShadowingPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        // Opening from the list plays a single lesson, not the queue.
-                        setQueue(null);
-                        setQueueTopics([]);
+                        // Opening from the list plays the whole visible list,
+                        // in order, starting at the tapped lesson.
+                        setQueue(visibleListQueue(visibleLessons));
+                        setQueueTopics(selectedTopic === "all" ? [] : [selectedTopic]);
                         goToLesson(l.id, false);
                       }}
                       className="flex h-full min-w-0 flex-1 flex-col rounded-lg p-2 pt-2.5 text-left outline-none sm:p-3"

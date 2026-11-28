@@ -101,6 +101,16 @@ export function playlistStep(queue: string[], currentId: string, dir: 1 | -1): s
   return queue[i + dir] ?? null;
 }
 
+/**
+ * Queue for opening a lesson from the visible list: the whole visible list,
+ * in its current order (favorites first, then the chosen length sort).
+ * Opening mid-list starts at the tapped lesson; onEnded advances through
+ * the rest and stops after the last one.
+ */
+export function visibleListQueue<T extends ShadowingLesson>(lessons: T[]): string[] {
+  return lessons.map((l) => l.id);
+}
+
 /** Toggle a topic in a list (add when absent, remove when present). */
 export function toggleTopic(topics: ShadowingTopic[], topic: ShadowingTopic): ShadowingTopic[] {
   return topics.includes(topic) ? topics.filter((t) => t !== topic) : [...topics, topic];
