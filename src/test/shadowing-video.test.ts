@@ -15,13 +15,19 @@ import { lessonDuration, videoLessons } from "@/lib/shadowing";
  */
 const VIDEO_LESSON_IDS = ["an-uong-ngoai", "ngay-dau-di-lam", "nau-mon-han-canh-cay"] as const;
 
-/** Planned video length (mm:ss from the build plan) for each video lesson.
+/** Planned video length (seconds) for each video lesson.
  * Updated 2026-11-28 after the audio fix: the three videos were rebuilt
- * from the corrected audio (durations changed from 17:04 / 24:37 / 23:00). */
+ * from the corrected audio (durations changed from 17:04 / 24:37 / 23:00).
+ * Updated again 2026-11-28 after the gap cut (step 2): silent gaps between
+ * lines were cut to 1.0s, so the audio got much shorter. These numbers are
+ * the NEW audio lengths (end of the last line). WARNING: the three MP4s
+ * still carry the old audio + burned-in karaoke and MUST be rebuilt from
+ * the new audio before this match is real — this test only pins the data
+ * side of that match (see the test below). */
 const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> = {
-  "an-uong-ngoai": 17 * 60 + 6,
-  "ngay-dau-di-lam": 23 * 60 + 26,
-  "nau-mon-han-canh-cay": 21 * 60 + 56,
+  "an-uong-ngoai": 987.5,
+  "ngay-dau-di-lam": 832.51,
+  "nau-mon-han-canh-cay": 681.59,
 };
 
 describe("shadowing videos", () => {

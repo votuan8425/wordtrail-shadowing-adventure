@@ -98,8 +98,10 @@ describe("topics and length sort", () => {
   });
 
   it("measures length as the end of the last line, 0 when empty", () => {
-    expect(lessonDuration(byId("errands"))).toBeCloseTo(282.86);
-    expect(lessonDuration(byId("hiking"))).toBeCloseTo(148.25);
+    // Updated 2026-11-28 after the gap cut (step 2): long silent gaps
+    // between lines were cut to 1.0s, so both lessons got shorter.
+    expect(lessonDuration(byId("errands"))).toBeCloseTo(278.62);
+    expect(lessonDuration(byId("hiking"))).toBeCloseTo(138.85);
     expect(lessonDuration({ lines: [] })).toBe(0);
   });
 
