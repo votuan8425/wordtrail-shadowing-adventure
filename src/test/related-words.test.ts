@@ -18,7 +18,7 @@ const sandbox = vm.createContext({ window: {} });
 for (const file of ["kr-synonyms.js", "kr-homonyms.js", "kr-related-examples.js", "example-romanization.js"]) {
   vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, { filename: file });
 }
-const globals = sandbox.window as {
+const globals = sandbox["window"] as {
   KR_SYN: Record<string, { s?: RelatedRow[]; a?: RelatedRow[] }>;
   KR_HOM: Record<string, string[][]>;
   KR_RELATED_EXAMPLES: Record<string, RelatedContent>;
@@ -55,6 +55,7 @@ describe("Từ liên quan được thêm vào buổi học", () => {
   it("mọi ví dụ của nghĩa khác đều có giải thích khi được thêm vào buổi học", () => {
     for (const [kr, meanings] of Object.entries(globals.KR_HOM)) {
       for (const [, sentence] of meanings) {
+        if (!sentence) throw new Error(`${kr}: nghĩa khác thiếu câu ví dụ`);
         expect(globals.KR_HOM_GLOSS[sentence]?.trim(), `${kr}: ${sentence}`).toBeTruthy();
       }
     }
