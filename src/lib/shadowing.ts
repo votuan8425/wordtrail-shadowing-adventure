@@ -101,6 +101,19 @@ export function playlistStep(queue: string[], currentId: string, dir: 1 | -1): s
   return queue[i + dir] ?? null;
 }
 
+/** Toggle a topic in a list (add when absent, remove when present). */
+export function toggleTopic(topics: ShadowingTopic[], topic: ShadowingTopic): ShadowingTopic[] {
+  return topics.includes(topic) ? topics.filter((t) => t !== topic) : [...topics, topic];
+}
+
+/** Parse a stored favorite-topics value: keep only known topic ids. */
+export function parseStoredTopics(value: unknown): ShadowingTopic[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (x): x is ShadowingTopic => typeof x === "string" && SHADOWING_TOPICS.some((t) => t.id === x),
+  );
+}
+
 /**
  * Words light up slightly before the measured onset: audio output latency plus reading
  * reaction time make an exactly-on-time highlight feel late.
