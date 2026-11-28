@@ -141,6 +141,9 @@ function ShadowingPage() {
     setQueueTopics(playlistTopics);
     setQueueFavorites(false);
     setQueueMode("playlist");
+    // Clear the picked topics so the panel does not keep showing the old
+    // selection when the user comes back to the list.
+    setPlaylistTopics([]);
     goToLesson(ids[0]!, true);
   };
 
