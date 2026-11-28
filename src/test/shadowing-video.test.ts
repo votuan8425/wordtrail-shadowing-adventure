@@ -15,11 +15,13 @@ import { lessonDuration, videoLessons } from "@/lib/shadowing";
  */
 const VIDEO_LESSON_IDS = ["an-uong-ngoai", "ngay-dau-di-lam", "nau-mon-han-canh-cay"] as const;
 
-/** Planned video length (mm:ss from the build plan) for each video lesson. */
+/** Planned video length (mm:ss from the build plan) for each video lesson.
+ * Updated 2026-11-28 after the audio fix: the three videos were rebuilt
+ * from the corrected audio (durations changed from 17:04 / 24:37 / 23:00). */
 const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> = {
-  "an-uong-ngoai": 17 * 60 + 4,
-  "ngay-dau-di-lam": 24 * 60 + 37,
-  "nau-mon-han-canh-cay": 23 * 60,
+  "an-uong-ngoai": 17 * 60 + 6,
+  "ngay-dau-di-lam": 23 * 60 + 26,
+  "nau-mon-han-canh-cay": 21 * 60 + 56,
 };
 
 describe("shadowing videos", () => {
