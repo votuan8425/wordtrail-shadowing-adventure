@@ -155,6 +155,45 @@ export function queueSeekTarget(
 }
 
 /**
+ * How the player bar treats the queue:
+ * - "single": opened by tapping one lesson card. The time readout and the
+ *   seek slider cover only the lesson being played, even though the queue
+ *   behind it still advances to the next lesson when this one ends.
+ * - "playlist": started from "Phát danh sách" or "Bài yêu thích". The time
+ *   readout and the seek slider cover the whole queue, so the slider can
+ *   drag across lesson boundaries.
+ */
+export type QueueMode = "single" | "playlist";
+
+/** Which queue mode opening a lesson puts the player in. */
+export function queueModeForOpen(source: "list" | "playlist" | "favorites"): QueueMode {
+  return source === "list" ? "single" : "playlist";
+}
+
+/**
+ * What the player bar shows for the seek slider and the time readout.
+ * - "playlist" (and the lesson is in the queue): the whole queue — total is
+ *   the sum of all lessons, position is the elapsed time across the queue.
+ * - "single" (or the lesson is outside the queue): only the lesson being
+ *   played — total is that lesson's duration, position is the time inside it.
+ */
+export function queueDisplay(
+  durations: number[],
+  queueIndex: number,
+  time: number,
+  mode: QueueMode,
+): { total: number; position: number; crossLesson: boolean } {
+  if (mode === "playlist" && queueIndex >= 0 && durations.length > 0) {
+    return {
+      total: queueTotalDuration(durations),
+      position: queueElapsed(durations, queueIndex, time),
+      crossLesson: true,
+    };
+  }
+  return { total: durations[queueIndex] ?? 0, position: time, crossLesson: false };
+}
+
+/**
  * Favorites saved before a merge point at a lesson that no longer exists.
  * Map each old id to its merged lesson so the star survives the merge
  * (only when the merged lesson is not already starred; never duplicates).

@@ -14,9 +14,8 @@ import {
   nearestPlaybackRate,
   PLAYBACK_RATES,
   playlistStep,
-  queueElapsed,
+  queueDisplay,
   queueSeekTarget,
-  queueTotalDuration,
   segmentsFor,
   skip,
   SHADOWING_TOPICS,
@@ -25,6 +24,7 @@ import {
   sortLessons,
   type LengthSortOrder,
   type PlaybackRate,
+  type QueueMode,
   splitTitle,
   visibleListQueue,
   wordProgress,
@@ -81,6 +81,12 @@ function ShadowingPage() {
   const [queueTopics, setQueueTopics] = useState<ShadowingTopic[]>([]);
   /** True when the queue is the starred lessons (label "Bài yêu thích"). */
   const [queueFavorites, setQueueFavorites] = useState(false);
+  /**
+   * How the player bar treats the queue: "single" when a lesson card is
+   * tapped (time readout + slider cover only that lesson), "playlist" when
+   * started from "Phát danh sách" or "Bài yêu thích" (whole queue).
+   */
+  const [queueMode, setQueueMode] = useState<QueueMode>("single");
   const [autoplay, setAutoplay] = useState(false);
   // Cross-lesson seek from the queue slider: { lesson to open, second in it }.
   // Cleared by the player once it has sought to it on mount.
@@ -134,6 +140,7 @@ function ShadowingPage() {
     setQueue(ids);
     setQueueTopics(playlistTopics);
     setQueueFavorites(false);
+    setQueueMode("playlist");
     goToLesson(ids[0]!, true);
   };
 
@@ -144,6 +151,7 @@ function ShadowingPage() {
     setQueue(ids);
     setQueueTopics([]);
     setQueueFavorites(true);
+    setQueueMode("playlist");
     goToLesson(ids[0]!, true);
   };
 
@@ -198,6 +206,7 @@ function ShadowingPage() {
             queue={queue}
             queueLabel={queueLabel}
             queueDurations={queueDurations}
+            queueMode={queueMode}
             autoplay={autoplay}
             startAt={pendingSeek && pendingSeek.id === lesson.id ? pendingSeek.t : null}
             onStartAtUsed={clearPendingSeek}
@@ -345,10 +354,13 @@ function ShadowingPage() {
                       type="button"
                       onClick={() => {
                         // Opening from the list plays the whole visible list,
-                        // in order, starting at the tapped lesson.
+                        // in order, starting at the tapped lesson — but in
+                        // "single" mode the player bar shows only that
+                        // lesson's length, not the whole list's.
                         setQueue(visibleListQueue(visibleLessons));
                         setQueueTopics(selectedTopic === "all" ? [] : [selectedTopic]);
                         setQueueFavorites(false);
+                        setQueueMode("single");
                         goToLesson(l.id, false);
                       }}
                       className="flex h-full min-w-0 flex-1 flex-col rounded-lg p-2 pt-2.5 text-left outline-none sm:p-3"
@@ -397,6 +409,7 @@ function LessonPlayer({
   queue,
   queueLabel,
   queueDurations,
+  queueMode,
   autoplay,
   startAt,
   onStartAtUsed,
@@ -411,6 +424,8 @@ function LessonPlayer({
   queueLabel: string;
   /** Duration of each lesson in `queue`, in queue order (null = no queue). */
   queueDurations: number[] | null;
+  /** "single" = player bar shows only this lesson; "playlist" = whole queue. */
+  queueMode: QueueMode;
   /** Start playing as soon as this lesson mounts (playlist advance / play). */
   autoplay: boolean;
   /** Second inside this lesson to seek to on mount (cross-lesson slider drag). */
@@ -441,11 +456,17 @@ function LessonPlayer({
   const prevId = inQueue ? playlistStep(queue!, lesson.id, -1) : null;
   const nextId = inQueue ? playlistStep(queue!, lesson.id, 1) : null;
 
-  // Whole-queue timeline (only outside segment mode): the slider and the
-  // time readout cover every lesson in the queue, not just this one.
-  const queueTotal = inQueue && !segmentMode ? queueTotalDuration(queueDurations ?? []) : 0;
-  const queueMode = queueTotal > 0;
-  const queuePosition = queueMode ? queueElapsed(queueDurations ?? [], queueIndex, time) : time;
+  // What the player bar shows: in "playlist" mode (and outside segment
+  // mode) the slider and the time readout cover the whole queue; in
+  // "single" mode they cover only this lesson, even though the queue
+  // behind it still advances to the next lesson when this one ends.
+  const display = queueDisplay(queueDurations ?? [], queueIndex, time, queueMode);
+  const wholeQueue = display.crossLesson && !segmentMode;
+  // This lesson's length: from the queue data when available, else the
+  // audio metadata (or the lesson data before the metadata loads).
+  const singleTotal = display.total || duration || lessonDuration(lesson);
+  const shownTotal = wholeQueue ? display.total : singleTotal;
+  const shownPosition = wholeQueue ? display.position : time;
 
   // A mount seek can land before the audio metadata loads (the seek may
   // then be ignored), so remember it until the metadata arrives.
@@ -735,12 +756,12 @@ function LessonPlayer({
           <input
             type="range"
             min={0}
-            max={queueMode ? queueTotal : duration || 1}
+            max={wholeQueue ? shownTotal : duration || 1}
             step={0.1}
-            value={queueMode ? Math.min(queuePosition, queueTotal) : Math.min(time, duration || time)}
+            value={wholeQueue ? Math.min(shownPosition, shownTotal) : Math.min(time, duration || time)}
             onChange={(e) => {
               const t = Number(e.target.value);
-              if (queueMode) {
+              if (wholeQueue) {
                 const target = queueSeekTarget(queueDurations ?? [], t);
                 if (target.lessonIndex < 0) return;
                 if (target.lessonIndex === queueIndex) seek(target.time);
@@ -751,11 +772,11 @@ function LessonPlayer({
               seek(t);
             }}
             className="w-full accent-primary"
-            aria-label={queueMode ? "Vị trí trong danh sách phát" : "Vị trí"}
+            aria-label={wholeQueue ? "Vị trí trong danh sách phát" : "Vị trí"}
           />
           <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
-            <span>{formatTime(queueMode ? queuePosition : time)}</span>
-            <span>{formatTime(queueMode ? queueTotal : duration)}</span>
+            <span>{formatTime(wholeQueue ? shownPosition : time)}</span>
+            <span>{formatTime(wholeQueue ? shownTotal : duration)}</span>
           </div>
           <div className="mt-2 flex items-center justify-center gap-2">
             <Button
