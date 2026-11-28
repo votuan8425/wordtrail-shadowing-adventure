@@ -112,7 +112,9 @@ function ShadowingPage() {
           <>
             <h1 className="text-2xl font-extrabold">🎧 Shadowing</h1>
             <p className="mt-1 text-sm text-muted-foreground">{SHADOWING_LESSONS.length} bài nghe · chạm vào bài để bắt đầu</p>
-            <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Chủ đề">
+            {/* Filter + sort stay visible while scrolling the lesson list. */}
+            <div className="sticky top-0 z-10 -mx-4 bg-background px-4 pb-3 pt-4">
+            <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Chủ đề">
               {[
                 { id: "all" as const, text: `Tất cả (${SHADOWING_LESSONS.length})` },
                 ...SHADOWING_TOPICS.map((t) => ({
@@ -147,6 +149,7 @@ function ShadowingPage() {
               >
                 {SORT_LABELS[sortOrder]}
               </Button>
+            </div>
             </div>
             {visibleLessons.length === 0 && (
               <p className="mt-5 text-sm text-muted-foreground">Không có bài nào trong chủ đề này.</p>
