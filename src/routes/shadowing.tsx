@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ListChecks, LoaderCircle, Pause, Play, Repeat, RotateCcw, RotateCw, Star, X } from "lucide-react";
+import { ListChecks, LoaderCircle, Pause, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,14 +7,18 @@ import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine, type Shado
 import {
   KARAOKE_LEAD,
   activeLineIndex,
+  buildPlaylist,
   formatTime,
   nextJump,
+  nextPlaybackRate,
+  playlistStep,
   segmentsFor,
   skip,
   SHADOWING_TOPICS,
   lessonDuration,
   sortLessons,
   type LengthSortOrder,
+  type PlaybackRate,
   splitTitle,
   wordProgress,
 } from "@/lib/shadowing";
@@ -59,6 +63,38 @@ function ShadowingPage() {
     favorites,
     sortOrder,
   );
+
+  // Playlist: topics picked for a queue (multi-select, separate from the
+  // single-topic view filter above). The queue survives moving between
+  // lessons because this page stays mounted while only `bai` changes.
+  const [playlistTopics, setPlaylistTopics] = useState<ShadowingTopic[]>([]);
+  const [queue, setQueue] = useState<string[] | null>(null);
+  const [autoplay, setAutoplay] = useState(false);
+  const queueLabel =
+    queue && playlistTopics.length
+      ? SHADOWING_TOPICS.filter((t) => playlistTopics.includes(t.id))
+          .map((t) => t.label)
+          .join(" + ")
+      : "";
+  const playlistCount = useMemo(
+    () => SHADOWING_LESSONS.filter((l) => playlistTopics.includes(l.topic)).length,
+    [playlistTopics],
+  );
+
+  const goToLesson = useCallback(
+    (id: string, auto: boolean) => {
+      setAutoplay(auto);
+      navigate({ search: { bai: id } });
+    },
+    [navigate],
+  );
+
+  const startPlaylist = () => {
+    const ids = buildPlaylist(SHADOWING_LESSONS, playlistTopics, favorites, sortOrder);
+    if (!ids.length) return;
+    setQueue(ids);
+    goToLesson(ids[0]!, true);
+  };
 
   useEffect(() => {
     try {
@@ -107,6 +143,10 @@ function ShadowingPage() {
             lesson={lesson}
             favorite={favorites.includes(lesson.id)}
             onFavorite={() => toggleFavorite(lesson.id)}
+            queue={queue}
+            queueLabel={queueLabel}
+            autoplay={autoplay}
+            onSelectLesson={(id, auto) => goToLesson(id, auto)}
           />
         ) : (
           <>
@@ -151,6 +191,44 @@ function ShadowingPage() {
               </Button>
             </div>
             </div>
+            {/* Playlist: pick several topics, then play them in a row. */}
+            <div className="mt-3 rounded-lg border border-border bg-card p-3">
+              <p className="text-sm font-bold">🎵 Danh sách phát</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Chọn nhiều chủ đề rồi phát lần lượt theo thứ tự đang sắp xếp.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Chủ đề cho danh sách phát">
+                {SHADOWING_TOPICS.map((t) => {
+                  const on = playlistTopics.includes(t.id);
+                  return (
+                    <Button
+                      key={t.id}
+                      size="sm"
+                      variant={on ? "default" : "outline"}
+                      className="shrink-0 rounded-full"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setPlaylistTopics((prev) => (on ? prev.filter((x) => x !== t.id) : [...prev, t.id]))
+                      }
+                    >
+                      {on ? "✓ " : ""}
+                      {t.icon} {t.label}
+                    </Button>
+                  );
+                })}
+              </div>
+              <div className="mt-3 flex items-center gap-2">
+                <Button size="sm" disabled={!playlistTopics.length} onClick={startPlaylist}>
+                  <Play /> Phát danh sách
+                  {playlistTopics.length ? ` (${playlistCount} bài)` : ""}
+                </Button>
+                {playlistTopics.length > 0 && (
+                  <Button size="sm" variant="ghost" onClick={() => setPlaylistTopics([])}>
+                    Xóa chọn
+                  </Button>
+                )}
+              </div>
+            </div>
             {visibleLessons.length === 0 && (
               <p className="mt-5 text-sm text-muted-foreground">Không có bài nào trong chủ đề này.</p>
             )}
@@ -167,7 +245,11 @@ function ShadowingPage() {
                   >
                     <button
                       type="button"
-                      onClick={() => navigate({ search: { bai: l.id } })}
+                      onClick={() => {
+                        // Opening from the list plays a single lesson, not the queue.
+                        setQueue(null);
+                        goToLesson(l.id, false);
+                      }}
                       className="flex h-full min-w-0 flex-1 flex-col rounded-lg p-2 pt-2.5 text-left outline-none sm:p-3"
                     >
                       <span className="text-2xl leading-none" aria-hidden>
@@ -211,10 +293,20 @@ function LessonPlayer({
   lesson,
   favorite,
   onFavorite,
+  queue,
+  queueLabel,
+  autoplay,
+  onSelectLesson,
 }: {
   lesson: ShadowingLesson;
   favorite: boolean;
   onFavorite: () => void;
+  /** Lesson ids of the active playlist, or null for single-lesson playback. */
+  queue: string[] | null;
+  queueLabel: string;
+  /** Start playing as soon as this lesson mounts (playlist advance / play). */
+  autoplay: boolean;
+  onSelectLesson: (id: string, auto: boolean) => void;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const lineRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -228,6 +320,13 @@ function LessonPlayer({
   const [loop, setLoop] = useState(false);
   const [buffering, setBuffering] = useState(false);
   const [error, setError] = useState("");
+  const [rate, setRate] = useState<PlaybackRate>(1);
+
+  // Position inside the playlist, or -1 when playing a single lesson.
+  const queueIndex = queue ? queue.indexOf(lesson.id) : -1;
+  const inQueue = queueIndex >= 0;
+  const prevId = inQueue ? playlistStep(queue!, lesson.id, -1) : null;
+  const nextId = inQueue ? playlistStep(queue!, lesson.id, 1) : null;
 
   const segments = useMemo(
     () => (segmentMode ? segmentsFor(lesson.lines, selected) : []),
@@ -257,6 +356,25 @@ function LessonPlayer({
     audio.currentTime = Math.max(0, Math.min(t, Number.isFinite(audio.duration) ? audio.duration : t));
     setTime(audio.currentTime);
   }, []);
+
+  // Playback speed applies to the audio element of this lesson.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = rate;
+  }, [rate]);
+
+  // Playlist advance / "Phát danh sách" lands here with autoplay on.
+  useEffect(() => {
+    if (autoplay) void play();
+    // Only on mount: the player remounts (key={lesson.id}) per lesson.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Replay from the start of the current lesson. */
+  const replay = useCallback(() => {
+    setSegmentMode(false);
+    seek(0);
+    play();
+  }, [seek, play]);
 
   // Smooth karaoke progress + segment jumping while playing.
   useEffect(() => {
@@ -418,6 +536,9 @@ function LessonPlayer({
           if (loop) {
             seek(segments[0]?.s ?? 0);
             play();
+          } else if (nextId) {
+            // Playlist: move to the next lesson (stops at the last one).
+            onSelectLesson(nextId, true);
           } else {
             setPlaying(false);
             setBuffering(false);
@@ -452,7 +573,11 @@ function LessonPlayer({
           )}
           <div className="mb-1 flex min-h-5 items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>
-              {segmentMode ? `${selected.length} câu đã chọn` : "Toàn bài"}
+              {inQueue
+                ? `Bài ${queueIndex + 1}/${queue!.length}${queueLabel ? ` · ${queueLabel}` : ""}`
+                : segmentMode
+                  ? `${selected.length} câu đã chọn`
+                  : "Toàn bài"}
               {loop ? " · Lặp lại" : ""}
             </span>
             {segmentMode && (
@@ -487,7 +612,18 @@ function LessonPlayer({
             <span>{formatTime(time)}</span>
             <span>{formatTime(duration)}</span>
           </div>
-          <div className="mt-2 flex items-center justify-center gap-4">
+          <div className="mt-2 flex items-center justify-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-10 w-10 rounded-full"
+              onClick={() => prevId && onSelectLesson(prevId, true)}
+              disabled={!prevId}
+              aria-label="Bài trước trong danh sách phát"
+              title="Bài trước trong danh sách phát"
+            >
+              <SkipBack className="size-5" />
+            </Button>
             <Button
               variant="outline"
               size="icon"
@@ -542,6 +678,17 @@ function LessonPlayer({
               </span>
             </Button>
             <Button
+              variant="outline"
+              size="icon"
+              className="h-10 w-10 rounded-full"
+              onClick={() => nextId && onSelectLesson(nextId, true)}
+              disabled={!nextId}
+              aria-label="Bài sau trong danh sách phát"
+              title="Bài sau trong danh sách phát"
+            >
+              <SkipForward className="size-5" />
+            </Button>
+            <Button
               variant={loop ? "default" : "ghost"}
               size="icon"
               className="h-11 w-11 rounded-full"
@@ -551,6 +698,28 @@ function LessonPlayer({
               title={loop ? "Tắt lặp lại" : "Lặp toàn bài hoặc các câu đã chọn"}
             >
               <Repeat className="size-5" />
+            </Button>
+          </div>
+          <div className="mt-2 flex items-center justify-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full"
+              onClick={replay}
+              aria-label="Phát lại từ đầu bài"
+              title="Phát lại từ đầu bài"
+            >
+              <RefreshCw className="size-4" /> Phát lại
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full"
+              onClick={() => setRate(nextPlaybackRate(rate))}
+              aria-label={`Tốc độ phát ${rate}×, bấm để đổi`}
+              title="Tốc độ phát"
+            >
+              {rate}×
             </Button>
           </div>
         </div>

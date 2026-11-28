@@ -65,6 +65,42 @@ export function sortLessons<T extends ShadowingLesson>(lessons: T[], favorites: 
 export const formatTime = (t: number) =>
   `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
+/** Playback speeds offered by the player, cycled in this order. */
+export const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
+export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
+
+/** Next speed in the cycle (wraps from 1.5× back to 0.75×). */
+export function nextPlaybackRate(rate: number): PlaybackRate {
+  const i = PLAYBACK_RATES.indexOf(rate as PlaybackRate);
+  return PLAYBACK_RATES[(i + 1) % PLAYBACK_RATES.length]!;
+}
+
+/**
+ * Queue of lesson ids for a playlist: all lessons whose topic is in `topics`,
+ * in the same order as the lesson list (favorites first, then length sort).
+ * Empty when no topic is selected — never falls back to "everything".
+ */
+export function buildPlaylist<T extends ShadowingLesson>(
+  lessons: T[],
+  topics: ShadowingTopic[],
+  favorites: string[],
+  order: LengthSortOrder,
+): string[] {
+  if (!topics.length) return [];
+  return sortLessons(
+    lessons.filter((l) => topics.includes(l.topic)),
+    favorites,
+    order,
+  ).map((l) => l.id);
+}
+
+/** Next/previous lesson id in a queue, or null at the ends / outside the queue. */
+export function playlistStep(queue: string[], currentId: string, dir: 1 | -1): string | null {
+  const i = queue.indexOf(currentId);
+  if (i < 0) return null;
+  return queue[i + dir] ?? null;
+}
+
 /**
  * Words light up slightly before the measured onset: audio output latency plus reading
  * reaction time make an exactly-on-time highlight feel late.
