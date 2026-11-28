@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronDown, ListChecks, LoaderCircle, Pause, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ListChecks, LoaderCircle, Maximize, Minimize, Pause, PictureInPicture2, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine, type ShadowingTopic } from "@/data/shadowing-lessons";
@@ -26,6 +26,7 @@ import {
   type PlaybackRate,
   type QueueMode,
   splitTitle,
+  videoLessons,
   visibleListQueue,
   wordProgress,
 } from "@/lib/shadowing";
@@ -70,6 +71,15 @@ function ShadowingPage() {
     favorites,
     sortOrder,
   );
+  /** "listen" = the audio list/player (unchanged); "video" = video lessons only. */
+  const [tab, setTab] = useState<"listen" | "video">("listen");
+  /** Lessons with a video version (the Video tab lists only these). */
+  const videoList = videoLessons(SHADOWING_LESSONS);
+  /** Id of the lesson whose video player is open (null = list view). */
+  const [videoId, setVideoId] = useState<string | null>(null);
+  const videoLesson = SHADOWING_LESSONS.find((l) => l.id === videoId) ?? null;
+  /** The open <video> element, so switching away can pause it explicitly. */
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
 
   // Playlist: topics picked for a queue (multi-select, separate from the
   // single-topic view filter above). The queue survives moving between
@@ -124,6 +134,28 @@ function ShadowingPage() {
     [navigate],
   );
 
+  /**
+   * Open a video lesson. Clearing `bai` unmounts the audio player, so the
+   * audio stops; opening an audio lesson (or leaving the Video tab) closes
+   * the video player the same way — only one source ever plays at a time.
+   */
+  const openVideo = useCallback(
+    (id: string) => {
+      navigate({ search: {} });
+      setVideoId(id);
+    },
+    [navigate],
+  );
+
+  // Leaving the Video tab, or opening an audio lesson, closes the video
+  // player (unmounting pauses it).
+  useEffect(() => {
+    if (tab === "listen") setVideoId(null);
+  }, [tab]);
+  useEffect(() => {
+    if (lesson) setVideoId(null);
+  }, [lesson]);
+
   /** Slider dragged to another lesson: remember where to land, then open it. */
   const handleQueueSeek = useCallback(
     (id: string, t: number) => {
@@ -168,10 +200,10 @@ function ShadowingPage() {
     }
   }, []);
 
-  // Opening a lesson or going back to the list starts at the top of the page.
+  // Opening a lesson or a video, or going back to the list, starts at the top of the page.
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [lesson?.id]);
+  }, [lesson?.id, videoId]);
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => {
@@ -193,6 +225,10 @@ function ShadowingPage() {
             <Link to="/shadowing" search={{}}>
               ← Danh sách bài
             </Link>
+          </Button>
+        ) : videoLesson ? (
+          <Button variant="ghost" className="mb-5 px-0 text-muted-foreground" onClick={() => setVideoId(null)}>
+            ← Danh sách video
           </Button>
         ) : (
           <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
@@ -216,10 +252,38 @@ function ShadowingPage() {
             onQueueSeek={handleQueueSeek}
             onSelectLesson={(id, auto) => goToLesson(id, auto)}
           />
+        ) : videoLesson ? (
+          <VideoPlayer lesson={videoLesson} onBack={() => setVideoId(null)} videoRef={videoElRef} />
         ) : (
           <>
             <h1 className="text-2xl font-extrabold">🎧 Shadowing</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{SHADOWING_LESSONS.length} bài nghe · chạm vào bài để bắt đầu</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {tab === "listen"
+                ? `${SHADOWING_LESSONS.length} bài nghe · chạm vào bài để bắt đầu`
+                : `${videoList.length} bài có video · chạm vào bài để xem`}
+            </p>
+            <div className="mt-3 flex gap-2" role="group" aria-label="Nghe hay xem video">
+              <Button
+                size="sm"
+                variant={tab === "listen" ? "default" : "outline"}
+                className="rounded-full"
+                aria-pressed={tab === "listen"}
+                onClick={() => setTab("listen")}
+              >
+                🎧 Nghe
+              </Button>
+              <Button
+                size="sm"
+                variant={tab === "video" ? "default" : "outline"}
+                className="rounded-full"
+                aria-pressed={tab === "video"}
+                onClick={() => setTab("video")}
+              >
+                🎬 Video
+              </Button>
+            </div>
+            {tab === "listen" && (
+            <>
             {/* Filter + sort stay visible while scrolling the lesson list. */}
             <div className="sticky top-0 z-10 -mx-4 bg-background px-4 pb-2 pt-3">
             <div
@@ -398,8 +462,287 @@ function ShadowingPage() {
                 );
               })}
             </ul>
+            </>
+            )}
+            {tab === "video" && (
+              <>
+                <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {videoList.map((l) => {
+                    const { icon, name, kr } = splitTitle(l.title);
+                    return (
+                      <li
+                        key={l.id}
+                        className="overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/60 focus-within:border-primary motion-reduce:transition-none"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openVideo(l.id)}
+                          className="block w-full text-left outline-none"
+                        >
+                          {/* Thumbnail: the video's first frame (no separate image asset). */}
+                          <video
+                            src={l.video}
+                            muted
+                            preload="metadata"
+                            playsInline
+                            aria-hidden
+                            tabIndex={-1}
+                            className="aspect-video w-full bg-black object-cover"
+                          />
+                          <span className="block p-3">
+                            <span className="block text-sm font-bold leading-snug">
+                              <span aria-hidden>{icon} </span>
+                              {name}
+                            </span>
+                            {kr && (
+                              <span className="mt-0.5 block text-xs text-muted-foreground" lang="ko">
+                                {kr}
+                              </span>
+                            )}
+                            <span className="mt-1.5 block text-[11px] tabular-nums text-muted-foreground">
+                              {l.lines.length} câu · {formatTime(lessonDuration(l))}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Video dựng từ chính bản nghe của bài, chữ karaoke từng từ chạy trong video.
+                </p>
+              </>
+            )}
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+function VideoPlayer({
+  lesson,
+  onBack,
+  videoRef,
+}: {
+  lesson: ShadowingLesson;
+  onBack: () => void;
+  /** Ref to the <video> element, owned by the page so it can pause it on tab switches. */
+  videoRef: RefObject<HTMLVideoElement | null>;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [rate, setRate] = useState<PlaybackRate>(1);
+  const [error, setError] = useState("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const title = splitTitle(lesson.title);
+  // Total from the video metadata once loaded; the lesson data (end of the
+  // last line) before that — the video is built from the same audio.
+  const total = duration || lessonDuration(lesson);
+
+  const seek = useCallback(
+    (t: number) => {
+      const video = videoRef.current;
+      if (!video) return;
+      video.currentTime = Math.max(0, Math.min(t, Number.isFinite(video.duration) ? video.duration : t));
+      setTime(video.currentTime);
+    },
+    [videoRef],
+  );
+
+  const togglePlay = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      setError("");
+      try {
+        await video.play();
+      } catch {
+        setError("Không phát được video. Bấm phát để thử lại.");
+      }
+    } else video.pause();
+  }, [videoRef]);
+
+  // Playback speed applies to the video element (same 6 speeds as the audio player).
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.playbackRate = rate;
+  }, [rate, videoRef]);
+
+  // Unmounting (back to the list, tab switch, opening audio) pauses playback.
+  useEffect(() => () => videoRef.current?.pause(), [videoRef]);
+
+  // Track fullscreen state (the user can also exit with the system back gesture).
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await containerRef.current?.requestFullscreen();
+    } catch {
+      /* Fullscreen is unavailable (e.g. inside an iframe without the permission). */
+    }
+  }, []);
+
+  // The browser's own PiP window (Brave on mobile supports this); the
+  // karaoke text is burned into the video, so it stays visible in PiP.
+  const togglePip = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video || !("requestPictureInPicture" in video)) {
+      setError("Trình duyệt này không hỗ trợ Picture-in-Picture.");
+      return;
+    }
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else await video.requestPictureInPicture();
+    } catch {
+      setError("Không mở được Picture-in-Picture.");
+    }
+  }, [videoRef]);
+
+  return (
+    <div>
+      <Button variant="ghost" className="mb-5 px-0 text-muted-foreground" onClick={onBack}>
+        ← Danh sách video
+      </Button>
+      <h1 className="text-xl font-extrabold">
+        <span aria-hidden>{title.icon} </span>
+        {title.name}
+        {title.kr && (
+          <span className="mt-0.5 block text-base font-bold text-muted-foreground" lang="ko">
+            {title.kr}
+          </span>
+        )}
+      </h1>
+
+      {/* The whole player goes fullscreen so the custom controls stay visible. */}
+      <div
+        ref={containerRef}
+        className={`mt-3 overflow-hidden rounded-lg bg-black ${isFullscreen ? "flex h-full flex-col rounded-none" : ""}`}
+      >
+        <video
+          ref={videoRef}
+          src={lesson.video}
+          preload="metadata"
+          playsInline
+          onClick={togglePlay}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+          onLoadedMetadata={(e) => {
+            const d = e.currentTarget.duration;
+            if (Number.isFinite(d)) setDuration(d);
+          }}
+          onDurationChange={(e) => {
+            const d = e.currentTarget.duration;
+            if (Number.isFinite(d)) setDuration(d);
+          }}
+          onEnded={() => setPlaying(false)}
+          onError={() => {
+            setPlaying(false);
+            setError("Không tải được video. Vui lòng thử lại sau khi video đã được dựng xong.");
+          }}
+          className={isFullscreen ? "min-h-0 w-full flex-1 object-contain" : "aspect-video w-full"}
+        />
+        <div className="bg-background px-3 pb-4 pt-2">
+          {error && (
+            <p role="alert" className="mb-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <input
+            type="range"
+            min={0}
+            max={total || 1}
+            step={0.1}
+            value={Math.min(time, total || time)}
+            onChange={(e) => seek(Number(e.target.value))}
+            className="w-full accent-primary"
+            aria-label="Vị trí video"
+          />
+          <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
+            <span>{formatTime(time)}</span>
+            <span>{formatTime(total)}</span>
+          </div>
+          <div className="mt-2 flex items-center justify-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              onClick={() => seek(time - 10)}
+              aria-label="Lùi 10 giây"
+              title="Lùi 10 giây"
+            >
+              <span className="relative">
+                <RotateCcw className="size-6" />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px]">10</span>
+              </span>
+            </Button>
+            <Button
+              size="icon"
+              className="h-14 w-14 rounded-full"
+              onClick={togglePlay}
+              aria-label={playing ? "Tạm dừng" : "Phát"}
+            >
+              {playing ? <Pause className="size-6 fill-current" /> : <Play className="size-6 fill-current" />}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              onClick={() => seek(time + 10)}
+              aria-label="Tới 10 giây"
+              title="Tới 10 giây"
+            >
+              <span className="relative">
+                <RotateCw className="size-6" />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px]">10</span>
+              </span>
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+              aria-pressed={isFullscreen}
+              title="Toàn màn hình"
+            >
+              {isFullscreen ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              onClick={togglePip}
+              aria-label="Picture-in-Picture"
+              title="Picture-in-Picture"
+            >
+              <PictureInPicture2 className="size-5" />
+            </Button>
+          </div>
+          <div className="mt-3 flex items-center justify-center">
+            <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
+              <span className="shrink-0">Tốc độ</span>
+              <input
+                type="range"
+                min={PLAYBACK_RATES[0]}
+                max={PLAYBACK_RATES[PLAYBACK_RATES.length - 1]}
+                step={0.25}
+                value={rate}
+                onChange={(e) => setRate(nearestPlaybackRate(Number(e.target.value)))}
+                className="min-w-0 flex-1 accent-primary"
+                aria-label="Tốc độ phát"
+              />
+              <span className="w-9 shrink-0 text-right tabular-nums">{rate}×</span>
+            </label>
+          </div>
+        </div>
       </div>
     </div>
   );

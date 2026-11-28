@@ -50,6 +50,11 @@ export const SHADOWING_TOPICS: { id: ShadowingTopic; label: string; icon: string
 /** Lesson length in seconds (end of the last line), as shown on each card. */
 export const lessonDuration = (lesson: Pick<ShadowingLesson, "lines">) => lesson.lines.at(-1)?.e ?? 0;
 
+/** Lessons that have a video version — the Video tab lists only these. */
+export function videoLessons<T extends ShadowingLesson>(lessons: T[]): T[] {
+  return lessons.filter((l) => l.video != null);
+}
+
 export type LengthSortOrder = "default" | "asc" | "desc";
 
 /** Tier 1: favorites first (always). Tier 2: by length within each group, or original order. */

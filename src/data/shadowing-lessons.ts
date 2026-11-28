@@ -26,11 +26,14 @@ import ngayDauDiLamAudio from "@/assets/shadowing/shadowing_ngay_dau_di_lam.mp3"
 import friendsDinnerDakgalbiAudio from "@/assets/shadowing/shadowing_friends_dinner_dakgalbi.mp3";
 import nauMonHanComThitAudio from "@/assets/shadowing/shadowing_nau_mon_han_com_thit.mp3";
 import nauMonHanCanhCayAudio from "@/assets/shadowing/shadowing_nau_mon_han_canh_cay.mp3";
+import ngayDauDiLamVideo from "@/assets/shadowing/shadowing_video_ngay_dau_di_lam.mp4";
+import nauMonHanCanhCayVideo from "@/assets/shadowing/shadowing_video_nau_mon_han_canh_cay.mp4";
+import anUongNgoaiVideo from "@/assets/shadowing/shadowing_video_an_uong_ngoai.mp4";
 
 export type ShadowingWord = [text: string, start: number, end: number];
 export type ShadowingLine = { kr: string; vi: string; s: number; e: number; w: ShadowingWord[] };
 export type ShadowingTopic = "an-uong" | "doi-song" | "mua-sam" | "di-chuyen" | "cong-viec" | "so-cap" | "giao-tiep";
-export type ShadowingLesson = { id: string; topic: ShadowingTopic; title: string; audio: string; lines: ShadowingLine[] };
+export type ShadowingLesson = { id: string; topic: ShadowingTopic; title: string; audio: string; video?: string; lines: ShadowingLine[] };
 
 export const SHADOWING_LESSONS: ShadowingLesson[] = [
   {
@@ -283,6 +286,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "an-uong",
     title: "🍽️ Ăn uống ngoài: gọi món ở nhà hàng (외식)",
     audio: anUongNgoaiAudio,
+    video: anUongNgoaiVideo,
     lines: [
       {kr: "오늘은 한국 식당에서 주문하는 방법에 대해서 이야기할 거예요.", vi: "Hôm nay tôi sẽ nói về cách gọi món ở nhà hàng Hàn Quốc.", s: 0, e: 6.81, w: [["오늘은", 0.02, 0.52], ["한국", 0.68, 1.12], ["식당에서", 1.18, 2], ["주문하는", 2.5, 3.38], ["방법에", 3.5, 4.1], ["대해서", 4.24, 4.78], ["이야기할", 5.2, 6], ["거예요.", 6.14, 6.56]]},
       {kr: "먼저 식당에 들어가요.", vi: "Đầu tiên tôi đi vào nhà hàng.", s: 7.95, e: 11.05, w: [["먼저", 8.1, 8.52], ["식당에", 9.12, 9.76], ["들어가요.", 10.06, 10.8]]},
@@ -3434,6 +3438,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "cong-viec",
     title: "💼 Ngày đầu đi làm: văn phòng, học viện, bếp khách sạn (첫 출근)",
     audio: ngayDauDiLamAudio,
+    video: ngayDauDiLamVideo,
     lines: [
       {kr: "안녕하세요,", vi: "Xin chào ạ,", s: 0, e: 0.82, w: [["안녕하세요,", 0, 0.82]]},
       {kr: "오늘부터 출근하게 된 민수입니다.", vi: "Tôi là Minsu, bắt đầu đi làm từ hôm nay ạ.", s: 0.96, e: 3.47, w: [["오늘부터", 0.96, 1.53], ["출근하게", 1.53, 2.21], ["된", 2.21, 2.49], ["민수입니다.", 2.49, 3.47]]},
@@ -4225,6 +4230,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "an-uong",
     title: "🍲 Nấu món Hàn: tteokbokki, canh doenjang, canh kim chi (한식)",
     audio: nauMonHanCanhCayAudio,
+    video: nauMonHanCanhCayVideo,
     lines: [
       {kr: "아직 시작도 안 했는데요.", vi: "Mình còn chưa bắt đầu mà ạ.", s: 1.03, e: 2.48, w: [["아직", 1.03, 1.19], ["시작도", 1.19, 2.04], ["안", 2.04, 2.18], ["했는데요.", 2.18, 2.48]]},
       {kr: "저 매운 거 잘 먹어요.", vi: "Tôi ăn cay giỏi lắm ạ.", s: 6.35, e: 7.51, w: [["저", 6.35, 6.67], ["매운", 6.67, 6.93], ["거", 6.93, 7.08], ["잘", 7.08, 7.25], ["먹어요.", 7.25, 7.51]]},
