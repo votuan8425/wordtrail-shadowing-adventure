@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ListChecks, LoaderCircle, Pause, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
+import { ChevronDown, ListChecks, LoaderCircle, Pause, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import {
   skip,
   SHADOWING_TOPICS,
   lessonDuration,
+  migrateFavorites,
   sortLessons,
   type LengthSortOrder,
   type PlaybackRate,
@@ -74,6 +75,8 @@ function ShadowingPage() {
   // single-topic view filter above). The queue survives moving between
   // lessons because this page stays mounted while only `bai` changes.
   const [playlistTopics, setPlaylistTopics] = useState<ShadowingTopic[]>([]);
+  /** Playlist panel collapsed by default; tap its title to expand. */
+  const [playlistOpen, setPlaylistOpen] = useState(false);
   const [queue, setQueue] = useState<string[] | null>(null);
   const [queueTopics, setQueueTopics] = useState<ShadowingTopic[]>([]);
   /** True when the queue is the starred lessons (label "Bài yêu thích"). */
@@ -147,7 +150,8 @@ function ShadowingPage() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]");
-      if (Array.isArray(saved)) setFavorites(saved.filter((x) => typeof x === "string"));
+      if (Array.isArray(saved))
+        setFavorites(migrateFavorites(saved.filter((x) => typeof x === "string")));
     } catch {
       /* ignore */
     }
@@ -172,7 +176,7 @@ function ShadowingPage() {
 
   return (
     <div className="dark shadowing-theme relative z-10 min-h-screen bg-background text-foreground">
-      <div className={`mx-auto max-w-2xl px-4 pt-5 ${lesson ? "pb-56" : "pb-10"}`}>
+      <div className={`mx-auto max-w-2xl px-4 pt-4 ${lesson ? "pb-56" : "pb-10"}`}>
         {lesson ? (
           <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
             <Link to="/shadowing" search={{}}>
@@ -205,8 +209,12 @@ function ShadowingPage() {
             <h1 className="text-2xl font-extrabold">🎧 Shadowing</h1>
             <p className="mt-1 text-sm text-muted-foreground">{SHADOWING_LESSONS.length} bài nghe · chạm vào bài để bắt đầu</p>
             {/* Filter + sort stay visible while scrolling the lesson list. */}
-            <div className="sticky top-0 z-10 -mx-4 bg-background px-4 pb-3 pt-4">
-            <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Chủ đề">
+            <div className="sticky top-0 z-10 -mx-4 bg-background px-4 pb-2 pt-3">
+            <div
+              className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_90%,transparent)]"
+              role="group"
+              aria-label="Chủ đề"
+            >
               <Button
                 size="sm"
                 variant={selectedTopic === "all" ? "default" : "outline"}
@@ -233,7 +241,7 @@ function ShadowingPage() {
                 );
               })}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+            <div className="mt-2 flex items-center justify-between gap-2">
               <Button
                 size="sm"
                 variant="secondary"
@@ -243,14 +251,6 @@ function ShadowingPage() {
                 <Play /> Bài yêu thích
                 {favoriteCount ? ` (${favoriteCount} bài)` : ""}
               </Button>
-              {!favoriteCount && (
-                <p className="text-xs text-muted-foreground">Hãy đánh dấu sao ở bài bạn thích.</p>
-              )}
-            </div>
-            <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-              <p className="min-w-0 text-xs text-muted-foreground">
-                {selectedTopic !== "all" && `Hiển thị ${visibleLessons.length} / ${SHADOWING_LESSONS.length} bài`}
-              </p>
               <Button
                 size="sm"
                 variant="outline"
@@ -260,44 +260,72 @@ function ShadowingPage() {
                 {SORT_LABELS[sortOrder]}
               </Button>
             </div>
+            {(selectedTopic !== "all" || !favoriteCount) && (
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                {selectedTopic !== "all"
+                  ? `Hiển thị ${visibleLessons.length} / ${SHADOWING_LESSONS.length} bài`
+                  : ""}
+                {selectedTopic !== "all" && !favoriteCount ? " · " : ""}
+                {!favoriteCount ? "Hãy đánh dấu sao ở bài bạn thích." : ""}
+              </p>
+            )}
             </div>
             {/* Playlist: pick several topics, then play them in a row. */}
-            <div className="mt-3 rounded-lg border border-border bg-card p-3">
-              <p className="text-sm font-bold">🎵 Danh sách phát</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Chọn nhiều chủ đề rồi phát lần lượt theo thứ tự đang sắp xếp.
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Chủ đề cho danh sách phát">
-                {SHADOWING_TOPICS.map((t) => {
-                  const on = playlistTopics.includes(t.id);
-                  return (
-                    <Button
-                      key={t.id}
-                      size="sm"
-                      variant={on ? "default" : "outline"}
-                      className="shrink-0 rounded-full"
-                      aria-pressed={on}
-                      onClick={() =>
-                        setPlaylistTopics((prev) => (on ? prev.filter((x) => x !== t.id) : [...prev, t.id]))
-                      }
-                    >
-                      {on ? "✓ " : ""}
-                      {t.icon} {t.label}
+            <div className="mt-3 rounded-lg border border-border bg-card">
+              <button
+                type="button"
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left outline-none"
+                onClick={() => setPlaylistOpen((o) => !o)}
+                aria-expanded={playlistOpen}
+              >
+                <span className="text-sm font-bold">
+                  🎵 Danh sách phát
+                  {playlistTopics.length > 0 ? ` (${playlistTopics.length} chủ đề)` : ""}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${
+                    playlistOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {playlistOpen && (
+                <div className="px-3 pb-3">
+                  <p className="text-xs text-muted-foreground">
+                    Chọn nhiều chủ đề rồi phát lần lượt theo thứ tự đang sắp xếp.
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Chủ đề cho danh sách phát">
+                    {SHADOWING_TOPICS.map((t) => {
+                      const on = playlistTopics.includes(t.id);
+                      return (
+                        <Button
+                          key={t.id}
+                          size="sm"
+                          variant={on ? "default" : "outline"}
+                          className="shrink-0 rounded-full"
+                          aria-pressed={on}
+                          onClick={() =>
+                            setPlaylistTopics((prev) => (on ? prev.filter((x) => x !== t.id) : [...prev, t.id]))
+                          }
+                        >
+                          {on ? "✓ " : ""}
+                          {t.icon} {t.label}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <Button size="sm" disabled={!playlistTopics.length} onClick={startPlaylist}>
+                      <Play /> Phát danh sách
+                      {playlistTopics.length ? ` (${playlistCount} bài)` : ""}
                     </Button>
-                  );
-                })}
-              </div>
-              <div className="mt-3 flex items-center gap-2">
-                <Button size="sm" disabled={!playlistTopics.length} onClick={startPlaylist}>
-                  <Play /> Phát danh sách
-                  {playlistTopics.length ? ` (${playlistCount} bài)` : ""}
-                </Button>
-                {playlistTopics.length > 0 && (
-                  <Button size="sm" variant="ghost" onClick={() => setPlaylistTopics([])}>
-                    Xóa chọn
-                  </Button>
-                )}
-              </div>
+                    {playlistTopics.length > 0 && (
+                      <Button size="sm" variant="ghost" onClick={() => setPlaylistTopics([])}>
+                        Xóa chọn
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
             {visibleLessons.length === 0 && (
               <p className="mt-5 text-sm text-muted-foreground">Không có bài nào trong chủ đề này.</p>
@@ -328,7 +356,7 @@ function ShadowingPage() {
                       <span className="text-2xl leading-none" aria-hidden>
                         {icon}
                       </span>
-                      <span className="mt-2 line-clamp-3 break-words text-[13px] font-bold leading-snug sm:text-sm">
+                      <span className="mt-1.5 line-clamp-3 break-words text-[13px] font-bold leading-snug sm:text-sm">
                         {name}
                       </span>
                       {kr && (
@@ -336,14 +364,14 @@ function ShadowingPage() {
                           {kr}
                         </span>
                       )}
-                      <span className="mt-auto pt-2 text-[11px] tabular-nums text-muted-foreground">
+                      <span className="mt-auto pt-1.5 text-[11px] tabular-nums text-muted-foreground">
                         {l.lines.length} câu · {formatTime(lessonDuration(l))}
                       </span>
                     </button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={`absolute right-0.5 top-0.5 h-8 w-8 ${fav ? "text-primary" : "text-muted-foreground"}`}
+                      className={`absolute right-0.5 top-0.5 h-8 w-8 ${fav ? "text-primary" : "text-muted-foreground opacity-50 hover:opacity-100"}`}
                       onClick={() => toggleFavorite(l.id)}
                       aria-label={`${fav ? "Bỏ yêu thích" : "Yêu thích"}: ${name}`}
                       aria-pressed={fav}

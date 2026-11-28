@@ -155,6 +155,105 @@ export function queueSeekTarget(
 }
 
 /**
+ * Favorites saved before a merge point at a lesson that no longer exists.
+ * Map each old id to its merged lesson so the star survives the merge
+ * (only when the merged lesson is not already starred; never duplicates).
+ * Covers the 13-group merge of 2026-11-28 and the two earlier merges
+ * (podcast-seoul/busan, class-1/2).
+ */
+export const MERGED_FAVORITE_IDS: Record<string, string> = {
+  "bakery-bread": "shopping-10",
+  "bank-coins": "doi-song-hang-ngay",
+  "bibimbap": "an-uong-ngoai",
+  "bulgogi": "an-uong-ngoai",
+  "bulgogi-recipes": "nau-mon-han-com-thit",
+  "bulgogi-recommend": "an-uong-ngoai",
+  "bus": "di-lai",
+  "buying-earphones": "shopping-10",
+  "buying-furniture": "viec-nha",
+  "cafe": "an-uong-ngoai",
+  "cafe-barista": "jobs-17",
+  "cafe-order": "o-quan-ca-phe",
+  "cafe-order-mixup": "o-quan-ca-phe",
+  "changing-bed-sheets": "viec-nha",
+  "childcare-helper": "jobs-17",
+  "class-1": "basic-conversation",
+  "class-2": "basic-conversation",
+  "cleaner": "jobs-17",
+  "cleaning-with-friend": "viec-nha",
+  "clothes-size-color": "shopping-10",
+  "convenience-dinner": "shopping-10",
+  "convenience-store": "jobs-17",
+  "cooking-dinner": "nau-an-o-nha",
+  "cosmetics-gift": "shopping-10",
+  "cosmetics-sales": "jobs-17",
+  "daiso-shopping": "shopping-10",
+  "diary": "doi-song-hang-ngay",
+  "doenjang-jjigae": "nau-mon-han-canh-cay",
+  "empty-refrigerator": "nau-an-o-nha",
+  "english-teacher": "jobs-17",
+  "factory-worker": "jobs-17",
+  "farm-worker": "jobs-17",
+  "first-day-academy": "ngay-dau-di-lam",
+  "first-day-hotel-kitchen": "ngay-dau-di-lam",
+  "first-day-office": "ngay-dau-di-lam",
+  "fixing-air-conditioner": "viec-nha",
+  "fixing-broken-light": "viec-nha",
+  "grocery-discount": "shopping-10",
+  "gukbap": "an-uong-ngoai",
+  "hot-apartment": "viec-nha",
+  "hotel-front-desk": "jobs-17",
+  "interpreter": "jobs-17",
+  "job-interview": "jobs-17",
+  "kimbap-picnic": "nau-mon-han-com-thit",
+  "kimchi-fried-rice": "nau-mon-han-com-thit",
+  "kimchi-jjigae": "nau-mon-han-canh-cay",
+  "kitchen-worker": "jobs-17",
+  "korean-food-first-time": "nau-an-o-nha",
+  "korean-souvenirs": "shopping-10",
+  "logistics-worker": "jobs-17",
+  "makchang-job": "jobs-17",
+  "making-cake": "nau-an-o-nha",
+  "market": "di-cho",
+  "medical-coordinator": "jobs-17",
+  "movie": "doi-song-hang-ngay",
+  "moving-new-home": "viec-nha",
+  "new-plant": "viec-nha",
+  "office-lunch-baekban": "o-van-phong",
+  "office-tangerines": "o-van-phong",
+  "organizing-room": "viec-nha",
+  "pharmacy-cold-medicine": "shopping-10",
+  "plane": "di-lai",
+  "podcast-busan": "podcast-seoul-busan",
+  "podcast-seoul": "podcast-seoul-busan",
+  "restaurant": "an-uong-ngoai",
+  "restaurant-staff": "jobs-17",
+  "restroom": "an-uong-ngoai",
+  "shower-problem": "viec-nha",
+  "spring": "doi-song-hang-ngay",
+  "store": "di-cho",
+  "supermarket-team-leader": "o-van-phong",
+  "sushi-restaurant": "jobs-17",
+  "takeout": "an-uong-ngoai",
+  "too-much-salt": "nau-an-o-nha",
+  "traditional-market": "di-cho",
+  "tteokbokki": "an-uong-ngoai",
+  "tteokbokki-recipes": "nau-mon-han-canh-cay",
+  "used-bookstore": "shopping-10",
+  "weather": "doi-song-hang-ngay",
+};
+
+/** Migrate stored favorite ids across lesson merges (see above). */
+export function migrateFavorites(favorites: string[]): string[] {
+  const out: string[] = [];
+  for (const id of favorites) {
+    const mapped = MERGED_FAVORITE_IDS[id] ?? id;
+    if (!out.includes(mapped)) out.push(mapped);
+  }
+  return out;
+}
+
+/**
  * Queue for opening a lesson from the visible list: the whole visible list,
  * in its current order (favorites first, then the chosen length sort).
  * Opening mid-list starts at the tapped lesson; onEnded advances through

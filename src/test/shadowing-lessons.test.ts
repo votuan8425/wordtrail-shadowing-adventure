@@ -94,12 +94,12 @@ describe("topics and length sort", () => {
     for (const l of SHADOWING_LESSONS) expect(topicIds).toContain(l.topic);
     for (const t of topicIds) expect(SHADOWING_LESSONS.some((l) => l.topic === t)).toBe(true);
     const counts = topicIds.map((t) => SHADOWING_LESSONS.filter((l) => l.topic === t).length);
-    expect(counts).toEqual([28, 21, 18, 3, 16, 1, 3]);
+    expect(counts).toEqual([8, 7, 4, 2, 3, 1, 3]);
   });
 
   it("measures length as the end of the last line, 0 when empty", () => {
     expect(lessonDuration(byId("errands"))).toBeCloseTo(282.86);
-    expect(lessonDuration(byId("plane"))).toBeCloseTo(30.6);
+    expect(lessonDuration(byId("hiking"))).toBeCloseTo(148.25);
     expect(lessonDuration({ lines: [] })).toBe(0);
   });
 
@@ -107,12 +107,12 @@ describe("topics and length sort", () => {
     for (const order of ["default", "asc", "desc"] as const) {
       const out = ids(sortLessons(SHADOWING_LESSONS, ["errands"], order));
       expect(out[0]).toBe("errands");
-      expect(out.indexOf("errands")).toBeLessThan(out.indexOf("plane"));
+      expect(out.indexOf("errands")).toBeLessThan(out.indexOf("hiking"));
     }
   });
 
   it("sorts by length within each group", () => {
-    const favs = ["errands", "cafe", "plane"];
+    const favs = ["errands", "hiking", "street-friends"];
     for (const order of ["asc", "desc"] as const) {
       const out = sortLessons(SHADOWING_LESSONS, favs, order);
       const sign = order === "asc" ? 1 : -1;
@@ -127,7 +127,7 @@ describe("topics and length sort", () => {
 
   it("keeps original order by default", () => {
     expect(ids(sortLessons(SHADOWING_LESSONS, [], "default"))).toEqual(ids(SHADOWING_LESSONS));
-    const out = ids(sortLessons(SHADOWING_LESSONS, ["cafe"], "default"));
-    expect(out).toEqual(["cafe", ...ids(SHADOWING_LESSONS).filter((x) => x !== "cafe")]);
+    const out = ids(sortLessons(SHADOWING_LESSONS, ["hiking"], "default"));
+    expect(out).toEqual(["hiking", ...ids(SHADOWING_LESSONS).filter((x) => x !== "hiking")]);
   });
 });
