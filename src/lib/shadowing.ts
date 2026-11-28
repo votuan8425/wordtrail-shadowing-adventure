@@ -1,4 +1,4 @@
-import type { ShadowingLesson, ShadowingLine } from "@/data/shadowing-lessons";
+import type { ShadowingLesson, ShadowingLine, ShadowingTopic } from "@/data/shadowing-lessons";
 
 export type Segment = { s: number; e: number };
 
@@ -37,10 +37,28 @@ export function nextJump(time: number, segments: Segment[], loop: boolean): numb
   return loop ? (segments[0]?.s ?? "stop") : "stop";
 }
 
-/** Favorites first, original order otherwise. */
-export function sortByFavorite(lessons: ShadowingLesson[], favorites: string[]) {
+export const SHADOWING_TOPICS: { id: ShadowingTopic; label: string; icon: string }[] = [
+  { id: "an-uong", label: "Ăn uống", icon: "🍽️" },
+  { id: "doi-song", label: "Đời sống", icon: "🏠" },
+  { id: "mua-sam", label: "Mua sắm & chợ", icon: "🛒" },
+  { id: "di-chuyen", label: "Di chuyển", icon: "🚌" },
+  { id: "cong-viec", label: "Công việc", icon: "💼" },
+  { id: "so-cap", label: "Hội thoại sơ cấp", icon: "🏫" },
+  { id: "giao-tiep", label: "Làm quen", icon: "🗣️" },
+];
+
+/** Lesson length in seconds (end of the last line), as shown on each card. */
+export const lessonDuration = (lesson: Pick<ShadowingLesson, "lines">) => lesson.lines.at(-1)?.e ?? 0;
+
+export type LengthSortOrder = "default" | "asc" | "desc";
+
+/** Tier 1: favorites first (always). Tier 2: by length within each group, or original order. */
+export function sortLessons<T extends ShadowingLesson>(lessons: T[], favorites: string[], order: LengthSortOrder) {
+  const dir = order === "asc" ? 1 : order === "desc" ? -1 : 0;
   return [...lessons].sort(
-    (a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)),
+    (a, b) =>
+      Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)) ||
+      dir * (lessonDuration(a) - lessonDuration(b)),
   );
 }
 

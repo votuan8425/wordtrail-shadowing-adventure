@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
-import { activeLineIndex, segmentsFor, wordProgress } from "@/lib/shadowing";
+import {
+  SHADOWING_TOPICS,
+  activeLineIndex,
+  lessonDuration,
+  segmentsFor,
+  sortLessons,
+  wordProgress,
+} from "@/lib/shadowing";
 
 describe("shadowing lessons", () => {
   it("has no duplicate lessons", () => {
@@ -75,5 +82,52 @@ describe("playing selected lines", () => {
       { s: 0, e: 2 },
       { s: 6, e: 11 },
     ]);
+  });
+});
+
+describe("topics and length sort", () => {
+  const ids = (ls: { id: string }[]) => ls.map((l) => l.id);
+  const byId = (id: string) => SHADOWING_LESSONS.find((l) => l.id === id)!;
+
+  it("gives every lesson a valid topic and every topic a lesson", () => {
+    const topicIds = SHADOWING_TOPICS.map((t) => t.id);
+    for (const l of SHADOWING_LESSONS) expect(topicIds).toContain(l.topic);
+    for (const t of topicIds) expect(SHADOWING_LESSONS.some((l) => l.topic === t)).toBe(true);
+    const counts = topicIds.map((t) => SHADOWING_LESSONS.filter((l) => l.topic === t).length);
+    expect(counts).toEqual([9, 7, 3, 2, 2, 2, 1]);
+  });
+
+  it("measures length as the end of the last line, 0 when empty", () => {
+    expect(lessonDuration(byId("errands"))).toBeCloseTo(282.86);
+    expect(lessonDuration(byId("plane"))).toBeCloseTo(30.6);
+    expect(lessonDuration({ lines: [] })).toBe(0);
+  });
+
+  it("always puts favorites first, even the longest before the shortest", () => {
+    for (const order of ["default", "asc", "desc"] as const) {
+      const out = ids(sortLessons(SHADOWING_LESSONS, ["errands"], order));
+      expect(out[0]).toBe("errands");
+      expect(out.indexOf("errands")).toBeLessThan(out.indexOf("plane"));
+    }
+  });
+
+  it("sorts by length within each group", () => {
+    const favs = ["errands", "cafe", "plane"];
+    for (const order of ["asc", "desc"] as const) {
+      const out = sortLessons(SHADOWING_LESSONS, favs, order);
+      const sign = order === "asc" ? 1 : -1;
+      for (const group of [out.slice(0, 3), out.slice(3)]) {
+        for (let i = 1; i < group.length; i++) {
+          expect(sign * (lessonDuration(group[i]!) - lessonDuration(group[i - 1]!))).toBeGreaterThanOrEqual(0);
+        }
+      }
+      expect(ids(out.slice(0, 3)).sort()).toEqual([...favs].sort());
+    }
+  });
+
+  it("keeps original order by default", () => {
+    expect(ids(sortLessons(SHADOWING_LESSONS, [], "default"))).toEqual(ids(SHADOWING_LESSONS));
+    const out = ids(sortLessons(SHADOWING_LESSONS, ["cafe"], "default"));
+    expect(out).toEqual(["cafe", ...ids(SHADOWING_LESSONS).filter((x) => x !== "cafe")]);
   });
 });

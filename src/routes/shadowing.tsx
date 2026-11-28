@@ -3,7 +3,7 @@ import { ListChecks, LoaderCircle, Pause, Play, Repeat, RotateCcw, RotateCw, Sta
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine } from "@/data/shadowing-lessons";
+import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine, type ShadowingTopic } from "@/data/shadowing-lessons";
 import {
   KARAOKE_LEAD,
   activeLineIndex,
@@ -11,7 +11,10 @@ import {
   nextJump,
   segmentsFor,
   skip,
-  sortByFavorite,
+  SHADOWING_TOPICS,
+  lessonDuration,
+  sortLessons,
+  type LengthSortOrder,
   splitTitle,
   wordProgress,
 } from "@/lib/shadowing";
@@ -38,12 +41,24 @@ export const Route = createFileRoute("/shadowing")({
 });
 
 const FAV_KEY = "kr_shadowing_favorites";
+const SORT_LABELS: Record<LengthSortOrder, string> = {
+  default: "⇅ Mặc định",
+  asc: "↑ Ngắn nhất trước",
+  desc: "↓ Dài nhất trước",
+};
 
 function ShadowingPage() {
   const { bai } = Route.useSearch();
   const navigate = Route.useNavigate();
   const lesson = SHADOWING_LESSONS.find((l) => l.id === bai) ?? null;
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [selectedTopic, setSelectedTopic] = useState<ShadowingTopic | "all">("all");
+  const [sortOrder, setSortOrder] = useState<LengthSortOrder>("default");
+  const visibleLessons = sortLessons(
+    selectedTopic === "all" ? SHADOWING_LESSONS : SHADOWING_LESSONS.filter((l) => l.topic === selectedTopic),
+    favorites,
+    sortOrder,
+  );
 
   useEffect(() => {
     try {
@@ -97,8 +112,47 @@ function ShadowingPage() {
           <>
             <h1 className="text-2xl font-extrabold">🎧 Shadowing</h1>
             <p className="mt-1 text-sm text-muted-foreground">{SHADOWING_LESSONS.length} bài nghe · chạm vào bài để bắt đầu</p>
-            <ul className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-              {sortByFavorite(SHADOWING_LESSONS, favorites).map((l) => {
+            <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="Chủ đề">
+              {[
+                { id: "all" as const, text: `Tất cả (${SHADOWING_LESSONS.length})` },
+                ...SHADOWING_TOPICS.map((t) => ({
+                  id: t.id,
+                  text: `${t.icon} ${t.label} (${SHADOWING_LESSONS.filter((l) => l.topic === t.id).length})`,
+                })),
+              ].map((chip) => {
+                const on = selectedTopic === chip.id;
+                return (
+                  <Button
+                    key={chip.id}
+                    size="sm"
+                    variant={on ? "default" : "outline"}
+                    className="shrink-0 rounded-full"
+                    aria-pressed={on}
+                    onClick={() => setSelectedTopic(on || chip.id === "all" ? "all" : chip.id)}
+                  >
+                    {chip.text}
+                  </Button>
+                );
+              })}
+            </div>
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <p className="min-w-0 text-xs text-muted-foreground">
+                {selectedTopic !== "all" && `Hiển thị ${visibleLessons.length} / ${SHADOWING_LESSONS.length} bài`}
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                onClick={() => setSortOrder((o) => (o === "default" ? "asc" : o === "asc" ? "desc" : "default"))}
+              >
+                {SORT_LABELS[sortOrder]}
+              </Button>
+            </div>
+            {visibleLessons.length === 0 && (
+              <p className="mt-5 text-sm text-muted-foreground">Không có bài nào trong chủ đề này.</p>
+            )}
+            <ul className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+              {visibleLessons.map((l) => {
                 const fav = favorites.includes(l.id);
                 const { icon, name, kr } = splitTitle(l.title);
                 return (
@@ -125,7 +179,7 @@ function ShadowingPage() {
                         </span>
                       )}
                       <span className="mt-auto pt-2 text-[11px] tabular-nums text-muted-foreground">
-                        {l.lines.length} câu · {formatTime(l.lines.at(-1)?.e ?? 0)}
+                        {l.lines.length} câu · {formatTime(lessonDuration(l))}
                       </span>
                     </button>
                     <Button

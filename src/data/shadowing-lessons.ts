@@ -28,11 +28,13 @@ import class2Audio from "@/assets/shadowing/shadowing_class_2.mp3.asset.json";
 
 export type ShadowingWord = [text: string, start: number, end: number];
 export type ShadowingLine = { kr: string; vi: string; s: number; e: number; w: ShadowingWord[] };
-export type ShadowingLesson = { id: string; title: string; audio: string; lines: ShadowingLine[] };
+export type ShadowingTopic = "an-uong" | "doi-song" | "mua-sam" | "di-chuyen" | "cong-viec" | "so-cap" | "giao-tiep";
+export type ShadowingLesson = { id: string; topic: ShadowingTopic; title: string; audio: string; lines: ShadowingLine[] };
 
 export const SHADOWING_LESSONS: ShadowingLesson[] = [
   {
     id: "weather",
+    topic: "doi-song",
     title: "☀️ Thời tiết hôm nay (날씨)",
     audio: weatherAudio.url,
     lines: [
@@ -55,6 +57,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "spring",
+    topic: "doi-song",
     title: "🌼 Mùa xuân ở Hàn Quốc (봄)",
     audio: springAudio.url,
     lines: [
@@ -77,6 +80,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "diary",
+    topic: "doi-song",
     title: "🌸 Nhật ký ngắm hoa anh đào (벚꽃)",
     audio: diaryAudio.url,
     lines: [
@@ -96,6 +100,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "store",
+    topic: "mua-sam",
     title: "🏪 Cửa hàng tiện lợi ở sân bay (편의점)",
     audio: storeAudio.url,
     lines: [
@@ -123,6 +128,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "bus",
+    topic: "di-chuyen",
     title: "🚌 Đi xe buýt ngắm biển (버스)",
     audio: busAudio.url,
     lines: [
@@ -150,6 +156,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "plane",
+    topic: "di-chuyen",
     title: "✈️ Trên máy bay (비행기)",
     audio: planeAudio.url,
     lines: [
@@ -163,6 +170,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "market",
+    topic: "mua-sam",
     title: "🚦 Qua đường đi chợ (시장)",
     audio: marketAudio.url,
     lines: [
@@ -181,6 +189,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "movie",
+    topic: "doi-song",
     title: "🎬 Xem phim xong về nhà (영화)",
     audio: movieAudio.url,
     lines: [
@@ -199,6 +208,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "hiking",
+    topic: "doi-song",
     title: "🥾 Mua đồ và leo núi Achasan (아차산)",
     audio: hikingAudio.url,
     lines: [
@@ -231,6 +241,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "restaurant",
+    topic: "an-uong",
     title: "🍽️ Gọi món ở nhà hàng Hàn Quốc (주문)",
     audio: restaurantAudio.url,
     lines: [
@@ -266,6 +277,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "errands",
+    topic: "doi-song",
     title: "🧴 Tiệm giặt là và mua mỹ phẩm (화장품)",
     audio: errandsAudio.url,
     lines: [
@@ -328,6 +340,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "traditional-market",
+    topic: "mua-sam",
     title: "🥕 Mua rau quả ở chợ truyền thống (전통시장)",
     audio: traditionalMarketAudio.url,
     lines: [
@@ -397,6 +410,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "bulgogi",
+    topic: "an-uong",
     title: "🥩 Gọi bulgogi và thanh toán (불고기)",
     audio: bulgogiAudio.url,
     lines: [
@@ -432,6 +446,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "job-interview",
+    topic: "cong-viec",
     title: "💼 Phỏng vấn xin việc làm thêm (알바 면접)",
     audio: jobInterviewAudio.url,
     lines: [
@@ -479,6 +494,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "street-friends",
+    topic: "giao-tiep",
     title: "🗣️ Làm quen bạn nước ngoài trên phố (대화)",
     audio: streetFriendsAudio.url,
     lines: [
@@ -548,6 +564,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "makchang-job",
+    topic: "cong-viec",
     title: "🍖 Làm thêm ở quán lòng nướng (막창집)",
     audio: makchangJobAudio.url,
     lines: [
@@ -611,6 +628,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "bank-coins",
+    topic: "doi-song",
     title: "🪙 Đổi tiền xu ở ngân hàng (은행)",
     audio: bankCoinsAudio.url,
     lines: [
@@ -633,6 +651,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "bulgogi-recommend",
+    topic: "an-uong",
     title: "🥢 Nhờ gợi ý món không cay (추천)",
     audio: bulgogiRecommendAudio.url,
     lines: [
@@ -666,6 +685,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "bibimbap",
+    topic: "an-uong",
     title: "🥗 Tìm hiểu và ăn bibimbap (비빔밥)",
     audio: bibimbapAudio.url,
     lines: [
@@ -727,6 +747,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "gukbap",
+    topic: "an-uong",
     title: "🍲 Ăn canh cơm và xin thêm kimchi (국밥)",
     audio: gukbapAudio.url,
     lines: [
@@ -769,6 +790,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "restroom",
+    topic: "an-uong",
     title: "🚻 Hỏi nhà vệ sinh ở quán ăn (화장실)",
     audio: restroomAudio.url,
     lines: [
@@ -814,6 +836,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "takeout",
+    topic: "an-uong",
     title: "🥡 Xin thêm nước và gói đồ ăn thừa (포장)",
     audio: takeoutAudio.url,
     lines: [
@@ -837,6 +860,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "cafe",
+    topic: "an-uong",
     title: "☕ Gọi cà phê và bánh ở quán (카페)",
     audio: cafeAudio.url,
     lines: [
@@ -868,6 +892,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "tteokbokki",
+    topic: "an-uong",
     title: "🌶️ Gọi tteokbokki ở quán ăn vặt (분식집)",
     audio: tteokbokkiAudio.url,
     lines: [
@@ -913,6 +938,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "class-1",
+    topic: "so-cap",
     title: "🏫 Hội thoại sơ cấp 1: lớp học, chỉ đường, đi chợ (기초 회화)",
     audio: class1Audio.url,
     lines: [
@@ -958,6 +984,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
   },
   {
     id: "class-2",
+    topic: "so-cap",
     title: "🏫 Hội thoại sơ cấp 2: cuối tuần, xe buýt, bưu điện (기초 회화)",
     audio: class2Audio.url,
     lines: [
