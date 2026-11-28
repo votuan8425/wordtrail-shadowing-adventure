@@ -197,8 +197,7 @@ export function queueDisplay(
  * Favorites saved before a merge point at a lesson that no longer exists.
  * Map each old id to its merged lesson so the star survives the merge
  * (only when the merged lesson is not already starred; never duplicates).
- * Covers the 13-group merge of 2026-11-28 and the two earlier merges
- * (podcast-seoul/busan, class-1/2).
+ * Covers the 13-group merge of 2026-11-28 and the earlier class-1/2 merge.
  */
 export const MERGED_FAVORITE_IDS: Record<string, string> = {
   "bakery-bread": "shopping-10",
@@ -263,8 +262,6 @@ export const MERGED_FAVORITE_IDS: Record<string, string> = {
   "organizing-room": "viec-nha",
   "pharmacy-cold-medicine": "shopping-10",
   "plane": "di-lai",
-  "podcast-busan": "podcast-seoul-busan",
-  "podcast-seoul": "podcast-seoul-busan",
   "restaurant": "an-uong-ngoai",
   "restaurant-staff": "jobs-17",
   "restroom": "an-uong-ngoai",

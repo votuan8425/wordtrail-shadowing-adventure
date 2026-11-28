@@ -47,8 +47,7 @@ describe("migrateFavorites", () => {
     expect(migrateFavorites(["cafe-order", "hiking"])).toEqual(["o-quan-ca-phe", "hiking"]);
   });
 
-  it("maps the two earlier merges too", () => {
-    expect(migrateFavorites(["podcast-seoul", "podcast-busan"])).toEqual(["podcast-seoul-busan"]);
+  it("maps the earlier merge too", () => {
     expect(migrateFavorites(["class-1", "class-2"])).toEqual(["basic-conversation"]);
   });
 

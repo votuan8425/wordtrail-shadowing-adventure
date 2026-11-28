@@ -94,7 +94,7 @@ describe("topics and length sort", () => {
     for (const l of SHADOWING_LESSONS) expect(topicIds).toContain(l.topic);
     for (const t of topicIds) expect(SHADOWING_LESSONS.some((l) => l.topic === t)).toBe(true);
     const counts = topicIds.map((t) => SHADOWING_LESSONS.filter((l) => l.topic === t).length);
-    expect(counts).toEqual([8, 7, 4, 2, 3, 1, 3]);
+    expect(counts).toEqual([8, 6, 4, 2, 3, 1, 3]);
   });
 
   it("measures length as the end of the last line, 0 when empty", () => {
