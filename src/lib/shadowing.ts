@@ -101,6 +101,50 @@ export function playlistStep(queue: string[], currentId: string, dir: 1 | -1): s
   return queue[i + dir] ?? null;
 }
 
+/** Total length of a queue, in seconds (sum of each lesson's duration). */
+export function queueTotalDuration(durations: number[]): number {
+  return durations.reduce((sum, d) => sum + (Number.isFinite(d) ? Math.max(0, d) : 0), 0);
+}
+
+/**
+ * Elapsed time across a whole queue: durations of all lessons before
+ * `queueIndex` plus the current time inside lesson `queueIndex`.
+ * `time` is clamped to that lesson's duration.
+ */
+export function queueElapsed(durations: number[], queueIndex: number, time: number): number {
+  if (queueIndex < 0 || queueIndex >= durations.length) return Math.max(0, time);
+  const before = queueTotalDuration(durations.slice(0, queueIndex));
+  const dur = durations[queueIndex] ?? 0;
+  return before + Math.max(0, Math.min(time, dur));
+}
+
+/**
+ * A position on the whole-queue timeline → which lesson it falls in and the
+ * second inside that lesson. A position exactly on a boundary belongs to the
+ * next lesson at 0s; a position at or past the end returns the last lesson
+ * at its end. Empty queue → { lessonIndex: -1, time: 0 }.
+ */
+export function queueSeekTarget(
+  durations: number[],
+  totalTime: number,
+): { lessonIndex: number; time: number } {
+  if (!durations.length) return { lessonIndex: -1, time: 0 };
+  const total = queueTotalDuration(durations);
+  const t = Math.max(0, Math.min(totalTime, total));
+  if (t >= total) {
+    const last = durations.length - 1;
+    return { lessonIndex: last, time: durations[last] ?? 0 };
+  }
+  let acc = 0;
+  for (let i = 0; i < durations.length; i++) {
+    const d = durations[i] ?? 0;
+    if (t < acc + d) return { lessonIndex: i, time: t - acc };
+    acc += d;
+  }
+  const last = durations.length - 1;
+  return { lessonIndex: last, time: durations[last] ?? 0 };
+}
+
 /**
  * Queue for opening a lesson from the visible list: the whole visible list,
  * in its current order (favorites first, then the chosen length sort).

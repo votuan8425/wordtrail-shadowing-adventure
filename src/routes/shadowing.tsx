@@ -13,6 +13,9 @@ import {
   nextPlaybackRate,
   parseStoredTopics,
   playlistStep,
+  queueElapsed,
+  queueSeekTarget,
+  queueTotalDuration,
   segmentsFor,
   skip,
   SHADOWING_TOPICS,
@@ -76,6 +79,16 @@ function ShadowingPage() {
   const [queue, setQueue] = useState<string[] | null>(null);
   const [queueTopics, setQueueTopics] = useState<ShadowingTopic[]>([]);
   const [autoplay, setAutoplay] = useState(false);
+  // Cross-lesson seek from the queue slider: { lesson to open, second in it }.
+  // Cleared by the player once it has sought to it on mount.
+  const [pendingSeek, setPendingSeek] = useState<{ id: string; t: number } | null>(null);
+  // Duration of each lesson in the queue (end of its last line), in queue order,
+  // so the player can show / seek on the whole-queue timeline.
+  const queueDurations = useMemo(() => {
+    if (!queue) return null;
+    const byId = new Map(SHADOWING_LESSONS.map((l) => [l.id, lessonDuration(l)]));
+    return queue.map((id) => byId.get(id) ?? 0);
+  }, [queue]);
   const queueLabel =
     queue && queueTopics.length
       ? SHADOWING_TOPICS.filter((t) => queueTopics.includes(t.id))
@@ -98,6 +111,16 @@ function ShadowingPage() {
     },
     [navigate],
   );
+
+  /** Slider dragged to another lesson: remember where to land, then open it. */
+  const handleQueueSeek = useCallback(
+    (id: string, t: number) => {
+      setPendingSeek({ id, t });
+      goToLesson(id, true);
+    },
+    [goToLesson],
+  );
+  const clearPendingSeek = useCallback(() => setPendingSeek(null), []);
 
   const startPlaylist = () => {
     const ids = buildPlaylist(SHADOWING_LESSONS, playlistTopics, favorites, sortOrder);
@@ -181,7 +204,11 @@ function ShadowingPage() {
             onFavorite={() => toggleFavorite(lesson.id)}
             queue={queue}
             queueLabel={queueLabel}
+            queueDurations={queueDurations}
             autoplay={autoplay}
+            startAt={pendingSeek && pendingSeek.id === lesson.id ? pendingSeek.t : null}
+            onStartAtUsed={clearPendingSeek}
+            onQueueSeek={handleQueueSeek}
             onSelectLesson={(id, auto) => goToLesson(id, auto)}
           />
         ) : (
@@ -191,27 +218,60 @@ function ShadowingPage() {
             {/* Filter + sort stay visible while scrolling the lesson list. */}
             <div className="sticky top-0 z-10 -mx-4 bg-background px-4 pb-3 pt-4">
             <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Chủ đề">
-              {[
-                { id: "all" as const, text: `Tất cả (${SHADOWING_LESSONS.length})` },
-                ...SHADOWING_TOPICS.map((t) => ({
-                  id: t.id,
-                  text: `${t.icon} ${t.label} (${SHADOWING_LESSONS.filter((l) => l.topic === t.id).length})`,
-                })),
-              ].map((chip) => {
-                const on = selectedTopic === chip.id;
+              <Button
+                size="sm"
+                variant={selectedTopic === "all" ? "default" : "outline"}
+                className="shrink-0 rounded-full"
+                aria-pressed={selectedTopic === "all"}
+                onClick={() => setSelectedTopic("all")}
+              >
+                Tất cả ({SHADOWING_LESSONS.length})
+              </Button>
+              {SHADOWING_TOPICS.map((t) => {
+                const on = selectedTopic === t.id;
+                const fav = favoriteTopics.includes(t.id);
+                const count = SHADOWING_LESSONS.filter((l) => l.topic === t.id).length;
                 return (
-                  <Button
-                    key={chip.id}
-                    size="sm"
-                    variant={on ? "default" : "outline"}
-                    className="shrink-0 rounded-full"
-                    aria-pressed={on}
-                    onClick={() => setSelectedTopic(on || chip.id === "all" ? "all" : chip.id)}
-                  >
-                    {chip.text}
-                  </Button>
+                  <span key={t.id} className="flex shrink-0 items-center gap-0.5">
+                    <Button
+                      size="sm"
+                      variant={on ? "default" : "outline"}
+                      className="shrink-0 rounded-full"
+                      aria-pressed={on}
+                      onClick={() => setSelectedTopic(on ? "all" : t.id)}
+                    >
+                      {t.icon} {t.label} ({count})
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 shrink-0"
+                      onClick={() => toggleFavoriteTopic(t.id)}
+                      aria-label={`${fav ? "Bỏ chủ đề yêu thích" : "Đánh dấu chủ đề yêu thích"}: ${t.label}`}
+                      aria-pressed={fav}
+                      title={fav ? "Bỏ chủ đề yêu thích" : "Đánh dấu chủ đề yêu thích"}
+                    >
+                      <Star
+                        className={`size-4 ${fav ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`}
+                      />
+                    </Button>
+                  </span>
                 );
               })}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={!favoriteTopics.length}
+                onClick={startFavoritePlaylist}
+              >
+                <Play /> Chủ đề yêu thích
+                {favoriteTopics.length ? ` (${favoriteTopicCount} bài)` : ""}
+              </Button>
+              {!favoriteTopics.length && (
+                <p className="text-xs text-muted-foreground">Hãy đánh dấu sao ở chủ đề bạn thích.</p>
+              )}
             </div>
             <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
               <p className="min-w-0 text-xs text-muted-foreground">
@@ -236,35 +296,20 @@ function ShadowingPage() {
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Chủ đề cho danh sách phát">
                 {SHADOWING_TOPICS.map((t) => {
                   const on = playlistTopics.includes(t.id);
-                  const fav = favoriteTopics.includes(t.id);
                   return (
-                    <span key={t.id} className="flex shrink-0 items-center gap-0.5">
-                      <Button
-                        size="sm"
-                        variant={on ? "default" : "outline"}
-                        className="shrink-0 rounded-full"
-                        aria-pressed={on}
-                        onClick={() =>
-                          setPlaylistTopics((prev) => (on ? prev.filter((x) => x !== t.id) : [...prev, t.id]))
-                        }
-                      >
-                        {on ? "✓ " : ""}
-                        {t.icon} {t.label}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 shrink-0"
-                        onClick={() => toggleFavoriteTopic(t.id)}
-                        aria-label={`${fav ? "Bỏ chủ đề yêu thích" : "Đánh dấu chủ đề yêu thích"}: ${t.label}`}
-                        aria-pressed={fav}
-                        title={fav ? "Bỏ chủ đề yêu thích" : "Đánh dấu chủ đề yêu thích"}
-                      >
-                        <Star
-                          className={`size-4 ${fav ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`}
-                        />
-                      </Button>
-                    </span>
+                    <Button
+                      key={t.id}
+                      size="sm"
+                      variant={on ? "default" : "outline"}
+                      className="shrink-0 rounded-full"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setPlaylistTopics((prev) => (on ? prev.filter((x) => x !== t.id) : [...prev, t.id]))
+                      }
+                    >
+                      {on ? "✓ " : ""}
+                      {t.icon} {t.label}
+                    </Button>
                   );
                 })}
               </div>
@@ -277,20 +322,6 @@ function ShadowingPage() {
                   <Button size="sm" variant="ghost" onClick={() => setPlaylistTopics([])}>
                     Xóa chọn
                   </Button>
-                )}
-              </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={!favoriteTopics.length}
-                  onClick={startFavoritePlaylist}
-                >
-                  <Play /> Chủ đề yêu thích
-                  {favoriteTopics.length ? ` (${favoriteTopicCount} bài)` : ""}
-                </Button>
-                {!favoriteTopics.length && (
-                  <p className="text-xs text-muted-foreground">Hãy đánh dấu sao ở chủ đề bạn thích.</p>
                 )}
               </div>
             </div>
@@ -362,7 +393,11 @@ function LessonPlayer({
   onFavorite,
   queue,
   queueLabel,
+  queueDurations,
   autoplay,
+  startAt,
+  onStartAtUsed,
+  onQueueSeek,
   onSelectLesson,
 }: {
   lesson: ShadowingLesson;
@@ -371,8 +406,16 @@ function LessonPlayer({
   /** Lesson ids of the active playlist, or null for single-lesson playback. */
   queue: string[] | null;
   queueLabel: string;
+  /** Duration of each lesson in `queue`, in queue order (null = no queue). */
+  queueDurations: number[] | null;
   /** Start playing as soon as this lesson mounts (playlist advance / play). */
   autoplay: boolean;
+  /** Second inside this lesson to seek to on mount (cross-lesson slider drag). */
+  startAt: number | null;
+  /** Called once the mount seek above has been applied, to clear it. */
+  onStartAtUsed: () => void;
+  /** Slider dragged into another lesson: open it and resume at that second. */
+  onQueueSeek: (id: string, t: number) => void;
   onSelectLesson: (id: string, auto: boolean) => void;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -394,6 +437,16 @@ function LessonPlayer({
   const inQueue = queueIndex >= 0;
   const prevId = inQueue ? playlistStep(queue!, lesson.id, -1) : null;
   const nextId = inQueue ? playlistStep(queue!, lesson.id, 1) : null;
+
+  // Whole-queue timeline (only outside segment mode): the slider and the
+  // time readout cover every lesson in the queue, not just this one.
+  const queueTotal = inQueue && !segmentMode ? queueTotalDuration(queueDurations ?? []) : 0;
+  const queueMode = queueTotal > 0;
+  const queuePosition = queueMode ? queueElapsed(queueDurations ?? [], queueIndex, time) : time;
+
+  // A mount seek can land before the audio metadata loads (the seek may
+  // then be ignored), so remember it until the metadata arrives.
+  const pendingStartAtRef = useRef<number | null>(startAt);
 
   const segments = useMemo(
     () => (segmentMode ? segmentsFor(lesson.lines, selected) : []),
@@ -430,8 +483,14 @@ function LessonPlayer({
   }, [rate]);
 
   // Playlist advance / "Phát danh sách" lands here with autoplay on.
+  // A cross-lesson slider drag lands here with startAt: seek there first,
+  // then play, then clear the pending seek in the parent.
   useEffect(() => {
-    if (autoplay) void play();
+    if (startAt != null) {
+      seek(startAt);
+      void play();
+      onStartAtUsed();
+    } else if (autoplay) void play();
     // Only on mount: the player remounts (key={lesson.id}) per lesson.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -589,7 +648,16 @@ function LessonPlayer({
         onPlaying={() => setBuffering(false)}
         onCanPlay={() => setBuffering(false)}
         onSeeked={(e) => setTime(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onLoadedMetadata={(e) => {
+          setDuration(e.currentTarget.duration);
+          // Re-apply a mount seek that landed before the metadata loaded.
+          const t = pendingStartAtRef.current;
+          if (t != null && Math.abs(e.currentTarget.currentTime - t) > 0.5) {
+            e.currentTarget.currentTime = t;
+            setTime(t);
+          }
+          pendingStartAtRef.current = null;
+        }}
         onDurationChange={(e) => {
           const d = e.currentTarget.duration;
           if (Number.isFinite(d)) setDuration(d);
@@ -664,20 +732,27 @@ function LessonPlayer({
           <input
             type="range"
             min={0}
-            max={duration || 1}
+            max={queueMode ? queueTotal : duration || 1}
             step={0.1}
-            value={Math.min(time, duration || time)}
+            value={queueMode ? Math.min(queuePosition, queueTotal) : Math.min(time, duration || time)}
             onChange={(e) => {
               const t = Number(e.target.value);
+              if (queueMode) {
+                const target = queueSeekTarget(queueDurations ?? [], t);
+                if (target.lessonIndex < 0) return;
+                if (target.lessonIndex === queueIndex) seek(target.time);
+                else onQueueSeek(queue![target.lessonIndex]!, target.time);
+                return;
+              }
               if (segmentMode && !segments.some((seg) => t >= seg.s && t < seg.e)) setSegmentMode(false);
               seek(t);
             }}
             className="w-full accent-primary"
-            aria-label="Vị trí"
+            aria-label={queueMode ? "Vị trí trong danh sách phát" : "Vị trí"}
           />
           <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
-            <span>{formatTime(time)}</span>
-            <span>{formatTime(duration)}</span>
+            <span>{formatTime(queueMode ? queuePosition : time)}</span>
+            <span>{formatTime(queueMode ? queueTotal : duration)}</span>
           </div>
           <div className="mt-2 flex items-center justify-center gap-2">
             <Button
