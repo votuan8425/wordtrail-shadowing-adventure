@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
 import { lessonDuration, videoLessons } from "@/lib/shadowing";
 
-// NOTE: the twenty-two MP4s are built by a separate step and do not exist yet in
+// NOTE: the twenty-five MP4s are built by a separate step and do not exist yet in
 // src/assets/shadowing/. Importing the data module therefore fails until
 // they land — every test in this file (and every other test importing the
 // data module) fails with "Failed to resolve import" until then. That is
@@ -19,6 +19,8 @@ import { lessonDuration, videoLessons } from "@/lib/shadowing";
  * errands, basic-conversation, restaurant-reservation.
  * Batch 4 (2026-11-29) added four more: o-quan-ca-phe, nau-an-o-nha,
  * cafe-laptop-watch, friends-dinner-dakgalbi.
+ * Batch 5 (2026-11-29) added three more: o-van-phong,
+ * nau-mon-han-com-thit, shopping-10.
  */
 const VIDEO_LESSON_IDS = [
   "doi-song-hang-ngay",
@@ -29,10 +31,12 @@ const VIDEO_LESSON_IDS = [
   "errands",
   "street-friends",
   "basic-conversation",
+  "shopping-10",
   "restaurant-reservation",
   "o-quan-ca-phe",
   "nau-an-o-nha",
   "cafe-laptop-watch",
+  "o-van-phong",
   "restaurant-last-dish",
   "subway-bag-open",
   "elevator-hold-door",
@@ -42,6 +46,7 @@ const VIDEO_LESSON_IDS = [
   "phone-call",
   "ngay-dau-di-lam",
   "friends-dinner-dakgalbi",
+  "nau-mon-han-com-thit",
   "nau-mon-han-canh-cay",
 ] as const;
 
@@ -70,7 +75,13 @@ const VIDEO_LESSON_IDS = [
  * lines slowed to 6.5 syl/s and one 3.70s silent gap cut to 1.0s
  * (-2.05s net), o-quan-ca-phe had 1 fast line slowed (+0.32s);
  * nau-an-o-nha and cafe-laptop-watch passed QA with no changes.
- * Lengths below are the NEW end of the last line after the fixes. */
+ * Lengths below are the NEW end of the last line after the fixes.
+ * Batch 5 (2026-11-29): one of the three videos was built from audio
+ * with fixes (see qa_batch5.json): nau-mon-han-com-thit had 2 fast
+ * lines slowed (L46 tempo 0.7, L229 tempo 0.7986) and one 2.49s
+ * pure-silence gap cut to 1.0s (-1.05s net, 671.10 -> 670.05);
+ * o-van-phong and shopping-10 passed QA with no changes. Lengths below
+ * are the NEW end of the last line after the fixes. */
 const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> = {
   "an-uong-ngoai": 987.5,
   "ngay-dau-di-lam": 832.51,
@@ -94,10 +105,13 @@ const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> 
   "friends-dinner-dakgalbi": 423.15,
   "o-quan-ca-phe": 435.11,
   "cafe-laptop-watch": 439.2,
+  "o-van-phong": 658.31,
+  "nau-mon-han-com-thit": 670.05,
+  "shopping-10": 739.62,
 };
 
 describe("shadowing videos", () => {
-  it("lists exactly the twenty-two planned video lessons", () => {
+  it("lists exactly the twenty-five planned video lessons", () => {
     expect(videoLessons(SHADOWING_LESSONS).map((l) => l.id)).toEqual([...VIDEO_LESSON_IDS]);
   });
 
