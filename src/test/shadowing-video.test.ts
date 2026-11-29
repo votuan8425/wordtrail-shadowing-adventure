@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
 import { lessonDuration, videoLessons } from "@/lib/shadowing";
 
-// NOTE: the twenty-five MP4s are built by a separate step and do not exist yet in
+// NOTE: the twenty-seven MP4s are built by a separate step and do not exist yet in
 // src/assets/shadowing/. Importing the data module therefore fails until
 // they land — every test in this file (and every other test importing the
 // data module) fails with "Failed to resolve import" until then. That is
@@ -21,6 +21,9 @@ import { lessonDuration, videoLessons } from "@/lib/shadowing";
  * cafe-laptop-watch, friends-dinner-dakgalbi.
  * Batch 5 (2026-11-29) added three more: o-van-phong,
  * nau-mon-han-com-thit, shopping-10.
+ * Batch 6 (2026-11-29) added the final two: viec-nha, jobs-17.
+ * Both passed audio QA with no changes (see qa_batch6.json), so their
+ * lengths are the current end of the last line.
  */
 const VIDEO_LESSON_IDS = [
   "doi-song-hang-ngay",
@@ -29,11 +32,13 @@ const VIDEO_LESSON_IDS = [
   "hiking",
   "an-uong-ngoai",
   "errands",
+  "jobs-17",
   "street-friends",
   "basic-conversation",
   "shopping-10",
   "restaurant-reservation",
   "o-quan-ca-phe",
+  "viec-nha",
   "nau-an-o-nha",
   "cafe-laptop-watch",
   "o-van-phong",
@@ -81,7 +86,11 @@ const VIDEO_LESSON_IDS = [
  * lines slowed (L46 tempo 0.7, L229 tempo 0.7986) and one 2.49s
  * pure-silence gap cut to 1.0s (-1.05s net, 671.10 -> 670.05);
  * o-van-phong and shopping-10 passed QA with no changes. Lengths below
- * are the NEW end of the last line after the fixes. */
+ * are the NEW end of the last line after the fixes.
+ * Batch 6 (2026-11-29): both videos were built from audio that passed
+ * QA with no changes (see qa_batch6.json): 0 fast lines, 0 silent gaps
+ * >1.0s in either lesson. Lengths below are the current end of the
+ * last line. */
 const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> = {
   "an-uong-ngoai": 987.5,
   "ngay-dau-di-lam": 832.51,
@@ -108,10 +117,12 @@ const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> 
   "o-van-phong": 658.31,
   "nau-mon-han-com-thit": 670.05,
   "shopping-10": 739.62,
+  "viec-nha": 908.57,
+  "jobs-17": 1075.78,
 };
 
 describe("shadowing videos", () => {
-  it("lists exactly the twenty-five planned video lessons", () => {
+  it("lists exactly the twenty-seven planned video lessons", () => {
     expect(videoLessons(SHADOWING_LESSONS).map((l) => l.id)).toEqual([...VIDEO_LESSON_IDS]);
   });
 

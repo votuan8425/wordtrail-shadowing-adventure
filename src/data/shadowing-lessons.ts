@@ -51,6 +51,8 @@ import cafeLaptopWatchVideo from "@/assets/shadowing/shadowing_video_cafe_laptop
 import oVanPhongVideo from "@/assets/shadowing/shadowing_video_o_van_phong.mp4";
 import nauMonHanComThitVideo from "@/assets/shadowing/shadowing_video_nau_mon_han_com_thit.mp4";
 import shopping10Video from "@/assets/shadowing/shadowing_video_shopping_10.mp4";
+import viecNhaVideo from "@/assets/shadowing/shadowing_video_viec_nha.mp4";
+import jobs17Video from "@/assets/shadowing/shadowing_video_jobs_17.mp4";
 
 export type ShadowingWord = [text: string, start: number, end: number];
 export type ShadowingLine = { kr: string; vi: string; s: number; e: number; w: ShadowingWord[] };
@@ -673,6 +675,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "cong-viec",
     title: "💼 Công việc: 15 nghề, phỏng vấn & làm thêm (직업)",
     audio: jobs17Audio,
+    video: jobs17Video,
     lines: [
       {kr: "안녕하세요.", vi: "Xin chào ạ.", s: 0, e: 0.77, w: [["안녕하세요.", 0.13, 0.77]]},
       {kr: "저 면접 보러 왔는데요.", vi: "Em đến để phỏng vấn ạ.", s: 0.78, e: 2.29, w: [["저", 0.9, 1.02], ["면접", 1.16, 1.46], ["보러", 1.46, 1.62], ["왔는데요.", 1.62, 2.04]]},
@@ -1781,6 +1784,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "doi-song",
     title: "🏡 Việc nhà: sửa chữa, dọn dẹp, chuyển nhà (집안일)",
     audio: viecNhaAudio,
+    video: viecNhaVideo,
     lines: [
       {kr: "좋은 아침이에요.", vi: "Chào buổi sáng ạ.", s: 0.38, e: 1.64, w: [["좋은", 0.38, 0.62], ["아침이에요.", 0.62, 1.64]]},
       {kr: "좋은 아침이에요.", vi: "Chào buổi sáng ạ.", s: 2.64, e: 4.01, w: [["좋은", 2.64, 2.88], ["아침이에요.", 2.88, 4.01]]},
