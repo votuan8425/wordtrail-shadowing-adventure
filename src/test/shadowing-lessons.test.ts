@@ -100,7 +100,9 @@ describe("topics and length sort", () => {
   it("measures length as the end of the last line, 0 when empty", () => {
     // Updated 2026-11-28 after the gap cut (step 2): long silent gaps
     // between lines were cut to 1.0s, so both lessons got shorter.
-    expect(lessonDuration(byId("errands"))).toBeCloseTo(278.62);
+    // Updated 2026-11-29 after the batch-3 gap cut (qa_batch3.py):
+    // one silent gap in errands was cut to 1.0s (-0.46s).
+    expect(lessonDuration(byId("errands"))).toBeCloseTo(278.16);
     expect(lessonDuration(byId("hiking"))).toBeCloseTo(138.85);
     expect(lessonDuration({ lines: [] })).toBe(0);
   });
