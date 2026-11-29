@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronDown, ListChecks, LoaderCircle, Maximize, Minimize, Pause, PictureInPicture2, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
+import { ChevronDown, Download, ListChecks, LoaderCircle, Maximize, Minimize, Pause, PictureInPicture2, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import {
   type PlaybackRate,
   type QueueMode,
   splitTitle,
+  videoDownloadFilename,
   videoLessons,
   visibleListQueue,
   wordProgress,
@@ -504,6 +505,17 @@ function ShadowingPage() {
                             </span>
                           </span>
                         </button>
+                        {/* Same-origin asset URL, so the download attribute is
+                            honoured: on iPhone Brave the file lands in Files,
+                            where it plays offline. Kept outside the button
+                            above — an <a> cannot nest inside a <button>. */}
+                        <div className="border-t border-border px-3 py-2">
+                          <Button asChild variant="outline" size="sm" className="w-full rounded-full">
+                            <a href={l.video} download={videoDownloadFilename(l)}>
+                              <Download className="size-4" /> Tải về xem ngoại tuyến
+                            </a>
+                          </Button>
+                        </div>
                       </li>
                     );
                   })}
@@ -725,6 +737,20 @@ function VideoPlayer({
             >
               <PictureInPicture2 className="size-5" />
             </Button>
+            {/* Same-origin asset URL, so the download attribute is honoured:
+                on iPhone Brave the file lands in Files, where it plays offline. */}
+            <Button
+              asChild
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 rounded-full"
+              aria-label="Tải về xem ngoại tuyến"
+              title="Tải về xem ngoại tuyến"
+            >
+              <a href={lesson.video} download={videoDownloadFilename(lesson)}>
+                <Download className="size-5" />
+              </a>
+            </Button>
           </div>
           <div className="mt-3 flex items-center justify-center">
             <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
@@ -742,6 +768,11 @@ function VideoPlayer({
               <span className="w-9 shrink-0 text-right tabular-nums">{rate}×</span>
             </label>
           </div>
+          <Button asChild variant="outline" size="sm" className="mt-3 w-full rounded-full">
+            <a href={lesson.video} download={videoDownloadFilename(lesson)}>
+              <Download className="size-4" /> Tải về xem ngoại tuyến
+            </a>
+          </Button>
         </div>
       </div>
     </div>
