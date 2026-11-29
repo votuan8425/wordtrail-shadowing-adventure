@@ -34,6 +34,11 @@ import hikingVideo from "@/assets/shadowing/shadowing_video_hiking.mp4";
 import streetFriendsVideo from "@/assets/shadowing/shadowing_video_street_friends.mp4";
 import subwayBagOpenVideo from "@/assets/shadowing/shadowing_video_subway_bag_open.mp4";
 import restaurantLastDishVideo from "@/assets/shadowing/shadowing_video_restaurant_last_dish.mp4";
+import elevatorHoldDoorVideo from "@/assets/shadowing/shadowing_video_elevator_hold_door.mp4";
+import vendingMachineVideo from "@/assets/shadowing/shadowing_video_vending_machine.mp4";
+import acStoreVideo from "@/assets/shadowing/shadowing_video_ac_store.mp4";
+import selfCheckoutVideo from "@/assets/shadowing/shadowing_video_self_checkout.mp4";
+import phoneCallVideo from "@/assets/shadowing/shadowing_video_phone_call.mp4";
 
 export type ShadowingWord = [text: string, start: number, end: number];
 export type ShadowingLine = { kr: string; vi: string; s: number; e: number; w: ShadowingWord[] };
@@ -2932,6 +2937,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "doi-song",
     title: "🛗 Giữ cửa thang máy giúp (엘리베이터)",
     audio: elevatorHoldDoorAudio,
+    video: elevatorHoldDoorVideo,
     lines: [
       { kr: "잠깐만요!", vi: "Khoan đã ạ!", s: 0.42, e: 0.89, w: [["잠깐만요!", 0.42, 0.89]] },
       { kr: "네, 문 잡고 있어요.", vi: "Vâng, mình đang giữ cửa ạ.", s: 1.89, e: 2.99, w: [["네,", 1.89, 2.05], ["문", 2.05, 2.15], ["잡고", 2.15, 2.58], ["있어요.", 2.58, 2.99]] },
@@ -3039,6 +3045,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "doi-song",
     title: "🥤 Máy bán hàng tự động nuốt tiền (자판기)",
     audio: vendingMachineAudio,
+    video: vendingMachineVideo,
     lines: [
       { kr: "어? 돈은 나갔는데 왜 안 나오지?", vi: "Ơ? Tiền đã trừ rồi mà sao không ra nhỉ?", s: 0.22, e: 2.26, w: [["어?", 0.22, 0.31], ["돈은", 0.61, 0.93], ["나갔는데", 0.93, 1.35], ["왜", 1.35, 1.53], ["안", 1.53, 1.71], ["나오지?", 1.71, 2.26]] },
       { kr: "무슨 일이에요?", vi: "Có chuyện gì vậy ạ?", s: 3.26, e: 4.15, w: [["무슨", 3.26, 3.39], ["일이에요?", 3.39, 4.15]] },
@@ -3151,6 +3158,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "mua-sam",
     title: "🏬 Mua điều hòa ở cửa hàng điện máy (에어컨 가게)",
     audio: acStoreAudio,
+    video: acStoreVideo,
     lines: [
       { kr: "저기.", vi: "Này.", s: 0.16, e: 0.8, w: [["저기.", 0.16, 0.8]] },
       { kr: "여기 에어컨 종류가 생각보다 많네.", vi: "Ở đây nhiều loại điều hòa hơn mình tưởng nhỉ.", s: 1, e: 3.16, w: [["여기", 1, 1.24], ["에어컨", 1.24, 1.68], ["종류가", 1.68, 2.23], ["생각보다", 2.23, 2.9], ["많네.", 2.9, 3.16]] },
@@ -3248,6 +3256,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "mua-sam",
     title: "🧾 Tự thanh toán ở siêu thị (셀프 계산대)",
     audio: selfCheckoutAudio,
+    video: selfCheckoutVideo,
     lines: [
       { kr: "저기요, 이 기계로 계산하는 거 맞아요?", vi: "Cho hỏi, tính tiền bằng máy này đúng không ạ?", s: 0, e: 2.23, w: [["저기요,", 0, 0.46], ["이", 0.72, 0.84], ["기계로", 0.84, 1.16], ["계산하는", 1.16, 1.64], ["거", 1.64, 1.78], ["맞아요?", 1.78, 2.23]] },
       { kr: "네, 셀프 계산대예요.", vi: "Vâng, đây là quầy tự tính tiền ạ.", s: 3.23, e: 4.41, w: [["네,", 3.23, 3.32], ["셀프", 3.42, 3.68], ["계산대예요.", 3.68, 4.41]] },
@@ -3347,6 +3356,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "giao-tiep",
     title: "📞 Nghe điện thoại (전화 통화)",
     audio: phoneCallAudio,
+    video: phoneCallVideo,
     lines: [
       { kr: "여보세요, 지금 통화 괜찮아?", vi: "Alo, giờ nói chuyện được không?", s: 0.26, e: 1.98, w: [["여보세요,", 0.26, 0.52], ["지금", 0.92, 1.1], ["통화", 1.1, 1.44], ["괜찮아?", 1.44, 1.98]] },
       { kr: "응, 괜찮아.", vi: "Ừ, được.", s: 2.98, e: 3.96, w: [["응,", 2.98, 3.14], ["괜찮아.", 3.4, 3.96]] },

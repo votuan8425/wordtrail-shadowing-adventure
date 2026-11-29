@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
 import { lessonDuration, videoLessons } from "@/lib/shadowing";
 
-// NOTE: the eight MP4s are built by a separate step and do not exist yet in
+// NOTE: the thirteen MP4s are built by a separate step and do not exist yet in
 // src/assets/shadowing/. Importing the data module therefore fails until
 // they land — every test in this file (and every other test importing the
 // data module) fails with "Failed to resolve import" until then. That is
@@ -13,6 +13,8 @@ import { lessonDuration, videoLessons } from "@/lib/shadowing";
  * The only lessons with a video version, in the order the Video tab lists
  * them (data order). Batch 1 (2026-11-29) added five: di-lai, hiking,
  * street-friends, restaurant-last-dish, subway-bag-open.
+ * Batch 2 (2026-11-29) added five more: elevator-hold-door,
+ * vending-machine, ac-store, self-checkout, phone-call.
  */
 const VIDEO_LESSON_IDS = [
   "di-lai",
@@ -21,6 +23,11 @@ const VIDEO_LESSON_IDS = [
   "street-friends",
   "restaurant-last-dish",
   "subway-bag-open",
+  "elevator-hold-door",
+  "vending-machine",
+  "ac-store",
+  "self-checkout",
+  "phone-call",
   "ngay-dau-di-lam",
   "nau-mon-han-canh-cay",
 ] as const;
@@ -36,7 +43,10 @@ const VIDEO_LESSON_IDS = [
  * side of that match (see the test below).
  * Batch 1 (2026-11-29): the five new videos were built from audio that
  * passed QA with no changes (see qa_batch1.json), so their lengths are the
- * current end of the last line. */
+ * current end of the last line.
+ * Batch 2 (2026-11-29): same — the five new videos were built from audio
+ * that passed QA with no changes (see qa_batch2.json), so their lengths
+ * are the current end of the last line. */
 const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> = {
   "an-uong-ngoai": 987.5,
   "ngay-dau-di-lam": 832.51,
@@ -46,10 +56,15 @@ const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> 
   "street-friends": 151.66,
   "subway-bag-open": 198.61,
   "restaurant-last-dish": 210.58,
+  "phone-call": 216.38,
+  "vending-machine": 225.86,
+  "elevator-hold-door": 235.83,
+  "self-checkout": 241.87,
+  "ac-store": 255.19,
 };
 
 describe("shadowing videos", () => {
-  it("lists exactly the eight planned video lessons", () => {
+  it("lists exactly the thirteen planned video lessons", () => {
     expect(videoLessons(SHADOWING_LESSONS).map((l) => l.id)).toEqual([...VIDEO_LESSON_IDS]);
   });
 
