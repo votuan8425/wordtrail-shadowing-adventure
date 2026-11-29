@@ -3,6 +3,7 @@ import { ChevronDown, ListChecks, LoaderCircle, Maximize, Minimize, Pause, Pictu
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
+import { LessonGuideView } from "@/components/lesson-guide-view";
 import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine, type ShadowingTopic } from "@/data/shadowing-lessons";
 import {
   KARAOKE_LEAD,
@@ -85,6 +86,13 @@ function ShadowingPage() {
   /** Id of the lesson whose video player is open (null = list view). */
   const [videoId, setVideoId] = useState<string | null>(null);
   const videoLesson = SHADOWING_LESSONS.find((l) => l.id === videoId) ?? null;
+  /**
+   * How an open lesson is shown: "play" = the audio player / video player
+   * (unchanged); "guide" = the "Học kiến thức" guide instead of the player.
+   * Switching to the guide unmounts the player, so playback stops; the
+   * lesson itself stays open (bai / videoId are untouched).
+   */
+  const [lessonMode, setLessonMode] = useState<"play" | "guide">("play");
   /** The open <video> element, so switching away can pause it explicitly. */
   const videoElRef = useRef<HTMLVideoElement | null>(null);
   /** URLs of videos already saved in the browser cache for offline viewing. */
@@ -290,6 +298,11 @@ function ShadowingPage() {
     window.scrollTo(0, 0);
   }, [lesson?.id, videoId]);
 
+  // A newly opened lesson always starts in "Nghe" mode.
+  useEffect(() => {
+    setLessonMode("play");
+  }, [lesson?.id, videoId]);
+
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
@@ -304,7 +317,9 @@ function ShadowingPage() {
 
   return (
     <div className="dark shadowing-theme relative z-10 min-h-screen bg-background text-foreground">
-      <div className={`mx-auto max-w-2xl px-4 pt-4 ${lesson ? "pb-56" : "pb-10"}`}>
+      <div
+        className={`mx-auto max-w-2xl px-4 pt-4 ${lesson && lessonMode === "play" ? "pb-56" : "pb-10"}`}
+      >
         {lesson ? (
           <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
             <Link to="/shadowing" search={{}}>
@@ -321,24 +336,59 @@ function ShadowingPage() {
           </Button>
         )}
 
+        {(lesson || videoLesson) && (
+          <div className="mt-1 flex gap-2" role="group" aria-label="Nghe hay học kiến thức">
+            <Button
+              size="sm"
+              variant={lessonMode === "play" ? "default" : "outline"}
+              className="rounded-full"
+              aria-pressed={lessonMode === "play"}
+              onClick={() => setLessonMode("play")}
+            >
+              🎧 Nghe
+            </Button>
+            <Button
+              size="sm"
+              variant={lessonMode === "guide" ? "default" : "outline"}
+              className="rounded-full"
+              aria-pressed={lessonMode === "guide"}
+              onClick={() => setLessonMode("guide")}
+            >
+              📖 Học kiến thức
+            </Button>
+          </div>
+        )}
+
         {lesson ? (
-          <LessonPlayer
-            key={lesson.id}
-            lesson={lesson}
-            favorite={favorites.includes(lesson.id)}
-            onFavorite={() => toggleFavorite(lesson.id)}
-            queue={queue}
-            queueLabel={queueLabel}
-            queueDurations={queueDurations}
-            queueMode={queueMode}
-            autoplay={autoplay}
-            startAt={pendingSeek && pendingSeek.id === lesson.id ? pendingSeek.t : null}
-            onStartAtUsed={clearPendingSeek}
-            onQueueSeek={handleQueueSeek}
-            onSelectLesson={(id, auto) => goToLesson(id, auto)}
-          />
+          lessonMode === "guide" ? (
+            <LessonGuideView lesson={lesson} />
+          ) : (
+            <LessonPlayer
+              key={lesson.id}
+              lesson={lesson}
+              favorite={favorites.includes(lesson.id)}
+              onFavorite={() => toggleFavorite(lesson.id)}
+              queue={queue}
+              queueLabel={queueLabel}
+              queueDurations={queueDurations}
+              queueMode={queueMode}
+              autoplay={autoplay}
+              startAt={pendingSeek && pendingSeek.id === lesson.id ? pendingSeek.t : null}
+              onStartAtUsed={clearPendingSeek}
+              onQueueSeek={handleQueueSeek}
+              onSelectLesson={(id, auto) => goToLesson(id, auto)}
+            />
+          )
         ) : videoLesson ? (
-          <VideoPlayer lesson={videoLesson} onBack={() => setVideoId(null)} videoRef={videoElRef} />
+          lessonMode === "guide" ? (
+            <LessonGuideView lesson={videoLesson} />
+          ) : (
+            <VideoPlayer
+              lesson={videoLesson}
+              onBack={() => setVideoId(null)}
+              videoRef={videoElRef}
+            />
+          )
         ) : (
           <>
             <h1 className="text-2xl font-extrabold">🎧 Shadowing</h1>
