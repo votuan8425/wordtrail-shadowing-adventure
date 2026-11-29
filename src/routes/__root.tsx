@@ -167,8 +167,6 @@ function LearningShell() {
       }
     };
     window.addEventListener("message", onMessage);
-    router.preloadRoute({ to: "/luyen-dich" }).catch(() => {});
-    router.preloadRoute({ to: "/tu-cua-ngay" }).catch(() => {});
     return () => window.removeEventListener("message", onMessage);
   }, [router]);
 
