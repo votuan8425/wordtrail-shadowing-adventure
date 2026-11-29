@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronDown, Download, ListChecks, LoaderCircle, Maximize, Minimize, Pause, PictureInPicture2, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
+import { ChevronDown, ListChecks, LoaderCircle, Maximize, Minimize, Pause, PictureInPicture2, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -26,11 +26,17 @@ import {
   type PlaybackRate,
   type QueueMode,
   splitTitle,
-  videoDownloadFilename,
   videoLessons,
   visibleListQueue,
   wordProgress,
 } from "@/lib/shadowing";
+import {
+  cachedVideoUrls,
+  deleteVideoCache,
+  formatBytes,
+  saveVideoToCache,
+  supportsOfflineCache,
+} from "@/lib/video-cache";
 
 export const Route = createFileRoute("/shadowing")({
   validateSearch: (search: Record<string, unknown>): { bai?: string } => {
@@ -75,53 +81,90 @@ function ShadowingPage() {
   /** "listen" = the audio list/player (unchanged); "video" = video lessons only. */
   const [tab, setTab] = useState<"listen" | "video">("listen");
   /** Lessons with a video version (the Video tab lists only these). */
-  const videoList = videoLessons(SHADOWING_LESSONS);
+  const videoList = useMemo(() => videoLessons(SHADOWING_LESSONS), []);
   /** Id of the lesson whose video player is open (null = list view). */
   const [videoId, setVideoId] = useState<string | null>(null);
   const videoLesson = SHADOWING_LESSONS.find((l) => l.id === videoId) ?? null;
   /** The open <video> element, so switching away can pause it explicitly. */
   const videoElRef = useRef<HTMLVideoElement | null>(null);
-  /** "Download all videos": index of the next file to download (0..N), and whether a pass is running. */
-  const [dlNext, setDlNext] = useState(0);
-  const [dlRunning, setDlRunning] = useState(false);
-  /** Set on unmount so a download pass in flight stops firing clicks. */
-  const dlCancelRef = useRef(false);
-  useEffect(() => () => {
-    dlCancelRef.current = true;
+  /** URLs of videos already saved in the browser cache for offline viewing. */
+  const [cachedUrls, setCachedUrls] = useState<Set<string>>(new Set());
+  /** True while a "save all" pass is running. */
+  const [saving, setSaving] = useState(false);
+  /** Progress of the current save pass: videos processed / total, bytes saved in this pass. */
+  const [saveProgress, setSaveProgress] = useState({ done: 0, total: 0, bytes: 0 });
+  /** How many videos failed to save in the last pass (0 = no error line). */
+  const [saveFailed, setSaveFailed] = useState(0);
+  /** Whether this browser can cache videos (Cache Storage available). Set on mount. */
+  const [offlineSupported, setOfflineSupported] = useState(false);
+  /** Set on unmount so a save pass in flight stops after the current video. */
+  const saveCancelRef = useRef(false);
+  useEffect(() => {
+    setOfflineSupported(supportsOfflineCache());
+    return () => {
+      saveCancelRef.current = true;
+    };
   }, []);
 
+  /** Re-read which videos are in the cache (single source of truth for the card badges). */
+  const refreshCachedStatus = useCallback(async () => {
+    if (!supportsOfflineCache()) return;
+    try {
+      setCachedUrls(
+        await cachedVideoUrls(videoList.map((l) => l.video).filter((u): u is string => typeof u === "string")),
+      );
+    } catch {
+      /* Cache Storage read failed — keep the last known status. */
+    }
+  }, [videoList]);
+
+  // Load the saved status when the Video tab opens (and when the list changes).
+  useEffect(() => {
+    if (tab !== "video" || !offlineSupported) return;
+    void refreshCachedStatus();
+  }, [tab, offlineSupported, refreshCachedStatus]);
+
   /**
-   * Download every video, one anchor click per file with a short pause
-   * between them. iOS browsers throttle or block rapid successive downloads,
-   * so the button shows progress ("Đang tải 5/27…") and stays usable: after
-   * a pass it can be tapped again to retry from the top. Same-origin asset
-   * URLs, so the download attribute is honoured — on iPhone Brave each file
-   * lands in Files, where it plays offline.
+   * Save every video into Cache Storage, one at a time, skipping videos
+   * already cached. A failed video is counted and skipped so the rest still
+   * save; tapping again resumes with only the videos still missing. The
+   * button shows progress ("Đang lưu 5/27… (123,4 MB)") while it runs.
    */
-  const downloadAllVideos = useCallback(async () => {
-    if (dlRunning) return;
-    const start = dlNext >= videoList.length ? 0 : dlNext;
-    setDlRunning(true);
-    setDlNext(start);
-    for (let i = start; i < videoList.length; i++) {
-      if (dlCancelRef.current) break;
+  const saveAllVideos = useCallback(async () => {
+    if (saving || !supportsOfflineCache()) return;
+    setSaving(true);
+    setSaveFailed(0);
+    setSaveProgress({ done: 0, total: videoList.length, bytes: 0 });
+    let failed = 0;
+    let savedBytes = 0;
+    for (let i = 0; i < videoList.length; i++) {
+      if (saveCancelRef.current) break;
       const lesson = videoList[i];
-      if (lesson?.video) {
-        const filename = videoDownloadFilename(lesson);
-        if (filename) {
-          const a = document.createElement("a");
-          a.href = lesson.video;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+      if (lesson?.video && !cachedUrls.has(lesson.video)) {
+        try {
+          savedBytes += await saveVideoToCache(lesson.video);
+        } catch {
+          failed += 1;
         }
       }
-      setDlNext(i + 1);
-      await new Promise((resolve) => setTimeout(resolve, 700));
+      setSaveProgress({ done: i + 1, total: videoList.length, bytes: savedBytes });
     }
-    setDlRunning(false);
-  }, [dlRunning, dlNext, videoList]);
+    setSaveFailed(failed);
+    setSaving(false);
+    await refreshCachedStatus();
+  }, [saving, videoList, cachedUrls, refreshCachedStatus]);
+
+  /** Delete all cached videos, but only after the user confirms. */
+  const clearCachedVideos = useCallback(async () => {
+    if (saving || cachedUrls.size === 0) return;
+    if (!window.confirm("Xóa tất cả video đã lưu ngoại tuyến để giải phóng dung lượng?")) return;
+    try {
+      await deleteVideoCache();
+    } catch {
+      /* Even if the delete threw, re-read the status below. */
+    }
+    await refreshCachedStatus();
+  }, [saving, cachedUrls, refreshCachedStatus]);
 
   // Playlist: topics picked for a queue (multi-select, separate from the
   // single-topic view filter above). The queue survives moving between
@@ -508,26 +551,49 @@ function ShadowingPage() {
             )}
             {tab === "video" && (
               <>
-                {/* One button for ALL videos, at the top of the Video tab:
-                    a single tap downloads every video in turn. */}
+                {/* Offline viewing: save all videos into Cache Storage (on WiFi),
+                    then the app plays them from the cache without mobile data. */}
                 <div className="mt-3">
-                  <Button onClick={downloadAllVideos} disabled={dlRunning} className="w-full rounded-full">
-                    <Download className="size-4" />
-                    {dlRunning
-                      ? `Đang tải ${dlNext}/${videoList.length}…`
-                      : dlNext >= videoList.length && videoList.length > 0
-                        ? `✓ Đã tải ${videoList.length}/${videoList.length} — bấm lại để tải lại từ đầu`
-                        : `⬇ Tải tất cả video (${videoList.length})`}
+                  <Button
+                    onClick={saveAllVideos}
+                    disabled={!offlineSupported || saving}
+                    className="w-full rounded-full"
+                  >
+                    {saving
+                      ? `Đang lưu ${saveProgress.done}/${saveProgress.total}… (${formatBytes(saveProgress.bytes)})`
+                      : cachedUrls.size >= videoList.length && videoList.length > 0
+                        ? `✓ Đã lưu tất cả ${videoList.length} video ngoại tuyến`
+                        : `Lưu tất cả để xem ngoại tuyến (${videoList.length})`}
                   </Button>
+                  <Button
+                    variant="outline"
+                    onClick={clearCachedVideos}
+                    disabled={!offlineSupported || saving || cachedUrls.size === 0}
+                    className="mt-2 w-full rounded-full"
+                  >
+                    Xóa video đã lưu
+                  </Button>
+                  {saveFailed > 0 && !saving && (
+                    <p role="alert" className="mt-2 text-xs text-destructive">
+                      Không lưu được {saveFailed} video — bấm lưu lại để thử tiếp
+                    </p>
+                  )}
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Tải về lưu vào ứng dụng Tệp trên iPhone, mở bằng Tệp/Ảnh để xem không cần mạng. Trình duyệt có thể
-                    chặn khi tải nhiều file cùng lúc — nếu thiếu file nào, bấm lại nút để tải lại từ đầu. Xem video
-                    trong app vẫn cần mạng.
+                    Nên lưu khi có WiFi — xem lại không tốn 4G/5G.
                   </p>
+                  <p className="text-xs text-muted-foreground">
+                    Video đã lưu có thể bị trình duyệt xóa khi đầy bộ nhớ — bấm lưu lại là được.
+                  </p>
+                  {!offlineSupported && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Trình duyệt này không hỗ trợ lưu video ngoại tuyến.
+                    </p>
+                  )}
                 </div>
                 <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {videoList.map((l) => {
                     const { icon, name, kr } = splitTitle(l.title);
+                    const isCached = l.video !== undefined && cachedUrls.has(l.video);
                     return (
                       <li
                         key={l.id}
@@ -561,6 +627,15 @@ function ShadowingPage() {
                             <span className="mt-1.5 block text-[11px] tabular-nums text-muted-foreground">
                               {l.lines.length} câu · {formatTime(lessonDuration(l))}
                             </span>
+                            {offlineSupported && (
+                              <span
+                                className={`mt-1 block text-[11px] ${
+                                  isCached ? "text-green-600" : "text-muted-foreground"
+                                }`}
+                              >
+                                {isCached ? "✓ Đã lưu ngoại tuyến" : "Chưa lưu"}
+                              </span>
+                            )}
                           </span>
                         </button>
                       </li>

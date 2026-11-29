@@ -55,31 +55,6 @@ export function videoLessons<T extends ShadowingLesson>(lessons: T[]): T[] {
   return lessons.filter((l) => l.video != null);
 }
 
-/**
- * Filename offered when a video lesson is downloaded for offline viewing:
- * the lesson id plus .mp4 (e.g. "ngay-dau-di-lam.mp4"). The video asset URL
- * itself is a hashed Vite build path, so the plain id is what the user sees
- * in Files after downloading. Undefined for lessons without a video.
- */
-export function videoDownloadFilename(lesson: Pick<ShadowingLesson, "id" | "video">): string | undefined {
-  return lesson.video ? `${lesson.id}.mp4` : undefined;
-}
-
-/**
- * The "download all videos" list: every lesson with a video, in Video-tab
- * order, each with its same-origin .mp4 URL and its saved filename.
- * The Video tab's single top button fires one anchor click per entry, with
- * a short pause between them, and shows progress as it goes.
- */
-export function videoDownloadList<T extends ShadowingLesson>(lessons: T[]): { url: string; filename: string }[] {
-  const out: { url: string; filename: string }[] = [];
-  for (const lesson of videoLessons(lessons)) {
-    const filename = videoDownloadFilename(lesson);
-    if (lesson.video && filename) out.push({ url: lesson.video, filename });
-  }
-  return out;
-}
-
 export type LengthSortOrder = "default" | "asc" | "desc";
 
 /** Tier 1: favorites first (always). Tier 2: by length within each group, or original order. */
