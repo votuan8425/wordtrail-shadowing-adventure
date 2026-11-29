@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
 import { lessonDuration, videoLessons } from "@/lib/shadowing";
 
-// NOTE: the three MP4s are built by a separate step and do not exist yet in
+// NOTE: the eight MP4s are built by a separate step and do not exist yet in
 // src/assets/shadowing/. Importing the data module therefore fails until
 // they land — every test in this file (and every other test importing the
 // data module) fails with "Failed to resolve import" until then. That is
@@ -11,9 +11,19 @@ import { lessonDuration, videoLessons } from "@/lib/shadowing";
 
 /**
  * The only lessons with a video version, in the order the Video tab lists
- * them (data order).
+ * them (data order). Batch 1 (2026-11-29) added five: di-lai, hiking,
+ * street-friends, restaurant-last-dish, subway-bag-open.
  */
-const VIDEO_LESSON_IDS = ["an-uong-ngoai", "ngay-dau-di-lam", "nau-mon-han-canh-cay"] as const;
+const VIDEO_LESSON_IDS = [
+  "di-lai",
+  "hiking",
+  "an-uong-ngoai",
+  "street-friends",
+  "restaurant-last-dish",
+  "subway-bag-open",
+  "ngay-dau-di-lam",
+  "nau-mon-han-canh-cay",
+] as const;
 
 /** Planned video length (seconds) for each video lesson.
  * Updated 2026-11-28 after the audio fix: the three videos were rebuilt
@@ -23,15 +33,23 @@ const VIDEO_LESSON_IDS = ["an-uong-ngoai", "ngay-dau-di-lam", "nau-mon-han-canh-
  * the NEW audio lengths (end of the last line). WARNING: the three MP4s
  * still carry the old audio + burned-in karaoke and MUST be rebuilt from
  * the new audio before this match is real — this test only pins the data
- * side of that match (see the test below). */
+ * side of that match (see the test below).
+ * Batch 1 (2026-11-29): the five new videos were built from audio that
+ * passed QA with no changes (see qa_batch1.json), so their lengths are the
+ * current end of the last line. */
 const EXPECTED_VIDEO_SECONDS: Record<(typeof VIDEO_LESSON_IDS)[number], number> = {
   "an-uong-ngoai": 987.5,
   "ngay-dau-di-lam": 832.51,
   "nau-mon-han-canh-cay": 681.59,
+  "di-lai": 96.65,
+  hiking: 138.85,
+  "street-friends": 151.66,
+  "subway-bag-open": 198.61,
+  "restaurant-last-dish": 210.58,
 };
 
 describe("shadowing videos", () => {
-  it("lists exactly the three planned video lessons", () => {
+  it("lists exactly the eight planned video lessons", () => {
     expect(videoLessons(SHADOWING_LESSONS).map((l) => l.id)).toEqual([...VIDEO_LESSON_IDS]);
   });
 

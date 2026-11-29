@@ -29,6 +29,11 @@ import nauMonHanCanhCayAudio from "@/assets/shadowing/shadowing_nau_mon_han_canh
 import ngayDauDiLamVideo from "@/assets/shadowing/shadowing_video_ngay_dau_di_lam.mp4";
 import nauMonHanCanhCayVideo from "@/assets/shadowing/shadowing_video_nau_mon_han_canh_cay.mp4";
 import anUongNgoaiVideo from "@/assets/shadowing/shadowing_video_an_uong_ngoai.mp4";
+import diLaiVideo from "@/assets/shadowing/shadowing_video_di_lai.mp4";
+import hikingVideo from "@/assets/shadowing/shadowing_video_hiking.mp4";
+import streetFriendsVideo from "@/assets/shadowing/shadowing_video_street_friends.mp4";
+import subwayBagOpenVideo from "@/assets/shadowing/shadowing_video_subway_bag_open.mp4";
+import restaurantLastDishVideo from "@/assets/shadowing/shadowing_video_restaurant_last_dish.mp4";
 
 export type ShadowingWord = [text: string, start: number, end: number];
 export type ShadowingLine = { kr: string; vi: string; s: number; e: number; w: ShadowingWord[] };
@@ -218,6 +223,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "di-chuyen",
     title: "🚌 Đi lại: xe buýt & máy bay (교통)",
     audio: diLaiAudio,
+    video: diLaiVideo,
     lines: [
       {kr: "버스 정류장", vi: "Trạm xe buýt", s: 0.13, e: 2.31, w: [["버스", 0.28, 0.84], ["정류장", 1.1, 2.06]]},
       {kr: "여기는 버스 정류장이에요", vi: "Đây là trạm xe buýt.", s: 2.99, e: 7.27, w: [["여기는", 3.14, 3.86], ["버스", 4.36, 4.92], ["정류장이에요", 5.22, 7.02]]},
@@ -252,6 +258,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "doi-song",
     title: "🥾 Mua đồ và leo núi Achasan (아차산)",
     audio: hikingAudio,
+    video: hikingVideo,
     lines: [
       {kr: "물, 물이 여기 있어요.", vi: "Nước, nước ở đây.", s: 0.97, e: 5.07, w: [["물,", 1.12, 1.38], ["물이", 2.34, 2.7], ["여기", 3.64, 4.1], ["있어요.", 4.2, 4.82]]},
       {kr: "이건 제가 좋아하는 옥수수 수염차예요.", vi: "Đây là trà râu ngô mà tôi thích.", s: 7.23, e: 12.65, w: [["이건", 7.38, 7.78], ["제가", 8.3, 8.66], ["좋아하는", 8.94, 9.78], ["옥수수", 10.52, 11.16], ["수염차예요.", 11.32, 12.4]]},
@@ -1001,6 +1008,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "giao-tiep",
     title: "🗣️ Làm quen bạn nước ngoài trên phố (대화)",
     audio: streetFriendsAudio,
+    video: streetFriendsVideo,
     lines: [
       {kr: "실례합니다. 혹시 한국 사람이에요?", vi: "Xin lỗi anh. Anh có phải là người Hàn Quốc không?", s: 0.23, e: 3.41, w: [["실례합니다.", 0.38, 0.98], ["혹시", 1.36, 1.68], ["한국", 2.18, 2.46], ["사람이에요?", 2.5, 3.16]]},
       {kr: "아, 아니에요.", vi: "À, không phải đâu.", s: 4.21, e: 5.28, w: [["아,", 4.36, 4.48], ["아니에요.", 4.84, 5.16]]},
@@ -2719,6 +2727,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "an-uong",
     title: "🍽️ Món cuối cùng ở nhà hàng (식당 마지막)",
     audio: restaurantLastDishAudio,
+    video: restaurantLastDishVideo,
     lines: [
       { kr: "이거 마지막 거 먹어요.", vi: "Bạn ăn miếng cuối cùng này đi ạ.", s: 0.08, e: 1.42, w: [["이거", 0.08, 0.24], ["마지막", 0.24, 0.57], ["거", 0.57, 0.83], ["먹어요.", 0.83, 1.42]] },
       { kr: "아니에요, 지민 씨가 먹어요.", vi: "Không ạ, Jimin ăn đi ạ.", s: 2.42, e: 3.92, w: [["아니에요,", 2.42, 2.7], ["지민", 3, 3.22], ["씨가", 3.22, 3.52], ["먹어요.", 3.52, 3.92]] },
@@ -2823,6 +2832,7 @@ export const SHADOWING_LESSONS: ShadowingLesson[] = [
     topic: "di-chuyen",
     title: "🚇 Túi bị mở trên tàu điện ngầm (지하철 가방)",
     audio: subwayBagOpenAudio,
+    video: subwayBagOpenVideo,
     lines: [
       { kr: "죄송한데요, 가방이 열려 있어요.", vi: "Xin lỗi, túi của bạn đang mở ạ.", s: 0.21, e: 1.99, w: [["죄송한데요,", 0.21, 0.77], ["가방이", 1.01, 1.35], ["열려", 1.35, 1.59], ["있어요.", 1.59, 1.99]] },
       { kr: "네?", vi: "Dạ?", s: 2.99, e: 3.23, w: [["네?", 2.99, 3.23]] },
