@@ -81,6 +81,47 @@ function ShadowingPage() {
   const videoLesson = SHADOWING_LESSONS.find((l) => l.id === videoId) ?? null;
   /** The open <video> element, so switching away can pause it explicitly. */
   const videoElRef = useRef<HTMLVideoElement | null>(null);
+  /** "Download all videos": index of the next file to download (0..N), and whether a pass is running. */
+  const [dlNext, setDlNext] = useState(0);
+  const [dlRunning, setDlRunning] = useState(false);
+  /** Set on unmount so a download pass in flight stops firing clicks. */
+  const dlCancelRef = useRef(false);
+  useEffect(() => () => {
+    dlCancelRef.current = true;
+  }, []);
+
+  /**
+   * Download every video, one anchor click per file with a short pause
+   * between them. iOS browsers throttle or block rapid successive downloads,
+   * so the button shows progress ("Đang tải 5/27…") and stays usable: after
+   * a pass it can be tapped again to retry from the top. Same-origin asset
+   * URLs, so the download attribute is honoured — on iPhone Brave each file
+   * lands in Files, where it plays offline.
+   */
+  const downloadAllVideos = useCallback(async () => {
+    if (dlRunning) return;
+    const start = dlNext >= videoList.length ? 0 : dlNext;
+    setDlRunning(true);
+    setDlNext(start);
+    for (let i = start; i < videoList.length; i++) {
+      if (dlCancelRef.current) break;
+      const lesson = videoList[i];
+      if (lesson?.video) {
+        const filename = videoDownloadFilename(lesson);
+        if (filename) {
+          const a = document.createElement("a");
+          a.href = lesson.video;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      }
+      setDlNext(i + 1);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+    setDlRunning(false);
+  }, [dlRunning, dlNext, videoList]);
 
   // Playlist: topics picked for a queue (multi-select, separate from the
   // single-topic view filter above). The queue survives moving between
@@ -467,6 +508,23 @@ function ShadowingPage() {
             )}
             {tab === "video" && (
               <>
+                {/* One button for ALL videos, at the top of the Video tab:
+                    a single tap downloads every video in turn. */}
+                <div className="mt-3">
+                  <Button onClick={downloadAllVideos} disabled={dlRunning} className="w-full rounded-full">
+                    <Download className="size-4" />
+                    {dlRunning
+                      ? `Đang tải ${dlNext}/${videoList.length}…`
+                      : dlNext >= videoList.length && videoList.length > 0
+                        ? `✓ Đã tải ${videoList.length}/${videoList.length} — bấm lại để tải lại từ đầu`
+                        : `⬇ Tải tất cả video (${videoList.length})`}
+                  </Button>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Tải về lưu vào ứng dụng Tệp trên iPhone, mở bằng Tệp/Ảnh để xem không cần mạng. Trình duyệt có thể
+                    chặn khi tải nhiều file cùng lúc — nếu thiếu file nào, bấm lại nút để tải lại từ đầu. Xem video
+                    trong app vẫn cần mạng.
+                  </p>
+                </div>
                 <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {videoList.map((l) => {
                     const { icon, name, kr } = splitTitle(l.title);
@@ -505,17 +563,6 @@ function ShadowingPage() {
                             </span>
                           </span>
                         </button>
-                        {/* Same-origin asset URL, so the download attribute is
-                            honoured: on iPhone Brave the file lands in Files,
-                            where it plays offline. Kept outside the button
-                            above — an <a> cannot nest inside a <button>. */}
-                        <div className="border-t border-border px-3 py-2">
-                          <Button asChild variant="outline" size="sm" className="w-full rounded-full">
-                            <a href={l.video} download={videoDownloadFilename(l)}>
-                              <Download className="size-4" /> Tải về xem ngoại tuyến
-                            </a>
-                          </Button>
-                        </div>
                       </li>
                     );
                   })}
@@ -737,20 +784,6 @@ function VideoPlayer({
             >
               <PictureInPicture2 className="size-5" />
             </Button>
-            {/* Same-origin asset URL, so the download attribute is honoured:
-                on iPhone Brave the file lands in Files, where it plays offline. */}
-            <Button
-              asChild
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 rounded-full"
-              aria-label="Tải về xem ngoại tuyến"
-              title="Tải về xem ngoại tuyến"
-            >
-              <a href={lesson.video} download={videoDownloadFilename(lesson)}>
-                <Download className="size-5" />
-              </a>
-            </Button>
           </div>
           <div className="mt-3 flex items-center justify-center">
             <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
@@ -768,11 +801,6 @@ function VideoPlayer({
               <span className="w-9 shrink-0 text-right tabular-nums">{rate}×</span>
             </label>
           </div>
-          <Button asChild variant="outline" size="sm" className="mt-3 w-full rounded-full">
-            <a href={lesson.video} download={videoDownloadFilename(lesson)}>
-              <Download className="size-4" /> Tải về xem ngoại tuyến
-            </a>
-          </Button>
         </div>
       </div>
     </div>

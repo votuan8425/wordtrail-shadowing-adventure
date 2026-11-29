@@ -65,6 +65,21 @@ export function videoDownloadFilename(lesson: Pick<ShadowingLesson, "id" | "vide
   return lesson.video ? `${lesson.id}.mp4` : undefined;
 }
 
+/**
+ * The "download all videos" list: every lesson with a video, in Video-tab
+ * order, each with its same-origin .mp4 URL and its saved filename.
+ * The Video tab's single top button fires one anchor click per entry, with
+ * a short pause between them, and shows progress as it goes.
+ */
+export function videoDownloadList<T extends ShadowingLesson>(lessons: T[]): { url: string; filename: string }[] {
+  const out: { url: string; filename: string }[] = [];
+  for (const lesson of videoLessons(lessons)) {
+    const filename = videoDownloadFilename(lesson);
+    if (lesson.video && filename) out.push({ url: lesson.video, filename });
+  }
+  return out;
+}
+
 export type LengthSortOrder = "default" | "asc" | "desc";
 
 /** Tier 1: favorites first (always). Tier 2: by length within each group, or original order. */
