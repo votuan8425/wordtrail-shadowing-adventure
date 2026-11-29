@@ -4,6 +4,14 @@ import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
 import { SHADOWING_LESSON_GUIDES, getLessonGuide } from "@/data/shadowing-lesson-guides";
 
 describe("shadowing lesson guides", () => {
+  it("covers every lesson (27/27)", () => {
+    expect(Object.keys(SHADOWING_LESSON_GUIDES).length).toBe(SHADOWING_LESSONS.length);
+    expect(Object.keys(SHADOWING_LESSON_GUIDES).length).toBe(27);
+    for (const lesson of SHADOWING_LESSONS) {
+      expect(SHADOWING_LESSON_GUIDES[lesson.id]).toBeDefined();
+    }
+  });
+
   it("uses only lesson ids that exist", () => {
     const ids = new Set(SHADOWING_LESSONS.map((l) => l.id));
     for (const guide of Object.values(SHADOWING_LESSON_GUIDES)) {
