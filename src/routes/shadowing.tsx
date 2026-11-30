@@ -640,19 +640,19 @@ function ShadowingPage() {
                     </p>
                   )}
                 </div>
-                <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <ul className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
                   {videoList.map((l) => {
                     const { icon, name, kr } = splitTitle(l.title);
                     const isCached = l.video !== undefined && cachedUrls.has(l.video);
                     return (
                       <li
                         key={l.id}
-                        className="overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/60 focus-within:border-primary motion-reduce:transition-none"
+                        className="min-w-0 overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/60 focus-within:border-primary motion-reduce:transition-none"
                       >
                         <button
                           type="button"
                           onClick={() => openVideo(l.id)}
-                          className="block w-full text-left outline-none"
+                          className="block w-full min-w-0 text-left outline-none"
                         >
                           {/* Thumbnail: the video's first frame (no separate image asset). */}
                           <video
@@ -664,26 +664,29 @@ function ShadowingPage() {
                             tabIndex={-1}
                             className="aspect-video w-full bg-black object-cover"
                           />
-                          <span className="block p-3">
-                            <span className="block text-sm font-bold leading-snug">
+                          <span className="block min-w-0 p-2">
+                            <span className="line-clamp-2 break-words text-[11px] font-bold leading-snug">
                               <span aria-hidden>{icon} </span>
                               {name}
                             </span>
                             {kr && (
-                              <span className="mt-0.5 block text-xs text-muted-foreground" lang="ko">
+                              <span
+                                className="mt-0.5 line-clamp-1 break-words text-[10px] text-muted-foreground"
+                                lang="ko"
+                              >
                                 {kr}
                               </span>
                             )}
-                            <span className="mt-1.5 block text-[11px] tabular-nums text-muted-foreground">
+                            <span className="mt-1 block text-[10px] tabular-nums text-muted-foreground">
                               {l.lines.length} câu · {formatTime(lessonDuration(l))}
                             </span>
                             {offlineSupported && (
                               <span
-                                className={`mt-1 block text-[11px] ${
+                                className={`mt-0.5 block text-[10px] ${
                                   isCached ? "text-green-600" : "text-muted-foreground"
                                 }`}
                               >
-                                {isCached ? "✓ Đã lưu ngoại tuyến" : "Chưa lưu"}
+                                {isCached ? "✓ Đã lưu" : "Chưa lưu"}
                               </span>
                             )}
                           </span>
