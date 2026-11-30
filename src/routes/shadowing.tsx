@@ -747,6 +747,8 @@ function VideoPlayer({
   const [rate, setRate] = useState<PlaybackRate>(1);
   const [error, setError] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  /** Repeat the whole video when it reaches the end. */
+  const [loop, setLoop] = useState(false);
   const title = splitTitle(lesson.title);
   // Total from the video metadata once loaded; the lesson data (end of the
   // last line) before that — the video is built from the same audio.
@@ -762,18 +764,29 @@ function VideoPlayer({
     [videoRef],
   );
 
+  const play = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    setError("");
+    try {
+      await video.play();
+    } catch {
+      setError("Không phát được video. Bấm phát để thử lại.");
+    }
+  }, [videoRef]);
+
   const togglePlay = useCallback(async () => {
     const video = videoRef.current;
     if (!video) return;
-    if (video.paused) {
-      setError("");
-      try {
-        await video.play();
-      } catch {
-        setError("Không phát được video. Bấm phát để thử lại.");
-      }
-    } else video.pause();
-  }, [videoRef]);
+    if (video.paused) await play();
+    else video.pause();
+  }, [videoRef, play]);
+
+  /** Replay from the start of the video. */
+  const replay = useCallback(() => {
+    seek(0);
+    void play();
+  }, [seek, play]);
 
   // Playback speed applies to the video element (same 6 speeds as the audio player).
   useEffect(() => {
@@ -854,6 +867,7 @@ function VideoPlayer({
           poster={lesson.video ? SHADOWING_VIDEO_POSTERS[lesson.video] : undefined}
           preload="metadata"
           playsInline
+          loop={loop}
           onClick={togglePlay}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
@@ -948,6 +962,29 @@ function VideoPlayer({
               title="Picture-in-Picture"
             >
               <PictureInPicture2 className="size-5" />
+            </Button>
+          </div>
+          <div className="mt-2 flex items-center justify-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full"
+              onClick={replay}
+              aria-label="Phát lại từ đầu video"
+              title="Phát lại từ đầu video"
+            >
+              <RefreshCw className="size-4" /> Phát lại
+            </Button>
+            <Button
+              variant={loop ? "default" : "outline"}
+              size="sm"
+              className="h-8 rounded-full"
+              onClick={() => setLoop(!loop)}
+              aria-label="Lặp lại video"
+              aria-pressed={loop}
+              title={loop ? "Tắt lặp lại" : "Lặp lại video từ đầu"}
+            >
+              <Repeat className="size-4" /> Lặp lại
             </Button>
           </div>
           <div className="mt-3 flex items-center justify-center">
