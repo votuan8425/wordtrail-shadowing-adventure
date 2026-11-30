@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
-import { lessonDuration, videoLessons } from "@/lib/shadowing";
+import { lessonDuration, sortLessons, videoLessons } from "@/lib/shadowing";
 
 // NOTE: the twenty-seven MP4s are built by a separate step and do not exist yet in
 // src/assets/shadowing/. Importing the data module therefore fails until
@@ -145,5 +145,20 @@ describe("shadowing videos", () => {
       const lesson = SHADOWING_LESSONS.find((l) => l.id === id)!;
       expect(lessonDuration(lesson)).toBeCloseTo(EXPECTED_VIDEO_SECONDS[id], 0);
     }
+  });
+
+  it("puts starred videos first and leaves the rest in data order", () => {
+    const videos = videoLessons(SHADOWING_LESSONS);
+    const ordered = sortLessons(videos, ["di-lai"], "default").map((l) => l.id);
+    expect(ordered).toEqual(["di-lai", ...VIDEO_LESSON_IDS.filter((id) => id !== "di-lai")]);
+  });
+
+  it("keeps every starred video above the unstarred ones, in data order", () => {
+    const videos = videoLessons(SHADOWING_LESSONS);
+    const ordered = sortLessons(videos, ["errands", "hiking"], "default").map((l) => l.id);
+    // hiking comes before errands in the data, and the sort is stable inside
+    // each group — so the starred pair keeps that order at the top.
+    expect(ordered.slice(0, 2)).toEqual(["hiking", "errands"]);
+    expect(ordered.slice(2)).toEqual(VIDEO_LESSON_IDS.filter((id) => id !== "errands" && id !== "hiking"));
   });
 });

@@ -82,8 +82,12 @@ function ShadowingPage() {
   );
   /** "listen" = the audio list/player (unchanged); "video" = video lessons only. */
   const [tab, setTab] = useState<"listen" | "video">("listen");
-  /** Lessons with a video version (the Video tab lists only these). */
-  const videoList = useMemo(() => videoLessons(SHADOWING_LESSONS), []);
+  /**
+   * Lessons with a video version (the Video tab lists only these). Starred
+   * ones float to the top; the rest keep the data order (no length sort here —
+   * the sort control lives in the "Nghe" tab).
+   */
+  const videoList = useMemo(() => sortLessons(videoLessons(SHADOWING_LESSONS), favorites, "default"), [favorites]);
   /** Id of the lesson whose video player is open (null = list view). */
   const [videoId, setVideoId] = useState<string | null>(null);
   const videoLesson = SHADOWING_LESSONS.find((l) => l.id === videoId) ?? null;
