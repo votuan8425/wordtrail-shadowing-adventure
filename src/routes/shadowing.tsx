@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject
 
 import { Button } from "@/components/ui/button";
 import { LessonGuideView } from "@/components/lesson-guide-view";
+import { SHADOWING_VIDEO_POSTERS } from "@/lib/shadowing-video-posters";
 import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine, type ShadowingTopic } from "@/data/shadowing-lessons";
 import {
   KARAOKE_LEAD,
@@ -387,6 +388,8 @@ function ShadowingPage() {
               lesson={videoLesson}
               onBack={() => setVideoId(null)}
               videoRef={videoElRef}
+              favorite={favorites.includes(videoLesson.id)}
+              onFavorite={() => toggleFavorite(videoLesson.id)}
             />
           )
         ) : (
@@ -643,26 +646,27 @@ function ShadowingPage() {
                 <ul className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
                   {videoList.map((l) => {
                     const { icon, name, kr } = splitTitle(l.title);
+                    const fav = favorites.includes(l.id);
                     const isCached = l.video !== undefined && cachedUrls.has(l.video);
                     return (
                       <li
                         key={l.id}
-                        className="min-w-0 overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/60 focus-within:border-primary motion-reduce:transition-none"
+                        className={`relative min-w-0 overflow-hidden rounded-lg border bg-card transition-colors hover:border-primary/60 focus-within:border-primary motion-reduce:transition-none ${fav ? "border-primary/50" : "border-border"}`}
                       >
-                        <button
-                          type="button"
+                        <Button
+                          variant="ghost"
                           onClick={() => openVideo(l.id)}
-                          className="block w-full min-w-0 text-left outline-none"
+                          aria-label={`Xem video: ${name}`}
+                          className="block h-auto w-full min-w-0 whitespace-normal rounded-none p-0 text-left outline-none"
                         >
-                          {/* Thumbnail: the video's first frame (no separate image asset). */}
-                          <video
-                            src={l.video}
-                            muted
-                            preload="metadata"
-                            playsInline
-                            aria-hidden
-                            tabIndex={-1}
-                            className="aspect-video w-full bg-black object-cover"
+                          <img
+                            src={l.video ? SHADOWING_VIDEO_POSTERS[l.video] : undefined}
+                            alt={`Ảnh bìa ${name}`}
+                            loading="lazy"
+                            decoding="async"
+                            width={640}
+                            height={360}
+                            className="aspect-video w-full bg-muted object-cover"
                           />
                           <span className="block min-w-0 p-2">
                             <span className="line-clamp-2 break-words text-[11px] font-bold leading-snug">
@@ -690,7 +694,18 @@ function ShadowingPage() {
                               </span>
                             )}
                           </span>
-                        </button>
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="icon"
+                          className={`absolute right-0.5 top-0.5 h-9 w-9 border border-border shadow-sm ${fav ? "text-primary" : "text-muted-foreground"}`}
+                          onClick={() => toggleFavorite(l.id)}
+                          aria-label={`${fav ? "Bỏ yêu thích" : "Yêu thích"}: ${name}`}
+                          aria-pressed={fav}
+                          title={fav ? "Bỏ yêu thích" : "Yêu thích"}
+                        >
+                          <Star className={fav ? "fill-current" : ""} />
+                        </Button>
                       </li>
                     );
                   })}
@@ -711,9 +726,13 @@ function VideoPlayer({
   lesson,
   onBack,
   videoRef,
+  favorite,
+  onFavorite,
 }: {
   lesson: ShadowingLesson;
   onBack: () => void;
+  favorite: boolean;
+  onFavorite: () => void;
   /** Ref to the <video> element, owned by the page so it can pause it on tab switches. */
   videoRef: RefObject<HTMLVideoElement | null>;
 }) {
@@ -797,7 +816,8 @@ function VideoPlayer({
       <Button variant="ghost" className="mb-5 px-0 text-muted-foreground" onClick={onBack}>
         ← Danh sách video
       </Button>
-      <h1 className="text-xl font-extrabold">
+      <div className="flex items-start gap-2">
+      <h1 className="min-w-0 flex-1 text-xl font-extrabold">
         <span aria-hidden>{title.icon} </span>
         {title.name}
         {title.kr && (
@@ -806,6 +826,18 @@ function VideoPlayer({
           </span>
         )}
       </h1>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onFavorite}
+        aria-label={favorite ? "Bỏ yêu thích" : "Yêu thích"}
+        aria-pressed={favorite}
+        title={favorite ? "Bỏ yêu thích" : "Yêu thích"}
+        className={favorite ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground"}
+      >
+        <Star className={favorite ? "fill-current" : ""} />
+      </Button>
+      </div>
 
       {/* The whole player goes fullscreen so the custom controls stay visible. */}
       <div
@@ -815,6 +847,7 @@ function VideoPlayer({
         <video
           ref={videoRef}
           src={lesson.video}
+          poster={lesson.video ? SHADOWING_VIDEO_POSTERS[lesson.video] : undefined}
           preload="metadata"
           playsInline
           onClick={togglePlay}
