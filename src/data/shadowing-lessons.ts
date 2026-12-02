@@ -28,7 +28,7 @@ import nauMonHanComThitAudio from "@/assets/shadowing/shadowing_nau_mon_han_com_
 import nauMonHanCanhCayAudio from "@/assets/shadowing/shadowing_nau_mon_han_canh_cay.mp3";
 import ngayDauDiLamVideo from "@/assets/shadowing/shadowing_video_ngay_dau_di_lam.mp4";
 import nauMonHanCanhCayVideo from "@/assets/shadowing/shadowing_video_nau_mon_han_canh_cay.mp4";
-import anUongNgoaiVideoAsset from "@/assets/shadowing/shadowing_video_an_uong_ngoai.mp4.asset.json";
+import anUongNgoaiVideoAsset from "@/assets/shadowing/shadowing_video_an_uong_ngoai_balanced.mp4.asset.json";
 const anUongNgoaiVideo = anUongNgoaiVideoAsset.url;
 import diLaiVideo from "@/assets/shadowing/shadowing_video_di_lai.mp4";
 import hikingVideo from "@/assets/shadowing/shadowing_video_hiking.mp4";
@@ -44,7 +44,7 @@ import errandsVideo from "@/assets/shadowing/shadowing_video_errands.mp4";
 import doiSongHangNgayVideo from "@/assets/shadowing/shadowing_video_doi_song_hang_ngay.mp4";
 import basicConversationVideo from "@/assets/shadowing/shadowing_video_basic_conversation.mp4";
 import diChoVideo from "@/assets/shadowing/shadowing_video_di_cho.mp4";
-import restaurantReservationVideoAsset from "@/assets/shadowing/shadowing_video_restaurant_reservation.mp4.asset.json";
+import restaurantReservationVideoAsset from "@/assets/shadowing/shadowing_video_restaurant_reservation_balanced.mp4.asset.json";
 const restaurantReservationVideo = restaurantReservationVideoAsset.url;
 import nauAnONhaVideo from "@/assets/shadowing/shadowing_video_nau_an_o_nha.mp4";
 import friendsDinnerDakgalbiVideo from "@/assets/shadowing/shadowing_video_friends_dinner_dakgalbi.mp4";

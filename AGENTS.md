@@ -38,3 +38,4 @@ use the editor.
 - React pages and the iframe share progress only through browser localStorage (`kr_learned_vi`, etc.); there is no backend database. Why: the app is offline-first with export/import backup.
 - AI calls live in server routes `/api/story` and `/api/translate` via the Lovable AI Gateway SDK helper in `src/lib/ai-json.server.ts`. Why: keeps the key server-side and output as strict JSON.
 - Shadowing word timings in `src/data/shadowing-lessons.ts` come from forced alignment of each line's `kr` text against its audio; each line's `w` words must join (with spaces) to exactly `kr`, and lines must not overlap. Why: the karaoke highlight shows `w`, and tests enforce both rules.
+- Restaurant landscape videos are reproduced with `scripts/render-shadowing-landscape.py` from original portrait sources; preserve full illustrations with proportional scaling and copy source audio. Why: avoids distorted illustrations and keeps speech timing unchanged.
