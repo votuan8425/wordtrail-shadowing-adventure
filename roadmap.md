@@ -5,5 +5,5 @@
 - [x] Video đã yêu thích hiện lên đầu danh sách Video; bỏ sao thì về thứ tự cũ.
 
 # Chỉnh lại hai video nhà hàng
-- [ ] Dựng lại khung 16:9 với hình đúng tỷ lệ, chữ Hàn và vietsub lớn, nhiều màu.
-- [ ] Thay video và ảnh bìa, kiểm tra phát trên màn hình điện thoại và các kiểm tra Shadowing.
+- [x] Dựng lại khung 16:9 với hình đúng tỷ lệ, chữ Hàn và vietsub lớn, nhiều màu; âm thanh giữ nguyên.
+- [x] Thay video và ảnh bìa; xác nhận cả hai phát trên màn hình điện thoại/máy tính, 89 kiểm tra Shadowing đạt. Chưa thử trên iPhone Brave thật.
