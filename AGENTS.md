@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Homonym examples retain their supplied gloss rather than passing through the base-word dictionary splitter. Why: identical Korean spellings can have different meanings.
+
 - Shadowing video covers use CDN-hosted static frames mapped by video URL in `src/lib/shadowing-video-posters.ts`; both list images and player posters use this map. Why: iOS browsers do not reliably display a video first frame before playback.
 - Video favorite controls reuse the audio lesson favorite state and storage key. Why: the same lesson must not have separate, conflicting favorites.
 

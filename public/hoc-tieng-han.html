@@ -162,9 +162,9 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 <div id="app"></div>
 
 <script src="/example-romanization.js?v=4"></script>
-<script src="/kr-related-examples.js?v=1"></script>
+<script src="/kr-related-examples.js?v=2"></script>
 <script src="/kr-adjectives.js?v=1"></script>
-<script src="/kr-synonyms.js?v=3"></script><script src="/kr-homonyms.js?v=1"></script>
+<script src="/kr-synonyms.js?v=3"></script><script src="/kr-homonyms.js?v=2"></script>
 <script>
 const TOPICS = [
   {id:"giadinh", name:"Gia đình", emoji:"👨‍👩‍👧", words:[
@@ -3234,7 +3234,9 @@ function synBlockHTML(w){
   const s=d.s||[], a=d.a||[], h=(window.KR_HOM||{})[w.kr]||[]; if(!s.length&&!a.length&&!h.length) return '';
   const hl=h.map(([v,ek,ev,er])=>{
     const g=(window.KR_HOM_GLOSS||{})[ek]||'';
-    const ex=ek?[{kr:ek,vi:ev||'',roman:er,g}]:[];
+    // Homonyms must retain their own explanation, not the base word's dictionary meaning.
+    const extra=g?`<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list"><div class="vc">${formatGrammar(g)}</div></div></div>`:'';
+    const ex=ek?[{kr:ek,vi:ev||'',roman:er,g,extra}]:[];
     return `<div class="syn-item"><div class="syn-top"><b>${w.kr}</b><span class="syn-vi">= ${v}</span>${synAddBtn({_src:null,_topicId:null,kr:w.kr,vi:v,roman:w.roman,ex})}</div>${ek?`<div class="ex-kr-row" style="margin-top:4px"><div class="syn-vi" lang="ko">${ek}</div><button class="speak-btn-sm" data-kr="${ek}">🔊</button></div>${er?`<div class="syn-roman">${er}</div>`:''}<div class="syn-note">${ev||''}</div>`:''}</div>`;
   }).join('');
   const list=(arr)=>arr.map(([k,v,r,n])=>{

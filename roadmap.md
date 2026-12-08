@@ -1,4 +1,9 @@
 # Shadowing video
+# Sửa nghĩa khác bị hỏng
+- [x] Rà cấu trúc toàn bộ 132 từ có nghĩa khác; sửa sáu từ và lời giải thích tương ứng.
+- [x] Chạy kiểm tra từ liên quan và kiểm tra thêm nghĩa khác vào buổi học trên điện thoại.
+- [x] Giữ giải thích riêng của nghĩa khác, tránh tự gán nghĩa gốc khi tách câu.
+
 - [x] Tạo ảnh bìa tĩnh cho 27 video, không đổi nội dung hay âm thanh.
 - [x] Thêm nút yêu thích dùng chung với bài nghe, giữ lưới 3 video mỗi hàng.
 - [x] Kiểm tra 27 ảnh bìa, lưu/bỏ yêu thích và giữ sau tải lại; 87 kiểm tra Shadowing đạt. Chưa thử trên iPhone Brave thật.
