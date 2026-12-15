@@ -12,3 +12,7 @@
 # Chỉnh lại hai video nhà hàng
 - [x] Dựng lại khung 16:9 với hình đúng tỷ lệ, chữ Hàn và vietsub lớn, nhiều màu; âm thanh giữ nguyên.
 - [x] Thay video và ảnh bìa; xác nhận cả hai phát trên màn hình điện thoại/máy tính, 89 kiểm tra Shadowing đạt. Chưa thử trên iPhone Brave thật.
+
+# Bổ sung từ vựng TOPIK I cấp 2
+- [ ] Bổ sung từ sơ cấp mới vào chủ đề TOPIK I, tránh trùng từ sẵn có; mỗi từ có phiên âm, nghĩa, ví dụ, bản dịch và giải thích.
+- [ ] Kiểm tra dữ liệu, giao diện chủ đề và chạy các bài test liên quan.

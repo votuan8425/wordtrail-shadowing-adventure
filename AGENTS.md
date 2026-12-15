@@ -37,6 +37,7 @@ use the editor.
 - Video favorite controls reuse the audio lesson favorite state and storage key. Why: the same lesson must not have separate, conflicting favorites.
 
 - The main study app is the standalone `public/hoc-tieng-han.html` (plus its `public/*.js` data), kept mounted in a full-screen iframe by the root layout; it navigates the React router via `postMessage({ krNav })`. Why: its state must survive visits to the React pages layered on top.
+- Additional TOPIK I level-2 vocabulary lives in `public/kr-topik-2.js` and appends to the existing `topik1` topic after its inline data is declared. Why: exam vocabulary can grow without rewriting the standalone app's large inline dictionary.
 - React pages and the iframe share progress only through browser localStorage (`kr_learned_vi`, etc.); there is no backend database. Why: the app is offline-first with export/import backup.
 - AI calls live in server routes `/api/story` and `/api/translate` via the Lovable AI Gateway SDK helper in `src/lib/ai-json.server.ts`. Why: keeps the key server-side and output as strict JSON.
 - Shadowing word timings in `src/data/shadowing-lessons.ts` come from forced alignment of each line's `kr` text against its audio; each line's `w` words must join (with spaces) to exactly `kr`, and lines must not overlap. Why: the karaoke highlight shows `w`, and tests enforce both rules.
