@@ -13,588 +13,64 @@
       "Loại hình chứa đồ vật được nhắc nhưng bị phủ định hoặc chỉ là ví dụ phụ."
     ],
     questions: [
-      {
-        script: [
-          { s: "A", t: "오늘 눈이 많이 와요." },
-          { s: "B", t: "아이들이 밖에서 눈사람을 만들어요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["☀️", "🌧️", "❄️", "🌈"],
-        answer: 2,
-        explain: "Kịch bản: A: 오늘 눈이 많이 와요. (Hôm nay tuyết rơi nhiều.) B: 아이들이 밖에서 눈사람을 만들어요. (Bọn trẻ làm người tuyết ở ngoài.) → hình tuyết ❄️. ☀️ nắng, 🌧️ mưa, 🌈 cầu vồng — không khớp 눈 (tuyết). Cụm then chốt: 눈이 오다 = tuyết rơi; 눈사람 = người tuyết. Lưu ý nghe: 눈 ở đây là tuyết (đi với 오다 và 눈사람), không phải 눈 = mắt."
-      },
-      {
-        script: [
-          { s: "A", t: "사과를 먹을래요?" },
-          { s: "B", t: "아니요, 사과 말고 바나나를 먹을래요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍌", "🍎", "🍇", "🍊"],
-        answer: 0,
-        explain: "Kịch bản: A: 사과를 먹을래요? (Bạn ăn táo nhé?) B: 아니요, 사과 말고 바나나를 먹을래요. (Không, tôi muốn ăn chuối chứ không phải táo.) → hình chuối 🍌, vì táo bị phủ định bằng 말고. 🍎 táo là món bị từ chối, 🍇 nho và 🍊 cam không được nhắc. Cụm then chốt: A 말고 B = không phải A mà là B."
-      },
-      {
-        script: [
-          { s: "A", t: "공원에 어떻게 가요?" },
-          { s: "B", t: "자전거를 타고 가요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🚌", "🚗", "✈️", "🚲"],
-        answer: 3,
-        explain: "Kịch bản: A: 공원에 어떻게 가요? (Bạn đi công viên bằng gì?) B: 자전거를 타고 가요. (Tôi đạp xe đạp đi.) → hình xe đạp 🚲. 🚌 xe buýt, 🚗 ô tô, ✈️ máy bay đều không phải 자전거. Cụm then chốt: 자전거를 타다 = đạp/đi xe đạp."
-      },
-      {
-        script: [
-          { s: "A", t: "주말에 뭐 해요?" },
-          { s: "B", t: "수영장에 가서 수영을 해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏃", "🏊", "🚴", "🧘"],
-        answer: 1,
-        explain: "Kịch bản: A: 주말에 뭐 해요? (Cuối tuần bạn làm gì?) B: 수영장에 가서 수영을 해요. (Tôi đến bể bơi để bơi.) → hình bơi 🏊. 🏃 chạy bộ, 🚴 đạp xe, 🧘 yoga đều là vận động nhưng không phải 수영 (bơi). Cụm then chốt: 수영장 = bể bơi; 수영을 하다 = bơi."
-      },
-      {
-        script: [
-          { s: "A", t: "몸이 안 좋아요?" },
-          { s: "B", t: "네, 열이 나요. 병원에 가야 해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏫", "🏥", "🏦", "🏪"],
-        answer: 1,
-        explain: "Kịch bản: A: 몸이 안 좋아요? (Bạn thấy không khỏe à?) B: 네, 열이 나요. 병원에 가야 해요. (Vâng, tôi bị sốt. Tôi phải đi bệnh viện.) → hình bệnh viện 🏥. 🏫 trường học, 🏦 ngân hàng, 🏪 cửa hàng tiện lợi không phải nơi khám bệnh. Cụm then chốt: 열이 나다 = bị sốt; 병원에 가다 = đi bệnh viện."
-      },
-      {
-        script: [
-          { s: "A", t: "우리 고양이는 창가에서 자요." },
-          { s: "B", t: "정말 귀여워요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🐶", "🐰", "🐷", "🐱"],
-        answer: 3,
-        explain: "Kịch bản: A: 우리 고양이는 창가에서 자요. (Mèo nhà tôi ngủ bên cửa sổ.) B: 정말 귀여워요. (Dễ thương thật.) → hình mèo 🐱. 🐶 chó, 🐰 thỏ, 🐷 lợn không phải 고양이. Cụm then chốt: 고양이 = mèo; 창가 = bên cửa sổ."
-      },
-      {
-        script: [
-          { s: "A", t: "커피를 마실래요?" },
-          { s: "B", t: "저는 커피를 안 마셔요. 따뜻한 차를 마실래요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍵", "☕", "🥛", "🧃"],
-        answer: 0,
-        explain: "Kịch bản: A: 커피를 마실래요? (Bạn uống cà phê nhé?) B: 저는 커피를 안 마셔요. 따뜻한 차를 마실래요. (Tôi không uống cà phê. Tôi muốn uống trà nóng.) → hình tách trà xanh 🍵. ☕ tách cà phê nâu bị phủ định bằng 안 마셔요, 🥛 sữa và 🧃 nước ép không được nhắc. Cụm then chốt: 안 마시다 = không uống; 차 = trà."
-      },
-      {
-        script: [
-          { s: "A", t: "도서관에서 뭐 해요?" },
-          { s: "B", t: "책을 읽어요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["📺", "🎮", "📖", "🎵"],
-        answer: 2,
-        explain: "Kịch bản: A: 도서관에서 뭐 해요? (Bạn làm gì ở thư viện?) B: 책을 읽어요. (Tôi đọc sách.) → hình sách đang mở 📖. 📺 xem ti vi, 🎮 chơi game, 🎵 nghe nhạc không khớp 책을 읽다. Cụm then chốt: 도서관 = thư viện; 책을 읽다 = đọc sách."
-      },
-      {
-        script: [
-          { s: "A", t: "오늘 너무 더워요. 땀이 나요." },
-          { s: "B", t: "에어컨을 켜세요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🥵", "🥶", "😴", "🤧"],
-        answer: 0,
-        explain: "Kịch bản: A: 오늘 너무 더워요. 땀이 나요. (Hôm nay nóng quá. Tôi đổ mồ hôi.) B: 에어컨을 켜세요. (Hãy bật điều hòa đi.) → hình mặt nóng 🥵. 🥶 lạnh là ngược lại, 😴 buồn ngủ và 🤧 hắt hơi không liên quan. Cụm then chốt: 덥다 = nóng; 땀이 나다 = đổ mồ hôi."
-      },
-      {
-        script: [
-          { s: "A", t: "오늘 오후에 뭐 해요?" },
-          { s: "B", t: "친구들과 축구를 해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏀", "🎾", "⚽", "🏐"],
-        answer: 2,
-        explain: "Kịch bản: A: 오늘 오후에 뭐 해요? (Chiều nay bạn làm gì?) B: 친구들과 축구를 해요. (Tôi đá bóng với bạn bè.) → hình bóng đá ⚽. 🏀 bóng rổ, 🎾 quần vợt, 🏐 bóng chuyền là môn khác. Cụm then chốt: 축구를 하다 = đá bóng."
-      },
-      {
-        script: [
-          { s: "A", t: "부산에 버스로 가요?" },
-          { s: "B", t: "아니요, 버스 말고 기차로 가요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🚌", "🚆", "✈️", "🚢"],
-        answer: 1,
-        explain: "Kịch bản: A: 부산에 버스로 가요? (Bạn đi Busan bằng xe buýt à?) B: 아니요, 버스 말고 기차로 가요. (Không, tôi đi tàu hỏa chứ không phải xe buýt.) → hình tàu hỏa 🚆. 🚌 xe buýt bị phủ định, ✈️ máy bay và 🚢 tàu thủy không được nhắc. Cụm then chốt: 기차로 가다 = đi bằng tàu hỏa."
-      },
-      {
-        script: [
-          { s: "A", t: "무슨 악기를 배워요?" },
-          { s: "B", t: "피아노를 배워요. 매일 연습해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎸", "🎻", "🥁", "🎹"],
-        answer: 3,
-        explain: "Kịch bản: A: 무슨 악기를 배워요? (Bạn học nhạc cụ gì?) B: 피아노를 배워요. 매일 연습해요. (Tôi học piano. Tôi luyện tập mỗi ngày.) → hình phím đàn piano 🎹. 🎸 guitar, 🎻 vĩ cầm, 🥁 trống là nhạc cụ khác. Cụm then chốt: 악기 = nhạc cụ; 피아노 = piano."
-      },
-      {
-        script: [
-          { s: "A", t: "아침에 뭘 먹어요?" },
-          { s: "B", t: "빵을 사 먹어요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍚", "🍜", "🍕", "🍞"],
-        answer: 3,
-        explain: "Kịch bản: A: 아침에 뭘 먹어요? (Buổi sáng bạn ăn gì?) B: 빵을 사 먹어요. (Tôi mua bánh mì ăn.) → hình bánh mì 🍞. 🍚 cơm, 🍜 mì, 🍕 pizza không phải 빵. Cụm then chốt: 빵 = bánh mì; 사 먹다 = mua ăn."
-      },
-      {
-        script: [
-          { s: "A", t: "저녁에 강아지와 산책해요." },
-          { s: "B", t: "강아지가 정말 좋아하겠어요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🐱", "🐶", "🐰", "🦆"],
-        answer: 1,
-        explain: "Kịch bản: A: 저녁에 강아지와 산책해요. (Buổi tối tôi đi dạo với chó con.) B: 강아지가 정말 좋아하겠어요. (Chắc chó con thích lắm.) → hình chó 🐶. 🐱 mèo, 🐰 thỏ, 🦆 vịt không phải 강아지. Cụm then chốt: 강아지 = chó con; 산책하다 = đi dạo."
-      },
-      {
-        script: [
-          { s: "A", t: "지금 뭐 해요?" },
-          { s: "B", t: "엄마에게 전화해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["💻", "📺", "📞", "📷"],
-        answer: 2,
-        explain: "Kịch bản: A: 지금 뭐 해요? (Bây giờ bạn đang làm gì?) B: 엄마에게 전화해요. (Tôi đang gọi điện cho mẹ.) → hình điện thoại gọi 📞. 💻 máy tính, 📺 ti vi, 📷 máy ảnh không khớp 전화하다. Cụm then chốt: 전화하다 = gọi điện."
-      },
-      {
-        script: [
-          { s: "A", t: "오늘은 제 생일이에요." },
-          { s: "B", t: "축하해요! 케이크 촛불을 끄세요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎂", "🎁", "🎈", "💐"],
-        answer: 0,
-        explain: "Kịch bản: A: 오늘은 제 생일이에요. (Hôm nay là sinh nhật tôi.) B: 축하해요! 케이크 촛불을 끄세요. (Chúc mừng! Hãy thổi nến trên bánh đi.) → hình bánh sinh nhật 🎂. 🎁 hộp quà, 🎈 bóng bay, 💐 bó hoa không có 촛불 (nến). Cụm then chốt: 생일 = sinh nhật; 촛불을 끄다 = thổi tắt nến."
-      },
-      {
-        script: [
-          { s: "A", t: "일요일에 산에 올라가요." },
-          { s: "B", t: "정상에서 경치가 정말 좋아요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏖️", "🏝️", "⛰️", "🌋"],
-        answer: 2,
-        explain: "Kịch bản: A: 일요일에 산에 올라가요. (Chủ nhật tôi leo núi.) B: 정상에서 경치가 정말 좋아요. (Cảnh từ đỉnh núi đẹp lắm.) → hình núi ⛰️. 🏖️ bãi biển, 🏝️ đảo, 🌋 núi lửa không khớp 산에 올라가다. Cụm then chốt: 산 = núi; 정상 = đỉnh núi."
-      },
-      {
-        script: [
-          { s: "A", t: "강에서 뭐 해요?" },
-          { s: "B", t: "낚시를 해요. 물고기를 잡아요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏊", "🚣", "🏄", "🎣"],
-        answer: 3,
-        explain: "Kịch bản: A: 강에서 뭐 해요? (Bạn làm gì ở sông?) B: 낚시를 해요. 물고기를 잡아요. (Tôi câu cá. Tôi bắt cá.) → hình câu cá 🎣. 🏊 bơi, 🚣 chèo thuyền, 🏄 lướt sóng không phải 낚시. Cụm then chốt: 낚시를 하다 = câu cá; 물고기 = cá."
-      },
-      {
-        script: [
-          { s: "A", t: "저녁에 뭘 먹을래요?" },
-          { s: "B", t: "치킨을 배달시켜 먹어요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍔", "🍗", "🍕", "🌭"],
-        answer: 1,
-        explain: "Kịch bản: A: 저녁에 뭘 먹을래요? (Tối nay bạn muốn ăn gì?) B: 치킨을 배달시켜 먹어요. (Gọi gà rán giao đến ăn.) → hình đùi gà 🍗. 🍔 hamburger, 🍕 pizza, 🌭 hotdog không phải 치킨. Cụm then chốt: 배달시키다 = gọi giao đồ ăn đến; 치킨 = gà rán."
-      },
-      {
-        script: [
-          { s: "A", t: "안경을 잃어버렸어요." },
-          { s: "B", t: "그래서 글자가 잘 안 보여요?" }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["👓", "⌚", "🎧", "🧢"],
-        answer: 0,
-        explain: "Kịch bản: A: 안경을 잃어버렸어요. (Tôi làm mất kính rồi.) B: 그래서 글자가 잘 안 보여요? (Vậy nên chữ nhìn không rõ à?) → hình kính mắt 👓. ⌚ đồng hồ, 🎧 tai nghe, 🧢 mũ không liên quan đến việc nhìn chữ. Cụm then chốt: 안경 = kính mắt; 잃어버리다 = làm mất."
-      }
-,
-      {
-        script: [
-          { s: "A", t: "지금 몇 시예요?" },
-          { s: "B", t: "세 시예요. 세 시에 회의가 시작돼요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🕒", "🕐", "🕕", "🕘"],
-        answer: 0,
-        explain: "Kịch bản: A: 지금 몇 시예요? (Bây giờ mấy giờ?) B: 세 시예요. 세 시에 회의가 시작돼요. (Ba giờ. Ba giờ cuộc họp bắt đầu.) → đồng hồ chỉ 3 giờ 🕒 (kim ngắn chỉ số 3, kim dài chỉ số 12). 🕐 là 1 giờ, 🕕 là 6 giờ, 🕘 là 9 giờ — nhìn vị trí kim ngắn để phân biệt. Cụm then chốt: 세 시 = ba giờ; 회의 = cuộc họp."
-      },
-      {
-        script: [
-          { s: "A", t: "어머니께 무슨 꽃을 드릴 거예요?" },
-          { s: "B", t: "장미꽃을 드릴 거예요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🌻", "🌹", "🌷", "🌸"],
-        answer: 1,
-        explain: "Kịch bản: A: 어머니께 무슨 꽃을 드릴 거예요? (Bạn sẽ tặng mẹ hoa gì?) B: 장미꽃을 드릴 거예요. (Tôi sẽ tặng hoa hồng.) → hình hoa hồng 🌹. 🌻 hoa hướng dương, 🌷 hoa tulip, 🌸 hoa anh đào không phải 장미. Cụm then chốt: 장미꽃 = hoa hồng; 드리다 = tặng/biếu (kính ngữ)."
-      },
-      {
-        script: [
-          { s: "A", t: "제주도까지 어떻게 가요?" },
-          { s: "B", t: "비행기를 타고 가요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🚆", "🚌", "🚢", "✈️"],
-        answer: 3,
-        explain: "Kịch bản: A: 제주도까지 어떻게 가요? (Bạn đi đến đảo Jeju bằng gì?) B: 비행기를 타고 가요. (Tôi đi máy bay.) → hình máy bay ✈️. 🚆 tàu hỏa, 🚌 xe buýt, 🚢 tàu thủy không phải 비행기. Cụm then chốt: 비행기를 타다 = đi máy bay."
-      },
-      {
-        script: [
-          { s: "A", t: "오늘 많이 피곤해요." },
-          { s: "B", t: "그럼 일찍 자세요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["😊", "😢", "😴", "😡"],
-        answer: 2,
-        explain: "Kịch bản: A: 오늘 많이 피곤해요. (Hôm nay tôi mệt lắm.) B: 그럼 일찍 자세요. (Vậy hãy ngủ sớm đi.) → hình buồn ngủ 😴. 😊 vui, 😢 buồn khóc, 😡 tức giận không khớp 피곤해서 자다. Cụm then chốt: 피곤하다 = mệt; 일찍 자다 = ngủ sớm."
-      },
-      {
-        script: [
-          { s: "A", t: "저녁에 뭘 만들어요?" },
-          { s: "B", t: "김치찌개를 끓여요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍣", "🍲", "🍔", "🥗"],
-        answer: 1,
-        explain: "Kịch bản: A: 저녁에 뭘 만들어요? (Tối nay bạn nấu gì?) B: 김치찌개를 끓여요. (Tôi nấu canh kim chi.) → hình nồi canh bốc hơi 🍲. 🍣 sushi, 🍔 hamburger, 🥗 salad không phải món canh 끓이다. Cụm then chốt: 찌개를 끓이다 = nấu canh (hầm)."
-      },
-      {
-        script: [
-          { s: "A", t: "취미가 뭐예요?" },
-          { s: "B", t: "그림을 그려요. 색칠하는 것을 좋아해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎨", "📷", "🎵", "📚"],
-        answer: 0,
-        explain: "Kịch bản: A: 취미가 뭐예요? (Sở thích của bạn là gì?) B: 그림을 그려요. 색칠하는 것을 좋아해요. (Tôi vẽ tranh. Tôi thích tô màu.) → hình bảng màu vẽ 🎨. 📷 chụp ảnh, 🎵 âm nhạc, 📚 đọc sách không khớp 그림을 그리다. Cụm then chốt: 그림을 그리다 = vẽ tranh; 색칠하다 = tô màu."
-      },
-      {
-        script: [
-          { s: "A", t: "모자를 살 거예요?" },
-          { s: "B", t: "아니요, 모자 말고 신발을 살 거예요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["👕", "👗", "👟", "🧢"],
-        answer: 2,
-        explain: "Kịch bản: A: 모자를 살 거예요? (Bạn sẽ mua mũ à?) B: 아니요, 모자 말고 신발을 살 거예요. (Không, tôi sẽ mua giày chứ không phải mũ.) → hình giày 👟. 🧢 mũ bị phủ định, 👕 áo và 👗 váy không được nhắc. Cụm then chốt: 신발 = giày; A 말고 B = không phải A mà là B."
-      },
-      {
-        script: [
-          { s: "A", t: "여름에 무슨 과일을 좋아해요?" },
-          { s: "B", t: "수박을 좋아해요. 시원하고 달아요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍎", "🍇", "🍓", "🍉"],
-        answer: 3,
-        explain: "Kịch bản: A: 여름에 무슨 과일을 좋아해요? (Mùa hè bạn thích trái cây gì?) B: 수박을 좋아해요. 시원하고 달아요. (Tôi thích dưa hấu. Nó mát và ngọt.) → hình dưa hấu 🍉. 🍎 táo, 🍇 nho, 🍓 dâu không phải 수박. Cụm then chốt: 수박 = dưa hấu; 달다 = ngọt."
-      },
-      {
-        script: [
-          { s: "A", t: "주말에 운동해요?" },
-          { s: "B", t: "네, 친구와 테니스를 쳐요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["⚽", "🏀", "🏓", "🎾"],
-        answer: 3,
-        explain: "Kịch bản: A: 주말에 운동해요? (Cuối tuần bạn có tập thể thao không?) B: 네, 친구와 테니스를 쳐요. (Có, tôi chơi quần vợt với bạn.) → hình bóng quần vợt vàng-xanh 🎾. ⚽ bóng đá, 🏀 bóng rổ, 🏓 bóng bàn (vợt nhỏ, bóng trắng) là môn khác. Cụm then chốt: 테니스를 치다 = chơi quần vợt."
-      },
-      {
-        script: [
-          { s: "A", t: "음악을 들으면서 뭐 해요?" },
-          { s: "B", t: "춤을 춰요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎤", "🎸", "💃", "🏃"],
-        answer: 2,
-        explain: "Kịch bản: A: 음악을 들으면서 뭐 해요? (Vừa nghe nhạc bạn vừa làm gì?) B: 춤을 춰요. (Tôi nhảy.) → hình nhảy múa 💃. 🎤 hát, 🎸 chơi guitar, 🏃 chạy bộ không khớp 춤을 추다. Cụm then chốt: 춤을 추다 = nhảy/múa; -(으)면서 = vừa... vừa..."
-      },
-      {
-        script: [
-          { s: "A", t: "저 사람은 무슨 일을 해요?" },
-          { s: "B", t: "의사예요. 병원에서 환자를 치료해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["👨‍⚕️", "👩‍🏫", "👨‍🍳", "👮"],
-        answer: 0,
-        explain: "Kịch bản: A: 저 사람은 무슨 일을 해요? (Người kia làm nghề gì?) B: 의사예요. 병원에서 환자를 치료해요. (Là bác sĩ. Anh ấy chữa bệnh cho bệnh nhân ở bệnh viện.) → hình bác sĩ 👨‍⚕️. 👩‍🏫 giáo viên, 👨‍🍳 đầu bếp, 👮 cảnh sát là nghề khác. Cụm then chốt: 의사 = bác sĩ; 환자를 치료하다 = chữa bệnh cho bệnh nhân."
-      },
-      {
-        script: [
-          { s: "A", t: "선생님이 교실에서 뭐 하세요?" },
-          { s: "B", t: "칠판에 단어를 쓰면서 가르치세요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["👨‍⚕️", "👩‍🏫", "👨‍🍳", "👮"],
-        answer: 1,
-        explain: "Kịch bản: A: 선생님이 교실에서 뭐 하세요? (Giáo viên làm gì trong lớp?) B: 칠판에 단어를 쓰면서 가르치세요. (Cô viết từ lên bảng và dạy.) → hình giáo viên 👩‍🏫. 👨‍⚕️ bác sĩ, 👨‍🍳 đầu bếp, 👮 cảnh sát không dạy ở 칠판. Cụm then chốt: 칠판 = bảng; 가르치다 = dạy."
-      },
-      {
-        script: [
-          { s: "A", t: "이 식당 요리사는 어때요?" },
-          { s: "B", t: "음식을 맛있게 만들어요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["👩‍🏫", "👮", "👨‍🍳", "👨‍🚒"],
-        answer: 2,
-        explain: "Kịch bản: A: 이 식당 요리사는 어때요? (Đầu bếp nhà hàng này thế nào?) B: 음식을 맛있게 만들어요. (Anh ấy nấu ăn ngon.) → hình đầu bếp 👨‍🍳. 👩‍🏫 giáo viên, 👮 cảnh sát, 👨‍🚒 lính cứu hỏa không phải 요리사. Cụm then chốt: 요리사 = đầu bếp; 음식을 만들다 = nấu món ăn."
-      },
-      {
-        script: [
-          { s: "A", t: "길을 몰라요. 누구에게 물어봐요?" },
-          { s: "B", t: "경찰에게 물어보세요. 길을 안내해 줄 거예요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["👨‍🚒", "👮", "👩‍🏫", "👨‍🍳"],
-        answer: 1,
-        explain: "Kịch bản: A: 길을 몰라요. 누구에게 물어봐요? (Tôi không biết đường. Hỏi ai đây?) B: 경찰에게 물어보세요. 길을 안내해 줄 거예요. (Hãy hỏi cảnh sát. Anh ấy sẽ chỉ đường.) → hình cảnh sát 👮. 👨‍🚒 lính cứu hỏa, 👩‍🏫 giáo viên, 👨‍🍳 đầu bếp không phải 경찰. Cụm then chốt: 경찰 = cảnh sát; 길을 안내하다 = chỉ đường."
-      },
-      {
-        script: [
-          { s: "A", t: "저 건물에 불이 났어요!" },
-          { s: "B", t: "소방관이 와서 불을 꺼요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["👮", "👩‍🏫", "👨‍🍳", "👨‍🚒"],
-        answer: 3,
-        explain: "Kịch bản: A: 저 건물에 불이 났어요! (Tòa nhà kia cháy rồi!) B: 소방관이 와서 불을 꺼요. (Lính cứu hỏa đến dập lửa.) → hình lính cứu hỏa 👨‍🚒. 👮 cảnh sát, 👩‍🏫 giáo viên, 👨‍🍳 đầu bếp không dập lửa. Cụm then chốt: 불이 나다 = cháy; 불을 끄다 = dập lửa; 소방관 = lính cứu hỏa."
-      },
-      {
-        script: [
-          { s: "A", t: "가을에는 단풍이 아름다워요." },
-          { s: "B", t: "나뭇잎이 떨어져서 길도 예뻐요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍂", "🌸", "☀️", "❄️"],
-        answer: 0,
-        explain: "Kịch bản: A: 가을에는 단풍이 아름다워요. (Mùa thu lá đỏ đẹp.) B: 나뭇잎이 떨어져서 길도 예뻐요. (Lá cây rụng nên con đường cũng đẹp.) → hình lá rụng mùa thu 🍂. 🌸 hoa xuân, ☀️ nắng hè, ❄️ tuyết đông là mùa khác. Cụm then chốt: 가을 = mùa thu; 단풍 = lá đỏ mùa thu; 나뭇잎이 떨어지다 = lá rụng."
-      },
-      {
-        script: [
-          { s: "A", t: "여름 휴가에 어디에 가요?" },
-          { s: "B", t: "바다에 가요. 모래사장에서 조개를 주워요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["⛰️", "🏖️", "🌋", "🏜️"],
-        answer: 1,
-        explain: "Kịch bản: A: 여름 휴가에 어디에 가요? (Kỳ nghỉ hè bạn đi đâu?) B: 바다에 가요. 모래사장에서 조개를 주워요. (Tôi đi biển. Tôi nhặt vỏ sò trên bãi cát.) → hình bãi biển 🏖️. ⛰️ núi, 🌋 núi lửa, 🏜️ sa mạc không có 바다 và 조개. Cụm then chốt: 바다 = biển; 모래사장 = bãi cát; 조개 = vỏ sò."
-      },
-      {
-        script: [
-          { s: "A", t: "주말에 캠핑을 가요." },
-          { s: "B", t: "텐트를 치고 밖에서 자요?" }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏨", "🏠", "🏫", "⛺"],
-        answer: 3,
-        explain: "Kịch bản: A: 주말에 캠핑을 가요. (Cuối tuần tôi đi cắm trại.) B: 텐트를 치고 밖에서 자요? (Bạn dựng lều ngủ ngoài trời à?) → hình lều cắm trại ⛺. 🏨 khách sạn, 🏠 nhà, 🏫 trường học không phải 텐트. Cụm then chốt: 캠핑 = cắm trại; 텐트를 치다 = dựng lều."
-      },
-      {
-        script: [
-          { s: "A", t: "오늘 저녁에 뭐 해요?" },
-          { s: "B", t: "영화관에서 영화를 봐요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["📚", "🎵", "🎬", "🎮"],
-        answer: 2,
-        explain: "Kịch bản: A: 오늘 저녁에 뭐 해요? (Tối nay bạn làm gì?) B: 영화관에서 영화를 봐요. (Tôi xem phim ở rạp chiếu phim.) → hình bảng quay phim 🎬. 📚 đọc sách, 🎵 âm nhạc, 🎮 chơi game không khớp 영화를 보다. Cụm then chốt: 영화관 = rạp chiếu phim; 영화를 보다 = xem phim."
-      },
-      {
-        script: [
-          { s: "A", t: "노래방에서 뭐 해요?" },
-          { s: "B", t: "마이크를 들고 노래를 불러요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎤", "💃", "🎸", "📖"],
-        answer: 0,
-        explain: "Kịch bản: A: 노래방에서 뭐 해요? (Bạn làm gì ở phòng karaoke?) B: 마이크를 들고 노래를 불러요. (Tôi cầm mic hát.) → hình mic 🎤. 💃 nhảy, 🎸 chơi guitar, 📖 đọc sách không khớp 노래를 부르다. Cụm then chốt: 노래를 부르다 = hát; 마이크 = mic."
-      }
-,
-      {
-        script: [
-          { s: "A", t: "무슨 악기를 쳐요?" },
-          { s: "B", t: "기타를 쳐요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎸", "🎹", "🎻", "🥁"],
-        answer: 0,
-        explain: "Kịch bản: A: 무슨 악기를 쳐요? (Bạn chơi nhạc cụ gì?) B: 기타를 쳐요. (Tôi chơi guitar.) → hình guitar 🎸. 🎹 piano, 🎻 vĩ cầm, 🥁 trống là nhạc cụ khác. Cụm then chốt: 기타를 치다 = chơi guitar."
-      },
-      {
-        script: [
-          { s: "A", t: "집에서 뭐 하면서 놀아요?" },
-          { s: "B", t: "컴퓨터 게임을 해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["📺", "📚", "🎵", "🎮"],
-        answer: 3,
-        explain: "Kịch bản: A: 집에서 뭐 하면서 놀아요? (Ở nhà bạn chơi gì?) B: 컴퓨터 게임을 해요. (Tôi chơi game máy tính.) → hình tay cầm game 🎮. 📺 xem ti vi, 📚 đọc sách, 🎵 nghe nhạc không khớp 게임. Cụm then chốt: 컴퓨터 게임 = game máy tính."
-      },
-      {
-        script: [
-          { s: "A", t: "여행 가서 뭐 해요?" },
-          { s: "B", t: "카메라로 사진을 많이 찍어요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎨", "📷", "✉️", "🎤"],
-        answer: 1,
-        explain: "Kịch bản: A: 여행 가서 뭐 해요? (Đi du lịch bạn làm gì?) B: 카메라로 사진을 많이 찍어요. (Tôi chụp nhiều ảnh bằng máy ảnh.) → hình máy ảnh 📷. 🎨 vẽ tranh, ✉️ thư, 🎤 hát không khớp 사진을 찍다. Cụm then chốt: 사진을 찍다 = chụp ảnh; 카메라 = máy ảnh."
-      },
-      {
-        script: [
-          { s: "A", t: "부모님께 편지를 썼어요." },
-          { s: "B", t: "우체국에서 보낼 거예요?" }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎁", "💐", "✉️", "📷"],
-        answer: 2,
-        explain: "Kịch bản: A: 부모님께 편지를 썼어요. (Tôi đã viết thư cho bố mẹ.) B: 우체국에서 보낼 거예요? (Bạn sẽ gửi ở bưu điện à?) → hình phong thư ✉️. 🎁 hộp quà, 💐 bó hoa, 📷 máy ảnh không phải 편지. Cụm then chốt: 편지를 쓰다 = viết thư; 우체국 = bưu điện."
-      },
-      {
-        script: [
-          { s: "A", t: "친구에게 줄 선물을 샀어요." },
-          { s: "B", t: "예쁜 상자에 포장하세요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎂", "🎈", "🎁", "💐"],
-        answer: 2,
-        explain: "Kịch bản: A: 친구에게 줄 선물을 샀어요. (Tôi đã mua quà tặng bạn.) B: 예쁜 상자에 포장하세요. (Hãy gói vào hộp đẹp nhé.) → hình hộp quà 🎁. 🎂 bánh sinh nhật, 🎈 bóng bay, 💐 bó hoa không phải 선물 상자. Cụm then chốt: 선물 = quà tặng; 포장하다 = gói (quà)."
-      },
-      {
-        script: [
-          { s: "A", t: "월급을 받으면 뭐 해요?" },
-          { s: "B", t: "은행에 가서 돈을 저금해요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏦", "🏫", "🏥", "🏪"],
-        answer: 0,
-        explain: "Kịch bản: A: 월급을 받으면 뭐 해요? (Nhận lương bạn làm gì?) B: 은행에 가서 돈을 저금해요. (Tôi đến ngân hàng tiết kiệm tiền.) → hình ngân hàng 🏦. 🏫 trường học, 🏥 bệnh viện, 🏪 cửa hàng tiện lợi không phải nơi 저금. Cụm then chốt: 은행 = ngân hàng; 저금하다 = tiết kiệm/gửi tiền."
-      },
-      {
-        script: [
-          { s: "A", t: "감기에 걸렸어요." },
-          { s: "B", t: "밥을 먹고 약을 먹으세요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍬", "🍪", "🍫", "💊"],
-        answer: 3,
-        explain: "Kịch bản: A: 감기에 걸렸어요. (Tôi bị cảm rồi.) B: 밥을 먹고 약을 먹으세요. (Hãy ăn cơm rồi uống thuốc.) → hình thuốc 💊. 🍬 kẹo, 🍪 bánh quy, 🍫 sô cô la là đồ ngọt, không phải 약. Cụm then chốt: 감기에 걸리다 = bị cảm; 약을 먹다 = uống thuốc."
-      },
-      {
-        script: [
-          { s: "A", t: "주스를 마실래요?" },
-          { s: "B", t: "아니요, 주스 말고 우유를 마실래요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🧃", "🥛", "☕", "🍵"],
-        answer: 1,
-        explain: "Kịch bản: A: 주스를 마실래요? (Bạn uống nước ép nhé?) B: 아니요, 주스 말고 우유를 마실래요. (Không, tôi muốn uống sữa chứ không phải nước ép.) → hình sữa 🥛. 🧃 nước ép bị phủ định, ☕ cà phê và 🍵 trà không được nhắc. Cụm then chốt: 우유 = sữa; A 말고 B = không phải A mà là B."
-      },
-      {
-        script: [
-          { s: "A", t: "날씨가 더워서 시원한 것을 먹고 싶어요." },
-          { s: "B", t: "아이스크림을 먹어 보세요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍰", "🍦", "🍩", "🍪"],
-        answer: 1,
-        explain: "Kịch bản: A: 날씨가 더워서 시원한 것을 먹고 싶어요. (Trời nóng nên tôi muốn ăn đồ mát.) B: 아이스크림을 먹어 보세요. (Hãy ăn thử kem đi.) → hình kem 🍦. 🍰 bánh ngọt, 🍩 bánh donut, 🍪 bánh quy không mát lạnh như 아이스크림. Cụm then chốt: 아이스크림 = kem; 시원하다 = mát."
-      },
-      {
-        script: [
-          { s: "A", t: "점심에 피자를 먹을래요?" },
-          { s: "B", t: "아니요, 피자 말고 햄버거를 먹을래요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍕", "🌭", "🍔", "🍣"],
-        answer: 2,
-        explain: "Kịch bản: A: 점심에 피자를 먹을래요? (Trưa nay ăn pizza nhé?) B: 아니요, 피자 말고 햄버거를 먹을래요. (Không, tôi muốn ăn hamburger chứ không phải pizza.) → hình hamburger 🍔. 🍕 pizza bị phủ định, 🌭 hotdog và 🍣 sushi không được nhắc. Cụm then chốt: 햄버거 = hamburger."
-      },
-      {
-        script: [
-          { s: "A", t: "배가 고파요. 뭘 끓여요?" },
-          { s: "B", t: "라면을 끓여요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🍜", "🍚", "🍞", "🍝"],
-        answer: 0,
-        explain: "Kịch bản: A: 배가 고파요. 뭘 끓여요? (Tôi đói. Bạn nấu món gì?) B: 라면을 끓여요. (Tôi nấu mì gói.) → hình bát mì nước có đũa 🍜. 🍚 cơm, 🍞 bánh mì không phải mì; 🍝 là đĩa mì Ý khô sốt cà chua, không phải bát 라면 nấu nước. Cụm then chốt: 라면을 끓이다 = nấu mì gói; 배가 고프다 = đói (배 ở đây là bụng)."
-      },
-      {
-        script: [
-          { s: "A", t: "매일 아침 운동해요?" },
-          { s: "B", t: "네, 공원에서 달려요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏊", "🚴", "🧘", "🏃"],
-        answer: 3,
-        explain: "Kịch bản: A: 매일 아침 운동해요? (Mỗi sáng bạn có tập thể dục không?) B: 네, 공원에서 달려요. (Có, tôi chạy bộ ở công viên.) → hình chạy bộ 🏃. 🏊 bơi, 🚴 đạp xe, 🧘 yoga là môn khác. Cụm then chốt: 달리다 = chạy."
-      },
-      {
-        script: [
-          { s: "A", t: "운동을 하고 싶어요." },
-          { s: "B", t: "요가를 해 보세요. 몸이 편해져요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🏃", "🏊", "🏋️", "🧘"],
-        answer: 3,
-        explain: "Kịch bản: A: 운동을 하고 싶어요. (Tôi muốn tập thể dục.) B: 요가를 해 보세요. 몸이 편해져요. (Hãy thử tập yoga. Người sẽ thoải mái hơn.) → hình yoga 🧘. 🏃 chạy bộ, 🏊 bơi, 🏋️ cử tạ không phải 요가. Cụm then chốt: 요가를 하다 = tập yoga."
-      },
-      {
-        script: [
-          { s: "A", t: "겨울 방학에 뭐 해요?" },
-          { s: "B", t: "산에서 스키를 타요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["⛷️", "🏊", "🚴", "🏄"],
-        answer: 0,
-        explain: "Kịch bản: A: 겨울 방학에 뭐 해요? (Kỳ nghỉ đông bạn làm gì?) B: 산에서 스키를 타요. (Tôi trượt tuyết trên núi.) → hình trượt tuyết ⛷️. 🏊 bơi, 🚴 đạp xe, 🏄 lướt sóng không làm trên tuyết mùa đông. Cụm then chốt: 스키를 타다 = trượt tuyết; 겨울 = mùa đông."
-      },
-      {
-        script: [
-          { s: "A", t: "무슨 운동을 좋아해요?" },
-          { s: "B", t: "탁구를 쳐요. 작은 공을 쳐요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🎾", "🏓", "⚽", "🏀"],
-        answer: 1,
-        explain: "Kịch bản: A: 무슨 운동을 좋아해요? (Bạn thích môn thể thao nào?) B: 탁구를 쳐요. 작은 공을 쳐요. (Tôi chơi bóng bàn. Tôi đánh quả bóng nhỏ.) → hình bóng bàn 🏓, từ khóa quyết định là 탁구. 🎾 quần vợt cũng dùng vợt nhưng bóng vàng-xanh to hơn và sân lớn; ⚽ bóng đá, 🏀 bóng rổ là môn bóng lớn khác. Cụm then chốt: 탁구를 치다 = chơi bóng bàn; 작은 공 = quả bóng nhỏ."
-      },
-      {
-        script: [
-          { s: "A", t: "테니스를 칠래요?" },
-          { s: "B", t: "테니스도 좋아요. 그런데 오늘은 농구를 할래요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["⚽", "🎾", "🏀", "🏐"],
-        answer: 2,
-        explain: "Kịch bản: A: 테니스를 칠래요? (Chơi quần vợt nhé?) B: 테니스도 좋아요. 그런데 오늘은 농구를 할래요. (Quần vợt cũng thích. Nhưng hôm nay tôi muốn chơi bóng rổ.) → hình bóng rổ 🏀, vì ý chốt cuối sau 그런데 là 농구. 🎾 quần vợt chỉ là ý đầu đã đổi, ⚽ bóng đá và 🏐 bóng chuyền không được nhắc. Cụm then chốt: 그런데 = nhưng/tuy nhiên (đổi ý); 농구를 하다 = chơi bóng rổ."
-      },
-      {
-        script: [
-          { s: "A", t: "토끼가 당근을 먹어요." },
-          { s: "B", t: "귀가 길고 귀여워요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🐰", "🐶", "🐱", "🐷"],
-        answer: 0,
-        explain: "Kịch bản: A: 토끼가 당근을 먹어요. (Thỏ đang ăn cà rốt.) B: 귀가 길고 귀여워요. (Tai dài và dễ thương.) → hình thỏ 🐰. 🐶 chó, 🐱 mèo, 🐷 lợn không có tai dài như 토끼. Cụm then chốt: 토끼 = thỏ; 당근 = cà rốt."
-      },
-      {
-        script: [
-          { s: "A", t: "새가 하늘을 날아요." },
-          { s: "B", t: "노래도 해요. 소리가 예뻐요." }
-        ],
-        q: "다음을 듣고 알맞은 그림을 고르십시오.",
-        options: ["🐶", "🐱", "🐦", "🐠"],
-        answer: 2,
-        explain: "Kịch bản: A: 새가 하늘을 날아요. (Chim bay trên bầu trời.) B: 노래도 해요. 소리가 예뻐요. (Nó còn hót nữa. Tiếng hay lắm.) → hình chim 🐦. 🐶 chó, 🐱 mèo, 🐠 cá không bay trên 하늘. Cụm then chốt: 새 = chim; 날다 = bay; 하늘 = bầu trời."
-      }
+      {"script":[{"s":"A","t":"오늘 눈이 많이 와요."},{"s":"B","t":"아이들이 밖에서 눈사람을 만들어요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["☀️","🌧️","❄️","🌈"],"answer":2,"explain":"Kịch bản: A: 오늘 눈이 많이 와요. (Hôm nay tuyết rơi nhiều.) B: 아이들이 밖에서 눈사람을 만들어요. (Bọn trẻ làm người tuyết ở ngoài.) → hình tuyết ❄️. ☀️ nắng, 🌧️ mưa, 🌈 cầu vồng — không khớp 눈 (tuyết). Cụm then chốt: 눈이 오다 = tuyết rơi; 눈사람 = người tuyết. Lưu ý nghe: 눈 ở đây là tuyết (đi với 오다 và 눈사람), không phải 눈 = mắt.","vocab":[{"kr":"눈","vi":"tuyết","roman":"nun"},{"kr":"눈사람","vi":"người tuyết","roman":"nun-sa-ram"},{"kr":"아이","vi":"trẻ, con","roman":"a-i"},{"kr":"밖","vi":"bên ngoài","roman":"bak"},{"kr":"만들다","vi":"làm","roman":"man-deul-da"}]},
+      {"script":[{"s":"A","t":"사과를 먹을래요?"},{"s":"B","t":"아니요, 사과 말고 바나나를 먹을래요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍌","🍎","🍇","🍊"],"answer":0,"explain":"Kịch bản: A: 사과를 먹을래요? (Bạn ăn táo nhé?) B: 아니요, 사과 말고 바나나를 먹을래요. (Không, tôi muốn ăn chuối chứ không phải táo.) → hình chuối 🍌, vì táo bị phủ định bằng 말고. 🍎 táo là món bị từ chối, 🍇 nho và 🍊 cam không được nhắc. Cụm then chốt: A 말고 B = không phải A mà là B.","vocab":[{"kr":"바나나","vi":"chuối","roman":"ba-na-na"},{"kr":"사과","vi":"táo","roman":"sa-gwa"},{"kr":"먹다","vi":"ăn","roman":"meok-da"},{"kr":"과일","vi":"trái cây","roman":"gwa-il"}]},
+      {"script":[{"s":"A","t":"공원에 어떻게 가요?"},{"s":"B","t":"자전거를 타고 가요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🚌","🚗","✈️","🚲"],"answer":3,"explain":"Kịch bản: A: 공원에 어떻게 가요? (Bạn đi công viên bằng gì?) B: 자전거를 타고 가요. (Tôi đạp xe đạp đi.) → hình xe đạp 🚲. 🚌 xe buýt, 🚗 ô tô, ✈️ máy bay đều không phải 자전거. Cụm then chốt: 자전거를 타다 = đạp/đi xe đạp.","vocab":[{"kr":"공원","vi":"công viên","roman":"gong-won"},{"kr":"자전거","vi":"xe đạp","roman":"ja-jeon-geo"},{"kr":"타다","vi":"đi, đạp (xe)","roman":"ta-da"},{"kr":"버스","vi":"xe buýt","roman":"beo-seu"},{"kr":"자동차","vi":"ô tô","roman":"ja-dong-cha"}]},
+      {"script":[{"s":"A","t":"주말에 뭐 해요?"},{"s":"B","t":"수영장에 가서 수영을 해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏃","🏊","🚴","🧘"],"answer":1,"explain":"Kịch bản: A: 주말에 뭐 해요? (Cuối tuần bạn làm gì?) B: 수영장에 가서 수영을 해요. (Tôi đến bể bơi để bơi.) → hình bơi 🏊. 🏃 chạy bộ, 🚴 đạp xe, 🧘 yoga đều là vận động nhưng không phải 수영 (bơi). Cụm then chốt: 수영장 = bể bơi; 수영을 하다 = bơi.","vocab":[{"kr":"주말","vi":"cuối tuần","roman":"ju-mal"},{"kr":"수영장","vi":"bể bơi","roman":"su-yeong-jang"},{"kr":"수영","vi":"bơi","roman":"su-yeong"},{"kr":"가다","vi":"đi","roman":"ga-da"}]},
+      {"script":[{"s":"A","t":"몸이 안 좋아요?"},{"s":"B","t":"네, 열이 나요. 병원에 가야 해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏫","🏥","🏦","🏪"],"answer":1,"explain":"Kịch bản: A: 몸이 안 좋아요? (Bạn thấy không khỏe à?) B: 네, 열이 나요. 병원에 가야 해요. (Vâng, tôi bị sốt. Tôi phải đi bệnh viện.) → hình bệnh viện 🏥. 🏫 trường học, 🏦 ngân hàng, 🏪 cửa hàng tiện lợi không phải nơi khám bệnh. Cụm then chốt: 열이 나다 = bị sốt; 병원에 가다 = đi bệnh viện.","vocab":[{"kr":"몸","vi":"cơ thể","roman":"mom"},{"kr":"열","vi":"sốt","roman":"yeol"},{"kr":"병원","vi":"bệnh viện","roman":"byeong-won"},{"kr":"가다","vi":"đi","roman":"ga-da"}]},
+      {"script":[{"s":"A","t":"우리 고양이는 창가에서 자요."},{"s":"B","t":"정말 귀여워요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🐶","🐰","🐷","🐱"],"answer":3,"explain":"Kịch bản: A: 우리 고양이는 창가에서 자요. (Mèo nhà tôi ngủ bên cửa sổ.) B: 정말 귀여워요. (Dễ thương thật.) → hình mèo 🐱. 🐶 chó, 🐰 thỏ, 🐷 lợn không phải 고양이. Cụm then chốt: 고양이 = mèo; 창가 = bên cửa sổ.","vocab":[{"kr":"고양이","vi":"mèo","roman":"go-yang-i"},{"kr":"창가","vi":"bên cửa sổ","roman":"chang-ga"},{"kr":"자다","vi":"ngủ","roman":"ja-da"},{"kr":"귀엽다","vi":"dễ thương","roman":"gwi-yeop-da"}]},
+      {"script":[{"s":"A","t":"커피를 마실래요?"},{"s":"B","t":"저는 커피를 안 마셔요. 따뜻한 차를 마실래요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍵","☕","🥛","🧃"],"answer":0,"explain":"Kịch bản: A: 커피를 마실래요? (Bạn uống cà phê nhé?) B: 저는 커피를 안 마셔요. 따뜻한 차를 마실래요. (Tôi không uống cà phê. Tôi muốn uống trà nóng.) → hình tách trà xanh 🍵. ☕ tách cà phê nâu bị phủ định bằng 안 마셔요, 🥛 sữa và 🧃 nước ép không được nhắc. Cụm then chốt: 안 마시다 = không uống; 차 = trà.","vocab":[{"kr":"커피","vi":"cà phê","roman":"keo-pi"},{"kr":"차","vi":"trà","roman":"cha"},{"kr":"따뜻하다","vi":"ấm, nóng","roman":"tta-tteu-ta-da"},{"kr":"마시다","vi":"uống","roman":"ma-si-da"},{"kr":"우유","vi":"sữa","roman":"u-yu"}]},
+      {"script":[{"s":"A","t":"도서관에서 뭐 해요?"},{"s":"B","t":"책을 읽어요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["📺","🎮","📖","🎵"],"answer":2,"explain":"Kịch bản: A: 도서관에서 뭐 해요? (Bạn làm gì ở thư viện?) B: 책을 읽어요. (Tôi đọc sách.) → hình sách đang mở 📖. 📺 xem ti vi, 🎮 chơi game, 🎵 nghe nhạc không khớp 책을 읽다. Cụm then chốt: 도서관 = thư viện; 책을 읽다 = đọc sách.","vocab":[{"kr":"도서관","vi":"thư viện","roman":"do-seo-gwan"},{"kr":"책","vi":"sách","roman":"chaek"},{"kr":"읽다","vi":"đọc","roman":"ik-da","pron":"[익따]"},{"kr":"보다","vi":"xem","roman":"bo-da"}]},
+      {"script":[{"s":"A","t":"오늘 너무 더워요. 땀이 나요."},{"s":"B","t":"에어컨을 켜세요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🥵","🥶","😴","🤧"],"answer":0,"explain":"Kịch bản: A: 오늘 너무 더워요. 땀이 나요. (Hôm nay nóng quá. Tôi đổ mồ hôi.) B: 에어컨을 켜세요. (Hãy bật điều hòa đi.) → hình mặt nóng 🥵. 🥶 lạnh là ngược lại, 😴 buồn ngủ và 🤧 hắt hơi không liên quan. Cụm then chốt: 덥다 = nóng; 땀이 나다 = đổ mồ hôi.","vocab":[{"kr":"덥다","vi":"nóng","roman":"deop-da"},{"kr":"땀","vi":"mồ hôi","roman":"ttam"},{"kr":"에어컨","vi":"điều hòa","roman":"e-eo-keon"},{"kr":"켜다","vi":"bật","roman":"kyeo-da"},{"kr":"춥다","vi":"lạnh","roman":"chup-da"}]},
+      {"script":[{"s":"A","t":"오늘 오후에 뭐 해요?"},{"s":"B","t":"친구들과 축구를 해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏀","🎾","⚽","🏐"],"answer":2,"explain":"Kịch bản: A: 오늘 오후에 뭐 해요? (Chiều nay bạn làm gì?) B: 친구들과 축구를 해요. (Tôi đá bóng với bạn bè.) → hình bóng đá ⚽. 🏀 bóng rổ, 🎾 quần vợt, 🏐 bóng chuyền là môn khác. Cụm then chốt: 축구를 하다 = đá bóng.","vocab":[{"kr":"오후","vi":"buổi chiều","roman":"o-hu"},{"kr":"친구","vi":"bạn bè","roman":"chin-gu"},{"kr":"축구","vi":"bóng đá","roman":"chuk-gu"},{"kr":"축구공","vi":"quả bóng đá","roman":"chuk-gu-gong"}]},
+      {"script":[{"s":"A","t":"부산에 버스로 가요?"},{"s":"B","t":"아니요, 버스 말고 기차로 가요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🚌","🚆","✈️","🚢"],"answer":1,"explain":"Kịch bản: A: 부산에 버스로 가요? (Bạn đi Busan bằng xe buýt à?) B: 아니요, 버스 말고 기차로 가요. (Không, tôi đi tàu hỏa chứ không phải xe buýt.) → hình tàu hỏa 🚆. 🚌 xe buýt bị phủ định, ✈️ máy bay và 🚢 tàu thủy không được nhắc. Cụm then chốt: 기차로 가다 = đi bằng tàu hỏa.","vocab":[{"kr":"버스","vi":"xe buýt","roman":"beo-seu"},{"kr":"기차","vi":"tàu hỏa","roman":"gi-cha"},{"kr":"부산","vi":"Busan","roman":"bu-san"},{"kr":"가다","vi":"đi","roman":"ga-da"}]},
+      {"script":[{"s":"A","t":"무슨 악기를 배워요?"},{"s":"B","t":"피아노를 배워요. 매일 연습해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎸","🎻","🥁","🎹"],"answer":3,"explain":"Kịch bản: A: 무슨 악기를 배워요? (Bạn học nhạc cụ gì?) B: 피아노를 배워요. 매일 연습해요. (Tôi học piano. Tôi luyện tập mỗi ngày.) → hình phím đàn piano 🎹. 🎸 guitar, 🎻 vĩ cầm, 🥁 trống là nhạc cụ khác. Cụm then chốt: 악기 = nhạc cụ; 피아노 = piano.","vocab":[{"kr":"악기","vi":"nhạc cụ","roman":"ak-gi"},{"kr":"피아노","vi":"piano","roman":"pi-a-no"},{"kr":"배우다","vi":"học","roman":"bae-u-da"},{"kr":"매일","vi":"mỗi ngày","roman":"mae-il"},{"kr":"연습하다","vi":"luyện tập","roman":"yeon-seup-ha-da"}]},
+      {"script":[{"s":"A","t":"아침에 뭘 먹어요?"},{"s":"B","t":"빵을 사 먹어요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍚","🍜","🍕","🍞"],"answer":3,"explain":"Kịch bản: A: 아침에 뭘 먹어요? (Buổi sáng bạn ăn gì?) B: 빵을 사 먹어요. (Tôi mua bánh mì ăn.) → hình bánh mì 🍞. 🍚 cơm, 🍜 mì, 🍕 pizza không phải 빵. Cụm then chốt: 빵 = bánh mì; 사 먹다 = mua ăn.","vocab":[{"kr":"아침","vi":"buổi sáng","roman":"a-chim"},{"kr":"빵","vi":"bánh mì","roman":"ppang"},{"kr":"먹다","vi":"ăn","roman":"meok-da"},{"kr":"사다","vi":"mua","roman":"sa-da"},{"kr":"밥","vi":"cơm","roman":"bap"}]},
+      {"script":[{"s":"A","t":"저녁에 강아지와 산책해요."},{"s":"B","t":"강아지가 정말 좋아하겠어요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🐱","🐶","🐰","🦆"],"answer":1,"explain":"Kịch bản: A: 저녁에 강아지와 산책해요. (Buổi tối tôi đi dạo với chó con.) B: 강아지가 정말 좋아하겠어요. (Chắc chó con thích lắm.) → hình chó 🐶. 🐱 mèo, 🐰 thỏ, 🦆 vịt không phải 강아지. Cụm then chốt: 강아지 = chó con; 산책하다 = đi dạo.","vocab":[{"kr":"저녁","vi":"buổi tối","roman":"jeo-nyeok"},{"kr":"강아지","vi":"chó con","roman":"gang-a-ji"},{"kr":"산책하다","vi":"đi dạo","roman":"san-chaek-ha-da"},{"kr":"좋아하다","vi":"thích","roman":"jo-a-ha-da"}]},
+      {"script":[{"s":"A","t":"지금 뭐 해요?"},{"s":"B","t":"엄마에게 전화해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["💻","📺","📞","📷"],"answer":2,"explain":"Kịch bản: A: 지금 뭐 해요? (Bây giờ bạn đang làm gì?) B: 엄마에게 전화해요. (Tôi đang gọi điện cho mẹ.) → hình điện thoại gọi 📞. 💻 máy tính, 📺 ti vi, 📷 máy ảnh không khớp 전화하다. Cụm then chốt: 전화하다 = gọi điện.","vocab":[{"kr":"지금","vi":"bây giờ","roman":"ji-geum"},{"kr":"엄마","vi":"mẹ","roman":"eom-ma"},{"kr":"전화","vi":"điện thoại, cuộc gọi","roman":"jeon-hwa"},{"kr":"전화하다","vi":"gọi điện","roman":"jeon-hwa-ha-da"}]},
+      {"script":[{"s":"A","t":"오늘은 제 생일이에요."},{"s":"B","t":"축하해요! 케이크 촛불을 끄세요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎂","🎁","🎈","💐"],"answer":0,"explain":"Kịch bản: A: 오늘은 제 생일이에요. (Hôm nay là sinh nhật tôi.) B: 축하해요! 케이크 촛불을 끄세요. (Chúc mừng! Hãy thổi nến trên bánh đi.) → hình bánh sinh nhật 🎂. 🎁 hộp quà, 🎈 bóng bay, 💐 bó hoa không có 촛불 (nến). Cụm then chốt: 생일 = sinh nhật; 촛불을 끄다 = thổi tắt nến.","vocab":[{"kr":"생일","vi":"sinh nhật","roman":"saeng-il"},{"kr":"케이크","vi":"bánh ngọt","roman":"ke-i-keu"},{"kr":"촛불","vi":"nến","roman":"chot-bul"},{"kr":"끄다","vi":"thổi tắt, tắt","roman":"kkeu-da"},{"kr":"축하하다","vi":"chúc mừng","roman":"chuk-ha-ha-da"}]},
+      {"script":[{"s":"A","t":"일요일에 산에 올라가요."},{"s":"B","t":"정상에서 경치가 정말 좋아요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏖️","🏝️","⛰️","🌋"],"answer":2,"explain":"Kịch bản: A: 일요일에 산에 올라가요. (Chủ nhật tôi leo núi.) B: 정상에서 경치가 정말 좋아요. (Cảnh từ đỉnh núi đẹp lắm.) → hình núi ⛰️. 🏖️ bãi biển, 🏝️ đảo, 🌋 núi lửa không khớp 산에 올라가다. Cụm then chốt: 산 = núi; 정상 = đỉnh núi.","vocab":[{"kr":"산","vi":"núi","roman":"san"},{"kr":"올라가다","vi":"leo lên","roman":"ol-la-ga-da"},{"kr":"정상","vi":"đỉnh núi","roman":"jeong-sang"},{"kr":"경치","vi":"cảnh quan","roman":"gyeong-chi"},{"kr":"일요일","vi":"Chủ nhật","roman":"il-yo-il"}]},
+      {"script":[{"s":"A","t":"강에서 뭐 해요?"},{"s":"B","t":"낚시를 해요. 물고기를 잡아요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏊","🚣","🏄","🎣"],"answer":3,"explain":"Kịch bản: A: 강에서 뭐 해요? (Bạn làm gì ở sông?) B: 낚시를 해요. 물고기를 잡아요. (Tôi câu cá. Tôi bắt cá.) → hình câu cá 🎣. 🏊 bơi, 🚣 chèo thuyền, 🏄 lướt sóng không phải 낚시. Cụm then chốt: 낚시를 하다 = câu cá; 물고기 = cá.","vocab":[{"kr":"강","vi":"sông","roman":"gang"},{"kr":"낚시","vi":"câu cá","roman":"nak-si","pron":"[낙씨]"},{"kr":"물고기","vi":"cá","roman":"mul-go-gi"},{"kr":"잡다","vi":"bắt","roman":"jap-da"}]},
+      {"script":[{"s":"A","t":"저녁에 뭘 먹을래요?"},{"s":"B","t":"치킨을 배달시켜 먹어요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍔","🍗","🍕","🌭"],"answer":1,"explain":"Kịch bản: A: 저녁에 뭘 먹을래요? (Tối nay bạn muốn ăn gì?) B: 치킨을 배달시켜 먹어요. (Gọi gà rán giao đến ăn.) → hình đùi gà 🍗. 🍔 hamburger, 🍕 pizza, 🌭 hotdog không phải 치킨. Cụm then chốt: 배달시키다 = gọi giao đồ ăn đến; 치킨 = gà rán.","vocab":[{"kr":"저녁","vi":"buổi tối","roman":"jeo-nyeok"},{"kr":"치킨","vi":"gà rán","roman":"chi-kin"},{"kr":"배달시키다","vi":"gọi giao đồ ăn đến","roman":"bae-dal-si-ki-da"},{"kr":"먹다","vi":"ăn","roman":"meok-da"}]},
+      {"script":[{"s":"A","t":"안경을 잃어버렸어요."},{"s":"B","t":"그래서 글자가 잘 안 보여요?"}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["👓","⌚","🎧","🧢"],"answer":0,"explain":"Kịch bản: A: 안경을 잃어버렸어요. (Tôi làm mất kính rồi.) B: 그래서 글자가 잘 안 보여요? (Vậy nên chữ nhìn không rõ à?) → hình kính mắt 👓. ⌚ đồng hồ, 🎧 tai nghe, 🧢 mũ không liên quan đến việc nhìn chữ. Cụm then chốt: 안경 = kính mắt; 잃어버리다 = làm mất.","vocab":[{"kr":"안경","vi":"kính mắt","roman":"an-gyeong"},{"kr":"잃어버리다","vi":"làm mất","roman":"il-eo-beo-ri-da"},{"kr":"글자","vi":"chữ","roman":"geul-ja"},{"kr":"보이다","vi":"nhìn thấy","roman":"bo-i-da"}]},
+      {"script":[{"s":"A","t":"지금 몇 시예요?"},{"s":"B","t":"세 시예요. 세 시에 회의가 시작돼요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🕒","🕐","🕕","🕘"],"answer":0,"explain":"Kịch bản: A: 지금 몇 시예요? (Bây giờ mấy giờ?) B: 세 시예요. 세 시에 회의가 시작돼요. (Ba giờ. Ba giờ cuộc họp bắt đầu.) → đồng hồ chỉ 3 giờ 🕒 (kim ngắn chỉ số 3, kim dài chỉ số 12). 🕐 là 1 giờ, 🕕 là 6 giờ, 🕘 là 9 giờ — nhìn vị trí kim ngắn để phân biệt. Cụm then chốt: 세 시 = ba giờ; 회의 = cuộc họp.","vocab":[{"kr":"세","vi":"ba (số đếm)","roman":"se"},{"kr":"시","vi":"giờ","roman":"si"},{"kr":"회의","vi":"cuộc họp","roman":"hoe-ui"},{"kr":"시작되다","vi":"bắt đầu","roman":"si-jak-doe-da"},{"kr":"지금","vi":"bây giờ","roman":"ji-geum"}]},
+      {"script":[{"s":"A","t":"어머니께 무슨 꽃을 드릴 거예요?"},{"s":"B","t":"장미꽃을 드릴 거예요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🌻","🌹","🌷","🌸"],"answer":1,"explain":"Kịch bản: A: 어머니께 무슨 꽃을 드릴 거예요? (Bạn sẽ tặng mẹ hoa gì?) B: 장미꽃을 드릴 거예요. (Tôi sẽ tặng hoa hồng.) → hình hoa hồng 🌹. 🌻 hoa hướng dương, 🌷 hoa tulip, 🌸 hoa anh đào không phải 장미. Cụm then chốt: 장미꽃 = hoa hồng; 드리다 = tặng/biếu (kính ngữ).","vocab":[{"kr":"어머니","vi":"mẹ","roman":"eo-meo-ni"},{"kr":"꽃","vi":"hoa","roman":"kkot"},{"kr":"장미꽃","vi":"hoa hồng","roman":"jang-mi-kkot"},{"kr":"드리다","vi":"tặng, biếu (kính ngữ)","roman":"deu-ri-da"}]},
+      {"script":[{"s":"A","t":"제주도까지 어떻게 가요?"},{"s":"B","t":"비행기를 타고 가요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🚆","🚌","🚢","✈️"],"answer":3,"explain":"Kịch bản: A: 제주도까지 어떻게 가요? (Bạn đi đến đảo Jeju bằng gì?) B: 비행기를 타고 가요. (Tôi đi máy bay.) → hình máy bay ✈️. 🚆 tàu hỏa, 🚌 xe buýt, 🚢 tàu thủy không phải 비행기. Cụm then chốt: 비행기를 타다 = đi máy bay.","vocab":[{"kr":"제주도","vi":"đảo Jeju","roman":"je-ju-do"},{"kr":"비행기","vi":"máy bay","roman":"bi-haeng-gi"},{"kr":"타다","vi":"đi (phương tiện)","roman":"ta-da"},{"kr":"가다","vi":"đi","roman":"ga-da"}]},
+      {"script":[{"s":"A","t":"오늘 많이 피곤해요."},{"s":"B","t":"그럼 일찍 자세요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["😊","😢","😴","😡"],"answer":2,"explain":"Kịch bản: A: 오늘 많이 피곤해요. (Hôm nay tôi mệt lắm.) B: 그럼 일찍 자세요. (Vậy hãy ngủ sớm đi.) → hình buồn ngủ 😴. 😊 vui, 😢 buồn khóc, 😡 tức giận không khớp 피곤해서 자다. Cụm then chốt: 피곤하다 = mệt; 일찍 자다 = ngủ sớm.","vocab":[{"kr":"피곤하다","vi":"mệt","roman":"pi-gon-ha-da"},{"kr":"일찍","vi":"sớm","roman":"il-jjik"},{"kr":"자다","vi":"ngủ","roman":"ja-da"},{"kr":"오늘","vi":"hôm nay","roman":"o-neul"}]},
+      {"script":[{"s":"A","t":"저녁에 뭘 만들어요?"},{"s":"B","t":"김치찌개를 끓여요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍣","🍲","🍔","🥗"],"answer":1,"explain":"Kịch bản: A: 저녁에 뭘 만들어요? (Tối nay bạn nấu gì?) B: 김치찌개를 끓여요. (Tôi nấu canh kim chi.) → hình nồi canh bốc hơi 🍲. 🍣 sushi, 🍔 hamburger, 🥗 salad không phải món canh 끓이다. Cụm then chốt: 찌개를 끓이다 = nấu canh (hầm).","vocab":[{"kr":"저녁","vi":"buổi tối","roman":"jeo-nyeok"},{"kr":"만들다","vi":"làm, nấu","roman":"man-deul-da"},{"kr":"김치찌개","vi":"canh kimchi","roman":"gim-chi-jji-gae"},{"kr":"끓이다","vi":"nấu (canh)","roman":"kkeu-ri-da","pron":"[끄리다]"}]},
+      {"script":[{"s":"A","t":"취미가 뭐예요?"},{"s":"B","t":"그림을 그려요. 색칠하는 것을 좋아해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎨","📷","🎵","📚"],"answer":0,"explain":"Kịch bản: A: 취미가 뭐예요? (Sở thích của bạn là gì?) B: 그림을 그려요. 색칠하는 것을 좋아해요. (Tôi vẽ tranh. Tôi thích tô màu.) → hình bảng màu vẽ 🎨. 📷 chụp ảnh, 🎵 âm nhạc, 📚 đọc sách không khớp 그림을 그리다. Cụm then chốt: 그림을 그리다 = vẽ tranh; 색칠하다 = tô màu.","vocab":[{"kr":"취미","vi":"sở thích","roman":"chwi-mi"},{"kr":"그림","vi":"tranh","roman":"geu-rim"},{"kr":"그리다","vi":"vẽ","roman":"geu-ri-da"},{"kr":"색칠하다","vi":"tô màu","roman":"saek-chil-ha-da"},{"kr":"좋아하다","vi":"thích","roman":"jo-a-ha-da"}]},
+      {"script":[{"s":"A","t":"모자를 살 거예요?"},{"s":"B","t":"아니요, 모자 말고 신발을 살 거예요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["👕","👗","👟","🧢"],"answer":2,"explain":"Kịch bản: A: 모자를 살 거예요? (Bạn sẽ mua mũ à?) B: 아니요, 모자 말고 신발을 살 거예요. (Không, tôi sẽ mua giày chứ không phải mũ.) → hình giày 👟. 🧢 mũ bị phủ định, 👕 áo và 👗 váy không được nhắc. Cụm then chốt: 신발 = giày; A 말고 B = không phải A mà là B.","vocab":[{"kr":"모자","vi":"mũ","roman":"mo-ja"},{"kr":"신발","vi":"giày","roman":"sin-bal"},{"kr":"사다","vi":"mua","roman":"sa-da"},{"kr":"옷","vi":"quần áo","roman":"ot"}]},
+      {"script":[{"s":"A","t":"여름에 무슨 과일을 좋아해요?"},{"s":"B","t":"수박을 좋아해요. 시원하고 달아요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍎","🍇","🍓","🍉"],"answer":3,"explain":"Kịch bản: A: 여름에 무슨 과일을 좋아해요? (Mùa hè bạn thích trái cây gì?) B: 수박을 좋아해요. 시원하고 달아요. (Tôi thích dưa hấu. Nó mát và ngọt.) → hình dưa hấu 🍉. 🍎 táo, 🍇 nho, 🍓 dâu không phải 수박. Cụm then chốt: 수박 = dưa hấu; 달다 = ngọt.","vocab":[{"kr":"여름","vi":"mùa hè","roman":"yeo-reum"},{"kr":"과일","vi":"trái cây","roman":"gwa-il"},{"kr":"수박","vi":"dưa hấu","roman":"su-bak"},{"kr":"시원하다","vi":"mát","roman":"si-won-ha-da"},{"kr":"달다","vi":"ngọt","roman":"dal-da"}]},
+      {"script":[{"s":"A","t":"주말에 운동해요?"},{"s":"B","t":"네, 친구와 테니스를 쳐요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["⚽","🏀","🏓","🎾"],"answer":3,"explain":"Kịch bản: A: 주말에 운동해요? (Cuối tuần bạn có tập thể thao không?) B: 네, 친구와 테니스를 쳐요. (Có, tôi chơi quần vợt với bạn.) → hình bóng quần vợt vàng-xanh 🎾. ⚽ bóng đá, 🏀 bóng rổ, 🏓 bóng bàn (vợt nhỏ, bóng trắng) là môn khác. Cụm then chốt: 테니스를 치다 = chơi quần vợt.","vocab":[{"kr":"주말","vi":"cuối tuần","roman":"ju-mal"},{"kr":"운동","vi":"thể thao","roman":"un-dong"},{"kr":"테니스","vi":"quần vợt","roman":"te-ni-seu"},{"kr":"치다","vi":"chơi, đánh (bóng)","roman":"chi-da"},{"kr":"친구","vi":"bạn bè","roman":"chin-gu"}]},
+      {"script":[{"s":"A","t":"음악을 들으면서 뭐 해요?"},{"s":"B","t":"춤을 춰요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎤","🎸","💃","🏃"],"answer":2,"explain":"Kịch bản: A: 음악을 들으면서 뭐 해요? (Vừa nghe nhạc bạn vừa làm gì?) B: 춤을 춰요. (Tôi nhảy.) → hình nhảy múa 💃. 🎤 hát, 🎸 chơi guitar, 🏃 chạy bộ không khớp 춤을 추다. Cụm then chốt: 춤을 추다 = nhảy/múa; -(으)면서 = vừa... vừa...","vocab":[{"kr":"음악","vi":"âm nhạc","roman":"eum-ak"},{"kr":"듣다","vi":"nghe","roman":"deut-da"},{"kr":"춤","vi":"điệu nhảy","roman":"chum"},{"kr":"추다","vi":"nhảy, múa","roman":"chu-da"}]},
+      {"script":[{"s":"A","t":"저 사람은 무슨 일을 해요?"},{"s":"B","t":"의사예요. 병원에서 환자를 치료해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["👨‍⚕️","👩‍🏫","👨‍🍳","👮"],"answer":0,"explain":"Kịch bản: A: 저 사람은 무슨 일을 해요? (Người kia làm nghề gì?) B: 의사예요. 병원에서 환자를 치료해요. (Là bác sĩ. Anh ấy chữa bệnh cho bệnh nhân ở bệnh viện.) → hình bác sĩ 👨‍⚕️. 👩‍🏫 giáo viên, 👨‍🍳 đầu bếp, 👮 cảnh sát là nghề khác. Cụm then chốt: 의사 = bác sĩ; 환자를 치료하다 = chữa bệnh cho bệnh nhân.","vocab":[{"kr":"의사","vi":"bác sĩ","roman":"ui-sa"},{"kr":"병원","vi":"bệnh viện","roman":"byeong-won"},{"kr":"환자","vi":"bệnh nhân","roman":"hwan-ja"},{"kr":"치료하다","vi":"chữa trị","roman":"chi-ryo-ha-da"},{"kr":"일","vi":"công việc","roman":"il"}]},
+      {"script":[{"s":"A","t":"선생님이 교실에서 뭐 하세요?"},{"s":"B","t":"칠판에 단어를 쓰면서 가르치세요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["👨‍⚕️","👩‍🏫","👨‍🍳","👮"],"answer":1,"explain":"Kịch bản: A: 선생님이 교실에서 뭐 하세요? (Giáo viên làm gì trong lớp?) B: 칠판에 단어를 쓰면서 가르치세요. (Cô viết từ lên bảng và dạy.) → hình giáo viên 👩‍🏫. 👨‍⚕️ bác sĩ, 👨‍🍳 đầu bếp, 👮 cảnh sát không dạy ở 칠판. Cụm then chốt: 칠판 = bảng; 가르치다 = dạy.","vocab":[{"kr":"선생님","vi":"giáo viên","roman":"seon-saeng-nim"},{"kr":"교실","vi":"lớp học","roman":"gyo-sil"},{"kr":"칠판","vi":"bảng","roman":"chil-pan"},{"kr":"단어","vi":"từ vựng","roman":"dan-eo"},{"kr":"가르치다","vi":"dạy","roman":"ga-reu-chi-da"}]},
+      {"script":[{"s":"A","t":"이 식당 요리사는 어때요?"},{"s":"B","t":"음식을 맛있게 만들어요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["👩‍🏫","👮","👨‍🍳","👨‍🚒"],"answer":2,"explain":"Kịch bản: A: 이 식당 요리사는 어때요? (Đầu bếp nhà hàng này thế nào?) B: 음식을 맛있게 만들어요. (Anh ấy nấu ăn ngon.) → hình đầu bếp 👨‍🍳. 👩‍🏫 giáo viên, 👮 cảnh sát, 👨‍🚒 lính cứu hỏa không phải 요리사. Cụm then chốt: 요리사 = đầu bếp; 음식을 만들다 = nấu món ăn.","vocab":[{"kr":"식당","vi":"nhà hàng","roman":"sik-dang"},{"kr":"요리사","vi":"đầu bếp","roman":"yo-ri-sa"},{"kr":"음식","vi":"món ăn","roman":"eum-sik"},{"kr":"맛있다","vi":"ngon","roman":"ma-sit-da"},{"kr":"만들다","vi":"làm, nấu","roman":"man-deul-da"}]},
+      {"script":[{"s":"A","t":"길을 몰라요. 누구에게 물어봐요?"},{"s":"B","t":"경찰에게 물어보세요. 길을 안내해 줄 거예요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["👨‍🚒","👮","👩‍🏫","👨‍🍳"],"answer":1,"explain":"Kịch bản: A: 길을 몰라요. 누구에게 물어봐요? (Tôi không biết đường. Hỏi ai đây?) B: 경찰에게 물어보세요. 길을 안내해 줄 거예요. (Hãy hỏi cảnh sát. Anh ấy sẽ chỉ đường.) → hình cảnh sát 👮. 👨‍🚒 lính cứu hỏa, 👩‍🏫 giáo viên, 👨‍🍳 đầu bếp không phải 경찰. Cụm then chốt: 경찰 = cảnh sát; 길을 안내하다 = chỉ đường.","vocab":[{"kr":"길","vi":"đường","roman":"gil"},{"kr":"모르다","vi":"không biết","roman":"mo-reu-da"},{"kr":"경찰","vi":"cảnh sát","roman":"gyeong-chal"},{"kr":"물어보다","vi":"hỏi","roman":"mu-reo-bo-da"},{"kr":"안내하다","vi":"chỉ dẫn","roman":"an-nae-ha-da"}]},
+      {"script":[{"s":"A","t":"저 건물에 불이 났어요!"},{"s":"B","t":"소방관이 와서 불을 꺼요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["👮","👩‍🏫","👨‍🍳","👨‍🚒"],"answer":3,"explain":"Kịch bản: A: 저 건물에 불이 났어요! (Tòa nhà kia cháy rồi!) B: 소방관이 와서 불을 꺼요. (Lính cứu hỏa đến dập lửa.) → hình lính cứu hỏa 👨‍🚒. 👮 cảnh sát, 👩‍🏫 giáo viên, 👨‍🍳 đầu bếp không dập lửa. Cụm then chốt: 불이 나다 = cháy; 불을 끄다 = dập lửa; 소방관 = lính cứu hỏa.","vocab":[{"kr":"건물","vi":"tòa nhà","roman":"geon-mul"},{"kr":"불","vi":"lửa, cháy","roman":"bul"},{"kr":"나다","vi":"xảy ra, phát sinh","roman":"na-da"},{"kr":"소방관","vi":"lính cứu hỏa","roman":"so-bang-gwan"},{"kr":"끄다","vi":"dập, tắt (lửa)","roman":"kkeu-da"}]},
+      {"script":[{"s":"A","t":"가을에는 단풍이 아름다워요."},{"s":"B","t":"나뭇잎이 떨어져서 길도 예뻐요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍂","🌸","☀️","❄️"],"answer":0,"explain":"Kịch bản: A: 가을에는 단풍이 아름다워요. (Mùa thu lá đỏ đẹp.) B: 나뭇잎이 떨어져서 길도 예뻐요. (Lá cây rụng nên con đường cũng đẹp.) → hình lá rụng mùa thu 🍂. 🌸 hoa xuân, ☀️ nắng hè, ❄️ tuyết đông là mùa khác. Cụm then chốt: 가을 = mùa thu; 단풍 = lá đỏ mùa thu; 나뭇잎이 떨어지다 = lá rụng.","vocab":[{"kr":"가을","vi":"mùa thu","roman":"ga-eul"},{"kr":"단풍","vi":"lá đỏ mùa thu","roman":"dan-pung"},{"kr":"아름답다","vi":"đẹp","roman":"a-reum-dap-da"},{"kr":"나뭇잎","vi":"lá cây","roman":"na-mun-nip","pron":"[나문닙]"},{"kr":"떨어지다","vi":"rụng, rơi","roman":"tteo-reo-ji-da"}]},
+      {"script":[{"s":"A","t":"여름 휴가에 어디에 가요?"},{"s":"B","t":"바다에 가요. 모래사장에서 조개를 주워요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["⛰️","🏖️","🌋","🏜️"],"answer":1,"explain":"Kịch bản: A: 여름 휴가에 어디에 가요? (Kỳ nghỉ hè bạn đi đâu?) B: 바다에 가요. 모래사장에서 조개를 주워요. (Tôi đi biển. Tôi nhặt vỏ sò trên bãi cát.) → hình bãi biển 🏖️. ⛰️ núi, 🌋 núi lửa, 🏜️ sa mạc không có 바다 và 조개. Cụm then chốt: 바다 = biển; 모래사장 = bãi cát; 조개 = vỏ sò.","vocab":[{"kr":"여름","vi":"mùa hè","roman":"yeo-reum"},{"kr":"휴가","vi":"kỳ nghỉ","roman":"hyu-ga"},{"kr":"바다","vi":"biển","roman":"ba-da"},{"kr":"모래사장","vi":"bãi cát","roman":"mo-rae-sa-jang"},{"kr":"조개","vi":"vỏ sò","roman":"jo-gae"},{"kr":"줍다","vi":"nhặt","roman":"jup-da"}]},
+      {"script":[{"s":"A","t":"주말에 캠핑을 가요."},{"s":"B","t":"텐트를 치고 밖에서 자요?"}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏨","🏠","🏫","⛺"],"answer":3,"explain":"Kịch bản: A: 주말에 캠핑을 가요. (Cuối tuần tôi đi cắm trại.) B: 텐트를 치고 밖에서 자요? (Bạn dựng lều ngủ ngoài trời à?) → hình lều cắm trại ⛺. 🏨 khách sạn, 🏠 nhà, 🏫 trường học không phải 텐트. Cụm then chốt: 캠핑 = cắm trại; 텐트를 치다 = dựng lều.","vocab":[{"kr":"주말","vi":"cuối tuần","roman":"ju-mal"},{"kr":"캠핑","vi":"cắm trại","roman":"kaem-ping"},{"kr":"텐트","vi":"lều","roman":"ten-teu"},{"kr":"치다","vi":"dựng (lều)","roman":"chi-da"},{"kr":"밖","vi":"bên ngoài","roman":"bak"}]},
+      {"script":[{"s":"A","t":"오늘 저녁에 뭐 해요?"},{"s":"B","t":"영화관에서 영화를 봐요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["📚","🎵","🎬","🎮"],"answer":2,"explain":"Kịch bản: A: 오늘 저녁에 뭐 해요? (Tối nay bạn làm gì?) B: 영화관에서 영화를 봐요. (Tôi xem phim ở rạp chiếu phim.) → hình bảng quay phim 🎬. 📚 đọc sách, 🎵 âm nhạc, 🎮 chơi game không khớp 영화를 보다. Cụm then chốt: 영화관 = rạp chiếu phim; 영화를 보다 = xem phim.","vocab":[{"kr":"저녁","vi":"buổi tối","roman":"jeo-nyeok"},{"kr":"영화관","vi":"rạp chiếu phim","roman":"yeong-hwa-gwan"},{"kr":"영화","vi":"phim","roman":"yeong-hwa"},{"kr":"보다","vi":"xem","roman":"bo-da"}]},
+      {"script":[{"s":"A","t":"노래방에서 뭐 해요?"},{"s":"B","t":"마이크를 들고 노래를 불러요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎤","💃","🎸","📖"],"answer":0,"explain":"Kịch bản: A: 노래방에서 뭐 해요? (Bạn làm gì ở phòng karaoke?) B: 마이크를 들고 노래를 불러요. (Tôi cầm mic hát.) → hình mic 🎤. 💃 nhảy, 🎸 chơi guitar, 📖 đọc sách không khớp 노래를 부르다. Cụm then chốt: 노래를 부르다 = hát; 마이크 = mic.","vocab":[{"kr":"노래방","vi":"phòng karaoke","roman":"no-rae-bang"},{"kr":"마이크","vi":"mic","roman":"ma-i-keu"},{"kr":"노래","vi":"bài hát","roman":"no-rae"},{"kr":"부르다","vi":"hát","roman":"bu-reu-da"},{"kr":"들다","vi":"cầm","roman":"deul-da"}]},
+      {"script":[{"s":"A","t":"무슨 악기를 쳐요?"},{"s":"B","t":"기타를 쳐요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎸","🎹","🎻","🥁"],"answer":0,"explain":"Kịch bản: A: 무슨 악기를 쳐요? (Bạn chơi nhạc cụ gì?) B: 기타를 쳐요. (Tôi chơi guitar.) → hình guitar 🎸. 🎹 piano, 🎻 vĩ cầm, 🥁 trống là nhạc cụ khác. Cụm then chốt: 기타를 치다 = chơi guitar.","vocab":[{"kr":"악기","vi":"nhạc cụ","roman":"ak-gi"},{"kr":"기타","vi":"guitar","roman":"gi-ta"},{"kr":"치다","vi":"chơi (nhạc cụ)","roman":"chi-da"},{"kr":"피아노","vi":"piano","roman":"pi-a-no"}]},
+      {"script":[{"s":"A","t":"집에서 뭐 하면서 놀아요?"},{"s":"B","t":"컴퓨터 게임을 해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["📺","📚","🎵","🎮"],"answer":3,"explain":"Kịch bản: A: 집에서 뭐 하면서 놀아요? (Ở nhà bạn chơi gì?) B: 컴퓨터 게임을 해요. (Tôi chơi game máy tính.) → hình tay cầm game 🎮. 📺 xem ti vi, 📚 đọc sách, 🎵 nghe nhạc không khớp 게임. Cụm then chốt: 컴퓨터 게임 = game máy tính.","vocab":[{"kr":"집","vi":"nhà","roman":"jip"},{"kr":"놀다","vi":"chơi","roman":"nol-da"},{"kr":"컴퓨터","vi":"máy tính","roman":"keom-pyu-teo"},{"kr":"게임","vi":"trò chơi, game","roman":"ge-im"}]},
+      {"script":[{"s":"A","t":"여행 가서 뭐 해요?"},{"s":"B","t":"카메라로 사진을 많이 찍어요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎨","📷","✉️","🎤"],"answer":1,"explain":"Kịch bản: A: 여행 가서 뭐 해요? (Đi du lịch bạn làm gì?) B: 카메라로 사진을 많이 찍어요. (Tôi chụp nhiều ảnh bằng máy ảnh.) → hình máy ảnh 📷. 🎨 vẽ tranh, ✉️ thư, 🎤 hát không khớp 사진을 찍다. Cụm then chốt: 사진을 찍다 = chụp ảnh; 카메라 = máy ảnh.","vocab":[{"kr":"여행","vi":"du lịch","roman":"yeo-haeng"},{"kr":"카메라","vi":"máy ảnh","roman":"ka-me-ra"},{"kr":"사진","vi":"ảnh","roman":"sa-jin"},{"kr":"찍다","vi":"chụp (ảnh)","roman":"jjik-da"}]},
+      {"script":[{"s":"A","t":"부모님께 편지를 썼어요."},{"s":"B","t":"우체국에서 보낼 거예요?"}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎁","💐","✉️","📷"],"answer":2,"explain":"Kịch bản: A: 부모님께 편지를 썼어요. (Tôi đã viết thư cho bố mẹ.) B: 우체국에서 보낼 거예요? (Bạn sẽ gửi ở bưu điện à?) → hình phong thư ✉️. 🎁 hộp quà, 💐 bó hoa, 📷 máy ảnh không phải 편지. Cụm then chốt: 편지를 쓰다 = viết thư; 우체국 = bưu điện.","vocab":[{"kr":"부모님","vi":"bố mẹ","roman":"bu-mo-nim"},{"kr":"편지","vi":"thư","roman":"pyeon-ji"},{"kr":"쓰다","vi":"viết","roman":"sseu-da"},{"kr":"우체국","vi":"bưu điện","roman":"u-che-guk"},{"kr":"보내다","vi":"gửi","roman":"bo-nae-da"}]},
+      {"script":[{"s":"A","t":"친구에게 줄 선물을 샀어요."},{"s":"B","t":"예쁜 상자에 포장하세요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎂","🎈","🎁","💐"],"answer":2,"explain":"Kịch bản: A: 친구에게 줄 선물을 샀어요. (Tôi đã mua quà tặng bạn.) B: 예쁜 상자에 포장하세요. (Hãy gói vào hộp đẹp nhé.) → hình hộp quà 🎁. 🎂 bánh sinh nhật, 🎈 bóng bay, 💐 bó hoa không phải 선물 상자. Cụm then chốt: 선물 = quà tặng; 포장하다 = gói (quà).","vocab":[{"kr":"친구","vi":"bạn bè","roman":"chin-gu"},{"kr":"선물","vi":"quà tặng","roman":"seon-mul"},{"kr":"사다","vi":"mua","roman":"sa-da"},{"kr":"상자","vi":"hộp","roman":"sang-ja"},{"kr":"포장하다","vi":"gói (quà)","roman":"po-jang-ha-da"}]},
+      {"script":[{"s":"A","t":"월급을 받으면 뭐 해요?"},{"s":"B","t":"은행에 가서 돈을 저금해요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏦","🏫","🏥","🏪"],"answer":0,"explain":"Kịch bản: A: 월급을 받으면 뭐 해요? (Nhận lương bạn làm gì?) B: 은행에 가서 돈을 저금해요. (Tôi đến ngân hàng tiết kiệm tiền.) → hình ngân hàng 🏦. 🏫 trường học, 🏥 bệnh viện, 🏪 cửa hàng tiện lợi không phải nơi 저금. Cụm then chốt: 은행 = ngân hàng; 저금하다 = tiết kiệm/gửi tiền.","vocab":[{"kr":"월급","vi":"lương","roman":"wol-geup"},{"kr":"받다","vi":"nhận","roman":"bat-da"},{"kr":"은행","vi":"ngân hàng","roman":"eun-haeng"},{"kr":"돈","vi":"tiền","roman":"don"},{"kr":"저금하다","vi":"tiết kiệm, gửi tiền","roman":"jeo-geum-ha-da"}]},
+      {"script":[{"s":"A","t":"감기에 걸렸어요."},{"s":"B","t":"밥을 먹고 약을 먹으세요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍬","🍪","🍫","💊"],"answer":3,"explain":"Kịch bản: A: 감기에 걸렸어요. (Tôi bị cảm rồi.) B: 밥을 먹고 약을 먹으세요. (Hãy ăn cơm rồi uống thuốc.) → hình thuốc 💊. 🍬 kẹo, 🍪 bánh quy, 🍫 sô cô la là đồ ngọt, không phải 약. Cụm then chốt: 감기에 걸리다 = bị cảm; 약을 먹다 = uống thuốc.","vocab":[{"kr":"감기","vi":"cảm lạnh","roman":"gam-gi"},{"kr":"걸리다","vi":"bị mắc (bệnh)","roman":"geol-li-da"},{"kr":"밥","vi":"cơm","roman":"bap"},{"kr":"약","vi":"thuốc","roman":"yak"},{"kr":"먹다","vi":"ăn, uống (thuốc)","roman":"meok-da"}]},
+      {"script":[{"s":"A","t":"주스를 마실래요?"},{"s":"B","t":"아니요, 주스 말고 우유를 마실래요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🧃","🥛","☕","🍵"],"answer":1,"explain":"Kịch bản: A: 주스를 마실래요? (Bạn uống nước ép nhé?) B: 아니요, 주스 말고 우유를 마실래요. (Không, tôi muốn uống sữa chứ không phải nước ép.) → hình sữa 🥛. 🧃 nước ép bị phủ định, ☕ cà phê và 🍵 trà không được nhắc. Cụm then chốt: 우유 = sữa; A 말고 B = không phải A mà là B.","vocab":[{"kr":"주스","vi":"nước ép","roman":"ju-seu"},{"kr":"우유","vi":"sữa","roman":"u-yu"},{"kr":"마시다","vi":"uống","roman":"ma-si-da"},{"kr":"커피","vi":"cà phê","roman":"keo-pi"},{"kr":"차","vi":"trà","roman":"cha"}]},
+      {"script":[{"s":"A","t":"날씨가 더워서 시원한 것을 먹고 싶어요."},{"s":"B","t":"아이스크림을 먹어 보세요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍰","🍦","🍩","🍪"],"answer":1,"explain":"Kịch bản: A: 날씨가 더워서 시원한 것을 먹고 싶어요. (Trời nóng nên tôi muốn ăn đồ mát.) B: 아이스크림을 먹어 보세요. (Hãy ăn thử kem đi.) → hình kem 🍦. 🍰 bánh ngọt, 🍩 bánh donut, 🍪 bánh quy không mát lạnh như 아이스크림. Cụm then chốt: 아이스크림 = kem; 시원하다 = mát.","vocab":[{"kr":"날씨","vi":"thời tiết","roman":"nal-ssi"},{"kr":"덥다","vi":"nóng","roman":"deop-da"},{"kr":"시원하다","vi":"mát","roman":"si-won-ha-da"},{"kr":"아이스크림","vi":"kem","roman":"a-i-seu-keu-rim"},{"kr":"먹다","vi":"ăn","roman":"meok-da"}]},
+      {"script":[{"s":"A","t":"점심에 피자를 먹을래요?"},{"s":"B","t":"아니요, 피자 말고 햄버거를 먹을래요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍕","🌭","🍔","🍣"],"answer":2,"explain":"Kịch bản: A: 점심에 피자를 먹을래요? (Trưa nay ăn pizza nhé?) B: 아니요, 피자 말고 햄버거를 먹을래요. (Không, tôi muốn ăn hamburger chứ không phải pizza.) → hình hamburger 🍔. 🍕 pizza bị phủ định, 🌭 hotdog và 🍣 sushi không được nhắc. Cụm then chốt: 햄버거 = hamburger.","vocab":[{"kr":"점심","vi":"bữa trưa","roman":"jeom-sim"},{"kr":"피자","vi":"pizza","roman":"pi-ja"},{"kr":"햄버거","vi":"hamburger","roman":"haem-beo-geo"},{"kr":"먹다","vi":"ăn","roman":"meok-da"}]},
+      {"script":[{"s":"A","t":"배가 고파요. 뭘 끓여요?"},{"s":"B","t":"라면을 끓여요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🍜","🍚","🍞","🍝"],"answer":0,"explain":"Kịch bản: A: 배가 고파요. 뭘 끓여요? (Tôi đói. Bạn nấu món gì?) B: 라면을 끓여요. (Tôi nấu mì gói.) → hình bát mì nước có đũa 🍜. 🍚 cơm, 🍞 bánh mì không phải mì; 🍝 là đĩa mì Ý khô sốt cà chua, không phải bát 라면 nấu nước. Cụm then chốt: 라면을 끓이다 = nấu mì gói; 배가 고프다 = đói (배 ở đây là bụng).","vocab":[{"kr":"배","vi":"bụng","roman":"bae"},{"kr":"고프다","vi":"đói","roman":"go-peu-da"},{"kr":"라면","vi":"mì gói","roman":"ra-myeon"},{"kr":"끓이다","vi":"nấu (mì/canh)","roman":"kkeu-ri-da","pron":"[끄리다]"}]},
+      {"script":[{"s":"A","t":"매일 아침 운동해요?"},{"s":"B","t":"네, 공원에서 달려요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏊","🚴","🧘","🏃"],"answer":3,"explain":"Kịch bản: A: 매일 아침 운동해요? (Mỗi sáng bạn có tập thể dục không?) B: 네, 공원에서 달려요. (Có, tôi chạy bộ ở công viên.) → hình chạy bộ 🏃. 🏊 bơi, 🚴 đạp xe, 🧘 yoga là môn khác. Cụm then chốt: 달리다 = chạy.","vocab":[{"kr":"매일","vi":"mỗi ngày","roman":"mae-il"},{"kr":"아침","vi":"buổi sáng","roman":"a-chim"},{"kr":"운동하다","vi":"tập thể dục","roman":"un-dong-ha-da"},{"kr":"공원","vi":"công viên","roman":"gong-won"},{"kr":"달리다","vi":"chạy","roman":"dal-li-da"}]},
+      {"script":[{"s":"A","t":"운동을 하고 싶어요."},{"s":"B","t":"요가를 해 보세요. 몸이 편해져요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🏃","🏊","🏋️","🧘"],"answer":3,"explain":"Kịch bản: A: 운동을 하고 싶어요. (Tôi muốn tập thể dục.) B: 요가를 해 보세요. 몸이 편해져요. (Hãy thử tập yoga. Người sẽ thoải mái hơn.) → hình yoga 🧘. 🏃 chạy bộ, 🏊 bơi, 🏋️ cử tạ không phải 요가. Cụm then chốt: 요가를 하다 = tập yoga.","vocab":[{"kr":"운동","vi":"thể dục, thể thao","roman":"un-dong"},{"kr":"요가","vi":"yoga","roman":"yo-ga"},{"kr":"몸","vi":"cơ thể","roman":"mom"},{"kr":"편하다","vi":"thoải mái","roman":"pyeon-ha-da"}]},
+      {"script":[{"s":"A","t":"겨울 방학에 뭐 해요?"},{"s":"B","t":"산에서 스키를 타요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["⛷️","🏊","🚴","🏄"],"answer":0,"explain":"Kịch bản: A: 겨울 방학에 뭐 해요? (Kỳ nghỉ đông bạn làm gì?) B: 산에서 스키를 타요. (Tôi trượt tuyết trên núi.) → hình trượt tuyết ⛷️. 🏊 bơi, 🚴 đạp xe, 🏄 lướt sóng không làm trên tuyết mùa đông. Cụm then chốt: 스키를 타다 = trượt tuyết; 겨울 = mùa đông.","vocab":[{"kr":"겨울","vi":"mùa đông","roman":"gyeo-ul"},{"kr":"방학","vi":"kỳ nghỉ (học)","roman":"bang-hak"},{"kr":"산","vi":"núi","roman":"san"},{"kr":"스키","vi":"trượt tuyết","roman":"seu-ki"},{"kr":"타다","vi":"trượt, đi (phương tiện)","roman":"ta-da"}]},
+      {"script":[{"s":"A","t":"무슨 운동을 좋아해요?"},{"s":"B","t":"탁구를 쳐요. 작은 공을 쳐요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🎾","🏓","⚽","🏀"],"answer":1,"explain":"Kịch bản: A: 무슨 운동을 좋아해요? (Bạn thích môn thể thao nào?) B: 탁구를 쳐요. 작은 공을 쳐요. (Tôi chơi bóng bàn. Tôi đánh quả bóng nhỏ.) → hình bóng bàn 🏓, từ khóa quyết định là 탁구. 🎾 quần vợt cũng dùng vợt nhưng bóng vàng-xanh to hơn và sân lớn; ⚽ bóng đá, 🏀 bóng rổ là môn bóng lớn khác. Cụm then chốt: 탁구를 치다 = chơi bóng bàn; 작은 공 = quả bóng nhỏ.","vocab":[{"kr":"운동","vi":"thể thao","roman":"un-dong"},{"kr":"탁구","vi":"bóng bàn","roman":"tak-gu"},{"kr":"치다","vi":"chơi, đánh (bóng)","roman":"chi-da"},{"kr":"작다","vi":"nhỏ","roman":"jak-da"},{"kr":"공","vi":"quả bóng","roman":"gong"}]},
+      {"script":[{"s":"A","t":"테니스를 칠래요?"},{"s":"B","t":"테니스도 좋아요. 그런데 오늘은 농구를 할래요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["⚽","🎾","🏀","🏐"],"answer":2,"explain":"Kịch bản: A: 테니스를 칠래요? (Chơi quần vợt nhé?) B: 테니스도 좋아요. 그런데 오늘은 농구를 할래요. (Quần vợt cũng thích. Nhưng hôm nay tôi muốn chơi bóng rổ.) → hình bóng rổ 🏀, vì ý chốt cuối sau 그런데 là 농구. 🎾 quần vợt chỉ là ý đầu đã đổi, ⚽ bóng đá và 🏐 bóng chuyền không được nhắc. Cụm then chốt: 그런데 = nhưng/tuy nhiên (đổi ý); 농구를 하다 = chơi bóng rổ.","vocab":[{"kr":"테니스","vi":"quần vợt","roman":"te-ni-seu"},{"kr":"농구","vi":"bóng rổ","roman":"nong-gu"},{"kr":"치다","vi":"chơi, đánh (bóng)","roman":"chi-da"},{"kr":"좋아하다","vi":"thích","roman":"jo-a-ha-da"},{"kr":"오늘","vi":"hôm nay","roman":"o-neul"}]},
+      {"script":[{"s":"A","t":"토끼가 당근을 먹어요."},{"s":"B","t":"귀가 길고 귀여워요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🐰","🐶","🐱","🐷"],"answer":0,"explain":"Kịch bản: A: 토끼가 당근을 먹어요. (Thỏ đang ăn cà rốt.) B: 귀가 길고 귀여워요. (Tai dài và dễ thương.) → hình thỏ 🐰. 🐶 chó, 🐱 mèo, 🐷 lợn không có tai dài như 토끼. Cụm then chốt: 토끼 = thỏ; 당근 = cà rốt.","vocab":[{"kr":"토끼","vi":"thỏ","roman":"to-kki"},{"kr":"당근","vi":"cà rốt","roman":"dang-geun"},{"kr":"먹다","vi":"ăn","roman":"meok-da"},{"kr":"귀","vi":"tai","roman":"gwi"},{"kr":"길다","vi":"dài","roman":"gil-da"}]},
+      {"script":[{"s":"A","t":"새가 하늘을 날아요."},{"s":"B","t":"노래도 해요. 소리가 예뻐요."}],"q":"다음을 듣고 알맞은 그림을 고르십시오.","options":["🐶","🐱","🐦","🐠"],"answer":2,"explain":"Kịch bản: A: 새가 하늘을 날아요. (Chim bay trên bầu trời.) B: 노래도 해요. 소리가 예뻐요. (Nó còn hót nữa. Tiếng hay lắm.) → hình chim 🐦. 🐶 chó, 🐱 mèo, 🐠 cá không bay trên 하늘. Cụm then chốt: 새 = chim; 날다 = bay; 하늘 = bầu trời.","vocab":[{"kr":"새","vi":"chim","roman":"sae"},{"kr":"하늘","vi":"bầu trời","roman":"ha-neul"},{"kr":"날다","vi":"bay","roman":"nal-da"},{"kr":"노래","vi":"bài hát","roman":"no-rae"},{"kr":"소리","vi":"tiếng, âm thanh","roman":"so-ri"}]}
     ]
   };
 })();
