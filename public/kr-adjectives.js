@@ -24,7 +24,7 @@
     ["활발하다","hwal-bal-ha-da","hoạt bát","아이들이 활발해요.","Bọn trẻ hoạt bát.","아이들이: bọn trẻ. 활발해요: hoạt bát."],
     ["조용하다","jo-yong-ha-da","trầm, yên lặng","제 친구는 조용한 편이에요.","Bạn tôi thuộc kiểu trầm tính.","조용한 편이에요: thuộc kiểu yên lặng (A-ㄴ 편이다: thuộc loại…)."],
     ["솔직하다","sol-jik-ha-da","thẳng thắn","솔직하게 말해 주세요.","Hãy nói thẳng thắn với tôi.","솔직하게: một cách thẳng thắn (게 → trạng từ). 말해 주세요: hãy nói cho tôi."],
-    ["성실하다","seong-sil-ha-da","chân thành, chu đáo","성실한 사람을 좋아해요.","Tôi thích người chu đáo.","성실한 사람: người chu đáo (định ngữ). 좋아해요: thích."],
+    ["성실하다","seong-sil-ha-da","chăm chỉ, tận tâm, thành thật","성실한 사람을 좋아해요.","Tôi thích người chăm chỉ, tận tâm.","성실한 사람: người chăm chỉ, tận tâm (định ngữ). 좋아해요: thích."],
     ["재미있다","jae-mi-it-da","thú vị, vui tính","그 사람은 재미있어요.","Người đó vui tính.","그 사람은: người đó. 재미있어요: thú vị."],
     ["까다롭다","kka-da-rop-da","khó tính","우리 사장님은 까다로워요.","Sếp tôi khó tính.","사장님은: giám đốc. 까다로워요: khó tính (bất quy tắc ㅂ)."],
     ["겸손하다","gyeom-son-ha-da","khiêm tốn","그는 늘 겸손해요.","Anh ấy luôn khiêm tốn.","늘: luôn luôn. 겸손해요: khiêm tốn."],

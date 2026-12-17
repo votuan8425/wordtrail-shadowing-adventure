@@ -128,7 +128,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
       "그: gần người nghe, hoặc điều đã nhắc tới — “đó”.",
       "저: xa cả hai người — “kia”.",
       "Ghép với 것 (cái): 이것 (cái này), 그것 (cái đó), 저것 (cái kia). Văn nói: 이거 / 그거 / 저거.",
-      "Ghép với 곳/기: 여기 (đây), 거기 (đó), 저기 (kia)."
+      "Ghép với 기: 여기 (đây), 거기 (đó), 저기 (kia). Ghép với 곳: 이곳/그곳/저곳 (nơi này/nơi đó/nơi kia)."
     ],
     "examples": [
       {

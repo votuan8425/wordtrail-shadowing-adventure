@@ -255,7 +255,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         kr: "저희는 전기세가 좀 걱정돼요.",
         vi: "Chúng tôi hơi lo về tiền điện ạ.",
         vocab: [{ word: "전기세", meaning: "tiền điện" }, { word: "걱정", meaning: "sự lo lắng" }],
-        verb: { form: "걱정하다", meaning: "lo lắng" },
+        verb: { form: "걱정되다", meaning: "lo lắng" },
         usage: "Nêu mối lo ngại của mình để nhân viên tư vấn mẫu tiết kiệm điện. 걱정돼요 là dạng rút gọn của 걱정되어요, rất thường dùng trong khẩu ngữ; 해요체 lịch sự.",
       },
       {
@@ -299,7 +299,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "제가 처음 써 봐서 조금 어려워요.",
         vi: "Tôi dùng lần đầu nên hơi khó ạ.",
-        vocab: [{ word: "처음", meaning: "lần đầu" }, { word: "써", meaning: "dùng (dạng rút gọn của 써서)" }],
+        vocab: [{ word: "처음", meaning: "lần đầu" }, { word: "써", meaning: "dùng thử (trong cụm 써 보다)" }],
         verb: { form: "쓰다", meaning: "dùng, sử dụng" },
         usage: "Giải thích mình dùng lần đầu nên chưa quen. Mẫu -아/어 봐서 nêu lý do từ trải nghiệm đã thử; -아/어 보다 nghĩa là 'thử làm'; 해요체 lịch sự.",
       },
@@ -645,7 +645,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "여기요, 계산해 주세요.",
         vi: "Anh/chị ơi, cho tôi thanh toán ạ.",
-        vocab: [{ word: "여기요", meaning: "cho tôi... (gọi phục vụ)" }, { word: "계산해 주세요", meaning: "tính tiền giúp tôi" }],
+        vocab: [{ word: "여기요", meaning: "này ạ / ơi ạ (tiếng gọi nhân viên phục vụ)" }, { word: "계산해 주세요", meaning: "tính tiền giúp tôi" }],
         verb: { form: "계산하다", meaning: "thanh toán, tính tiền" },
         usage: "Gọi tính tiền ở nhà hàng: \"여기요, 계산해 주세요\". Đây là mẫu câu thanh toán cơ bản nhất. 해요체.",
       },
@@ -973,7 +973,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "먼저 배개를 치워 주세요.",
         vi: "Dọn gối ra trước giúp em nhé ạ.",
-        vocab: [{ word: "먼저", meaning: "trước tiên, trước hết" }, { word: "배개", meaning: "gối" }, { word: "치워", meaning: "dọn ra, cất đi" }],
+        vocab: [{ word: "먼저", meaning: "trước tiên, trước hết" }, { word: "배개", meaning: "gối (viết đúng: 베개)" }, { word: "치워", meaning: "dọn ra, cất đi" }],
         verb: { form: "치우다", meaning: "dọn dẹp, cất đi" },
         usage: "Nhờ người khác dọn gối ra trước khi thay ga giường. -(으)세요 trong 주세요 là mẫu nhờ vả lịch sự. 해요체.",
       },
@@ -1407,7 +1407,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "저 면접 보러 왔는데요.",
         vi: "Em đến để phỏng vấn ạ.",
-        vocab: [{ word: "면접", meaning: "buổi phỏng vấn" }, { word: "보러", meaning: "để xem, để (làm gì đó)" }],
+        vocab: [{ word: "면접", meaning: "buổi phỏng vấn" }, { word: "보러", meaning: "để dự (phỏng vấn)" }],
         verb: { form: "오다", meaning: "đến" },
         usage: "Mẫu -(으)러 오다 = đến để làm gì. Dùng khi đến phỏng vấn, xin việc; 해요체 lịch sự.",
       },
@@ -1603,7 +1603,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "저는 비빔밥 먹고 싶어요.",
         vi: "Mình muốn ăn cơm trộn ạ.",
-        vocab: [{ word: "비빔밥", meaning: "cơm trộn" }, { word: "먹고", meaning: "ăn (rồi...)" }],
+        vocab: [{ word: "비빔밥", meaning: "cơm trộn" }, { word: "먹고", meaning: "ăn (trong 먹고 싶어요 = muốn ăn)" }],
         verb: { form: "먹다", meaning: "ăn" },
         usage: "Mẫu -고 싶다 = muốn làm gì. Nói món mình muốn ăn khi chọn món trưa cùng đồng nghiệp; 해요체.",
       },
@@ -1839,7 +1839,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "고향에 있는 가족들에게 선물을 보내고 싶어요.",
         vi: "Tôi muốn gửi quà cho gia đình ở quê.",
-        vocab: [{ word: "고향", meaning: "quê hương" }, { word: "가족", meaning: "gia đình" }, { word: "선물", meaning: "quà tặng" }, { word: "보내고", meaning: "gửi (rồi...)" }],
+        vocab: [{ word: "고향", meaning: "quê hương" }, { word: "가족", meaning: "gia đình" }, { word: "선물", meaning: "quà tặng" }, { word: "보내고", meaning: "gửi (trong 보내고 싶어요 = muốn gửi)" }],
         verb: { form: "보내다", meaning: "gửi" },
         usage: "Mẫu -고 싶다 = muốn làm gì. Nói về ý định gửi quà cho gia đình ở quê; -에게 chỉ người nhận.",
       },
@@ -1851,7 +1851,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "저기요, 혹시 잠깐 이거 좀 봐 주실 수 있어요?",
         vi: "Xin lỗi, bạn có thể trông giúp mình cái này một lát được không ạ?",
-        vocab: [{ word: "저기요", meaning: "xin lỗi (gọi ai đó)" }, { word: "혹시", meaning: "không biết, có thể" }, { word: "잠깐", meaning: "một lát" }, { word: "봐", meaning: "trông, xem" }],
+        vocab: [{ word: "저기요", meaning: "xin lỗi (gọi ai đó)" }, { word: "혹시", meaning: "không biết có... không (mở đầu lịch sự)" }, { word: "잠깐", meaning: "một lát" }, { word: "봐", meaning: "trông, xem" }],
         verb: { form: "보다", meaning: "trông, xem" },
         usage: "Mẫu nhờ vả người lạ rất lịch sự: -아/어 주실 수 있어요? = có thể giúp... được không? Dùng khi nhờ trông đồ ở quán cà phê.",
       },

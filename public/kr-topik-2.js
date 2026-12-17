@@ -2,7 +2,7 @@
 (function () {
   var rows = [
     ["과목", "gwa-mok", "môn học", "이번 학기에는 과목을 다섯 개 들어요.", "Học kỳ này tôi học năm môn.", "과목: môn học. 다섯 개: năm môn (số thuần Hàn + đơn vị 개)."],
-    ["학기", "hak-gi", "học kỳ", "새 학기는 다음 주에 시작해요.", "Học kỳ mới bắt đầu vào tuần sau.", "새 학기: học kỳ mới. 시작해요: bắt đầu (시작하다 + 아요)."],
+    ["학기", "hak-gi", "học kỳ", "새 학기는 다음 주에 시작해요.", "Học kỳ mới bắt đầu vào tuần sau.", "새 학기: học kỳ mới. 시작해요: bắt đầu (시작하다 → 시작해요, 하다 → 해요)."],
     ["점수", "jeom-su", "điểm số", "이번 시험 점수는 90점이에요.", "Điểm bài thi lần này là 90 điểm.", "시험 점수: điểm thi. 90점: 90 điểm (số Hán Hàn + 점)."],
     ["교재", "gyo-jae", "giáo trình, tài liệu học", "수업 전에 교재를 준비하세요.", "Hãy chuẩn bị giáo trình trước giờ học.", "수업 전에: trước giờ học. 준비하세요: hãy chuẩn bị (đuôi yêu cầu lịch sự)."],
     ["강의", "gang-ui", "bài giảng, giờ giảng", "오늘 한국어 강의가 있어요.", "Hôm nay có giờ học tiếng Hàn.", "강의가 있어요: có bài/giờ giảng. 있어요 diễn tả sự tồn tại."],
@@ -12,7 +12,7 @@
     ["학비", "hak-bi", "học phí", "이번 달에 학비를 냈어요.", "Tháng này tôi đã đóng học phí.", "학비를 내다: đóng học phí. 냈어요 là dạng quá khứ của 내다."],
     ["결석하다", "gyeol-seok-ha-da", "vắng học", "몸이 아파서 수업에 결석했어요.", "Vì bị ốm nên tôi đã nghỉ học.", "아파서: vì bị đau/ốm. -아서/어서 nối nguyên nhân với kết quả."],
     ["설명하다", "seol-myeong-ha-da", "giải thích", "선생님이 문법을 설명해 주세요.", "Thầy/cô hãy giải thích ngữ pháp giúp em.", "문법을 설명하다: giải thích ngữ pháp. -아/어 주세요 dùng để nhờ vả lịch sự."],
-    ["질문하다", "jil-mun-ha-da", "đặt câu hỏi", "질문이 있으면 손을 드세요.", "Nếu có câu hỏi thì hãy giơ tay.", "질문이 있으면: nếu có câu hỏi. -(으)면 diễn tả điều kiện."],
+    ["질문하다", "jil-mun-ha-da", "đặt câu hỏi", "질문이 있으면 손을 들고 질문하세요.", "Nếu có câu hỏi thì hãy giơ tay và đặt câu hỏi.", "질문이 있으면: nếu có câu hỏi (질문 + 이 + 있다 + (으)면 “nếu”). 손을 들고: giơ tay và… (손 + 을 + 들다 + 고 nối tiếp hành động). 질문하세요: hãy đặt câu hỏi (질문하다 + 세요, mệnh lệnh lịch sự)."],
     ["대답하다", "dae-dap-ha-da", "trả lời", "학생이 선생님의 질문에 대답했어요.", "Học sinh đã trả lời câu hỏi của giáo viên.", "질문에 대답하다: trả lời câu hỏi. -에 đánh dấu điều được trả lời."],
     ["결제하다", "gyeol-je-ha-da", "thanh toán", "카드로 물건값을 결제했어요.", "Tôi đã thanh toán tiền hàng bằng thẻ.", "카드로: bằng thẻ. -(으)로 chỉ phương tiện hoặc cách thức."],
     ["배송", "bae-song", "giao hàng", "주문한 책이 내일 배송돼요.", "Quyển sách đã đặt sẽ được giao vào ngày mai.", "주문한 책: sách đã đặt (định ngữ quá khứ). 내일 배송돼요: ngày mai được giao."],
