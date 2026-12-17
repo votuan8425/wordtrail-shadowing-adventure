@@ -38,7 +38,7 @@ const EXPECTED = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de", "chon-c
 const LISTENING = ["chon-cau-tra-loi", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-hoi-thoai-ngan", "nghe-tra-loi-cau-hoi"];
 // Dạng đã bổ sung từ vựng then chốt cho toàn bộ câu hỏi (thêm id theo từng đợt;
 // khi đủ 12 dạng thì toàn bộ 696 câu đều có từ vựng).
-const VOCAB_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "nghe-hoi-thoai-ngan", "chon-hinh-anh"];
+const VOCAB_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "nghe-hoi-thoai-ngan", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-tra-loi-cau-hoi"];
 
 const html = readFileSync(resolve("public/hoc-tieng-han.html"), "utf8");
 
