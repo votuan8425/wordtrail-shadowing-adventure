@@ -79,6 +79,10 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 .option-btn{display:block; width:100%; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; text-align:left; cursor:pointer; color:var(--ink); font-size:1rem;}
 .option-btn.correct{background:var(--good); color:#fff; border-color:var(--good);}
 .option-btn.wrong{background:var(--bad); color:#fff; border-color:var(--bad);}
+.option-btn:disabled{cursor:default;}
+.exam-q{font-size:1.15rem; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere;}
+.exam-blank{background:var(--accent-soft); color:var(--accent-ink); font-weight:700; border-radius:6px; padding:0 6px; white-space:nowrap;}
+.exam-explain{background:var(--accent-soft); border-radius:12px; padding:12px 14px; margin:4px 0 14px; font-size:.95rem; line-height:1.6; overflow-wrap:anywhere;}
 .mc-question{font-size:2rem; font-weight:700; text-align:center; margin:20px 0 6px;}
 .mc-sub{text-align:center; color:var(--sub); margin-bottom:20px;}
 .review-item{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);}
@@ -166,6 +170,7 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 <script src="/kr-adjectives.js?v=1"></script>
 <script src="/kr-topik-2.js?v=1"></script>
 <script src="/kr-topik-500.js?v=1"></script>
+<script src="/kr-topik-exam-dien-cho-trong.js?v=1"></script>
 <script src="/kr-synonyms.js?v=3"></script><script src="/kr-homonyms.js?v=2"></script>
 <script>
 const TOPICS = [
@@ -2922,6 +2927,9 @@ let session = null;
 let matchSession = null;
 let inReviewTab = false;
 let inStatsTab = false;
+let inExamTab = false;
+let examTypeId = null; // id dạng câu hỏi TOPIK đang chọn
+let examSession = null; // {questions (đã xáo trộn), idx, correct, picked, done}
 let reviewRange = 'today'; // today | today_yesterday | week | 2weeks | all | difficult
 let reviewMode = null; // null | 'flash' | 'mc' | 'match' | 'type'
 let reviewSession = null;
@@ -2965,6 +2973,7 @@ function levenshtein(a,b){
 
 function render(){
   window._synAdd=[];
+  if(inExamTab) return renderExam();
   if(inStatsTab) return renderTopicStats();
   if(inReviewTab){
     if(reviewMode==='flash' && reviewSession) return renderReviewFlashcard();
@@ -3077,6 +3086,127 @@ function renderTopicStats(){
     };
   });
 }
+// ===== Luyện đề TOPIK I (dữ liệu: window.KR_TOPIK_EXAM từ các file kr-topik-exam-<id>.js) =====
+const EXAM_TYPE_ORDER = ['dien-cho-trong','chon-chu-de','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van'];
+const EXAM_OPTION_MARKS = ['①','②','③','④'];
+function escHtml(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function examTypes(){
+  const data = window.KR_TOPIK_EXAM || {};
+  return EXAM_TYPE_ORDER.map(id=>data[id]).filter(t=>t && Array.isArray(t.questions) && t.questions.length>0);
+}
+function examQuestionHTML(q){
+  return escHtml(q)
+    .replace(/\(\s*\)|（\s*）/g,'<span class="exam-blank">( )</span>')
+    .replace(/㉠/g,'<span class="exam-blank">㉠</span>');
+}
+function startExamSession(type){
+  const questions = [...type.questions];
+  for(let i=questions.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [questions[i],questions[j]] = [questions[j],questions[i]];
+  }
+  examSession = {questions, idx:0, correct:0, picked:null, done:false};
+}
+function renderExam(){
+  const type = examTypeId ? (window.KR_TOPIK_EXAM || {})[examTypeId] : null;
+  if(!type){ examTypeId=null; examSession=null; return renderExamTypeList(); }
+  if(!examSession) return renderExamTip(type);
+  if(examSession.done) return renderExamResult(type);
+  return renderExamQuestion(type);
+}
+function renderExamTypeList(){
+  const types = examTypes();
+  app.innerHTML = `
+  <div class="topbar"><button class="ghost" id="back">← Quay lại</button></div>
+  <h1>📝 Luyện đề TOPIK I</h1>
+  <div class="sub">Chọn dạng câu hỏi để luyện (phần Đọc)</div>
+  ${types.length===0 ? '<div class="card">Chưa có dữ liệu câu hỏi. Hãy thử lại sau nhé!</div>' :
+    types.map(t=>`<button class="mode-btn" data-exam-id="${escHtml(t.id)}"><span class="emoji">📝</span><div><b>${escHtml(t.name)}</b><small>${escHtml(t.range)} · ${t.questions.length} câu</small><small>${escHtml(t.desc)}</small></div></button>`).join('')}
+  `;
+  document.getElementById('back').onclick=()=>{ inExamTab=false; examTypeId=null; examSession=null; render(); };
+  app.querySelectorAll('[data-exam-id]').forEach(b=>{
+    b.onclick=()=>{ examTypeId=b.dataset.examId; examSession=null; render(); };
+  });
+}
+function renderExamTip(type){
+  const tips = Array.isArray(type.tip) ? type.tip : [];
+  app.innerHTML = `
+  <div class="topbar"><button class="ghost" id="back">← Quay lại</button></div>
+  <h1>📝 ${escHtml(type.name)}</h1>
+  <div class="sub">${escHtml(type.range)} · ${type.questions.length} câu — ${escHtml(type.desc)}</div>
+  <div class="card">
+    <div style="font-weight:700; margin-bottom:8px;">💡 Mẹo làm nhanh</div>
+    ${tips.length ? `<ul style="margin:0; padding-left:20px; line-height:1.7;">${tips.map(t=>`<li>${escHtml(t)}</li>`).join('')}</ul>` : '<div class="sub" style="margin:0;">Chưa có mẹo cho dạng này.</div>'}
+  </div>
+  <button class="primary" id="examStart">Bắt đầu làm bài</button>
+  `;
+  document.getElementById('back').onclick=()=>{ examTypeId=null; examSession=null; render(); };
+  document.getElementById('examStart').onclick=()=>{ startExamSession(type); render(); };
+}
+function renderExamQuestion(type){
+  const s = examSession;
+  const total = s.questions.length;
+  const q = s.questions[s.idx];
+  const answered = s.picked!==null;
+  app.innerHTML = `
+  <div class="topbar"><button class="ghost" id="back">← Thoát</button><span class="sub" style="margin:0;">Câu ${s.idx+1}/${total}</span></div>
+  ${progressBar(s.idx,total)}
+  <div class="sub" style="margin-bottom:10px;">${escHtml(type.name)} · ${escHtml(type.range)}</div>
+  <div class="card"><div class="exam-q">${examQuestionHTML(q.q)}</div></div>
+  <div id="examOpts">
+    ${q.options.map((o,i)=>{
+      let cls = 'option-btn';
+      if(answered && i===q.answer) cls += ' correct';
+      else if(answered && i===s.picked) cls += ' wrong';
+      return `<button class="${cls}" data-i="${i}"${answered?' disabled':''}>${EXAM_OPTION_MARKS[i]} ${escHtml(o)}${answered && i===q.answer ? ' ✓' : ''}</button>`;
+    }).join('')}
+  </div>
+  ${answered ? `<div class="exam-explain">💡 <b>Giải thích:</b> ${escHtml(q.explain)}</div>
+  <button class="primary" id="examNext">${s.idx>=total-1 ? 'Xem kết quả' : 'Câu tiếp theo'}</button>` : ''}
+  `;
+  document.getElementById('back').onclick=()=>{ examTypeId=null; examSession=null; render(); };
+  app.querySelectorAll('#examOpts .option-btn').forEach(btn=>{
+    btn.onclick=()=>{
+      if(s.picked!==null) return;
+      s.picked = Number(btn.dataset.i);
+      if(s.picked===q.answer) s.correct++;
+      render();
+    };
+  });
+  const nextBtn = document.getElementById('examNext');
+  if(nextBtn) nextBtn.onclick=()=>{
+    if(s.idx>=total-1) s.done=true;
+    else { s.idx++; s.picked=null; }
+    render();
+  };
+}
+function renderExamResult(type){
+  const s = examSession;
+  const total = s.questions.length;
+  const pct = total ? Math.round(s.correct/total*100) : 0;
+  app.innerHTML = `
+  <div class="card" style="text-align:center;">
+    <div class="result-emoji">${pct>=50 ? '🎉' : '💪'}</div>
+    <h1 style="text-align:center;">Kết quả</h1>
+    <div class="sub">${escHtml(type.name)} · ${escHtml(type.range)}</div>
+    <div style="font-weight:700; font-size:1.1rem;">Đúng ${s.correct}/${total} câu (${pct}%)</div>
+    <div class="stat-row">
+      <div><b style="color:var(--good)">${s.correct}</b>Câu đúng</div>
+      <div><b style="color:var(--bad)">${total-s.correct}</b>Câu sai</div>
+      <div><b>${pct}%</b>Tỉ lệ đúng</div>
+    </div>
+    <button class="primary" id="examAgain">Làm lại dạng này</button>
+    <div style="height:8px"></div>
+    <button class="secondary" id="examTypes" style="width:100%;">Chọn dạng khác</button>
+    <div style="height:8px"></div>
+    <button class="ghost" id="examHome">← Về trang chủ</button>
+  </div>`;
+  document.getElementById('examAgain').onclick=()=>{ startExamSession(type); render(); };
+  document.getElementById('examTypes').onclick=()=>{ examTypeId=null; examSession=null; render(); };
+  document.getElementById('examHome').onclick=()=>{ inExamTab=false; examTypeId=null; examSession=null; render(); };
+}
 function renderHome(){
   const streak = computeStreak();
   const due = dueWordsFlat().length;
@@ -3100,6 +3230,7 @@ function renderHome(){
     <div class="row">${recent.map(t=>`<button class="secondary recent-chip" data-id="${t.id}">${t.emoji} ${t.name}</button>`).join('')}</div>
   </div>` : ''}
   <button class="secondary" id="reviewTabBtn" style="width:100%; margin-bottom:10px; text-align:left;">🔁 Ôn tập từ đã học (theo thời gian)</button>
+  <button class="secondary" id="examTabBtn" style="width:100%; margin-bottom:10px; text-align:left;">📝 Luyện đề TOPIK I</button>
   <button class="secondary" id="statsTabBtn" style="width:100%; margin-bottom:14px; text-align:left;">📊 Thống kê từ vựng theo chủ đề</button>
   <a class="home-link" href="/ngu-phap" target="_top">📘 Ngữ pháp cơ bản</a>
   <a class="home-link" href="/shadowing" target="_top">🎧 Shadowing</a>
@@ -3118,6 +3249,7 @@ function renderHome(){
     </div>
   </div>`;
   document.getElementById('reviewTabBtn').onclick = ()=>{ inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
+  document.getElementById('examTabBtn').onclick = ()=>{ inExamTab=true; examTypeId=null; examSession=null; render(); };
   document.getElementById('statsTabBtn').onclick = ()=>{ inStatsTab=true; render(); };
   const dueBadge = document.getElementById('dueBadge');
   if(dueBadge) dueBadge.onclick = ()=>{ reviewRange='all'; inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
