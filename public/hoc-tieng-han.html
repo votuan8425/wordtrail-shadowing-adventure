@@ -165,6 +165,7 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 <script src="/kr-related-examples.js?v=2"></script>
 <script src="/kr-adjectives.js?v=1"></script>
 <script src="/kr-topik-2.js?v=1"></script>
+<script src="/kr-topik-500.js?v=1"></script>
 <script src="/kr-synonyms.js?v=3"></script><script src="/kr-homonyms.js?v=2"></script>
 <script>
 const TOPICS = [
@@ -2617,6 +2618,10 @@ const TOPICS = [
 if(window.KR_ADJ_TOPICS) TOPICS.push(...window.KR_ADJ_TOPICS);
 const topikI = TOPICS.find(topic=>topic.id==="topik1");
 if(topikI && window.KR_TOPIK_I_2_WORDS) topikI.words.push(...window.KR_TOPIK_I_2_WORDS);
+if(window.KR_TOPIK_500) for(const [topicId, words] of Object.entries(window.KR_TOPIK_500)){
+  const t = TOPICS.find(topic=>topic.id===topicId);
+  if(t) t.words.push(...words);
+}
 const TOPIC_GROUPS = [{id:"tinhtu", name:"Tính từ", emoji:"🔤"}];
 
 const NUMBER_TABLE = {
