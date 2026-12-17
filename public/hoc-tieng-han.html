@@ -227,10 +227,10 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 <div id="app"></div>
 
 <script src="/example-romanization.js?v=5"></script>
-<script src="/kr-related-examples.js?v=2"></script>
-<script src="/kr-adjectives.js?v=1"></script>
-<script src="/kr-topik-2.js?v=1"></script>
-<script src="/kr-topik-500.js?v=1"></script>
+<script src="/kr-related-examples.js?v=3"></script>
+<script src="/kr-adjectives.js?v=2"></script>
+<script src="/kr-topik-2.js?v=2"></script>
+<script src="/kr-topik-500.js?v=2"></script>
 <script src="/kr-topik-exam-dien-cho-trong.js?v=5"></script>
 <script src="/kr-topik-exam-chon-ngu-phap-dung.js?v=4"></script>
 <script src="/kr-topik-exam-chon-chu-de.js?v=4"></script>
@@ -268,7 +268,7 @@ const TOPICS = [
       {kr:"엄마한테 이야기했어요.", vi:"Tôi đã nói chuyện với mẹ.", g:"엄마한테: với mẹ (한테, dạng nói thân mật của 에게). 이야기했어요: đã nói chuyện (이야기하다 + 했어요)."}
     ]},
     {kr:"형", roman:"hyeong", vi:"anh trai (em trai gọi)", ex:[
-      {kr:"저는 형이 한 명 있습니다.", vi:"Tôi có một anh trai.", g:"형이: anh trai (형 + 이, chủ ngữ trong cấu trúc 'có'). 한 명 있습니다: có một người (한 'một' + 명 'người' + 있습니다, thể trang trọng 'có')."},
+      {kr:"저는 형이 한 명 있습니다.", vi:"Tôi có một anh trai.", g:"형이: anh trai (형 + 이, chủ ngữ trong cấu trúc 'có'). 한 명 있습니다: có một người (한 'một' + 명 'người' + 있습니다, thể trang trọng 'có'). 저는: tôi (chủ đề)."},
       {kr:"형은 저보다 키가 커요.", vi:"Anh trai cao hơn tôi.", g:"형은: anh trai (chủ đề). 저보다: so với tôi (보다 'hơn, so với'). 키가 커요: chiều cao lớn (키 'chiều cao' + 가 + 크다 'to, lớn' + 어요)."}
     ]},
     {kr:"누나", roman:"nu-na", vi:"chị gái (em trai gọi)", ex:[
@@ -313,7 +313,7 @@ const TOPICS = [
     ]},
     {kr:"부모님", roman:"bu-mo-nim", vi:"bố mẹ (kính ngữ)", ex:[
       {kr:"부모님을 자주 찾아뵙습니다.", vi:"Tôi thường xuyên đến thăm bố mẹ.", g:"부모님을: bố mẹ (tân ngữ). 자주: thường xuyên. 찾아뵙습니다: đến thăm (động từ kính ngữ 찾아뵙다, dùng thay 만나다 khi nói về người lớn tuổi, + ㅂ니다)."},
-      {kr:"부모님께서 저를 응원해 주세요.", vi:"Bố mẹ luôn ủng hộ tôi.", g:"부모님께서: bố mẹ (chủ ngữ kính ngữ). 응원해 주세요: ủng hộ cho (응원하다 'cổ vũ' + 아/어 주다 + 세요)."}
+      {kr:"부모님께서 저를 응원해 주세요.", vi:"Bố mẹ luôn ủng hộ tôi.", g:"부모님께서: bố mẹ (chủ ngữ kính ngữ). 응원해 주세요: ủng hộ cho (응원하다 'cổ vũ' + 아/어 주다 + 세요). 저를: tôi (tân ngữ)."}
     ]},
     {kr:"조부모님", roman:"jo-bu-mo-nim", vi:"ông bà (kính ngữ)", ex:[
       {kr:"조부모님은 시골에 사세요.", vi:"Ông bà tôi sống ở quê.", g:"조부모님은: ông bà (chủ đề). 시골에 사세요: sống ở quê (시골 'quê' + 에 + 살다 'sống' + 세요, kính ngữ)."},
@@ -455,14 +455,14 @@ const TOPICS = [
     ]},
     {kr:"조상", roman:"jo-sang", vi:"tổ tiên", ex:[
       {kr:"한국인은 조상을 소중히 해요.", vi:"Người Hàn Quốc coi trọng tổ tiên.", g:"한국인은: người Hàn Quốc. 조상을: tổ tiên (tân ngữ). 소중히 해요: coi trọng/quý trọng."},
-      {kr:"추석에 조상께 인사드려요.", vi:"Chào hỏi (làm lễ) tổ tiên vào tết Trung thu.", g:"조상께: tới tổ tiên (kính ngữ của 'ege'). 인사드려요: chào hỏi (dạng kính ngữ)."}
+      {kr:"추석에 조상께 인사드려요.", vi:"Chào hỏi (làm lễ) tổ tiên vào tết Trung thu.", g:"조상께: tới tổ tiên (kính ngữ của 'ege'). 인사드려요: chào hỏi (dạng kính ngữ). 추석: Tết Trung thu."}
     ]},
     {kr:"형제", roman:"hyeong-je", vi:"anh em", ex:[
       {kr:"형제가 몇 명이에요?", vi:"Bạn có mấy anh em?", g:"형제가: anh em (chủ ngữ). 몇 명: mấy người. 이에요: là (đuôi câu hỏi)."},
-      {kr:"저는 형제와 같이 살아요.", vi:"Tôi sống cùng với anh em.", g:"형제와: với anh em (danh từ + wa). 같이: cùng nhau. 살아요: sống."}
+      {kr:"저는 형제와 같이 살아요.", vi:"Tôi sống cùng với anh em.", g:"형제와: với anh em (danh từ + wa). 같이: cùng nhau. 살아요: sống. 저는: tôi (chủ đề)."}
     ]},
     {kr:"자매", roman:"ja-mae", vi:"chị em gái", ex:[
-      {kr:"우리 언니와 저는 자매예요.", vi:"Chị gái tôi và tôi là chị em.", g:"언니와 저: chị và tôi. 자매예요: là chị em."},
+      {kr:"우리 언니와 저는 자매예요.", vi:"Chị gái tôi và tôi là chị em.", g:"언니와 저: chị và tôi. 자매예요: là chị em. 우리: của tôi (trong 우리 언니, chỉ chị gái của người nói)."},
       {kr:"예쁜 자매가 길을 걸어요.", vi:"Hai chị em xinh đẹp đang đi bộ trên đường.", g:"예쁜: xinh đẹp (định ngữ). 길을 걸어요: đi bộ trên đường."}
     ]},
     {kr:"외할머니", roman:"oe-hal-meo-ni", vi:"bà ngoại", ex:[
@@ -479,11 +479,11 @@ const TOPICS = [
     ]},
     {kr:"보호자", roman:"bo-ho-ja", vi:"người bảo hộ / người giám hộ", ex:[
       {kr:"아이는 보호자가 필요해요.", vi:"Trẻ em cần người giám hộ.", g:"아이는: đứa trẻ. 보호자가: người giám hộ. 필요해요: cần."},
-      {kr:"병실에 보호자가 있어요.", vi:"Có người nhà (người chăm sóc) ở trong phòng bệnh.", g:"병실에: ở phòng bệnh. 보호자가: người bảo hộ/người nhà."}
+      {kr:"병실에 보호자가 있어요.", vi:"Có người nhà (người chăm sóc) ở trong phòng bệnh.", g:"병실에: ở phòng bệnh. 보호자가: người bảo hộ/người nhà. 있어요: có."}
     ]},
     {kr:"식솔", roman:"sik-sol", vi:"người trong gia đình (miệng ăn)", ex:[
       {kr:"먹여 살릴 식솔이 많아요.", vi:"Có nhiều miệng ăn phải nuôi (nhiều người thân trong nhà).", g:"먹여 살릴: phải nuôi sống (định ngữ tương lai bổ nghĩa cho 식솔 — 식솔 là người được nuôi). 식솔이: người trong nhà. 많아요: nhiều."},
-      {kr:"그는 모든 식솔을 데리고 이사했어요.", vi:"Anh ấy đã đưa tất cả người thân đi chuyển nhà.", g:"모든: tất cả. 식솔을: người thân. 데리고: dẫn theo. 이사했어요: đã chuyển nhà."}
+      {kr:"그는 모든 식솔을 데리고 이사했어요.", vi:"Anh ấy đã đưa tất cả người thân đi chuyển nhà.", g:"모든: tất cả. 식솔을: người thân. 데리고: dẫn theo. 이사했어요: đã chuyển nhà. 그는: anh ấy (chủ đề)."}
     ]}
   ]},
   {id:"truonghoc", name:"Trường học", emoji:"🏫", words:[
@@ -577,7 +577,7 @@ const TOPICS = [
       {kr:"새로운 것을 배우는 게 좋아요.", vi:"Tôi thích học những điều mới.", g:"새로운 것을: điều mới (새롭다 'mới' chia định ngữ 새로운 + 것 'điều, việc' + 을). 배우는 게 좋아요: thích học (배우다 chia định ngữ 배우는 + 게 dạng rút gọn của 것이 + 좋다 'thích, tốt')."}
     ]},
     {kr:"필기하다", roman:"pil-gi-ha-da", vi:"ghi chép", ex:[
-      {kr:"수첩에 중요한 내용을 필기해요.", vi:"Ghi chép nội dung quan trọng vào sổ tay.", g:"수첩에: vào sổ tay (danh từ + trợ từ chỉ nơi chốn). 필기해요: ghi chép (dạng hiện tại của 필기하다)."},
+      {kr:"수첩에 중요한 내용을 필기해요.", vi:"Ghi chép nội dung quan trọng vào sổ tay.", g:"수첩에: vào sổ tay (danh từ + trợ từ chỉ nơi chốn). 필기해요: ghi chép (dạng hiện tại của 필기하다). 중요하다: quan trọng. 내용: nội dung."},
       {kr:"필기할 펜이 없어요.", vi:"Tôi không có bút để ghi chép.", g:"필기할: sẽ ghi chép (dạng định ngữ tương lai). 펜이 없어요: không có bút."}
     ]},
     {kr:"학용품", roman:"ha-gyong-pum", vi:"dụng cụ học tập", ex:[
@@ -585,7 +585,7 @@ const TOPICS = [
       {kr:"학용품이 많이 필요해요.", vi:"Cần rất nhiều dụng cụ học tập.", g:"많이: nhiều (phó từ). 필요해요: cần thiết."}
     ]},
     {kr:"입시", roman:"ip-si", vi:"kỳ thi nhập học", ex:[
-      {kr:"입시 준비로 아주 바빠요.", vi:"Tôi rất bận rộn với việc chuẩn bị thi nhập học.", g:"입시 준비로: vì việc chuẩn bị thi nhập học (로 chỉ nguyên nhân). 바빠요: bận."},
+      {kr:"입시 준비로 아주 바빠요.", vi:"Tôi rất bận rộn với việc chuẩn bị thi nhập học.", g:"입시 준비로: vì việc chuẩn bị thi nhập học (로 chỉ nguyên nhân). 바빠요: bận. 아주: rất."},
       {kr:"입시 결과가 언제 나와요?", vi:"Khi nào thì có kết quả thi nhập học?", g:"결과가: kết quả (chủ ngữ). 언제 나와요: khi nào xuất hiện/ra."}
     ]},
     {kr:"급식", roman:"geup-sik", vi:"cơm trường (bữa ăn cung cấp tại trường)", ex:[
@@ -593,11 +593,11 @@ const TOPICS = [
       {kr:"친구들과 급식을 먹어요.", vi:"Tôi ăn cơm trường cùng với bạn bè.", g:"친구들과: cùng với các bạn. 먹어요: ăn."}
     ]},
     {kr:"등교하다", roman:"deung-gyo-ha-da", vi:"đến trường", ex:[
-      {kr:"저는 매일 아침 8시에 등교해요.", vi:"Tôi đến trường vào 8 giờ sáng mỗi ngày.", g:"8시에: vào lúc 8 giờ. 등교해요: đến trường (hiện tại)."},
-      {kr:"걸어서 등교하는 학생들이 많아요.", vi:"Có nhiều học sinh đi bộ đến trường.", g:"걸어서: bằng cách đi bộ. 등교하는 학생: học sinh đang đến trường."}
+      {kr:"저는 매일 아침 8시에 등교해요.", vi:"Tôi đến trường vào 8 giờ sáng mỗi ngày.", g:"8시에: vào lúc 8 giờ. 등교해요: đến trường (hiện tại). 저는: tôi (chủ đề). 매일: mỗi ngày. 아침: buổi sáng."},
+      {kr:"걸어서 등교하는 학생들이 많아요.", vi:"Có nhiều học sinh đi bộ đến trường.", g:"걸어서: bằng cách đi bộ. 등교하는 학생: học sinh đang đến trường. 많아요: nhiều."}
     ]},
     {kr:"교문", roman:"gyo-mun", vi:"cổng trường", ex:[
-      {kr:"학교 교문 앞에서 만나요.", vi:"Gặp nhau ở trước cổng trường nhé.", g:"교문 앞에서: ở trước cổng trường. 만나요: gặp gỡ."},
+      {kr:"학교 교문 앞에서 만나요.", vi:"Gặp nhau ở trước cổng trường nhé.", g:"교문 앞에서: ở trước cổng trường. 만나요: gặp gỡ. 학교: trường học."},
       {kr:"교문이 닫혀 있어요.", vi:"Cổng trường đang đóng.", g:"닫혀 있어요: đang ở trạng thái đóng."}
     ]},
     {kr:"강당", roman:"gang-dang", vi:"hội trường", ex:[
@@ -605,15 +605,15 @@ const TOPICS = [
       {kr:"강당은 1층에 있어요.", vi:"Hội trường nằm ở tầng 1.", g:"1층에: ở tầng 1. 있어요: có/nằm ở."}
     ]},
     {kr:"짝꿍", roman:"jjak-kkung", vi:"bạn cùng bàn", ex:[
-      {kr:"제 짝꿍은 아주 친절해요.", vi:"Bạn cùng bàn của tôi rất tử tế.", g:"제 짝꿍은: bạn cùng bàn của tôi. 친절해요: thân thiện/tử tế."},
-      {kr:"짝꿍이랑 같이 공부해요.", vi:"Tôi học cùng với bạn cùng bàn.", g:"짝꿍이랑: với bạn cùng bàn (cách nói thân mật). 같이: cùng nhau."}
+      {kr:"제 짝꿍은 아주 친절해요.", vi:"Bạn cùng bàn của tôi rất tử tế.", g:"제 짝꿍은: bạn cùng bàn của tôi. 친절해요: thân thiện/tử tế. 아주: rất."},
+      {kr:"짝꿍이랑 같이 공부해요.", vi:"Tôi học cùng với bạn cùng bàn.", g:"짝꿍이랑: với bạn cùng bàn (cách nói thân mật). 같이: cùng nhau. 공부하다: học."}
     ]},
     {kr:"조회", roman:"jo-hoe", vi:"giờ tập trung buổi sáng", ex:[
-      {kr:"아침 조회가 곧 시작됩니다.", vi:"Giờ tập trung buổi sáng sẽ sớm bắt đầu.", g:"아침 조회: buổi tập trung sáng. 시작됩니다: được bắt đầu."},
-      {kr:"조회 시간에 공지 사항을 들어요.", vi:"Nghe các thông báo vào giờ tập trung.", g:"조회 시간에: vào thời gian tập trung. 공지 사항: các mục thông báo."}
+      {kr:"아침 조회가 곧 시작됩니다.", vi:"Giờ tập trung buổi sáng sẽ sớm bắt đầu.", g:"아침 조회: buổi tập trung sáng. 시작됩니다: được bắt đầu. 곧: sắp."},
+      {kr:"조회 시간에 공지 사항을 들어요.", vi:"Nghe các thông báo vào giờ tập trung.", g:"조회 시간에: vào thời gian tập trung. 공지 사항: các mục thông báo. 들어요: nghe."}
     ]},
     {kr:"학급", roman:"hak-geup", vi:"lớp học (đơn vị hành chính)", ex:[
-      {kr:"우리 학급에는 학생이 20명 있어요.", vi:"Lớp học chúng tôi có 20 học sinh.", g:"우리 학급에는: trong lớp chúng tôi. 20명 있어요: có 20 người."},
+      {kr:"우리 학급에는 학생이 20명 있어요.", vi:"Lớp học chúng tôi có 20 học sinh.", g:"우리 학급에는: trong lớp chúng tôi. 20명 있어요: có 20 người. 학생: học sinh."},
       {kr:"학급 회의를 시작합시다.", vi:"Hãy bắt đầu họp lớp nào.", g:"학급 회의: cuộc họp lớp. 시작합시다: hãy bắt đầu (đuôi câu đề nghị)."}
     ]}
   ]},
@@ -914,7 +914,7 @@ const TOPICS = [
     ]},
     {kr:"간식", roman:"gan-sik", vi:"đồ ăn nhẹ, quà vặt", ex:[
       {kr:"아이들이 간식을 좋아해요.", vi:"Trẻ con thích đồ ăn nhẹ.", g:"아이들이: bọn trẻ (chủ ngữ). 좋아해요: thích."},
-      {kr:"오후에 간식을 조금 먹어요.", vi:"Tôi ăn một ít đồ ăn nhẹ vào buổi chiều.", g:"조금: một chút. 먹어요: ăn."}
+      {kr:"오후에 간식을 조금 먹어요.", vi:"Tôi ăn một ít đồ ăn nhẹ vào buổi chiều.", g:"조금: một chút. 먹어요: ăn. 오후: buổi chiều."}
     ]},
     {kr:"꿀", roman:"kkul", vi:"mật ong", ex:[
       {kr:"꿀은 아주 달아요.", vi:"Mật ong rất ngọt.", g:"아주: rất. 달아요: ngọt (tính từ)."},
@@ -926,26 +926,26 @@ const TOPICS = [
     ]},
     {kr:"버터", roman:"beo-teo", vi:"bơ", ex:[
       {kr:"빵에 버터를 발라요.", vi:"Tôi phết bơ lên bánh mì.", g:"빵에: lên bánh mì. 발라요: phết/bôi."},
-      {kr:"버터 향이 참 좋아요.", vi:"Mùi thơm của bơ thật tuyệt.", g:"향: mùi thơm. 참: thật là."}
+      {kr:"버터 향이 참 좋아요.", vi:"Mùi thơm của bơ thật tuyệt.", g:"향: mùi thơm. 참: thật là. 좋아요: tốt, tuyệt."}
     ]},
     {kr:"밀가루", roman:"mil-ga-ru", vi:"bột mì", ex:[
-      {kr:"밀가루로 빵을 만들어요.", vi:"Làm bánh mì bằng bột mì.", g:"밀가루로: bằng bột mì (công cụ/nguyên liệu). 만들어요: làm/chế biến."},
-      {kr:"마트에서 밀가루를 샀어요.", vi:"Tôi đã mua bột mì ở siêu thị.", g:"샀어요: đã mua."}
+      {kr:"밀가루로 빵을 만들어요.", vi:"Làm bánh mì bằng bột mì.", g:"밀가루로: bằng bột mì (công cụ/nguyên liệu). 만들어요: làm/chế biến. 빵: bánh mì."},
+      {kr:"마트에서 밀가루를 샀어요.", vi:"Tôi đã mua bột mì ở siêu thị.", g:"샀어요: đã mua. 마트: siêu thị."}
     ]},
     {kr:"두유", roman:"du-yu", vi:"sữa đậu nành", ex:[
       {kr:"매일 아침 두유를 마셔요.", vi:"Mỗi sáng tôi đều uống sữa đậu nành.", g:"매일 아침: mỗi sáng. 마셔요: uống."},
-      {kr:"이 두유는 아주 고소해요.", vi:"Sữa đậu nành này rất thơm bùi.", g:"이: này. 고소해요: thơm bùi."}
+      {kr:"이 두유는 아주 고소해요.", vi:"Sữa đậu nành này rất thơm bùi.", g:"이: này. 고소해요: thơm bùi. 아주: rất."}
     ]},
     {kr:"식용유", roman:"sik-yong-yu", vi:"dầu ăn", ex:[
-      {kr:"식용유를 조금 넣으세요.", vi:"Hãy cho một ít dầu ăn vào.", g:"넣으세요: hãy cho vào (mệnh lệnh lịch sự)."},
+      {kr:"식용유를 조금 넣으세요.", vi:"Hãy cho một ít dầu ăn vào.", g:"넣으세요: hãy cho vào (mệnh lệnh lịch sự). 조금: một ít."},
       {kr:"식용유가 다 떨어졌어요.", vi:"Dầu ăn đã hết sạch rồi.", g:"다: hết/tất cả. 떨어졌어요: đã rơi/cạn kiệt."}
     ]},
     {kr:"잼", roman:"jaem", vi:"mứt", ex:[
-      {kr:"딸기 잼이 아주 달아요.", vi:"Mứt dâu rất ngọt.", g:"딸기: dâu tây. 달아요: ngọt."},
+      {kr:"딸기 잼이 아주 달아요.", vi:"Mứt dâu rất ngọt.", g:"딸기: dâu tây. 달아요: ngọt. 아주: rất."},
       {kr:"식빵에 잼을 발라요.", vi:"Tôi phết mứt lên bánh mì gối.", g:"식빵: bánh mì gối. 발라요: phết."}
     ]},
     {kr:"고구마", roman:"go-gu-ma", vi:"khoai lang", ex:[
-      {kr:"겨울에는 군고구마가 맛있어요.", vi:"Vào mùa đông khoai lang nướng rất ngon.", g:"군고구마: khoai lang nướng. 맛있어요: ngon."},
+      {kr:"겨울에는 군고구마가 맛있어요.", vi:"Vào mùa đông khoai lang nướng rất ngon.", g:"군고구마: khoai lang nướng. 맛있어요: ngon. 겨울: mùa đông."},
       {kr:"고구마를 삶았어요.", vi:"Tôi đã luộc khoai lang.", g:"삶았어요: đã luộc."}
     ]}
   ]},
@@ -1030,7 +1030,7 @@ const TOPICS = [
       {kr:"출입이 자유로워요.", vi:"Việc ra vào tự do.", g:"자유로워요: tự do."}
     ]},
     {kr:"결근", roman:"gyeol-geun", vi:"nghỉ làm (vắng mặt)", ex:[
-      {kr:"오늘 왜 결근했어요?", vi:"Sao hôm nay bạn nghỉ làm vậy?", g:"왜: tại sao. 결근했어요: đã nghỉ làm (quá khứ)."},
+      {kr:"오늘 왜 결근했어요?", vi:"Sao hôm nay bạn nghỉ làm vậy?", g:"왜: tại sao. 결근했어요: đã nghỉ làm (quá khứ). 오늘: hôm nay."},
       {kr:"아파서 결근해요.", vi:"Vì đau nên nghỉ làm.", g:"아파서: vì đau (아프다 + -아서). 결근해요: nghỉ làm."}
     ]}
   ]},
@@ -1084,7 +1084,7 @@ const TOPICS = [
       {kr:"유행하는 신발을 구경해요.", vi:"Tôi ngắm những đôi giày đang thịnh hành.", g:"유행하는: đang thịnh hành (định ngữ). 신발: giày. 구경해요: ngắm, xem."}
     ]},
     {kr:"품질", roman:"pum-jil", vi:"chất lượng sản phẩm", ex:[
-      {kr:"이 가게는 물건 품질이 좋아요.", vi:"Cửa hàng này chất lượng hàng hóa tốt.", g:"물건: hàng hóa. 품질이 좋아요: chất lượng tốt."},
+      {kr:"이 가게는 물건 품질이 좋아요.", vi:"Cửa hàng này chất lượng hàng hóa tốt.", g:"물건: hàng hóa. 품질이 좋아요: chất lượng tốt. 이: này. 가게: cửa hàng."},
       {kr:"품질을 꼼꼼히 확인하세요.", vi:"Hãy kiểm tra kỹ chất lượng.", g:"꼼꼼히: một cách kỹ lưỡng. 확인하세요: hãy xác nhận/kiểm tra."}
     ]},
     {kr:"치수", roman:"chi-su", vi:"kích cỡ (thường dùng cho quần áo/giày)", ex:[
@@ -1097,18 +1097,18 @@ const TOPICS = [
     ]},
     {kr:"무게", roman:"mu-ge", vi:"trọng lượng, cân nặng", ex:[
       {kr:"무게를 재 보세요.", vi:"Hãy thử cân (đo trọng lượng) xem.", g:"무게를: trọng lượng. 재 보세요: hãy thử đo/cân."},
-      {kr:"이 노트북은 무게가 가벼워요.", vi:"Cái laptop này trọng lượng nhẹ.", g:"노트북: máy tính xách tay. 가벼워요: nhẹ."}
+      {kr:"이 노트북은 무게가 가벼워요.", vi:"Cái laptop này trọng lượng nhẹ.", g:"노트북: máy tính xách tay. 가벼워요: nhẹ. 이: này."}
     ]},
     {kr:"배송비", roman:"bae-song-bi", vi:"phí vận chuyển, phí ship", ex:[
       {kr:"배송비가 포함된 가격인가요?", vi:"Giá này đã bao gồm phí vận chuyển chưa?", g:"배송비가: phí ship. 포함된: được bao gồm. 가격인가요: có phải là giá (không)?"},
       {kr:"배송비는 얼마예요?", vi:"Phí vận chuyển là bao nhiêu?", g:"얼마예요: là bao nhiêu."}
     ]},
     {kr:"장바구니", roman:"jang-ba-gu-ni", vi:"giỏ hàng", ex:[
-      {kr:"물건을 장바구니에 담으세요.", vi:"Hãy cho hàng hóa vào giỏ hàng.", g:"장바구니에: vào giỏ hàng. 담으세요: hãy chứa/đựng/bỏ vào."},
+      {kr:"물건을 장바구니에 담으세요.", vi:"Hãy cho hàng hóa vào giỏ hàng.", g:"장바구니에: vào giỏ hàng. 담으세요: hãy chứa/đựng/bỏ vào. 물건: hàng hóa, đồ vật."},
       {kr:"장바구니를 잊어버렸어요.", vi:"Tôi đã quên cái giỏ hàng rồi.", g:"잊어버렸어요: đã quên mất."}
     ]},
     {kr:"주머니", roman:"ju-meo-ni", vi:"túi (quần, áo)", ex:[
-      {kr:"주머니에 손을 넣지 마세요.", vi:"Đừng cho tay vào túi.", g:"주머니에: vào túi. 넣지 마세요: đừng bỏ vào."},
+      {kr:"주머니에 손을 넣지 마세요.", vi:"Đừng cho tay vào túi.", g:"주머니에: vào túi. 넣지 마세요: đừng bỏ vào. 손: tay."},
       {kr:"바지 주머니가 찢어졌어요.", vi:"Túi quần bị rách rồi.", g:"바지 주머니: túi quần. 찢어졌어요: đã bị rách."}
     ]},
     {kr:"택배", roman:"taek-bae", vi:"dịch vụ giao hàng, chuyển phát nhanh", ex:[
@@ -1340,7 +1340,7 @@ const TOPICS = [
     {kr:"지도", roman:"ji-do", vi:"bản đồ", ex:[{kr:"지도를 보여 주세요.", vi:"Xin cho tôi xem bản đồ.", g:"지도를 보여 주세요: 'xin cho xem bản đồ' — 보이다 'cho xem' (tha động từ của 보다 'nhìn') + 아/어 주세요 'xin hãy làm giúp tôi'."}]},
     {kr:"짐", roman:"jim", vi:"hành lý", ex:[{kr:"짐이 너무 무거워요.", vi:"Hành lý nặng quá.", g:"짐이: hành lý (chủ ngữ). 너무 무거워요: 'quá nặng' — 무겁다 là tính từ bất quy tắc ㅂ (mất ㅂ, thêm 워요 → 무거워요)."}]},
     {kr:"기념품", roman:"gi-nyeom-pum", vi:"quà lưu niệm", ex:[{kr:"기념품을 샀어요.", vi:"Tôi đã mua quà lưu niệm.", g:"기념품을 샀어요: 'đã mua quà lưu niệm' — 사다 'mua' + 았어요 (quá khứ)."}]},
-    {kr:"안내소", roman:"an-nae-so", vi:"trung tâm hướng dẫn du lịch", ex:[{kr:"안내소에서 정보를 물어봤어요.", vi:"Tôi đã hỏi thông tin ở trung tâm hướng dẫn.", g:"안내소에서: ở trung tâm hướng dẫn. 물어봤어요: đã hỏi thử — 물어보다 = 묻다 'hỏi' + 보다 'thử', ghép lại thành động từ quen thuộc nghĩa 'hỏi (để tìm hiểu)'."}]},
+    {kr:"안내소", roman:"an-nae-so", vi:"trung tâm hướng dẫn du lịch", ex:[{kr:"안내소에서 정보를 물어봤어요.", vi:"Tôi đã hỏi thông tin ở trung tâm hướng dẫn.", g:"안내소에서: ở trung tâm hướng dẫn. 물어봤어요: đã hỏi thử — 물어보다 = 묻다 'hỏi' + 보다 'thử', ghép lại thành động từ quen thuộc nghĩa 'hỏi (để tìm hiểu)'. 정보: thông tin."}]},
     {kr:"숙소", roman:"suk-so", vi:"chỗ ở, nơi lưu trú", ex:[
       {kr:"숙소를 예약했어요.", vi:"Tôi đã đặt chỗ ở rồi.", g:"숙소를: chỗ ở (tân ngữ). 예약했어요: đã đặt (thì quá khứ của 예약하다)."},
       {kr:"깨끗한 숙소를 찾아요.", vi:"Tôi tìm một chỗ ở sạch sẽ.", g:"깨끗한: sạch sẽ (định ngữ). 찾아요: tìm (thì hiện tại)."}
@@ -1351,11 +1351,11 @@ const TOPICS = [
     ]},
     {kr:"유명하다", roman:"yu-myeong-ha-da", vi:"nổi tiếng", ex:[
       {kr:"이곳은 바다로 유명해요.", vi:"Nơi này nổi tiếng về biển.", g:"이곳은: nơi này (chủ thể). 바다로: bằng/về biển. 유명해요: nổi tiếng."},
-      {kr:"유명한 노래를 들어요.", vi:"Tôi nghe một bài hát nổi tiếng.", g:"유명한: nổi tiếng (định ngữ). 노래를: bài hát (tân ngữ)."}
+      {kr:"유명한 노래를 들어요.", vi:"Tôi nghe một bài hát nổi tiếng.", g:"유명한: nổi tiếng (định ngữ). 노래를: bài hát (tân ngữ). 들어요: nghe (gốc 듣다)."}
     ]},
     {kr:"박물관", roman:"bang-mul-gwan", vi:"bảo tàng", ex:[
-      {kr:"박물관에 사람이 없어요.", vi:"Ở bảo tàng không có người.", g:"박물관에: ở bảo tàng (địa điểm). 없어요: không có."},
-      {kr:"내일 박물관에 갈 거예요.", vi:"Ngày mai tôi sẽ đi bảo tàng.", g:"갈 거예요: sẽ đi (thì tương lai)."}
+      {kr:"박물관에 사람이 없어요.", vi:"Ở bảo tàng không có người.", g:"박물관에: ở bảo tàng (địa điểm). 없어요: không có. 사람: người."},
+      {kr:"내일 박물관에 갈 거예요.", vi:"Ngày mai tôi sẽ đi bảo tàng.", g:"갈 거예요: sẽ đi (thì tương lai). 내일: ngày mai."}
     ]},
     {kr:"경치", roman:"gyeong-chi", vi:"phong cảnh, cảnh trí", ex:[
       {kr:"산의 경치가 아름다워요.", vi:"Phong cảnh của núi thật đẹp.", g:"산의: của núi (sở hữu cách). 아름다워요: đẹp (từ gốc 아름답다)."},
@@ -1367,15 +1367,15 @@ const TOPICS = [
     ]},
     {kr:"즐겁다", roman:"jeul-geop-da", vi:"vui vẻ, hân hoan", ex:[
       {kr:"여행은 항상 즐거워요.", vi:"Du lịch luôn luôn vui vẻ.", g:"여행은: việc du lịch. 항상: luôn luôn. 즐거워요: vui vẻ."},
-      {kr:"즐거운 시간을 보내세요.", vi:"Hãy dành thời gian vui vẻ nhé.", g:"보내세요: hãy dành/trải qua (mệnh lệnh/cầu chúc lịch sự -(으)세요)."}
+      {kr:"즐거운 시간을 보내세요.", vi:"Hãy dành thời gian vui vẻ nhé.", g:"보내세요: hãy dành/trải qua (mệnh lệnh/cầu chúc lịch sự -(으)세요). 시간: thời gian."}
     ]},
     {kr:"기념품점", roman:"gi-nyeom-pum-jeom", vi:"cửa hàng lưu niệm", ex:[
-      {kr:"기념품점에서 선물을 사요.", vi:"Tôi mua quà ở cửa hàng lưu niệm.", g:"기념품점에서: tại cửa hàng lưu niệm. 선물을: món quà."},
+      {kr:"기념품점에서 선물을 사요.", vi:"Tôi mua quà ở cửa hàng lưu niệm.", g:"기념품점에서: tại cửa hàng lưu niệm. 선물을: món quà. 사요: mua (gốc 사다)."},
       {kr:"가까운 기념품점이 어디예요?", vi:"Cửa hàng lưu niệm gần đây là ở đâu?", g:"가까운: gần (định ngữ). 어디예요: là ở đâu."}
     ]},
     {kr:"방문하다", roman:"bang-mun-ha-da", vi:"thăm, ghé thăm", ex:[
-      {kr:"한국을 처음 방문해요.", vi:"Tôi thăm Hàn Quốc lần đầu.", g:"처음: lần đầu. 방문해요: thăm (hiện tại)."},
-      {kr:"친구 집을 방문했어요.", vi:"Tôi đã đến thăm nhà bạn.", g:"집을: nhà (tân ngữ). 방문했어요: đã thăm."}
+      {kr:"한국을 처음 방문해요.", vi:"Tôi thăm Hàn Quốc lần đầu.", g:"처음: lần đầu. 방문해요: thăm (hiện tại). 한국: Hàn Quốc."},
+      {kr:"친구 집을 방문했어요.", vi:"Tôi đã đến thăm nhà bạn.", g:"집을: nhà (tân ngữ). 방문했어요: đã thăm. 친구: bạn."}
     ]},
     {kr:"여유롭다", roman:"yeo-yu-rop-da", vi:"thong thả, dư dả thời gian", ex:[
       {kr:"일정이 여유로워요.", vi:"Lịch trình rất thong thả.", g:"일정이: lịch trình. 여유로워요: thong thả (từ gốc 여유롭다)."},
@@ -1385,444 +1385,444 @@ const TOPICS = [
   {id:"bangso", name:"Bảng số", emoji:"🔢", type:"table", words:[]},
   {id:"dongtu", name:"Động từ", emoji:"🏃", words:[
     {kr:"가다", roman:"ga-da", vi:"đi", ex:[
-      {kr:"저는 학교에 갑니다.", vi:"Tôi đi đến trường.", g:"[Trang trọng ~ㅂ니다] 가다: gốc không có patchim nên dùng ~ㅂ니다 → 갑니다."},
-      {kr:"저는 매일 가요.", vi:"Tôi đi mỗi ngày.", g:"[Thân mật ~아/어요] 가다 kết thúc bằng ㅏ nên + 아요, trùng nguyên âm nên rút gọn 가아요→가요."},
-      {kr:"어제 학교에 갔어요.", vi:"Hôm qua tôi đã đi học.", g:"[Quá khứ ~았/어요] 가다 + 았어요, 가+았=갔 → 갔어요."}
+      {kr:"저는 학교에 갑니다.", vi:"Tôi đi đến trường.", g:"[Trang trọng ~ㅂ니다] 가다: gốc không có patchim nên dùng ~ㅂ니다 → 갑니다. 저는: tôi (chủ đề). 학교: trường học."},
+      {kr:"저는 매일 가요.", vi:"Tôi đi mỗi ngày.", g:"[Thân mật ~아/어요] 가다 kết thúc bằng ㅏ nên + 아요, trùng nguyên âm nên rút gọn 가아요→가요. 저는: tôi (chủ đề). 매일: mỗi ngày."},
+      {kr:"어제 학교에 갔어요.", vi:"Hôm qua tôi đã đi học.", g:"[Quá khứ ~았/어요] 가다 + 았어요, 가+았=갔 → 갔어요. 어제: hôm qua. 학교: trường học."}
     ]},
     {kr:"오다", roman:"o-da", vi:"đến", ex:[
-      {kr:"그는 내일 옵니다.", vi:"Anh ấy đến vào ngày mai.", g:"[Trang trọng ~ㅂ니다] 오다 không patchim + ㅂ니다 → 옵니다."},
-      {kr:"친구가 집에 와요.", vi:"Bạn đến nhà.", g:"[Thân mật ~아/어요] 오다 kết thúc ㅗ + 아요, 오+아 kết hợp thành 와 → 와요."},
-      {kr:"어제 친구가 왔어요.", vi:"Hôm qua bạn đã đến.", g:"[Quá khứ ~았/어요] 오다 + 았어요, 오+았=왔 → 왔어요."}
+      {kr:"그는 내일 옵니다.", vi:"Anh ấy đến vào ngày mai.", g:"[Trang trọng ~ㅂ니다] 오다 không patchim + ㅂ니다 → 옵니다. 그는: anh ấy (chủ đề). 내일: ngày mai."},
+      {kr:"친구가 집에 와요.", vi:"Bạn đến nhà.", g:"[Thân mật ~아/어요] 오다 kết thúc ㅗ + 아요, 오+아 kết hợp thành 와 → 와요. 친구: bạn. 집: nhà."},
+      {kr:"어제 친구가 왔어요.", vi:"Hôm qua bạn đã đến.", g:"[Quá khứ ~았/어요] 오다 + 았어요, 오+았=왔 → 왔어요. 어제: hôm qua. 친구: bạn."}
     ]},
     {kr:"보다", roman:"bo-da", vi:"xem, nhìn", ex:[
-      {kr:"저는 영화를 봅니다.", vi:"Tôi xem phim.", g:"[Trang trọng ~ㅂ니다] 보다 không patchim + ㅂ니다 → 봅니다."},
-      {kr:"텔레비전을 봐요.", vi:"Tôi xem tivi.", g:"[Thân mật ~아/어요] 보다 + 아요, 보+아 kết hợp thành 봐 → 봐요."},
-      {kr:"어제 영화를 봤어요.", vi:"Hôm qua tôi đã xem phim.", g:"[Quá khứ ~았/어요] 보다 + 았어요, 보+았=봤 → 봤어요."}
+      {kr:"저는 영화를 봅니다.", vi:"Tôi xem phim.", g:"[Trang trọng ~ㅂ니다] 보다 không patchim + ㅂ니다 → 봅니다. 저는: tôi (chủ đề). 영화: phim."},
+      {kr:"텔레비전을 봐요.", vi:"Tôi xem tivi.", g:"[Thân mật ~아/어요] 보다 + 아요, 보+아 kết hợp thành 봐 → 봐요. 텔레비전: tivi."},
+      {kr:"어제 영화를 봤어요.", vi:"Hôm qua tôi đã xem phim.", g:"[Quá khứ ~았/어요] 보다 + 았어요, 보+았=봤 → 봤어요. 어제: hôm qua. 영화: phim."}
     ]},
     {kr:"듣다", roman:"deut-da", vi:"nghe", ex:[
-      {kr:"저는 음악을 듣습니다.", vi:"Tôi nghe nhạc.", g:"[Trang trọng ~습니다] 듣다 có patchim ㄷ + 습니다, trước phụ âm nên giữ nguyên ㄷ → 듣습니다."},
-      {kr:"음악을 들어요.", vi:"Tôi nghe nhạc.", g:"[Thân mật ~아/어요] 듣다 là động từ bất quy tắc ㄷ: trước nguyên âm, ㄷ đổi thành ㄹ → 들어요."},
-      {kr:"어제 음악을 들었어요.", vi:"Hôm qua tôi đã nghe nhạc.", g:"[Quá khứ ~았/어요] 듣다 bất quy tắc ㄷ→ㄹ trước nguyên âm → 들었어요."}
+      {kr:"저는 음악을 듣습니다.", vi:"Tôi nghe nhạc.", g:"[Trang trọng ~습니다] 듣다 có patchim ㄷ + 습니다, trước phụ âm nên giữ nguyên ㄷ → 듣습니다. 저는: tôi (chủ đề). 음악: âm nhạc."},
+      {kr:"음악을 들어요.", vi:"Tôi nghe nhạc.", g:"[Thân mật ~아/어요] 듣다 là động từ bất quy tắc ㄷ: trước nguyên âm, ㄷ đổi thành ㄹ → 들어요. 음악: âm nhạc."},
+      {kr:"어제 음악을 들었어요.", vi:"Hôm qua tôi đã nghe nhạc.", g:"[Quá khứ ~았/어요] 듣다 bất quy tắc ㄷ→ㄹ trước nguyên âm → 들었어요. 어제: hôm qua. 음악: âm nhạc."}
     ]},
     {kr:"말하다", roman:"mal-ha-da", vi:"nói", ex:[
-      {kr:"저는 천천히 말합니다.", vi:"Tôi nói chậm rãi.", g:"[Trang trọng ~ㅂ니다] 말하다 (động từ gốc 하다) + ㅂ니다 → 말합니다."},
-      {kr:"한국어로 말해요.", vi:"Tôi nói bằng tiếng Hàn.", g:"[Thân mật ~아/어요] động từ/tính từ gốc 하다 luôn chia thành 해요 (quy tắc riêng, không theo 아요/어요 thông thường)."},
-      {kr:"사실대로 말했어요.", vi:"Tôi đã nói sự thật.", g:"[Quá khứ ~았/어요] 하다 → 했어요 (quy tắc riêng của động từ gốc 하다)."}
+      {kr:"저는 천천히 말합니다.", vi:"Tôi nói chậm rãi.", g:"[Trang trọng ~ㅂ니다] 말하다 (động từ gốc 하다) + ㅂ니다 → 말합니다. 저는: tôi (chủ đề). 천천히: chậm rãi, từ từ."},
+      {kr:"한국어로 말해요.", vi:"Tôi nói bằng tiếng Hàn.", g:"[Thân mật ~아/어요] động từ/tính từ gốc 하다 luôn chia thành 해요 (quy tắc riêng, không theo 아요/어요 thông thường). 한국어: tiếng Hàn."},
+      {kr:"사실대로 말했어요.", vi:"Tôi đã nói sự thật.", g:"[Quá khứ ~았/어요] 하다 → 했어요 (quy tắc riêng của động từ gốc 하다). 사실대로: đúng sự thật, theo sự thật."}
     ]},
     {kr:"읽다", roman:"ik-da", vi:"đọc", ex:[
-      {kr:"저는 책을 읽습니다.", vi:"Tôi đọc sách.", g:"[Trang trọng ~습니다] 읽다 có patchim + 습니다 → 읽습니다."},
-      {kr:"신문을 읽어요.", vi:"Tôi đọc báo.", g:"[Thân mật ~아/어요] 읽다: nguyên âm cuối của gốc là ㅣ (không phải ㅏ/ㅗ) nên + 어요 → 읽어요 (động từ chia đều đặn, không bất quy tắc)."},
-      {kr:"어제 소설을 읽었어요.", vi:"Hôm qua tôi đã đọc tiểu thuyết.", g:"[Quá khứ ~았/어요] 읽다 + 었어요 → 읽었어요."}
+      {kr:"저는 책을 읽습니다.", vi:"Tôi đọc sách.", g:"[Trang trọng ~습니다] 읽다 có patchim + 습니다 → 읽습니다. 저는: tôi (chủ đề). 책: sách."},
+      {kr:"신문을 읽어요.", vi:"Tôi đọc báo.", g:"[Thân mật ~아/어요] 읽다: nguyên âm cuối của gốc là ㅣ (không phải ㅏ/ㅗ) nên + 어요 → 읽어요 (động từ chia đều đặn, không bất quy tắc). 신문: báo."},
+      {kr:"어제 소설을 읽었어요.", vi:"Hôm qua tôi đã đọc tiểu thuyết.", g:"[Quá khứ ~았/어요] 읽다 + 었어요 → 읽었어요. 어제: hôm qua. 소설: tiểu thuyết."}
     ]},
     {kr:"쓰다", roman:"sseu-da", vi:"viết", ex:[
-      {kr:"저는 편지를 씁니다.", vi:"Tôi viết thư.", g:"[Trang trọng ~ㅂ니다] 쓰다 không patchim + ㅂ니다 → 씁니다."},
-      {kr:"이름을 써요.", vi:"Tôi viết tên.", g:"[Thân mật ~아/어요] 쓰다 bất quy tắc 으: mất 으, thêm 어요 → 써요."},
-      {kr:"일기를 썼어요.", vi:"Tôi đã viết nhật ký.", g:"[Quá khứ ~았/어요] 쓰다 bất quy tắc 으 → 썼어요."}
+      {kr:"저는 편지를 씁니다.", vi:"Tôi viết thư.", g:"[Trang trọng ~ㅂ니다] 쓰다 không patchim + ㅂ니다 → 씁니다. 저는: tôi (chủ đề). 편지: thư."},
+      {kr:"이름을 써요.", vi:"Tôi viết tên.", g:"[Thân mật ~아/어요] 쓰다 bất quy tắc 으: mất 으, thêm 어요 → 써요. 이름: tên."},
+      {kr:"일기를 썼어요.", vi:"Tôi đã viết nhật ký.", g:"[Quá khứ ~았/어요] 쓰다 bất quy tắc 으 → 썼어요. 일기: nhật ký."}
     ]},
     {kr:"먹다", roman:"meok-da", vi:"ăn", ex:[
-      {kr:"저는 아침을 먹습니다.", vi:"Tôi ăn sáng.", g:"[Trang trọng ~습니다] 먹다 có patchim + 습니다 → 먹습니다."},
-      {kr:"점심을 먹어요.", vi:"Tôi ăn trưa.", g:"[Thân mật ~아/어요] 먹다 + 어요 → 먹어요 (động từ chia đều đặn)."},
-      {kr:"어제 저녁을 먹었어요.", vi:"Hôm qua tôi đã ăn tối.", g:"[Quá khứ ~았/어요] 먹다 + 었어요 → 먹었어요."}
+      {kr:"저는 아침을 먹습니다.", vi:"Tôi ăn sáng.", g:"[Trang trọng ~습니다] 먹다 có patchim + 습니다 → 먹습니다. 저는: tôi (chủ đề). 아침: bữa sáng."},
+      {kr:"점심을 먹어요.", vi:"Tôi ăn trưa.", g:"[Thân mật ~아/어요] 먹다 + 어요 → 먹어요 (động từ chia đều đặn). 점심: bữa trưa."},
+      {kr:"어제 저녁을 먹었어요.", vi:"Hôm qua tôi đã ăn tối.", g:"[Quá khứ ~았/어요] 먹다 + 었어요 → 먹었어요. 어제: hôm qua. 저녁: bữa tối."}
     ]},
     {kr:"마시다", roman:"ma-si-da", vi:"uống", ex:[
-      {kr:"저는 물을 마십니다.", vi:"Tôi uống nước.", g:"[Trang trọng ~ㅂ니다] 마시다 không patchim + ㅂ니다 → 마십니다."},
-      {kr:"커피를 마셔요.", vi:"Tôi uống cà phê.", g:"[Thân mật ~아/어요] 마시다 kết thúc ㅣ + 어요, ㅣ+어 kết hợp thành 여 → 마셔요."},
-      {kr:"어제 차를 마셨어요.", vi:"Hôm qua tôi đã uống trà.", g:"[Quá khứ ~았/어요] 마시다 + 었어요 → 마셨어요."}
+      {kr:"저는 물을 마십니다.", vi:"Tôi uống nước.", g:"[Trang trọng ~ㅂ니다] 마시다 không patchim + ㅂ니다 → 마십니다. 저는: tôi (chủ đề). 물: nước."},
+      {kr:"커피를 마셔요.", vi:"Tôi uống cà phê.", g:"[Thân mật ~아/어요] 마시다 kết thúc ㅣ + 어요, ㅣ+어 kết hợp thành 여 → 마셔요. 커피: cà phê."},
+      {kr:"어제 차를 마셨어요.", vi:"Hôm qua tôi đã uống trà.", g:"[Quá khứ ~았/어요] 마시다 + 었어요 → 마셨어요. 어제: hôm qua. 차: trà."}
     ]},
     {kr:"자다", roman:"ja-da", vi:"ngủ", ex:[
-      {kr:"저는 일찍 잡니다.", vi:"Tôi ngủ sớm.", g:"[Trang trọng ~ㅂ니다] 자다 không patchim + ㅂ니다 → 잡니다."},
-      {kr:"늦게 자요.", vi:"Tôi ngủ muộn.", g:"[Thân mật ~아/어요] 자다 kết thúc ㅏ + 아요, trùng nguyên âm nên rút gọn → 자요."},
-      {kr:"어제 일찍 잤어요.", vi:"Hôm qua tôi đã ngủ sớm.", g:"[Quá khứ ~았/어요] 자다 + 았어요, 자+았=잤 → 잤어요."}
+      {kr:"저는 일찍 잡니다.", vi:"Tôi ngủ sớm.", g:"[Trang trọng ~ㅂ니다] 자다 không patchim + ㅂ니다 → 잡니다. 저는: tôi (chủ đề). 일찍: sớm."},
+      {kr:"늦게 자요.", vi:"Tôi ngủ muộn.", g:"[Thân mật ~아/어요] 자다 kết thúc ㅏ + 아요, trùng nguyên âm nên rút gọn → 자요. 늦게: muộn."},
+      {kr:"어제 일찍 잤어요.", vi:"Hôm qua tôi đã ngủ sớm.", g:"[Quá khứ ~았/어요] 자다 + 았어요, 자+았=잤 → 잤어요. 어제: hôm qua. 일찍: sớm."}
     ]},
     {kr:"일어나다", roman:"i-reo-na-da", vi:"dậy, đứng dậy", ex:[
-      {kr:"저는 일곱 시에 일어납니다.", vi:"Tôi dậy lúc 7 giờ.", g:"[Trang trọng ~ㅂ니다] 일어나다 không patchim + ㅂ니다 → 일어납니다."},
-      {kr:"매일 일찍 일어나요.", vi:"Tôi dậy sớm mỗi ngày.", g:"[Thân mật ~아/어요] 일어나다 kết thúc ㅏ + 아요, rút gọn → 일어나요."},
-      {kr:"오늘 늦게 일어났어요.", vi:"Hôm nay tôi đã dậy muộn.", g:"[Quá khứ ~았/어요] 일어나다 + 았어요 → 일어났어요."}
+      {kr:"저는 일곱 시에 일어납니다.", vi:"Tôi dậy lúc 7 giờ.", g:"[Trang trọng ~ㅂ니다] 일어나다 không patchim + ㅂ니다 → 일어납니다. 저는: tôi (chủ đề). 일곱: bảy. 시: giờ (đơn vị đếm giờ)."},
+      {kr:"매일 일찍 일어나요.", vi:"Tôi dậy sớm mỗi ngày.", g:"[Thân mật ~아/어요] 일어나다 kết thúc ㅏ + 아요, rút gọn → 일어나요. 매일: mỗi ngày. 일찍: sớm."},
+      {kr:"오늘 늦게 일어났어요.", vi:"Hôm nay tôi đã dậy muộn.", g:"[Quá khứ ~았/어요] 일어나다 + 았어요 → 일어났어요. 오늘: hôm nay. 늦게: muộn."}
     ]},
     {kr:"만들다", roman:"man-deul-da", vi:"làm, tạo ra", ex:[
-      {kr:"저는 음식을 만듭니다.", vi:"Tôi làm món ăn.", g:"[Trang trọng ~ㅂ니다] 만들다 bất quy tắc ㄹ: patchim ㄹ bị rụng trước ㅂ니다 → 만듭니다."},
-      {kr:"케이크를 만들어요.", vi:"Tôi làm bánh kem.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 만들어요."},
-      {kr:"어제 빵을 만들었어요.", vi:"Hôm qua tôi đã làm bánh mì.", g:"[Quá khứ ~았/어요] 만들다 + 었어요, giữ nguyên ㄹ → 만들었어요."}
+      {kr:"저는 음식을 만듭니다.", vi:"Tôi làm món ăn.", g:"[Trang trọng ~ㅂ니다] 만들다 bất quy tắc ㄹ: patchim ㄹ bị rụng trước ㅂ니다 → 만듭니다. 저는: tôi. 음식: món ăn, đồ ăn."},
+      {kr:"케이크를 만들어요.", vi:"Tôi làm bánh kem.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 만들어요. 케이크: bánh kem."},
+      {kr:"어제 빵을 만들었어요.", vi:"Hôm qua tôi đã làm bánh mì.", g:"[Quá khứ ~았/어요] 만들다 + 었어요, giữ nguyên ㄹ → 만들었어요. 어제: hôm qua. 빵: bánh mì."}
     ]},
     {kr:"사다", roman:"sa-da", vi:"mua", ex:[
-      {kr:"저는 과일을 삽니다.", vi:"Tôi mua trái cây.", g:"[Trang trọng ~ㅂ니다] 사다 không patchim + ㅂ니다 → 삽니다."},
-      {kr:"옷을 사요.", vi:"Tôi mua quần áo.", g:"[Thân mật ~아/어요] 사다 kết thúc ㅏ + 아요, rút gọn → 사요."},
-      {kr:"어제 신발을 샀어요.", vi:"Hôm qua tôi đã mua giày.", g:"[Quá khứ ~았/어요] 사다 + 았어요, 사+았=샀 → 샀어요."}
+      {kr:"저는 과일을 삽니다.", vi:"Tôi mua trái cây.", g:"[Trang trọng ~ㅂ니다] 사다 không patchim + ㅂ니다 → 삽니다. 저는: tôi. 과일: trái cây."},
+      {kr:"옷을 사요.", vi:"Tôi mua quần áo.", g:"[Thân mật ~아/어요] 사다 kết thúc ㅏ + 아요, rút gọn → 사요. 옷: quần áo."},
+      {kr:"어제 신발을 샀어요.", vi:"Hôm qua tôi đã mua giày.", g:"[Quá khứ ~았/어요] 사다 + 았어요, 사+았=샀 → 샀어요. 어제: hôm qua. 신발: giày."}
     ]},
     {kr:"주다", roman:"ju-da", vi:"cho, tặng", ex:[
-      {kr:"저는 선물을 줍니다.", vi:"Tôi tặng quà.", g:"[Trang trọng ~ㅂ니다] 주다 không patchim + ㅂ니다 → 줍니다."},
-      {kr:"친구에게 책을 줘요.", vi:"Tôi tặng sách cho bạn.", g:"[Thân mật ~아/어요] 주다 + 어요, 주+어 kết hợp thành 줘 → 줘요."},
-      {kr:"생일에 꽃을 줬어요.", vi:"Tôi đã tặng hoa vào sinh nhật.", g:"[Quá khứ ~았/어요] 주다 + 었어요, 주+었=줬 → 줬어요."}
+      {kr:"저는 선물을 줍니다.", vi:"Tôi tặng quà.", g:"[Trang trọng ~ㅂ니다] 주다 không patchim + ㅂ니다 → 줍니다. 저는: tôi. 선물: quà."},
+      {kr:"친구에게 책을 줘요.", vi:"Tôi tặng sách cho bạn.", g:"[Thân mật ~아/어요] 주다 + 어요, 주+어 kết hợp thành 줘 → 줘요. 친구: bạn. 책: sách."},
+      {kr:"생일에 꽃을 줬어요.", vi:"Tôi đã tặng hoa vào sinh nhật.", g:"[Quá khứ ~았/어요] 주다 + 었어요, 주+었=줬 → 줬어요. 생일: sinh nhật. 꽃: hoa."}
     ]},
     {kr:"받다", roman:"bat-da", vi:"nhận", ex:[
-      {kr:"저는 선물을 받습니다.", vi:"Tôi nhận quà.", g:"[Trang trọng ~습니다] 받다 có patchim + 습니다 → 받습니다."},
-      {kr:"편지를 받아요.", vi:"Tôi nhận thư.", g:"[Thân mật ~아/어요] 받다 + 아요 → 받아요 (động từ chia đều đặn)."},
-      {kr:"어제 소포를 받았어요.", vi:"Hôm qua tôi đã nhận bưu kiện.", g:"[Quá khứ ~았/어요] 받다 + 았어요 → 받았어요."}
+      {kr:"저는 선물을 받습니다.", vi:"Tôi nhận quà.", g:"[Trang trọng ~습니다] 받다 có patchim + 습니다 → 받습니다. 저는: tôi. 선물: quà."},
+      {kr:"편지를 받아요.", vi:"Tôi nhận thư.", g:"[Thân mật ~아/어요] 받다 + 아요 → 받아요 (động từ chia đều đặn). 편지: thư."},
+      {kr:"어제 소포를 받았어요.", vi:"Hôm qua tôi đã nhận bưu kiện.", g:"[Quá khứ ~았/어요] 받다 + 았어요 → 받았어요. 어제: hôm qua. 소포: bưu kiện."}
     ]},
     {kr:"배우다", roman:"bae-u-da", vi:"học", ex:[
-      {kr:"저는 한국어를 배웁니다.", vi:"Tôi học tiếng Hàn.", g:"[Trang trọng ~ㅂ니다] 배우다 không patchim + ㅂ니다 → 배웁니다."},
-      {kr:"요리를 배워요.", vi:"Tôi học nấu ăn.", g:"[Thân mật ~아/어요] 배우다 + 어요, 우+어 kết hợp thành 워 → 배워요."},
-      {kr:"작년에 운전을 배웠어요.", vi:"Năm ngoái tôi đã học lái xe.", g:"[Quá khứ ~았/어요] 배우다 + 었어요 → 배웠어요."}
+      {kr:"저는 한국어를 배웁니다.", vi:"Tôi học tiếng Hàn.", g:"[Trang trọng ~ㅂ니다] 배우다 không patchim + ㅂ니다 → 배웁니다. 저는: tôi. 한국어: tiếng Hàn."},
+      {kr:"요리를 배워요.", vi:"Tôi học nấu ăn.", g:"[Thân mật ~아/어요] 배우다 + 어요, 우+어 kết hợp thành 워 → 배워요. 요리: nấu ăn, món ăn."},
+      {kr:"작년에 운전을 배웠어요.", vi:"Năm ngoái tôi đã học lái xe.", g:"[Quá khứ ~았/어요] 배우다 + 었어요 → 배웠어요. 작년: năm ngoái. 운전: lái xe."}
     ]},
     {kr:"가르치다", roman:"ga-reu-chi-da", vi:"dạy", ex:[
-      {kr:"저는 영어를 가르칩니다.", vi:"Tôi dạy tiếng Anh.", g:"[Trang trọng ~ㅂ니다] 가르치다 không patchim + ㅂ니다 → 가르칩니다."},
-      {kr:"학생들을 가르쳐요.", vi:"Tôi dạy học sinh.", g:"[Thân mật ~아/어요] 가르치다 kết thúc ㅣ + 어요, kết hợp thành 쳐 → 가르쳐요."},
-      {kr:"작년에 한국어를 가르쳤어요.", vi:"Năm ngoái tôi đã dạy tiếng Hàn.", g:"[Quá khứ ~았/어요] 가르치다 + 었어요 → 가르쳤어요."}
+      {kr:"저는 영어를 가르칩니다.", vi:"Tôi dạy tiếng Anh.", g:"[Trang trọng ~ㅂ니다] 가르치다 không patchim + ㅂ니다 → 가르칩니다. 저는: tôi. 영어: tiếng Anh."},
+      {kr:"학생들을 가르쳐요.", vi:"Tôi dạy học sinh.", g:"[Thân mật ~아/어요] 가르치다 kết thúc ㅣ + 어요, kết hợp thành 쳐 → 가르쳐요. 학생: học sinh."},
+      {kr:"작년에 한국어를 가르쳤어요.", vi:"Năm ngoái tôi đã dạy tiếng Hàn.", g:"[Quá khứ ~았/어요] 가르치다 + 었어요 → 가르쳤어요. 작년: năm ngoái. 한국어: tiếng Hàn."}
     ]},
     {kr:"만나다", roman:"man-na-da", vi:"gặp", ex:[
-      {kr:"저는 친구를 만납니다.", vi:"Tôi gặp bạn.", g:"[Trang trọng ~ㅂ니다] 만나다 không patchim + ㅂ니다 → 만납니다."},
-      {kr:"선생님을 만나요.", vi:"Tôi gặp giáo viên.", g:"[Thân mật ~아/어요] 만나다 kết thúc ㅏ + 아요, rút gọn → 만나요."},
-      {kr:"어제 친구를 만났어요.", vi:"Hôm qua tôi đã gặp bạn.", g:"[Quá khứ ~았/어요] 만나다 + 았어요 → 만났어요."}
+      {kr:"저는 친구를 만납니다.", vi:"Tôi gặp bạn.", g:"[Trang trọng ~ㅂ니다] 만나다 không patchim + ㅂ니다 → 만납니다. 저는: tôi. 친구: bạn."},
+      {kr:"선생님을 만나요.", vi:"Tôi gặp giáo viên.", g:"[Thân mật ~아/어요] 만나다 kết thúc ㅏ + 아요, rút gọn → 만나요. 선생님: giáo viên."},
+      {kr:"어제 친구를 만났어요.", vi:"Hôm qua tôi đã gặp bạn.", g:"[Quá khứ ~았/어요] 만나다 + 았어요 → 만났어요. 어제: hôm qua. 친구: bạn."}
     ]},
     {kr:"기다리다", roman:"gi-da-ri-da", vi:"đợi", ex:[
-      {kr:"저는 버스를 기다립니다.", vi:"Tôi đợi xe buýt.", g:"[Trang trọng ~ㅂ니다] 기다리다 không patchim + ㅂ니다 → 기다립니다."},
-      {kr:"친구를 기다려요.", vi:"Tôi đợi bạn.", g:"[Thân mật ~아/어요] 기다리다 kết thúc ㅣ + 어요, kết hợp thành 려 → 기다려요."},
-      {kr:"한 시간 동안 기다렸어요.", vi:"Tôi đã đợi trong 1 tiếng.", g:"[Quá khứ ~았/어요] 기다리다 + 었어요 → 기다렸어요."}
+      {kr:"저는 버스를 기다립니다.", vi:"Tôi đợi xe buýt.", g:"[Trang trọng ~ㅂ니다] 기다리다 không patchim + ㅂ니다 → 기다립니다. 저는: tôi. 버스: xe buýt."},
+      {kr:"친구를 기다려요.", vi:"Tôi đợi bạn.", g:"[Thân mật ~아/어요] 기다리다 kết thúc ㅣ + 어요, kết hợp thành 려 → 기다려요. 친구: bạn."},
+      {kr:"한 시간 동안 기다렸어요.", vi:"Tôi đã đợi trong 1 tiếng.", g:"[Quá khứ ~았/어요] 기다리다 + 었어요 → 기다렸어요. 한: một. 시간: giờ, tiếng. 동안: trong suốt, trong khoảng thời gian."}
     ]},
     {kr:"타다", roman:"ta-da", vi:"đi (phương tiện), cưỡi", ex:[
-      {kr:"저는 버스를 탑니다.", vi:"Tôi đi xe buýt.", g:"[Trang trọng ~ㅂ니다] 타다 không patchim + ㅂ니다 → 탑니다."},
-      {kr:"지하철을 타요.", vi:"Tôi đi tàu điện ngầm.", g:"[Thân mật ~아/어요] 타다 kết thúc ㅏ + 아요, rút gọn → 타요."},
-      {kr:"어제 택시를 탔어요.", vi:"Hôm qua tôi đã đi taxi.", g:"[Quá khứ ~았/어요] 타다 + 았어요, 타+았=탔 → 탔어요."}
+      {kr:"저는 버스를 탑니다.", vi:"Tôi đi xe buýt.", g:"[Trang trọng ~ㅂ니다] 타다 không patchim + ㅂ니다 → 탑니다. 저는: tôi. 버스: xe buýt."},
+      {kr:"지하철을 타요.", vi:"Tôi đi tàu điện ngầm.", g:"[Thân mật ~아/어요] 타다 kết thúc ㅏ + 아요, rút gọn → 타요. 지하철: tàu điện ngầm."},
+      {kr:"어제 택시를 탔어요.", vi:"Hôm qua tôi đã đi taxi.", g:"[Quá khứ ~았/어요] 타다 + 았어요, 타+았=탔 → 탔어요. 어제: hôm qua. 택시: taxi."}
     ]},
     {kr:"하다", roman:"ha-da", vi:"làm", ex:[
-      {kr:"저는 숙제를 합니다.", vi:"Tôi làm bài tập.", g:"[Trang trọng ~ㅂ니다] 하다 không patchim + ㅂ니다 → 합니다."},
-      {kr:"운동을 해요.", vi:"Tôi tập thể dục.", g:"[Thân mật ~아/어요] 하다 luôn chia thành 해요 (quy tắc riêng, không theo 아요/어요 thông thường)."},
-      {kr:"어제 요리를 했어요.", vi:"Hôm qua tôi đã nấu ăn.", g:"[Quá khứ ~았/어요] 하다 → 했어요 (quy tắc riêng của 하다)."}
+      {kr:"저는 숙제를 합니다.", vi:"Tôi làm bài tập.", g:"[Trang trọng ~ㅂ니다] 하다 không patchim + ㅂ니다 → 합니다. 저는: tôi. 숙제: bài tập."},
+      {kr:"운동을 해요.", vi:"Tôi tập thể dục.", g:"[Thân mật ~아/어요] 하다 luôn chia thành 해요 (quy tắc riêng, không theo 아요/어요 thông thường). 운동: thể dục."},
+      {kr:"어제 요리를 했어요.", vi:"Hôm qua tôi đã nấu ăn.", g:"[Quá khứ ~았/어요] 하다 → 했어요 (quy tắc riêng của 하다). 어제: hôm qua. 요리: nấu ăn, món ăn."}
     ]},
     {kr:"있다", roman:"it-da", vi:"có, ở", ex:[
-      {kr:"저는 시간이 있습니다.", vi:"Tôi có thời gian.", g:"[Trang trọng ~습니다] 있다 có patchim + 습니다 → 있습니다."},
-      {kr:"집에 있어요.", vi:"Tôi ở nhà.", g:"[Thân mật ~아/어요] 있다 + 어요 → 있어요."},
-      {kr:"어제 집에 있었어요.", vi:"Hôm qua tôi đã ở nhà.", g:"[Quá khứ ~았/어요] 있다 + 었어요 → 있었어요."}
+      {kr:"저는 시간이 있습니다.", vi:"Tôi có thời gian.", g:"[Trang trọng ~습니다] 있다 có patchim + 습니다 → 있습니다. 저는: tôi. 시간: thời gian."},
+      {kr:"집에 있어요.", vi:"Tôi ở nhà.", g:"[Thân mật ~아/어요] 있다 + 어요 → 있어요. 집: nhà."},
+      {kr:"어제 집에 있었어요.", vi:"Hôm qua tôi đã ở nhà.", g:"[Quá khứ ~았/어요] 있다 + 었어요 → 있었어요. 어제: hôm qua. 집: nhà."}
     ]},
     {kr:"없다", roman:"eop-da", vi:"không có, không ở", ex:[
-      {kr:"저는 돈이 없습니다.", vi:"Tôi không có tiền.", g:"[Trang trọng ~습니다] 없다 có patchim + 습니다 → 없습니다."},
-      {kr:"시간이 없어요.", vi:"Tôi không có thời gian.", g:"[Thân mật ~아/어요] 없다 + 어요 → 없어요, đối lập với 있다."},
-      {kr:"어제는 시간이 없었어요.", vi:"Hôm qua tôi đã không có thời gian.", g:"[Quá khứ ~았/어요] 없다 + 었어요 → 없었어요."}
+      {kr:"저는 돈이 없습니다.", vi:"Tôi không có tiền.", g:"[Trang trọng ~습니다] 없다 có patchim + 습니다 → 없습니다. 저는: tôi. 돈: tiền."},
+      {kr:"시간이 없어요.", vi:"Tôi không có thời gian.", g:"[Thân mật ~아/어요] 없다 + 어요 → 없어요, đối lập với 있다. 시간: thời gian."},
+      {kr:"어제는 시간이 없었어요.", vi:"Hôm qua tôi đã không có thời gian.", g:"[Quá khứ ~았/어요] 없다 + 었어요 → 없었어요. 어제: hôm qua. 시간: thời gian."}
     ]},
     {kr:"알다", roman:"al-da", vi:"biết", ex:[
-      {kr:"저는 그것을 압니다.", vi:"Tôi biết điều đó.", g:"[Trang trọng ~ㅂ니다] 알다 bất quy tắc ㄹ: patchim ㄹ bị rụng trước ㅂ니다 → 압니다."},
-      {kr:"이름을 알아요.", vi:"Tôi biết tên.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 알아요."},
-      {kr:"어제 알았어요.", vi:"Hôm qua tôi đã biết.", g:"[Quá khứ ~았/어요] 알다 + 았어요, giữ nguyên ㄹ → 알았어요."}
+      {kr:"저는 그것을 압니다.", vi:"Tôi biết điều đó.", g:"[Trang trọng ~ㅂ니다] 알다 bất quy tắc ㄹ: patchim ㄹ bị rụng trước ㅂ니다 → 압니다. 저는: tôi. 그것: điều đó, cái đó."},
+      {kr:"이름을 알아요.", vi:"Tôi biết tên.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 알아요. 이름: tên."},
+      {kr:"어제 알았어요.", vi:"Hôm qua tôi đã biết.", g:"[Quá khứ ~았/어요] 알다 + 았어요, giữ nguyên ㄹ → 알았어요. 어제: hôm qua."}
     ]},
     {kr:"모르다", roman:"mo-reu-da", vi:"không biết", ex:[
-      {kr:"저는 모릅니다.", vi:"Tôi không biết.", g:"[Trang trọng ~ㅂ니다] 모르다 không patchim + ㅂ니다 → 모릅니다."},
-      {kr:"저는 몰라요.", vi:"Tôi không biết.", g:"[Thân mật ~아/어요] 모르다 bất quy tắc 르: 르 đổi thành ㄹㄹ trước 아/어 → 몰라요."},
-      {kr:"어제는 몰랐어요.", vi:"Hôm qua tôi đã không biết.", g:"[Quá khứ ~았/어요] 모르다 bất quy tắc 르 → 몰랐어요."}
+      {kr:"저는 모릅니다.", vi:"Tôi không biết.", g:"[Trang trọng ~ㅂ니다] 모르다 không patchim + ㅂ니다 → 모릅니다. 저는: tôi."},
+      {kr:"저는 몰라요.", vi:"Tôi không biết.", g:"[Thân mật ~아/어요] 모르다 bất quy tắc 르: 르 đổi thành ㄹㄹ trước 아/어 → 몰라요. 저는: tôi."},
+      {kr:"어제는 몰랐어요.", vi:"Hôm qua tôi đã không biết.", g:"[Quá khứ ~았/어요] 모르다 bất quy tắc 르 → 몰랐어요. 어제: hôm qua."}
     ]},
     {kr:"걷다", roman:"geot-da", vi:"đi bộ", ex:[
-      {kr:"저는 천천히 걷습니다.", vi:"Tôi đi bộ chậm rãi.", g:"[Trang trọng ~습니다] 걷다 patchim ㄷ, trước phụ âm giữ nguyên + 습니다 → 걷습니다."},
-      {kr:"공원을 걸어요.", vi:"Tôi đi bộ ở công viên.", g:"[Thân mật ~아/어요] 걷다 bất quy tắc ㄷ: trước nguyên âm, ㄷ đổi thành ㄹ → 걸어요."},
-      {kr:"어제 많이 걸었어요.", vi:"Hôm qua tôi đã đi bộ nhiều.", g:"[Quá khứ ~았/어요] 걷다 bất quy tắc ㄷ→ㄹ → 걸었어요."}
+      {kr:"저는 천천히 걷습니다.", vi:"Tôi đi bộ chậm rãi.", g:"[Trang trọng ~습니다] 걷다 patchim ㄷ, trước phụ âm giữ nguyên + 습니다 → 걷습니다. 저는: tôi. 천천히: chậm rãi."},
+      {kr:"공원을 걸어요.", vi:"Tôi đi bộ ở công viên.", g:"[Thân mật ~아/어요] 걷다 bất quy tắc ㄷ: trước nguyên âm, ㄷ đổi thành ㄹ → 걸어요. 공원: công viên."},
+      {kr:"어제 많이 걸었어요.", vi:"Hôm qua tôi đã đi bộ nhiều.", g:"[Quá khứ ~았/어요] 걷다 bất quy tắc ㄷ→ㄹ → 걸었어요. 어제: hôm qua. 많이: nhiều."}
     ]},
     {kr:"뛰다", roman:"ttwi-da", vi:"chạy, nhảy", ex:[
-      {kr:"저는 빨리 뜁니다.", vi:"Tôi chạy nhanh.", g:"[Trang trọng ~ㅂ니다] 뛰다 không patchim + ㅂ니다 → 뜁니다."},
-      {kr:"운동장에서 뛰어요.", vi:"Tôi chạy ở sân vận động.", g:"[Thân mật ~아/어요] 뛰다 + 어요 → 뛰어요."},
-      {kr:"어제 많이 뛰었어요.", vi:"Hôm qua tôi đã chạy nhiều.", g:"[Quá khứ ~았/어요] 뛰다 + 었어요 → 뛰었어요."}
+      {kr:"저는 빨리 뜁니다.", vi:"Tôi chạy nhanh.", g:"[Trang trọng ~ㅂ니다] 뛰다 không patchim + ㅂ니다 → 뜁니다. 저는: tôi. 빨리: nhanh."},
+      {kr:"운동장에서 뛰어요.", vi:"Tôi chạy ở sân vận động.", g:"[Thân mật ~아/어요] 뛰다 + 어요 → 뛰어요. 운동장: sân vận động."},
+      {kr:"어제 많이 뛰었어요.", vi:"Hôm qua tôi đã chạy nhiều.", g:"[Quá khứ ~았/어요] 뛰다 + 었어요 → 뛰었어요. 어제: hôm qua. 많이: nhiều."}
     ]},
     {kr:"웃다", roman:"ut-da", vi:"cười", ex:[
-      {kr:"저는 많이 웃습니다.", vi:"Tôi cười nhiều.", g:"[Trang trọng ~습니다] 웃다 có patchim + 습니다 → 웃습니다."},
-      {kr:"그는 자주 웃어요.", vi:"Anh ấy thường xuyên cười.", g:"[Thân mật ~아/어요] 웃다 + 어요 → 웃어요."},
-      {kr:"어제 많이 웃었어요.", vi:"Hôm qua tôi đã cười nhiều.", g:"[Quá khứ ~았/어요] 웃다 + 었어요 → 웃었어요."}
+      {kr:"저는 많이 웃습니다.", vi:"Tôi cười nhiều.", g:"[Trang trọng ~습니다] 웃다 có patchim + 습니다 → 웃습니다. 저는: tôi. 많이: nhiều."},
+      {kr:"그는 자주 웃어요.", vi:"Anh ấy thường xuyên cười.", g:"[Thân mật ~아/어요] 웃다 + 어요 → 웃어요. 그는: anh ấy. 자주: thường xuyên."},
+      {kr:"어제 많이 웃었어요.", vi:"Hôm qua tôi đã cười nhiều.", g:"[Quá khứ ~았/어요] 웃다 + 었어요 → 웃었어요. 어제: hôm qua. 많이: nhiều."}
     ]},
     {kr:"울다", roman:"ul-da", vi:"khóc", ex:[
-      {kr:"아기가 웁니다.", vi:"Em bé khóc.", g:"[Trang trọng ~ㅂ니다] 울다 bất quy tắc ㄹ: rụng trước ㅂ니다 → 웁니다."},
-      {kr:"아기가 울어요.", vi:"Em bé khóc.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 울어요."},
-      {kr:"어제 많이 울었어요.", vi:"Hôm qua tôi đã khóc nhiều.", g:"[Quá khứ ~았/어요] 울다 + 었어요, giữ nguyên ㄹ → 울었어요."}
+      {kr:"아기가 웁니다.", vi:"Em bé khóc.", g:"[Trang trọng ~ㅂ니다] 울다 bất quy tắc ㄹ: rụng trước ㅂ니다 → 웁니다. 아기: em bé."},
+      {kr:"아기가 울어요.", vi:"Em bé khóc.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 울어요. 아기: em bé."},
+      {kr:"어제 많이 울었어요.", vi:"Hôm qua tôi đã khóc nhiều.", g:"[Quá khứ ~았/어요] 울다 + 었어요, giữ nguyên ㄹ → 울었어요. 어제: hôm qua. 많이: nhiều."}
     ]},
     {kr:"앉다", roman:"an-da", vi:"ngồi", ex:[
-      {kr:"저는 의자에 앉습니다.", vi:"Tôi ngồi trên ghế.", g:"[Trang trọng ~습니다] 앉다 có patchim + 습니다 → 앉습니다."},
-      {kr:"여기 앉아요.", vi:"Ngồi đây nhé.", g:"[Thân mật ~아/어요] 앉다 + 아요 → 앉아요."},
-      {kr:"어제 거기 앉았어요.", vi:"Hôm qua tôi đã ngồi đó.", g:"[Quá khứ ~았/어요] 앉다 + 았어요 → 앉았어요."}
+      {kr:"저는 의자에 앉습니다.", vi:"Tôi ngồi trên ghế.", g:"[Trang trọng ~습니다] 앉다 có patchim + 습니다 → 앉습니다. 저는: tôi. 의자: ghế."},
+      {kr:"여기 앉아요.", vi:"Ngồi đây nhé.", g:"[Thân mật ~아/어요] 앉다 + 아요 → 앉아요. 여기: ở đây, đây."},
+      {kr:"어제 거기 앉았어요.", vi:"Hôm qua tôi đã ngồi đó.", g:"[Quá khứ ~았/어요] 앉다 + 았어요 → 앉았어요. 어제: hôm qua. 거기: ở đó, đó."}
     ]},
     {kr:"서다", roman:"seo-da", vi:"đứng", ex:[
-      {kr:"저는 줄을 섭니다.", vi:"Tôi đứng xếp hàng.", g:"[Trang trọng ~ㅂ니다] 서다 không patchim + ㅂ니다 → 섭니다."},
-      {kr:"여기 서요.", vi:"Đứng đây nhé.", g:"[Thân mật ~아/어요] 서다 kết thúc ㅓ, trùng với 어 của 어요 nên rút gọn 서어요→서요."},
-      {kr:"거기 섰어요.", vi:"Tôi đã đứng ở đó.", g:"[Quá khứ ~았/어요] 서다 + 었어요, 서+었=섰 → 섰어요."}
+      {kr:"저는 줄을 섭니다.", vi:"Tôi đứng xếp hàng.", g:"[Trang trọng ~ㅂ니다] 서다 không patchim + ㅂ니다 → 섭니다. 저는: tôi. 줄: hàng."},
+      {kr:"여기 서요.", vi:"Đứng đây nhé.", g:"[Thân mật ~아/어요] 서다 kết thúc ㅓ, trùng với 어 của 어요 nên rút gọn 서어요→서요. 여기: ở đây, đây."},
+      {kr:"거기 섰어요.", vi:"Tôi đã đứng ở đó.", g:"[Quá khứ ~았/어요] 서다 + 었어요, 서+었=섰 → 섰어요. 거기: ở đó, đó."}
     ]},
     {kr:"열다", roman:"yeol-da", vi:"mở", ex:[
-      {kr:"저는 문을 엽니다.", vi:"Tôi mở cửa.", g:"[Trang trọng ~ㅂ니다] 열다 bất quy tắc ㄹ: rụng trước ㅂ니다 → 엽니다."},
-      {kr:"창문을 열어요.", vi:"Tôi mở cửa sổ.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 열어요."},
-      {kr:"아까 문을 열었어요.", vi:"Lúc nãy tôi đã mở cửa.", g:"[Quá khứ ~았/어요] 열다 + 었어요, giữ nguyên ㄹ → 열었어요."}
+      {kr:"저는 문을 엽니다.", vi:"Tôi mở cửa.", g:"[Trang trọng ~ㅂ니다] 열다 bất quy tắc ㄹ: rụng trước ㅂ니다 → 엽니다. 저는: tôi. 문: cửa."},
+      {kr:"창문을 열어요.", vi:"Tôi mở cửa sổ.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 열어요. 창문: cửa sổ."},
+      {kr:"아까 문을 열었어요.", vi:"Lúc nãy tôi đã mở cửa.", g:"[Quá khứ ~았/어요] 열다 + 었어요, giữ nguyên ㄹ → 열었어요. 아까: lúc nãy. 문: cửa."}
     ]},
     {kr:"닫다", roman:"dat-da", vi:"đóng", ex:[
-      {kr:"저는 문을 닫습니다.", vi:"Tôi đóng cửa.", g:"[Trang trọng ~습니다] 닫다 có patchim + 습니다 → 닫습니다."},
-      {kr:"창문을 닫아요.", vi:"Tôi đóng cửa sổ.", g:"[Thân mật ~아/어요] 닫다 + 아요 → 닫아요, đối lập với 열다."},
-      {kr:"아까 문을 닫았어요.", vi:"Lúc nãy tôi đã đóng cửa.", g:"[Quá khứ ~았/어요] 닫다 + 았어요 → 닫았어요."}
+      {kr:"저는 문을 닫습니다.", vi:"Tôi đóng cửa.", g:"[Trang trọng ~습니다] 닫다 có patchim + 습니다 → 닫습니다. 저는: tôi. 문: cửa."},
+      {kr:"창문을 닫아요.", vi:"Tôi đóng cửa sổ.", g:"[Thân mật ~아/어요] 닫다 + 아요 → 닫아요, đối lập với 열다. 창문: cửa sổ."},
+      {kr:"아까 문을 닫았어요.", vi:"Lúc nãy tôi đã đóng cửa.", g:"[Quá khứ ~았/어요] 닫다 + 았어요 → 닫았어요. 아까: lúc nãy. 문: cửa."}
     ]},
     {kr:"씻다", roman:"ssit-da", vi:"rửa", ex:[
-      {kr:"저는 손을 씻습니다.", vi:"Tôi rửa tay.", g:"[Trang trọng ~습니다] 씻다 có patchim + 습니다 → 씻습니다."},
-      {kr:"얼굴을 씻어요.", vi:"Tôi rửa mặt.", g:"[Thân mật ~아/어요] 씻다 + 어요 → 씻어요."},
-      {kr:"아까 손을 씻었어요.", vi:"Lúc nãy tôi đã rửa tay.", g:"[Quá khứ ~았/어요] 씻다 + 었어요 → 씻었어요."}
+      {kr:"저는 손을 씻습니다.", vi:"Tôi rửa tay.", g:"[Trang trọng ~습니다] 씻다 có patchim + 습니다 → 씻습니다. 저는: tôi. 손: tay."},
+      {kr:"얼굴을 씻어요.", vi:"Tôi rửa mặt.", g:"[Thân mật ~아/어요] 씻다 + 어요 → 씻어요. 얼굴: mặt."},
+      {kr:"아까 손을 씻었어요.", vi:"Lúc nãy tôi đã rửa tay.", g:"[Quá khứ ~았/어요] 씻다 + 었어요 → 씻었어요. 아까: lúc nãy. 손: tay."}
     ]},
     {kr:"입다", roman:"ip-da", vi:"mặc", ex:[
-      {kr:"저는 옷을 입습니다.", vi:"Tôi mặc quần áo.", g:"[Trang trọng ~습니다] 입다 có patchim + 습니다 → 입습니다."},
-      {kr:"코트를 입어요.", vi:"Tôi mặc áo khoác.", g:"[Thân mật ~아/어요] 입다 + 어요 → 입어요."},
-      {kr:"어제 새 옷을 입었어요.", vi:"Hôm qua tôi đã mặc quần áo mới.", g:"[Quá khứ ~았/어요] 입다 + 었어요 → 입었어요."}
+      {kr:"저는 옷을 입습니다.", vi:"Tôi mặc quần áo.", g:"[Trang trọng ~습니다] 입다 có patchim + 습니다 → 입습니다. 저는: tôi. 옷: quần áo."},
+      {kr:"코트를 입어요.", vi:"Tôi mặc áo khoác.", g:"[Thân mật ~아/어요] 입다 + 어요 → 입어요. 코트: áo khoác."},
+      {kr:"어제 새 옷을 입었어요.", vi:"Hôm qua tôi đã mặc quần áo mới.", g:"[Quá khứ ~았/어요] 입다 + 었어요 → 입었어요. 어제: hôm qua. 새: mới. 옷: quần áo."}
     ]},
     {kr:"벗다", roman:"beot-da", vi:"cởi", ex:[
-      {kr:"저는 신발을 벗습니다.", vi:"Tôi cởi giày.", g:"[Trang trọng ~습니다] 벗다 có patchim + 습니다 → 벗습니다."},
-      {kr:"모자를 벗어요.", vi:"Tôi bỏ mũ ra.", g:"[Thân mật ~아/어요] 벗다 + 어요 → 벗어요, đối lập với 입다."},
-      {kr:"아까 신발을 벗었어요.", vi:"Lúc nãy tôi đã cởi giày.", g:"[Quá khứ ~았/어요] 벗다 + 었어요 → 벗었어요."}
+      {kr:"저는 신발을 벗습니다.", vi:"Tôi cởi giày.", g:"[Trang trọng ~습니다] 벗다 có patchim + 습니다 → 벗습니다. 저는: tôi. 신발: giày."},
+      {kr:"모자를 벗어요.", vi:"Tôi bỏ mũ ra.", g:"[Thân mật ~아/어요] 벗다 + 어요 → 벗어요, đối lập với 입다. 모자: mũ."},
+      {kr:"아까 신발을 벗었어요.", vi:"Lúc nãy tôi đã cởi giày.", g:"[Quá khứ ~았/어요] 벗다 + 었어요 → 벗었어요. 아까: lúc nãy. 신발: giày."}
     ]},
     {kr:"찾다", roman:"chat-da", vi:"tìm", ex:[
-      {kr:"저는 열쇠를 찾습니다.", vi:"Tôi tìm chìa khóa.", g:"[Trang trọng ~습니다] 찾다 có patchim + 습니다 → 찾습니다."},
-      {kr:"지갑을 찾아요.", vi:"Tôi tìm ví.", g:"[Thân mật ~아/어요] 찾다 + 아요 → 찾아요."},
-      {kr:"어제 열쇠를 찾았어요.", vi:"Hôm qua tôi đã tìm thấy chìa khóa.", g:"[Quá khứ ~았/어요] 찾다 + 았어요 → 찾았어요."}
+      {kr:"저는 열쇠를 찾습니다.", vi:"Tôi tìm chìa khóa.", g:"[Trang trọng ~습니다] 찾다 có patchim + 습니다 → 찾습니다. 저는: tôi. 열쇠: chìa khóa."},
+      {kr:"지갑을 찾아요.", vi:"Tôi tìm ví.", g:"[Thân mật ~아/어요] 찾다 + 아요 → 찾아요. 지갑: ví."},
+      {kr:"어제 열쇠를 찾았어요.", vi:"Hôm qua tôi đã tìm thấy chìa khóa.", g:"[Quá khứ ~았/어요] 찾다 + 았어요 → 찾았어요. 어제: hôm qua. 열쇠: chìa khóa."}
     ]},
     {kr:"바꾸다", roman:"ba-kku-da", vi:"đổi, thay đổi", ex:[
-      {kr:"저는 비밀번호를 바꿉니다.", vi:"Tôi đổi mật khẩu.", g:"[Trang trọng ~ㅂ니다] 바꾸다 không patchim + ㅂ니다 → 바꿉니다."},
-      {kr:"옷을 바꿔요.", vi:"Tôi đổi quần áo.", g:"[Thân mật ~아/어요] 바꾸다 + 어요, 우+어 kết hợp thành 워 → 바꿔요."},
-      {kr:"어제 계획을 바꿨어요.", vi:"Hôm qua tôi đã đổi kế hoạch.", g:"[Quá khứ ~았/어요] 바꾸다 + 었어요 → 바꿨어요."}
+      {kr:"저는 비밀번호를 바꿉니다.", vi:"Tôi đổi mật khẩu.", g:"[Trang trọng ~ㅂ니다] 바꾸다 không patchim + ㅂ니다 → 바꿉니다. 저는: tôi. 비밀번호: mật khẩu."},
+      {kr:"옷을 바꿔요.", vi:"Tôi đổi quần áo.", g:"[Thân mật ~아/어요] 바꾸다 + 어요, 우+어 kết hợp thành 워 → 바꿔요. 옷: quần áo."},
+      {kr:"어제 계획을 바꿨어요.", vi:"Hôm qua tôi đã đổi kế hoạch.", g:"[Quá khứ ~았/어요] 바꾸다 + 었어요 → 바꿨어요. 어제: hôm qua. 계획: kế hoạch."}
     ]},
     {kr:"끝나다", roman:"kkeun-na-da", vi:"kết thúc (tự nó)", ex:[
-      {kr:"수업이 끝납니다.", vi:"Tiết học kết thúc.", g:"[Trang trọng ~ㅂ니다] 끝나다 không patchim ở âm cuối + ㅂ니다 → 끝납니다."},
-      {kr:"영화가 끝나요.", vi:"Bộ phim kết thúc.", g:"[Thân mật ~아/어요] 끝나다 kết thúc ㅏ + 아요, rút gọn → 끝나요."},
-      {kr:"아까 수업이 끝났어요.", vi:"Lúc nãy tiết học đã kết thúc.", g:"[Quá khứ ~았/어요] 끝나다 + 았어요 → 끝났어요."}
+      {kr:"수업이 끝납니다.", vi:"Tiết học kết thúc.", g:"[Trang trọng ~ㅂ니다] 끝나다 không patchim ở âm cuối + ㅂ니다 → 끝납니다. 수업: tiết học, buổi học."},
+      {kr:"영화가 끝나요.", vi:"Bộ phim kết thúc.", g:"[Thân mật ~아/어요] 끝나다 kết thúc ㅏ + 아요, rút gọn → 끝나요. 영화: phim."},
+      {kr:"아까 수업이 끝났어요.", vi:"Lúc nãy tiết học đã kết thúc.", g:"[Quá khứ ~았/어요] 끝나다 + 았어요 → 끝났어요. 아까: lúc nãy. 수업: tiết học, buổi học."}
     ]},
     {kr:"시작하다", roman:"si-jak-ha-da", vi:"bắt đầu", ex:[
-      {kr:"수업이 시작합니다.", vi:"Tiết học bắt đầu.", g:"[Trang trọng ~ㅂ니다] 시작하다 (gốc 하다) + ㅂ니다 → 시작합니다."},
-      {kr:"영화가 시작해요.", vi:"Bộ phim bắt đầu.", g:"[Thân mật ~아/어요] 하다 luôn chia thành 해요 → 시작해요."},
-      {kr:"아까 회의가 시작했어요.", vi:"Lúc nãy cuộc họp đã bắt đầu.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 시작했어요."}
+      {kr:"수업이 시작합니다.", vi:"Tiết học bắt đầu.", g:"[Trang trọng ~ㅂ니다] 시작하다 (gốc 하다) + ㅂ니다 → 시작합니다. 수업: tiết học, buổi học."},
+      {kr:"영화가 시작해요.", vi:"Bộ phim bắt đầu.", g:"[Thân mật ~아/어요] 하다 luôn chia thành 해요 → 시작해요. 영화: phim."},
+      {kr:"아까 회의가 시작했어요.", vi:"Lúc nãy cuộc họp đã bắt đầu.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 시작했어요. 아까: lúc nãy. 회의: cuộc họp."}
     ]},
     {kr:"주문하다", roman:"ju-mun-ha-da", vi:"gọi món, đặt món", ex:[
-      {kr:"저는 식당에서 음식을 주문합니다.", vi:"Tôi gọi món ở quán ăn.", g:"[Trang trọng ~ㅂ니다] 주문하다 (gốc 하다) + ㅂ니다 → 주문합니다."},
-      {kr:"지금 주문해요.", vi:"Bây giờ tôi gọi món.", g:"[Thân mật ~아/어요] 하다 luôn chia thành 해요 → 주문해요."},
-      {kr:"아까 비빔밥을 주문했어요.", vi:"Lúc nãy tôi đã gọi cơm trộn.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 주문했어요."}
+      {kr:"저는 식당에서 음식을 주문합니다.", vi:"Tôi gọi món ở quán ăn.", g:"[Trang trọng ~ㅂ니다] 주문하다 (gốc 하다) + ㅂ니다 → 주문합니다. 저는: tôi. 식당: quán ăn, nhà hàng. 음식: món ăn, đồ ăn."},
+      {kr:"지금 주문해요.", vi:"Bây giờ tôi gọi món.", g:"[Thân mật ~아/어요] 하다 luôn chia thành 해요 → 주문해요. 지금: bây giờ."},
+      {kr:"아까 비빔밥을 주문했어요.", vi:"Lúc nãy tôi đã gọi cơm trộn.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 주문했어요. 아까: lúc nãy. 비빔밥: cơm trộn."}
     ]},
     {kr:"드시다", roman:"deu-si-da", vi:"dùng, ăn/uống (kính ngữ)", ex:[
-      {kr:"손님께서 음식을 드십니다.", vi:"Quý khách dùng bữa.", g:"[Trang trọng ~ㅂ니다] 드시다 (kính ngữ của 먹다/마시다) + ㅂ니다 → 드십니다."},
-      {kr:"어머니가 아침을 드세요.", vi:"Mẹ dùng bữa sáng.", g:"[Kính ngữ hiện tại ~세요] 드시다 + 세요 → 드세요 (dùng cho người lớn tuổi/đáng kính thay vì 먹어요)."},
-      {kr:"할아버지께서 식사를 드셨어요.", vi:"Ông đã dùng bữa.", g:"[Quá khứ kính ngữ ~셨어요] 드시다 + 셨어요 → 드셨어요."}
+      {kr:"손님께서 음식을 드십니다.", vi:"Quý khách dùng bữa.", g:"[Trang trọng ~ㅂ니다] 드시다 (kính ngữ của 먹다/마시다) + ㅂ니다 → 드십니다. 손님: khách, quý khách. 음식: món ăn, đồ ăn."},
+      {kr:"어머니가 아침을 드세요.", vi:"Mẹ dùng bữa sáng.", g:"[Kính ngữ hiện tại ~세요] 드시다 + 세요 → 드세요 (dùng cho người lớn tuổi/đáng kính thay vì 먹어요). 어머니: mẹ. 아침: bữa sáng."},
+      {kr:"할아버지께서 식사를 드셨어요.", vi:"Ông đã dùng bữa.", g:"[Quá khứ kính ngữ ~셨어요] 드시다 + 셨어요 → 드셨어요. 할아버지: ông. 식사: bữa ăn."}
     ]},
     {kr:"시키다", roman:"si-ki-da", vi:"gọi (món ăn), đặt", ex:[
-      {kr:"저는 치킨을 시킵니다.", vi:"Tôi gọi gà rán.", g:"[Trang trọng ~ㅂ니다] 시키다 không patchim + ㅂ니다 → 시킵니다."},
-      {kr:"피자를 시켜요.", vi:"Tôi gọi pizza.", g:"[Thân mật ~아/어요] 시키다 kết thúc ㅣ + 어요, kết hợp thành 켜 → 시켜요."},
-      {kr:"어제 라면을 시켰어요.", vi:"Hôm qua tôi đã gọi mì ăn liền.", g:"[Quá khứ ~았/어요] 시키다 + 었어요 → 시켰어요."}
+      {kr:"저는 치킨을 시킵니다.", vi:"Tôi gọi gà rán.", g:"[Trang trọng ~ㅂ니다] 시키다 không patchim + ㅂ니다 → 시킵니다. 저는: tôi. 치킨: gà rán."},
+      {kr:"피자를 시켜요.", vi:"Tôi gọi pizza.", g:"[Thân mật ~아/어요] 시키다 kết thúc ㅣ + 어요, kết hợp thành 켜 → 시켜요. 피자: pizza."},
+      {kr:"어제 라면을 시켰어요.", vi:"Hôm qua tôi đã gọi mì ăn liền.", g:"[Quá khứ ~았/어요] 시키다 + 었어요 → 시켰어요. 어제: hôm qua. 라면: mì ăn liền."}
     ]},
     {kr:"계산하다", roman:"gye-san-ha-da", vi:"thanh toán", ex:[
-      {kr:"저는 카드로 계산합니다.", vi:"Tôi thanh toán bằng thẻ.", g:"[Trang trọng ~ㅂ니다] 계산하다 (gốc 하다) + ㅂ니다 → 계산합니다."},
-      {kr:"현금으로 계산해요.", vi:"Tôi thanh toán bằng tiền mặt.", g:"[Thân mật ~아/어요] 하다 → 해요 → 계산해요."},
-      {kr:"아까 계산했어요.", vi:"Lúc nãy tôi đã thanh toán.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 계산했어요."}
+      {kr:"저는 카드로 계산합니다.", vi:"Tôi thanh toán bằng thẻ.", g:"[Trang trọng ~ㅂ니다] 계산하다 (gốc 하다) + ㅂ니다 → 계산합니다. 저는: tôi. 카드: thẻ."},
+      {kr:"현금으로 계산해요.", vi:"Tôi thanh toán bằng tiền mặt.", g:"[Thân mật ~아/어요] 하다 → 해요 → 계산해요. 현금: tiền mặt."},
+      {kr:"아까 계산했어요.", vi:"Lúc nãy tôi đã thanh toán.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 계산했어요. 아까: lúc nãy."}
     ]},
     {kr:"포장하다", roman:"po-jang-ha-da", vi:"gói mang về", ex:[
-      {kr:"저는 음식을 포장합니다.", vi:"Tôi gói món ăn mang về.", g:"[Trang trọng ~ㅂ니다] 포장하다 (gốc 하다) + ㅂ니다 → 포장합니다."},
-      {kr:"남은 음식을 포장해요.", vi:"Tôi gói đồ ăn còn thừa.", g:"[Thân mật ~아/어요] 하다 → 해요 → 포장해요."},
-      {kr:"아까 포장했어요.", vi:"Lúc nãy tôi đã gói mang về.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 포장했어요."}
+      {kr:"저는 음식을 포장합니다.", vi:"Tôi gói món ăn mang về.", g:"[Trang trọng ~ㅂ니다] 포장하다 (gốc 하다) + ㅂ니다 → 포장합니다. 저는: tôi. 음식: món ăn, đồ ăn."},
+      {kr:"남은 음식을 포장해요.", vi:"Tôi gói đồ ăn còn thừa.", g:"[Thân mật ~아/어요] 하다 → 해요 → 포장해요. 남은: còn thừa. 음식: món ăn, đồ ăn."},
+      {kr:"아까 포장했어요.", vi:"Lúc nãy tôi đã gói mang về.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 포장했어요. 아까: lúc nãy."}
     ]},
     {kr:"추천하다", roman:"chu-cheon-ha-da", vi:"gợi ý, giới thiệu", ex:[
-      {kr:"종업원이 메뉴를 추천합니다.", vi:"Nhân viên gợi ý món.", g:"[Trang trọng ~ㅂ니다] 추천하다 (gốc 하다) + ㅂ니다 → 추천합니다."},
-      {kr:"인기 메뉴를 추천해요.", vi:"Tôi gợi ý món phổ biến.", g:"[Thân mật ~아/어요] 하다 → 해요 → 추천해요."},
-      {kr:"아까 이 메뉴를 추천했어요.", vi:"Lúc nãy tôi đã gợi ý món này.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 추천했어요."}
+      {kr:"종업원이 메뉴를 추천합니다.", vi:"Nhân viên gợi ý món.", g:"[Trang trọng ~ㅂ니다] 추천하다 (gốc 하다) + ㅂ니다 → 추천합니다. 종업원: nhân viên phục vụ. 메뉴: thực đơn, món ăn."},
+      {kr:"인기 메뉴를 추천해요.", vi:"Tôi gợi ý món phổ biến.", g:"[Thân mật ~아/어요] 하다 → 해요 → 추천해요. 인기: phổ biến, được ưa chuộng. 메뉴: thực đơn, món ăn."},
+      {kr:"아까 이 메뉴를 추천했어요.", vi:"Lúc nãy tôi đã gợi ý món này.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 추천했어요. 아까: lúc nãy. 이: này. 메뉴: thực đơn, món ăn."}
     ]},
     {kr:"맛보다", roman:"mat-bo-da", vi:"nếm thử", ex:[
-      {kr:"저는 새 메뉴를 맛봅니다.", vi:"Tôi nếm thử món mới.", g:"[Trang trọng ~ㅂ니다] 맛보다 (gốc 보다) không patchim + ㅂ니다 → 맛봅니다."},
-      {kr:"이 음식을 맛봐요.", vi:"Tôi nếm thử món này.", g:"[Thân mật ~아/어요] 맛보다 + 아요, 오+아 kết hợp thành 와 → 맛봐요."},
-      {kr:"아까 맛봤어요.", vi:"Lúc nãy tôi đã nếm thử.", g:"[Quá khứ ~았/어요] 맛보다 + 았어요, 보+았=봤 → 맛봤어요."}
+      {kr:"저는 새 메뉴를 맛봅니다.", vi:"Tôi nếm thử món mới.", g:"[Trang trọng ~ㅂ니다] 맛보다 (gốc 보다) không patchim + ㅂ니다 → 맛봅니다. 저는: tôi. 새: mới. 메뉴: thực đơn, món ăn."},
+      {kr:"이 음식을 맛봐요.", vi:"Tôi nếm thử món này.", g:"[Thân mật ~아/어요] 맛보다 + 아요, 오+아 kết hợp thành 와 → 맛봐요. 이: này. 음식: món ăn, đồ ăn."},
+      {kr:"아까 맛봤어요.", vi:"Lúc nãy tôi đã nếm thử.", g:"[Quá khứ ~았/어요] 맛보다 + 았어요, 보+았=봤 → 맛봤어요. 아까: lúc nãy."}
     ]},
     {kr:"준비하다", roman:"jun-bi-ha-da", vi:"chuẩn bị", ex:[
-      {kr:"주방장이 음식을 준비합니다.", vi:"Đầu bếp trưởng chuẩn bị món ăn.", g:"[Trang trọng ~ㅂ니다] 준비하다 (gốc 하다) + ㅂ니다 → 준비합니다."},
-      {kr:"저녁을 준비해요.", vi:"Tôi chuẩn bị bữa tối.", g:"[Thân mật ~아/어요] 하다 → 해요 → 준비해요."},
-      {kr:"아까 음식을 준비했어요.", vi:"Lúc nãy tôi đã chuẩn bị món ăn.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 준비했어요."}
+      {kr:"주방장이 음식을 준비합니다.", vi:"Đầu bếp trưởng chuẩn bị món ăn.", g:"[Trang trọng ~ㅂ니다] 준비하다 (gốc 하다) + ㅂ니다 → 준비합니다. 주방장: bếp trưởng. 음식: món ăn, đồ ăn."},
+      {kr:"저녁을 준비해요.", vi:"Tôi chuẩn bị bữa tối.", g:"[Thân mật ~아/어요] 하다 → 해요 → 준비해요. 저녁: bữa tối."},
+      {kr:"아까 음식을 준비했어요.", vi:"Lúc nãy tôi đã chuẩn bị món ăn.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 준비했어요. 아까: lúc nãy. 음식: món ăn, đồ ăn."}
     ]},
     {kr:"끓이다", roman:"kkeu-ri-da", vi:"nấu, đun sôi", ex:[
-      {kr:"저는 국을 끓입니다.", vi:"Tôi nấu canh.", g:"[Trang trọng ~ㅂ니다] 끓이다 không patchim + ㅂ니다 → 끓입니다."},
-      {kr:"라면을 끓여요.", vi:"Tôi nấu mì ăn liền.", g:"[Thân mật ~아/어요] 끓이다 kết thúc ㅣ + 어요, kết hợp thành 여 → 끓여요."},
-      {kr:"아까 국을 끓였어요.", vi:"Lúc nãy tôi đã nấu canh.", g:"[Quá khứ ~았/어요] 끓이다 + 었어요 → 끓였어요."}
+      {kr:"저는 국을 끓입니다.", vi:"Tôi nấu canh.", g:"[Trang trọng ~ㅂ니다] 끓이다 không patchim + ㅂ니다 → 끓입니다. 저는: tôi. 국: canh."},
+      {kr:"라면을 끓여요.", vi:"Tôi nấu mì ăn liền.", g:"[Thân mật ~아/어요] 끓이다 kết thúc ㅣ + 어요, kết hợp thành 여 → 끓여요. 라면: mì ăn liền."},
+      {kr:"아까 국을 끓였어요.", vi:"Lúc nãy tôi đã nấu canh.", g:"[Quá khứ ~았/어요] 끓이다 + 었어요 → 끓였어요. 아까: lúc nãy. 국: canh."}
     ]},
     {kr:"굽다", roman:"gup-da", vi:"nướng", ex:[
-      {kr:"저는 고기를 굽습니다.", vi:"Tôi nướng thịt.", g:"[Trang trọng ~습니다] 굽다 patchim ㅂ, trước phụ âm giữ nguyên + 습니다 → 굽습니다."},
-      {kr:"삼겹살을 구워요.", vi:"Tôi nướng thịt ba chỉ.", g:"[Thân mật ~아/어요] 굽다 bất quy tắc ㅂ: trước nguyên âm, ㅂ đổi thành 우 → 구워요."},
-      {kr:"아까 생선을 구웠어요.", vi:"Lúc nãy tôi đã nướng cá.", g:"[Quá khứ ~았/어요] 굽다 bất quy tắc ㅂ → 구웠어요."}
+      {kr:"저는 고기를 굽습니다.", vi:"Tôi nướng thịt.", g:"[Trang trọng ~습니다] 굽다 patchim ㅂ, trước phụ âm giữ nguyên + 습니다 → 굽습니다. 저는: tôi. 고기: thịt."},
+      {kr:"삼겹살을 구워요.", vi:"Tôi nướng thịt ba chỉ.", g:"[Thân mật ~아/어요] 굽다 bất quy tắc ㅂ: trước nguyên âm, ㅂ đổi thành 우 → 구워요. 삼겹살: thịt ba chỉ."},
+      {kr:"아까 생선을 구웠어요.", vi:"Lúc nãy tôi đã nướng cá.", g:"[Quá khứ ~았/어요] 굽다 bất quy tắc ㅂ → 구웠어요. 아까: lúc nãy. 생선: cá."}
     ]},
     {kr:"볶다", roman:"bok-da", vi:"xào", ex:[
-      {kr:"저는 야채를 볶습니다.", vi:"Tôi xào rau.", g:"[Trang trọng ~습니다] 볶다 có patchim + 습니다 → 볶습니다."},
-      {kr:"밥을 볶아요.", vi:"Tôi xào cơm.", g:"[Thân mật ~아/어요] 볶다 + 아요 → 볶아요."},
-      {kr:"아까 고기를 볶았어요.", vi:"Lúc nãy tôi đã xào thịt.", g:"[Quá khứ ~았/어요] 볶다 + 았어요 → 볶았어요."}
+      {kr:"저는 야채를 볶습니다.", vi:"Tôi xào rau.", g:"[Trang trọng ~습니다] 볶다 có patchim + 습니다 → 볶습니다. 저는: tôi. 야채: rau."},
+      {kr:"밥을 볶아요.", vi:"Tôi xào cơm.", g:"[Thân mật ~아/어요] 볶다 + 아요 → 볶아요. 밥: cơm."},
+      {kr:"아까 고기를 볶았어요.", vi:"Lúc nãy tôi đã xào thịt.", g:"[Quá khứ ~았/어요] 볶다 + 았어요 → 볶았어요. 아까: lúc nãy. 고기: thịt."}
     ]},
     {kr:"자르다", roman:"ja-reu-da", vi:"cắt", ex:[
-      {kr:"저는 고기를 자릅니다.", vi:"Tôi cắt thịt.", g:"[Trang trọng ~ㅂ니다] 자르다 không patchim + ㅂ니다 → 자릅니다."},
-      {kr:"빵을 잘라요.", vi:"Tôi cắt bánh mì.", g:"[Thân mật ~아/어요] 자르다 bất quy tắc 르: 르 đổi thành ㄹㄹ trước 아/어 → 잘라요."},
-      {kr:"아까 과일을 잘랐어요.", vi:"Lúc nãy tôi đã cắt trái cây.", g:"[Quá khứ ~았/어요] 자르다 bất quy tắc 르 → 잘랐어요."}
+      {kr:"저는 고기를 자릅니다.", vi:"Tôi cắt thịt.", g:"[Trang trọng ~ㅂ니다] 자르다 không patchim + ㅂ니다 → 자릅니다. 저는: tôi. 고기: thịt."},
+      {kr:"빵을 잘라요.", vi:"Tôi cắt bánh mì.", g:"[Thân mật ~아/어요] 자르다 bất quy tắc 르: 르 đổi thành ㄹㄹ trước 아/어 → 잘라요. 빵: bánh mì."},
+      {kr:"아까 과일을 잘랐어요.", vi:"Lúc nãy tôi đã cắt trái cây.", g:"[Quá khứ ~았/어요] 자르다 bất quy tắc 르 → 잘랐어요. 아까: lúc nãy. 과일: trái cây."}
     ]},
     {kr:"썰다", roman:"sseol-da", vi:"thái", ex:[
-      {kr:"저는 야채를 썹니다.", vi:"Tôi thái rau.", g:"[Trang trọng ~ㅂ니다] 썰다 bất quy tắc ㄹ: rụng trước ㅂ니다 → 썹니다."},
-      {kr:"양파를 썰어요.", vi:"Tôi thái hành tây.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 썰어요."},
-      {kr:"아까 당근을 썰었어요.", vi:"Lúc nãy tôi đã thái cà rốt.", g:"[Quá khứ ~았/어요] 썰다 + 었어요, giữ nguyên ㄹ → 썰었어요."}
+      {kr:"저는 야채를 썹니다.", vi:"Tôi thái rau.", g:"[Trang trọng ~ㅂ니다] 썰다 bất quy tắc ㄹ: rụng trước ㅂ니다 → 썹니다. 저는: tôi. 야채: rau."},
+      {kr:"양파를 썰어요.", vi:"Tôi thái hành tây.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 썰어요. 양파: hành tây."},
+      {kr:"아까 당근을 썰었어요.", vi:"Lúc nãy tôi đã thái cà rốt.", g:"[Quá khứ ~았/어요] 썰다 + 었어요, giữ nguyên ㄹ → 썰었어요. 아까: lúc nãy. 당근: cà rốt."}
     ]},
     {kr:"데우다", roman:"de-u-da", vi:"hâm nóng", ex:[
-      {kr:"저는 음식을 데웁니다.", vi:"Tôi hâm nóng món ăn.", g:"[Trang trọng ~ㅂ니다] 데우다 không patchim + ㅂ니다 → 데웁니다."},
-      {kr:"국을 데워요.", vi:"Tôi hâm nóng canh.", g:"[Thân mật ~아/어요] 데우다 + 어요, 우+어 kết hợp thành 워 → 데워요."},
-      {kr:"아까 데웠어요.", vi:"Lúc nãy tôi đã hâm nóng.", g:"[Quá khứ ~았/어요] 데우다 + 었어요 → 데웠어요."}
+      {kr:"저는 음식을 데웁니다.", vi:"Tôi hâm nóng món ăn.", g:"[Trang trọng ~ㅂ니다] 데우다 không patchim + ㅂ니다 → 데웁니다. 저는: tôi. 음식: món ăn, đồ ăn."},
+      {kr:"국을 데워요.", vi:"Tôi hâm nóng canh.", g:"[Thân mật ~아/어요] 데우다 + 어요, 우+어 kết hợp thành 워 → 데워요. 국: canh."},
+      {kr:"아까 데웠어요.", vi:"Lúc nãy tôi đã hâm nóng.", g:"[Quá khứ ~았/어요] 데우다 + 었어요 → 데웠어요. 아까: lúc nãy."}
     ]},
     {kr:"식다", roman:"sik-da", vi:"nguội", ex:[
-      {kr:"음식이 식습니다.", vi:"Món ăn nguội.", g:"[Trang trọng ~습니다] 식다 có patchim + 습니다 → 식습니다."},
-      {kr:"국이 식어요.", vi:"Canh nguội.", g:"[Thân mật ~아/어요] 식다 + 어요 → 식어요."},
-      {kr:"음식이 다 식었어요.", vi:"Món ăn đã nguội hết.", g:"[Quá khứ ~았/어요] 식다 + 었어요 → 식었어요."}
+      {kr:"음식이 식습니다.", vi:"Món ăn nguội.", g:"[Trang trọng ~습니다] 식다 có patchim + 습니다 → 식습니다. 음식: món ăn, đồ ăn."},
+      {kr:"국이 식어요.", vi:"Canh nguội.", g:"[Thân mật ~아/어요] 식다 + 어요 → 식어요. 국: canh."},
+      {kr:"음식이 다 식었어요.", vi:"Món ăn đã nguội hết.", g:"[Quá khứ ~았/어요] 식다 + 었어요 → 식었어요. 음식: món ăn, đồ ăn. 다: hết, tất cả."}
     ]},
     {kr:"남다", roman:"nam-da", vi:"còn thừa, còn lại", ex:[
-      {kr:"음식이 많이 남습니다.", vi:"Đồ ăn còn thừa nhiều.", g:"[Trang trọng ~습니다] 남다 có patchim + 습니다 → 남습니다."},
-      {kr:"반찬이 남아요.", vi:"Món ăn kèm còn thừa.", g:"[Thân mật ~아/어요] 남다 + 아요 → 남아요."},
-      {kr:"어제 음식이 많이 남았어요.", vi:"Hôm qua đồ ăn còn thừa nhiều.", g:"[Quá khứ ~았/어요] 남다 + 았어요 → 남았어요."}
+      {kr:"음식이 많이 남습니다.", vi:"Đồ ăn còn thừa nhiều.", g:"[Trang trọng ~습니다] 남다 có patchim + 습니다 → 남습니다. 음식: món ăn, đồ ăn. 많이: nhiều."},
+      {kr:"반찬이 남아요.", vi:"Món ăn kèm còn thừa.", g:"[Thân mật ~아/어요] 남다 + 아요 → 남아요. 반찬: món ăn kèm."},
+      {kr:"어제 음식이 많이 남았어요.", vi:"Hôm qua đồ ăn còn thừa nhiều.", g:"[Quá khứ ~았/어요] 남다 + 았어요 → 남았어요. 어제: hôm qua. 음식: món ăn, đồ ăn. 많이: nhiều."}
     ]},
     {kr:"비비다", roman:"bi-bi-da", vi:"trộn", ex:[
-      {kr:"저는 밥을 비빕니다.", vi:"Tôi trộn cơm.", g:"[Trang trọng ~ㅂ니다] 비비다 không patchim + ㅂ니다 → 비빕니다."},
-      {kr:"비빔밥을 비벼요.", vi:"Tôi trộn cơm trộn.", g:"[Thân mật ~아/어요] 비비다 + 어요 → 비벼요."},
-      {kr:"아까 잘 비볐어요.", vi:"Lúc nãy tôi đã trộn kỹ.", g:"[Quá khứ ~았/어요] 비비다 + 었어요 → 비볐어요."}
+      {kr:"저는 밥을 비빕니다.", vi:"Tôi trộn cơm.", g:"[Trang trọng ~ㅂ니다] 비비다 không patchim + ㅂ니다 → 비빕니다. 저는: tôi. 밥: cơm."},
+      {kr:"비빔밥을 비벼요.", vi:"Tôi trộn cơm trộn.", g:"[Thân mật ~아/어요] 비비다 + 어요 → 비벼요. 비빔밥: cơm trộn."},
+      {kr:"아까 잘 비볐어요.", vi:"Lúc nãy tôi đã trộn kỹ.", g:"[Quá khứ ~았/어요] 비비다 + 었어요 → 비볐어요. 아까: lúc nãy. 잘: kỹ, đều."}
     ]},
     {kr:"익다", roman:"ik-da", vi:"chín (được nấu chín)", ex:[
-      {kr:"고기가 잘 익습니다.", vi:"Thịt chín kỹ.", g:"[Trang trọng ~습니다] 익다 có patchim + 습니다 → 익습니다."},
-      {kr:"밥이 다 익어요.", vi:"Cơm đã chín hết.", g:"[Thân mật ~아/어요] 익다 + 어요 → 익어요."},
-      {kr:"고기가 다 익었어요.", vi:"Thịt đã chín hết.", g:"[Quá khứ ~았/어요] 익다 + 었어요 → 익었어요."}
+      {kr:"고기가 잘 익습니다.", vi:"Thịt chín kỹ.", g:"[Trang trọng ~습니다] 익다 có patchim + 습니다 → 익습니다. 고기: thịt. 잘: kỹ, đều."},
+      {kr:"밥이 다 익어요.", vi:"Cơm đã chín hết.", g:"[Thân mật ~아/어요] 익다 + 어요 → 익어요. 밥: cơm. 다: hết, tất cả."},
+      {kr:"고기가 다 익었어요.", vi:"Thịt đã chín hết.", g:"[Quá khứ ~았/어요] 익다 + 었어요 → 익었어요. 고기: thịt. 다: hết, hoàn toàn."}
     ]},
     {kr:"차리다", roman:"cha-ri-da", vi:"bày biện, dọn (món ăn ra bàn)", ex:[
-      {kr:"어머니가 상을 차립니다.", vi:"Mẹ bày bàn ăn.", g:"[Trang trọng ~ㅂ니다] 차리다 không patchim + ㅂ니다 → 차립니다."},
-      {kr:"식탁을 차려요.", vi:"Tôi dọn bàn ăn ra.", g:"[Thân mật ~아/어요] 차리다 kết thúc ㅣ + 어요, kết hợp thành 려 → 차려요."},
-      {kr:"아까 상을 차렸어요.", vi:"Lúc nãy tôi đã bày bàn ăn.", g:"[Quá khứ ~았/어요] 차리다 + 었어요 → 차렸어요."}
+      {kr:"어머니가 상을 차립니다.", vi:"Mẹ bày bàn ăn.", g:"[Trang trọng ~ㅂ니다] 차리다 không patchim + ㅂ니다 → 차립니다. 어머니: mẹ. 상: bàn ăn, mâm cơm."},
+      {kr:"식탁을 차려요.", vi:"Tôi dọn bàn ăn ra.", g:"[Thân mật ~아/어요] 차리다 kết thúc ㅣ + 어요, kết hợp thành 려 → 차려요. 식탁: bàn ăn."},
+      {kr:"아까 상을 차렸어요.", vi:"Lúc nãy tôi đã bày bàn ăn.", g:"[Quá khứ ~았/어요] 차리다 + 었어요 → 차렸어요. 아까: lúc nãy. 상: bàn ăn, mâm cơm."}
     ]},
     {kr:"치우다", roman:"chi-u-da", vi:"dọn dẹp", ex:[
-      {kr:"저는 그릇을 치웁니다.", vi:"Tôi dọn bát đĩa.", g:"[Trang trọng ~ㅂ니다] 치우다 không patchim + ㅂ니다 → 치웁니다."},
-      {kr:"식탁을 치워요.", vi:"Tôi dọn bàn ăn.", g:"[Thân mật ~아/어요] 치우다 + 어요, 우+어 kết hợp thành 워 → 치워요."},
-      {kr:"아까 다 치웠어요.", vi:"Lúc nãy tôi đã dọn hết rồi.", g:"[Quá khứ ~았/어요] 치우다 + 었어요 → 치웠어요."}
+      {kr:"저는 그릇을 치웁니다.", vi:"Tôi dọn bát đĩa.", g:"[Trang trọng ~ㅂ니다] 치우다 không patchim + ㅂ니다 → 치웁니다. 저는: tôi. 그릇: bát đĩa."},
+      {kr:"식탁을 치워요.", vi:"Tôi dọn bàn ăn.", g:"[Thân mật ~아/어요] 치우다 + 어요, 우+어 kết hợp thành 워 → 치워요. 식탁: bàn ăn."},
+      {kr:"아까 다 치웠어요.", vi:"Lúc nãy tôi đã dọn hết rồi.", g:"[Quá khứ ~았/어요] 치우다 + 었어요 → 치웠어요. 아까: lúc nãy. 다: hết, tất cả."}
     ]},
     {kr:"삶다", roman:"sam-da", vi:"luộc", ex:[
-      {kr:"저는 계란을 삶습니다.", vi:"Tôi luộc trứng.", g:"[Trang trọng ~습니다] 삶다 có patchim + 습니다 → 삶습니다."},
-      {kr:"면을 삶아요.", vi:"Tôi luộc mì.", g:"[Thân mật ~아/어요] 삶다 + 아요 → 삶아요."},
-      {kr:"아까 만두를 삶았어요.", vi:"Lúc nãy tôi đã luộc bánh bao.", g:"[Quá khứ ~았/어요] 삶다 + 았어요 → 삶았어요."}
+      {kr:"저는 계란을 삶습니다.", vi:"Tôi luộc trứng.", g:"[Trang trọng ~습니다] 삶다 có patchim + 습니다 → 삶습니다. 저는: tôi. 계란: trứng."},
+      {kr:"면을 삶아요.", vi:"Tôi luộc mì.", g:"[Thân mật ~아/어요] 삶다 + 아요 → 삶아요. 면: mì, sợi mì."},
+      {kr:"아까 만두를 삶았어요.", vi:"Lúc nãy tôi đã luộc bánh xếp (mandu).", g:"[Quá khứ ~았/어요] 삶다 + 았어요 → 삶았어요. 아까: lúc nãy. 만두: mandu, bánh xếp."}
     ]},
     {kr:"튀기다", roman:"twi-gi-da", vi:"chiên, rán", ex:[
-      {kr:"저는 감자를 튀깁니다.", vi:"Tôi chiên khoai tây.", g:"[Trang trọng ~ㅂ니다] 튀기다 không patchim + ㅂ니다 → 튀깁니다."},
-      {kr:"치킨을 튀겨요.", vi:"Tôi chiên gà.", g:"[Thân mật ~아/어요] 튀기다 kết thúc ㅣ + 어요, kết hợp thành 겨 → 튀겨요."},
-      {kr:"아까 새우를 튀겼어요.", vi:"Lúc nãy tôi đã chiên tôm.", g:"[Quá khứ ~았/어요] 튀기다 + 었어요 → 튀겼어요."}
+      {kr:"저는 감자를 튀깁니다.", vi:"Tôi chiên khoai tây.", g:"[Trang trọng ~ㅂ니다] 튀기다 không patchim + ㅂ니다 → 튀깁니다. 저는: tôi. 감자: khoai tây."},
+      {kr:"치킨을 튀겨요.", vi:"Tôi chiên gà.", g:"[Thân mật ~아/어요] 튀기다 kết thúc ㅣ + 어요, kết hợp thành 겨 → 튀겨요. 치킨: gà rán."},
+      {kr:"아까 새우를 튀겼어요.", vi:"Lúc nãy tôi đã chiên tôm.", g:"[Quá khứ ~았/어요] 튀기다 + 었어요 → 튀겼어요. 아까: lúc nãy. 새우: tôm."}
     ]},
     {kr:"섞다", roman:"seok-da", vi:"trộn, pha", ex:[
-      {kr:"저는 소스를 섞습니다.", vi:"Tôi pha nước sốt.", g:"[Trang trọng ~습니다] 섞다 có patchim + 습니다 → 섞습니다."},
-      {kr:"양념을 섞어요.", vi:"Tôi trộn gia vị.", g:"[Thân mật ~아/어요] 섞다 + 어요 → 섞어요."},
-      {kr:"아까 재료를 섞었어요.", vi:"Lúc nãy tôi đã trộn nguyên liệu.", g:"[Quá khứ ~았/어요] 섞다 + 었어요 → 섞었어요."}
+      {kr:"저는 소스를 섞습니다.", vi:"Tôi pha nước sốt.", g:"[Trang trọng ~습니다] 섞다 có patchim + 습니다 → 섞습니다. 저는: tôi. 소스: nước sốt."},
+      {kr:"양념을 섞어요.", vi:"Tôi trộn gia vị.", g:"[Thân mật ~아/어요] 섞다 + 어요 → 섞어요. 양념: gia vị."},
+      {kr:"아까 재료를 섞었어요.", vi:"Lúc nãy tôi đã trộn nguyên liệu.", g:"[Quá khứ ~았/어요] 섞다 + 었어요 → 섞었어요. 아까: lúc nãy. 재료: nguyên liệu."}
     ]},
     {kr:"뿌리다", roman:"ppu-ri-da", vi:"rắc", ex:[
-      {kr:"저는 소금을 뿌립니다.", vi:"Tôi rắc muối.", g:"[Trang trọng ~ㅂ니다] 뿌리다 không patchim + ㅂ니다 → 뿌립니다."},
-      {kr:"치즈를 뿌려요.", vi:"Tôi rắc phô mai.", g:"[Thân mật ~아/어요] 뿌리다 kết thúc ㅣ + 어요, kết hợp thành 려 → 뿌려요."},
-      {kr:"아까 후추를 뿌렸어요.", vi:"Lúc nãy tôi đã rắc tiêu.", g:"[Quá khứ ~았/어요] 뿌리다 + 었어요 → 뿌렸어요."}
+      {kr:"저는 소금을 뿌립니다.", vi:"Tôi rắc muối.", g:"[Trang trọng ~ㅂ니다] 뿌리다 không patchim + ㅂ니다 → 뿌립니다. 저는: tôi. 소금: muối."},
+      {kr:"치즈를 뿌려요.", vi:"Tôi rắc phô mai.", g:"[Thân mật ~아/어요] 뿌리다 kết thúc ㅣ + 어요, kết hợp thành 려 → 뿌려요. 치즈: phô mai."},
+      {kr:"아까 후추를 뿌렸어요.", vi:"Lúc nãy tôi đã rắc tiêu.", g:"[Quá khứ ~았/어요] 뿌리다 + 었어요 → 뿌렸어요. 아까: lúc nãy. 후추: tiêu."}
     ]},
     {kr:"담다", roman:"dam-da", vi:"múc, đựng vào", ex:[
-      {kr:"저는 밥을 그릇에 담습니다.", vi:"Tôi múc cơm vào bát.", g:"[Trang trọng ~습니다] 담다 có patchim + 습니다 → 담습니다."},
-      {kr:"국을 접시에 담아요.", vi:"Tôi múc canh vào đĩa.", g:"[Thân mật ~아/어요] 담다 + 아요 → 담아요."},
-      {kr:"아까 반찬을 담았어요.", vi:"Lúc nãy tôi đã múc món ăn kèm ra.", g:"[Quá khứ ~았/어요] 담다 + 았어요 → 담았어요."}
+      {kr:"저는 밥을 그릇에 담습니다.", vi:"Tôi múc cơm vào bát.", g:"[Trang trọng ~습니다] 담다 có patchim + 습니다 → 담습니다. 저는: tôi. 밥: cơm. 그릇: bát."},
+      {kr:"국을 접시에 담아요.", vi:"Tôi múc canh vào đĩa.", g:"[Thân mật ~아/어요] 담다 + 아요 → 담아요. 국: canh. 접시: đĩa."},
+      {kr:"아까 반찬을 담았어요.", vi:"Lúc nãy tôi đã múc món ăn kèm ra.", g:"[Quá khứ ~았/어요] 담다 + 았어요 → 담았어요. 아까: lúc nãy. 반찬: món ăn kèm."}
     ]},
     {kr:"따르다", roman:"tta-reu-da", vi:"rót", ex:[
-      {kr:"저는 물을 따릅니다.", vi:"Tôi rót nước.", g:"[Trang trọng ~ㅂ니다] 따르다 không patchim + ㅂ니다 → 따릅니다."},
-      {kr:"술을 따라요.", vi:"Tôi rót rượu.", g:"[Thân mật ~아/어요] 따르다 bất quy tắc 르: 르 đổi thành ㄹㄹ trước 아/어 → 따라요."},
-      {kr:"아까 음료수를 따랐어요.", vi:"Lúc nãy tôi đã rót nước ngọt.", g:"[Quá khứ ~았/어요] 따르다 bất quy tắc 르 → 따랐어요."}
+      {kr:"저는 물을 따릅니다.", vi:"Tôi rót nước.", g:"[Trang trọng ~ㅂ니다] 따르다 không patchim + ㅂ니다 → 따릅니다. 저는: tôi. 물: nước."},
+      {kr:"술을 따라요.", vi:"Tôi rót rượu.", g:"[Thân mật ~아/어요] 따르다 bất quy tắc 르: 르 đổi thành ㄹㄹ trước 아/어 → 따라요. 술: rượu."},
+      {kr:"아까 음료수를 따랐어요.", vi:"Lúc nãy tôi đã rót nước ngọt.", g:"[Quá khứ ~았/어요] 따르다 bất quy tắc 르 → 따랐어요. 아까: lúc nãy. 음료수: đồ uống, nước ngọt."}
     ]},
     {kr:"나오다", roman:"na-o-da", vi:"ra, được mang ra", ex:[
-      {kr:"음식이 빨리 나옵니다.", vi:"Món ăn ra nhanh.", g:"[Trang trọng ~ㅂ니다] 나오다 không patchim + ㅂ니다 → 나옵니다."},
-      {kr:"주문한 음식이 나와요.", vi:"Món đã gọi được mang ra.", g:"[Thân mật ~아/어요] 나오다 + 아요, 오+아 kết hợp thành 와 → 나와요."},
-      {kr:"드디어 음식이 나왔어요.", vi:"Cuối cùng món ăn cũng ra rồi.", g:"[Quá khứ ~았/어요] 나오다 + 았어요, 오+았=왔 → 나왔어요."}
+      {kr:"음식이 빨리 나옵니다.", vi:"Món ăn ra nhanh.", g:"[Trang trọng ~ㅂ니다] 나오다 không patchim + ㅂ니다 → 나옵니다. 음식: món ăn, đồ ăn. 빨리: nhanh."},
+      {kr:"주문한 음식이 나와요.", vi:"Món đã gọi được mang ra.", g:"[Thân mật ~아/어요] 나오다 + 아요, 오+아 kết hợp thành 와 → 나와요. 주문한: đã gọi, đã đặt. 음식: món ăn, đồ ăn."},
+      {kr:"드디어 음식이 나왔어요.", vi:"Cuối cùng món ăn cũng ra rồi.", g:"[Quá khứ ~았/어요] 나오다 + 았어요, 오+았=왔 → 나왔어요. 드디어: cuối cùng. 음식: món ăn, đồ ăn."}
     ]},
     {kr:"남기다", roman:"nam-gi-da", vi:"để lại, chừa (đồ ăn)", ex:[
-      {kr:"저는 음식을 남깁니다.", vi:"Tôi để thừa đồ ăn.", g:"[Trang trọng ~ㅂ니다] 남기다 không patchim + ㅂ니다 → 남깁니다."},
-      {kr:"반찬을 남겨요.", vi:"Tôi chừa lại món ăn kèm.", g:"[Thân mật ~아/어요] 남기다 + 어요 → 남겨요."},
-      {kr:"아까 조금 남겼어요.", vi:"Lúc nãy tôi đã để thừa một ít.", g:"[Quá khứ ~았/어요] 남기다 + 었어요 → 남겼어요."}
+      {kr:"저는 음식을 남깁니다.", vi:"Tôi để thừa đồ ăn.", g:"[Trang trọng ~ㅂ니다] 남기다 không patchim + ㅂ니다 → 남깁니다. 저는: tôi. 음식: món ăn, đồ ăn."},
+      {kr:"반찬을 남겨요.", vi:"Tôi chừa lại món ăn kèm.", g:"[Thân mật ~아/어요] 남기다 + 어요 → 남겨요. 반찬: món ăn kèm."},
+      {kr:"아까 조금 남겼어요.", vi:"Lúc nãy tôi đã để thừa một ít.", g:"[Quá khứ ~았/어요] 남기다 + 었어요 → 남겼어요. 아까: lúc nãy. 조금: một ít."}
     ]},
     {kr:"비우다", roman:"bi-u-da", vi:"làm trống, ăn/uống hết", ex:[
-      {kr:"저는 그릇을 비웁니다.", vi:"Tôi ăn hết sạch bát.", g:"[Trang trọng ~ㅂ니다] 비우다 không patchim + ㅂ니다 → 비웁니다."},
-      {kr:"잔을 비워요.", vi:"Tôi uống cạn ly.", g:"[Thân mật ~아/어요] 비우다 + 어요, 우+어 kết hợp thành 워 → 비워요."},
-      {kr:"아까 다 비웠어요.", vi:"Lúc nãy tôi đã ăn/uống hết sạch.", g:"[Quá khứ ~았/어요] 비우다 + 었어요 → 비웠어요."}
+      {kr:"저는 그릇을 비웁니다.", vi:"Tôi ăn hết sạch bát.", g:"[Trang trọng ~ㅂ니다] 비우다 không patchim + ㅂ니다 → 비웁니다. 저는: tôi (chủ đề). 그릇: bát."},
+      {kr:"잔을 비워요.", vi:"Tôi uống cạn ly.", g:"[Thân mật ~아/어요] 비우다 + 어요, 우+어 kết hợp thành 워 → 비워요. 잔: ly."},
+      {kr:"아까 다 비웠어요.", vi:"Lúc nãy tôi đã ăn/uống hết sạch.", g:"[Quá khứ ~았/어요] 비우다 + 었어요 → 비웠어요. 아까: lúc nãy, vừa rồi. 다: hết, tất cả."}
     ]},
     {kr:"채우다", roman:"chae-u-da", vi:"rót đầy, làm đầy", ex:[
-      {kr:"저는 잔을 채웁니다.", vi:"Tôi rót đầy ly.", g:"[Trang trọng ~ㅂ니다] 채우다 không patchim + ㅂ니다 → 채웁니다."},
-      {kr:"물병을 채워요.", vi:"Tôi làm đầy bình nước.", g:"[Thân mật ~아/어요] 채우다 + 어요, 우+어 kết hợp thành 워 → 채워요."},
-      {kr:"아까 가득 채웠어요.", vi:"Lúc nãy tôi đã rót đầy.", g:"[Quá khứ ~았/어요] 채우다 + 었어요 → 채웠어요."}
+      {kr:"저는 잔을 채웁니다.", vi:"Tôi rót đầy ly.", g:"[Trang trọng ~ㅂ니다] 채우다 không patchim + ㅂ니다 → 채웁니다. 저는: tôi (chủ đề). 잔: ly."},
+      {kr:"물병을 채워요.", vi:"Tôi làm đầy bình nước.", g:"[Thân mật ~아/어요] 채우다 + 어요, 우+어 kết hợp thành 워 → 채워요. 물병: bình nước."},
+      {kr:"아까 가득 채웠어요.", vi:"Lúc nãy tôi đã rót đầy.", g:"[Quá khứ ~았/어요] 채우다 + 었어요 → 채웠어요. 아까: lúc nãy, vừa rồi. 가득: đầy."}
     ]},
     {kr:"씹다", roman:"ssip-da", vi:"nhai", ex:[
-      {kr:"저는 천천히 씹습니다.", vi:"Tôi nhai chậm rãi.", g:"[Trang trọng ~습니다] 씹다 có patchim + 습니다 → 씹습니다."},
-      {kr:"고기를 잘 씹어요.", vi:"Tôi nhai thịt kỹ.", g:"[Thân mật ~아/어요] 씹다 + 어요 → 씹어요."},
-      {kr:"아까 꼭꼭 씹었어요.", vi:"Lúc nãy tôi đã nhai thật kỹ.", g:"[Quá khứ ~았/어요] 씹다 + 었어요 → 씹었어요."}
+      {kr:"저는 천천히 씹습니다.", vi:"Tôi nhai chậm rãi.", g:"[Trang trọng ~습니다] 씹다 có patchim + 습니다 → 씹습니다. 저는: tôi (chủ đề). 천천히: chậm rãi, từ từ."},
+      {kr:"고기를 잘 씹어요.", vi:"Tôi nhai thịt kỹ.", g:"[Thân mật ~아/어요] 씹다 + 어요 → 씹어요. 고기: thịt. 잘: kỹ, cẩn thận."},
+      {kr:"아까 꼭꼭 씹었어요.", vi:"Lúc nãy tôi đã nhai thật kỹ.", g:"[Quá khứ ~았/어요] 씹다 + 었어요 → 씹었어요. 아까: lúc nãy, vừa rồi. 꼭꼭: thật kỹ."}
     ]},
     {kr:"삼키다", roman:"sam-ki-da", vi:"nuốt", ex:[
-      {kr:"저는 약을 삼킵니다.", vi:"Tôi nuốt thuốc.", g:"[Trang trọng ~ㅂ니다] 삼키다 không patchim + ㅂ니다 → 삼킵니다."},
-      {kr:"음식을 삼켜요.", vi:"Tôi nuốt thức ăn.", g:"[Thân mật ~아/어요] 삼키다 kết thúc ㅣ + 어요, kết hợp thành 켜 → 삼켜요."},
-      {kr:"아까 삼켰어요.", vi:"Lúc nãy tôi đã nuốt.", g:"[Quá khứ ~았/어요] 삼키다 + 었어요 → 삼켰어요."}
+      {kr:"저는 약을 삼킵니다.", vi:"Tôi nuốt thuốc.", g:"[Trang trọng ~ㅂ니다] 삼키다 không patchim + ㅂ니다 → 삼킵니다. 저는: tôi (chủ đề). 약: thuốc."},
+      {kr:"음식을 삼켜요.", vi:"Tôi nuốt thức ăn.", g:"[Thân mật ~아/어요] 삼키다 kết thúc ㅣ + 어요, kết hợp thành 켜 → 삼켜요. 음식: thức ăn, đồ ăn."},
+      {kr:"아까 삼켰어요.", vi:"Lúc nãy tôi đã nuốt.", g:"[Quá khứ ~았/어요] 삼키다 + 었어요 → 삼켰어요. 아까: lúc nãy, vừa rồi."}
     ]},
     {kr:"젓다", roman:"jeot-da", vi:"khuấy", ex:[
-      {kr:"저는 커피를 젓습니다.", vi:"Tôi khuấy cà phê.", g:"[Trang trọng ~습니다] 젓다 patchim ㅅ, trước phụ âm giữ nguyên + 습니다 → 젓습니다."},
-      {kr:"수프를 저어요.", vi:"Tôi khuấy súp.", g:"[Thân mật ~아/어요] 젓다 bất quy tắc ㅅ: trước nguyên âm, ㅅ bị rụng → 저어요."},
-      {kr:"아까 잘 저었어요.", vi:"Lúc nãy tôi đã khuấy kỹ.", g:"[Quá khứ ~았/어요] 젓다 bất quy tắc ㅅ → 저었어요."}
+      {kr:"저는 커피를 젓습니다.", vi:"Tôi khuấy cà phê.", g:"[Trang trọng ~습니다] 젓다 patchim ㅅ, trước phụ âm giữ nguyên + 습니다 → 젓습니다. 저는: tôi (chủ đề). 커피: cà phê."},
+      {kr:"수프를 저어요.", vi:"Tôi khuấy súp.", g:"[Thân mật ~아/어요] 젓다 bất quy tắc ㅅ: trước nguyên âm, ㅅ bị rụng → 저어요. 수프: súp."},
+      {kr:"아까 잘 저었어요.", vi:"Lúc nãy tôi đã khuấy kỹ.", g:"[Quá khứ ~았/어요] 젓다 bất quy tắc ㅅ → 저었어요. 아까: lúc nãy, vừa rồi. 잘: kỹ, cẩn thận."}
     ]},
     {kr:"담그다", roman:"dam-geu-da", vi:"ngâm, muối (kim chi)", ex:[
-      {kr:"저는 김치를 담급니다.", vi:"Tôi muối kim chi.", g:"[Trang trọng ~ㅂ니다] 담그다 không patchim + ㅂ니다 → 담급니다."},
-      {kr:"과일을 물에 담가요.", vi:"Tôi ngâm trái cây trong nước.", g:"[Thân mật ~아/어요] 담그다 bất quy tắc 으: mất 으, thêm 아요 → 담가요."},
-      {kr:"작년에 김치를 담갔어요.", vi:"Năm ngoái tôi đã muối kim chi.", g:"[Quá khứ ~았/어요] 담그다 bất quy tắc 으 → 담갔어요."}
+      {kr:"저는 김치를 담급니다.", vi:"Tôi muối kim chi.", g:"[Trang trọng ~ㅂ니다] 담그다 không patchim + ㅂ니다 → 담급니다. 저는: tôi (chủ đề). 김치: kim chi."},
+      {kr:"과일을 물에 담가요.", vi:"Tôi ngâm trái cây trong nước.", g:"[Thân mật ~아/어요] 담그다 bất quy tắc 으: mất 으, thêm 아요 → 담가요. 과일: trái cây. 물: nước."},
+      {kr:"작년에 김치를 담갔어요.", vi:"Năm ngoái tôi đã muối kim chi.", g:"[Quá khứ ~았/어요] 담그다 bất quy tắc 으 → 담갔어요. 작년: năm ngoái. 김치: kim chi."}
     ]},
     {kr:"부탁하다", roman:"bu-tak-ha-da", vi:"nhờ, yêu cầu", ex:[
-      {kr:"저는 종업원에게 부탁합니다.", vi:"Tôi nhờ nhân viên phục vụ.", g:"[Trang trọng ~ㅂ니다] 부탁하다 (gốc 하다) + ㅂ니다 → 부탁합니다."},
-      {kr:"물을 더 달라고 부탁해요.", vi:"Tôi nhờ cho thêm nước.", g:"[Thân mật ~아/어요] 하다 → 해요 → 부탁해요."},
-      {kr:"아까 부탁했어요.", vi:"Lúc nãy tôi đã nhờ.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 부탁했어요."}
+      {kr:"저는 종업원에게 부탁합니다.", vi:"Tôi nhờ nhân viên phục vụ.", g:"[Trang trọng ~ㅂ니다] 부탁하다 (gốc 하다) + ㅂ니다 → 부탁합니다. 저는: tôi (chủ đề). 종업원: nhân viên phục vụ."},
+      {kr:"물을 더 달라고 부탁해요.", vi:"Tôi nhờ cho thêm nước.", g:"[Thân mật ~아/어요] 하다 → 해요 → 부탁해요. 물: nước. 더: thêm, nữa. 달라고: cho (tôi), lời nhờ đưa cho mình."},
+      {kr:"아까 부탁했어요.", vi:"Lúc nãy tôi đã nhờ.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 부탁했어요. 아까: lúc nãy, vừa rồi."}
     ]},
     {kr:"권하다", roman:"gwon-ha-da", vi:"mời, khuyên dùng", ex:[
-      {kr:"저는 디저트를 권합니다.", vi:"Tôi mời món tráng miệng.", g:"[Trang trọng ~ㅂ니다] 권하다 (gốc 하다) + ㅂ니다 → 권합니다."},
-      {kr:"한 잔 더 권해요.", vi:"Tôi mời thêm một ly.", g:"[Thân mật ~아/어요] 하다 → 해요 → 권해요."},
-      {kr:"아까 반찬을 권했어요.", vi:"Lúc nãy tôi đã mời món ăn kèm.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 권했어요."}
+      {kr:"저는 디저트를 권합니다.", vi:"Tôi mời món tráng miệng.", g:"[Trang trọng ~ㅂ니다] 권하다 (gốc 하다) + ㅂ니다 → 권합니다. 저는: tôi (chủ đề). 디저트: món tráng miệng."},
+      {kr:"한 잔 더 권해요.", vi:"Tôi mời thêm một ly.", g:"[Thân mật ~아/어요] 하다 → 해요 → 권해요. 한: một. 잔: ly (đơn vị đếm đồ uống). 더: thêm, nữa."},
+      {kr:"아까 반찬을 권했어요.", vi:"Lúc nãy tôi đã mời món ăn kèm.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 권했어요. 아까: lúc nãy, vừa rồi. 반찬: món ăn kèm."}
     ]},
     {kr:"나누다", roman:"na-nu-da", vi:"chia sẻ", ex:[
-      {kr:"저는 음식을 나눕니다.", vi:"Tôi chia sẻ đồ ăn.", g:"[Trang trọng ~ㅂ니다] 나누다 không patchim + ㅂ니다 → 나눕니다."},
-      {kr:"친구와 나눠요.", vi:"Tôi chia với bạn.", g:"[Thân mật ~아/어요] 나누다 + 어요, 우+어 kết hợp thành 눠 → 나눠요."},
-      {kr:"아까 반찬을 나눴어요.", vi:"Lúc nãy tôi đã chia món ăn kèm.", g:"[Quá khứ ~았/어요] 나누다 + 었어요 → 나눴어요."}
+      {kr:"저는 음식을 나눕니다.", vi:"Tôi chia sẻ đồ ăn.", g:"[Trang trọng ~ㅂ니다] 나누다 không patchim + ㅂ니다 → 나눕니다. 저는: tôi (chủ đề). 음식: thức ăn, đồ ăn."},
+      {kr:"친구와 나눠요.", vi:"Tôi chia với bạn.", g:"[Thân mật ~아/어요] 나누다 + 어요, 우+어 kết hợp thành 눠 → 나눠요. 친구: bạn."},
+      {kr:"아까 반찬을 나눴어요.", vi:"Lúc nãy tôi đã chia món ăn kèm.", g:"[Quá khứ ~았/어요] 나누다 + 었어요 → 나눴어요. 아까: lúc nãy, vừa rồi. 반찬: món ăn kèm."}
     ]},
     {kr:"느끼다", roman:"neu-kki-da", vi:"cảm nhận", ex:[
-      {kr:"저는 단맛을 느낍니다.", vi:"Tôi cảm nhận vị ngọt.", g:"[Trang trọng ~ㅂ니다] 느끼다 không patchim + ㅂ니다 → 느낍니다."},
-      {kr:"매운맛을 느껴요.", vi:"Tôi cảm nhận vị cay.", g:"[Thân mật ~아/어요] 느끼다 + 어요 → 느껴요."},
-      {kr:"아까 짠맛을 느꼈어요.", vi:"Lúc nãy tôi đã cảm nhận vị mặn.", g:"[Quá khứ ~았/어요] 느끼다 + 었어요 → 느꼈어요."}
+      {kr:"저는 단맛을 느낍니다.", vi:"Tôi cảm nhận vị ngọt.", g:"[Trang trọng ~ㅂ니다] 느끼다 không patchim + ㅂ니다 → 느낍니다. 저는: tôi (chủ đề). 단맛: vị ngọt."},
+      {kr:"매운맛을 느껴요.", vi:"Tôi cảm nhận vị cay.", g:"[Thân mật ~아/어요] 느끼다 + 어요 → 느껴요. 매운맛: vị cay."},
+      {kr:"아까 짠맛을 느꼈어요.", vi:"Lúc nãy tôi đã cảm nhận vị mặn.", g:"[Quá khứ ~았/어요] 느끼다 + 었어요 → 느꼈어요. 아까: lúc nãy, vừa rồi. 짠맛: vị mặn."}
     ]},
     {kr:"생각하다", roman:"saeng-gak-ha-da", vi:"nghĩ, suy nghĩ", ex:[
-      {kr:"저는 그것에 대해 생각합니다.", vi:"Tôi nghĩ về điều đó.", g:"[Trang trọng ~ㅂ니다] 생각하다 (gốc 하다) + ㅂ니다 → 생각합니다."},
-      {kr:"매일 가족을 생각해요.", vi:"Mỗi ngày tôi nghĩ về gia đình.", g:"[Thân mật ~아/어요] 하다 → 해요 → 생각해요."},
-      {kr:"아까 많이 생각했어요.", vi:"Lúc nãy tôi đã nghĩ nhiều.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 생각했어요."}
+      {kr:"저는 그것에 대해 생각합니다.", vi:"Tôi nghĩ về điều đó.", g:"[Trang trọng ~ㅂ니다] 생각하다 (gốc 하다) + ㅂ니다 → 생각합니다. 저는: tôi (chủ đề). 그것: điều đó, cái đó. 대해: về, liên quan đến."},
+      {kr:"매일 가족을 생각해요.", vi:"Mỗi ngày tôi nghĩ về gia đình.", g:"[Thân mật ~아/어요] 하다 → 해요 → 생각해요. 매일: mỗi ngày. 가족: gia đình."},
+      {kr:"아까 많이 생각했어요.", vi:"Lúc nãy tôi đã nghĩ nhiều.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 생각했어요. 아까: lúc nãy, vừa rồi. 많이: nhiều."}
     ]},
     {kr:"좋아하다", roman:"jo-a-ha-da", vi:"thích", ex:[
-      {kr:"저는 음악을 좋아합니다.", vi:"Tôi thích âm nhạc.", g:"[Trang trọng ~ㅂ니다] 좋아하다 (gốc 하다) + ㅂ니다 → 좋아합니다."},
-      {kr:"커피를 좋아해요.", vi:"Tôi thích cà phê.", g:"[Thân mật ~아/어요] 하다 → 해요 → 좋아해요."},
-      {kr:"어릴 때 만화를 좋아했어요.", vi:"Hồi nhỏ tôi đã thích truyện tranh.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 좋아했어요."}
+      {kr:"저는 음악을 좋아합니다.", vi:"Tôi thích âm nhạc.", g:"[Trang trọng ~ㅂ니다] 좋아하다 (gốc 하다) + ㅂ니다 → 좋아합니다. 저는: tôi (chủ đề). 음악: âm nhạc."},
+      {kr:"커피를 좋아해요.", vi:"Tôi thích cà phê.", g:"[Thân mật ~아/어요] 하다 → 해요 → 좋아해요. 커피: cà phê."},
+      {kr:"어릴 때 만화를 좋아했어요.", vi:"Hồi nhỏ tôi đã thích truyện tranh.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 좋아했어요. 어릴: còn nhỏ. 때: lúc, khi. 만화: truyện tranh."}
     ]},
     {kr:"싫어하다", roman:"si-reo-ha-da", vi:"ghét, không thích", ex:[
-      {kr:"저는 그것을 싫어합니다.", vi:"Tôi không thích điều đó.", g:"[Trang trọng ~ㅂ니다] 싫어하다 (gốc 하다) + ㅂ니다 → 싫어합니다."},
-      {kr:"매운 음식을 싫어해요.", vi:"Tôi không thích đồ cay.", g:"[Thân mật ~아/어요] 하다 → 해요 → 싫어해요, đối lập với 좋아하다."},
-      {kr:"예전에 채소를 싫어했어요.", vi:"Trước đây tôi đã không thích rau.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 싫어했어요."}
+      {kr:"저는 그것을 싫어합니다.", vi:"Tôi không thích điều đó.", g:"[Trang trọng ~ㅂ니다] 싫어하다 (gốc 하다) + ㅂ니다 → 싫어합니다. 저는: tôi (chủ đề). 그것: điều đó, cái đó."},
+      {kr:"매운 음식을 싫어해요.", vi:"Tôi không thích đồ cay.", g:"[Thân mật ~아/어요] 하다 → 해요 → 싫어해요, đối lập với 좋아하다. 매운: cay. 음식: thức ăn, đồ ăn."},
+      {kr:"예전에 채소를 싫어했어요.", vi:"Trước đây tôi đã không thích rau.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 싫어했어요. 예전: trước đây, ngày xưa. 채소: rau."}
     ]},
     {kr:"전화하다", roman:"jeon-hwa-ha-da", vi:"gọi điện thoại", ex:[
-      {kr:"저는 친구에게 전화합니다.", vi:"Tôi gọi điện cho bạn.", g:"[Trang trọng ~ㅂ니다] 전화하다 (gốc 하다) + ㅂ니다 → 전화합니다."},
-      {kr:"가족에게 전화해요.", vi:"Tôi gọi điện cho gia đình.", g:"[Thân mật ~아/어요] 하다 → 해요 → 전화해요."},
-      {kr:"아까 전화했어요.", vi:"Lúc nãy tôi đã gọi điện.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 전화했어요."}
+      {kr:"저는 친구에게 전화합니다.", vi:"Tôi gọi điện cho bạn.", g:"[Trang trọng ~ㅂ니다] 전화하다 (gốc 하다) + ㅂ니다 → 전화합니다. 저는: tôi (chủ đề). 친구: bạn."},
+      {kr:"가족에게 전화해요.", vi:"Tôi gọi điện cho gia đình.", g:"[Thân mật ~아/어요] 하다 → 해요 → 전화해요. 가족: gia đình."},
+      {kr:"아까 전화했어요.", vi:"Lúc nãy tôi đã gọi điện.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 전화했어요. 아까: lúc nãy, vừa rồi."}
     ]},
     {kr:"걸다", roman:"geol-da", vi:"treo, gọi (điện thoại)", ex:[
-      {kr:"저는 전화를 겁니다.", vi:"Tôi gọi điện thoại.", g:"[Trang trọng ~ㅂ니다] 걸다 bất quy tắc ㄹ: rụng trước ㅂ니다 → 겁니다."},
-      {kr:"벽에 그림을 걸어요.", vi:"Tôi treo tranh lên tường.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 걸어요."},
-      {kr:"아까 전화를 걸었어요.", vi:"Lúc nãy tôi đã gọi điện.", g:"[Quá khứ ~았/어요] 걸다 + 었어요, giữ nguyên ㄹ → 걸었어요."}
+      {kr:"저는 전화를 겁니다.", vi:"Tôi gọi điện thoại.", g:"[Trang trọng ~ㅂ니다] 걸다 bất quy tắc ㄹ: rụng trước ㅂ니다 → 겁니다. 저는: tôi (chủ đề). 전화: điện thoại, cuộc gọi điện."},
+      {kr:"벽에 그림을 걸어요.", vi:"Tôi treo tranh lên tường.", g:"[Thân mật ~아/어요] trước nguyên âm, ㄹ được giữ nguyên → 걸어요. 벽: tường. 그림: bức tranh."},
+      {kr:"아까 전화를 걸었어요.", vi:"Lúc nãy tôi đã gọi điện.", g:"[Quá khứ ~았/어요] 걸다 + 었어요, giữ nguyên ㄹ → 걸었어요. 아까: lúc nãy, vừa rồi. 전화: điện thoại, cuộc gọi điện."}
     ]},
     {kr:"켜다", roman:"kyeo-da", vi:"bật (điện, máy)", ex:[
-      {kr:"저는 불을 켭니다.", vi:"Tôi bật đèn.", g:"[Trang trọng ~ㅂ니다] 켜다 không patchim + ㅂ니다 → 켭니다."},
-      {kr:"에어컨을 켜요.", vi:"Tôi bật điều hòa.", g:"[Thân mật ~아/어요] 켜다 gốc kết thúc bằng ㅕ, khi + 어요 thì rút gọn 켜어요 → 켜요."},
-      {kr:"아까 불을 켰어요.", vi:"Lúc nãy tôi đã bật đèn.", g:"[Quá khứ ~았/어요] 켜다 + 었어요 → 켰어요."}
+      {kr:"저는 불을 켭니다.", vi:"Tôi bật đèn.", g:"[Trang trọng ~ㅂ니다] 켜다 không patchim + ㅂ니다 → 켭니다. 저는: tôi (chủ đề). 불: đèn."},
+      {kr:"에어컨을 켜요.", vi:"Tôi bật điều hòa.", g:"[Thân mật ~아/어요] 켜다 gốc kết thúc bằng ㅕ, khi + 어요 thì rút gọn 켜어요 → 켜요. 에어컨: điều hòa."},
+      {kr:"아까 불을 켰어요.", vi:"Lúc nãy tôi đã bật đèn.", g:"[Quá khứ ~았/어요] 켜다 + 었어요 → 켰어요. 아까: lúc nãy, vừa rồi. 불: đèn, ánh sáng."}
     ]},
     {kr:"끄다", roman:"kkeu-da", vi:"tắt", ex:[
-      {kr:"저는 불을 끕니다.", vi:"Tôi tắt đèn.", g:"[Trang trọng ~ㅂ니다] 끄다 không patchim + ㅂ니다 → 끕니다."},
-      {kr:"텔레비전을 꺼요.", vi:"Tôi tắt tivi.", g:"[Thân mật ~아/어요] 끄다 bất quy tắc 으: mất 으, thêm 어요 → 꺼요, đối lập với 켜다."},
-      {kr:"아까 불을 껐어요.", vi:"Lúc nãy tôi đã tắt đèn.", g:"[Quá khứ ~았/어요] 끄다 bất quy tắc 으 → 껐어요."}
+      {kr:"저는 불을 끕니다.", vi:"Tôi tắt đèn.", g:"[Trang trọng ~ㅂ니다] 끄다 không patchim + ㅂ니다 → 끕니다. 저는: tôi (chủ đề). 불: đèn, ánh sáng."},
+      {kr:"텔레비전을 꺼요.", vi:"Tôi tắt tivi.", g:"[Thân mật ~아/어요] 끄다 bất quy tắc 으: mất 으, thêm 어요 → 꺼요, đối lập với 켜다. 텔레비전: tivi."},
+      {kr:"아까 불을 껐어요.", vi:"Lúc nãy tôi đã tắt đèn.", g:"[Quá khứ ~았/어요] 끄다 bất quy tắc 으 → 껐어요. 아까: lúc nãy, vừa rồi. 불: đèn, ánh sáng."}
     ]},
     {kr:"돕다", roman:"dop-da", vi:"giúp đỡ", ex:[
-      {kr:"저는 친구를 돕습니다.", vi:"Tôi giúp bạn.", g:"[Trang trọng ~습니다] 돕다 patchim ㅂ, trước phụ âm giữ nguyên + 습니다 → 돕습니다."},
-      {kr:"동생을 도와요.", vi:"Tôi giúp em.", g:"[Thân mật ~아/어요] 돕다 bất quy tắc ㅂ đặc biệt: trước nguyên âm đổi thành 와 (không phải 워 như đa số từ ㅂ khác) → 도와요."},
-      {kr:"아까 친구를 도왔어요.", vi:"Lúc nãy tôi đã giúp bạn.", g:"[Quá khứ ~았/어요] 돕다 bất quy tắc ㅂ đặc biệt → 도왔어요."}
+      {kr:"저는 친구를 돕습니다.", vi:"Tôi giúp bạn.", g:"[Trang trọng ~습니다] 돕다 patchim ㅂ, trước phụ âm giữ nguyên + 습니다 → 돕습니다. 저는: tôi (chủ đề). 친구: bạn."},
+      {kr:"동생을 도와요.", vi:"Tôi giúp em.", g:"[Thân mật ~아/어요] 돕다 bất quy tắc ㅂ đặc biệt: trước nguyên âm đổi thành 와 (không phải 워 như đa số từ ㅂ khác) → 도와요. 동생: em."},
+      {kr:"아까 친구를 도왔어요.", vi:"Lúc nãy tôi đã giúp bạn.", g:"[Quá khứ ~았/어요] 돕다 bất quy tắc ㅂ đặc biệt → 도왔어요. 아까: lúc nãy, vừa rồi. 친구: bạn."}
     ]},
     {kr:"보내다", roman:"bo-nae-da", vi:"gửi", ex:[
-      {kr:"저는 이메일을 보냅니다.", vi:"Tôi gửi email.", g:"[Trang trọng ~ㅂ니다] 보내다 không patchim + ㅂ니다 → 보냅니다."},
-      {kr:"편지를 보내요.", vi:"Tôi gửi thư.", g:"[Thân mật ~아/어요] 보내다 kết thúc ㅐ, gần giống 어 nên rút gọn → 보내요."},
-      {kr:"아까 소포를 보냈어요.", vi:"Lúc nãy tôi đã gửi bưu kiện.", g:"[Quá khứ ~았/어요] 보내다 + 었어요 → 보냈어요."}
+      {kr:"저는 이메일을 보냅니다.", vi:"Tôi gửi email.", g:"[Trang trọng ~ㅂ니다] 보내다 không patchim + ㅂ니다 → 보냅니다. 저는: tôi (chủ đề). 이메일: email, thư điện tử."},
+      {kr:"편지를 보내요.", vi:"Tôi gửi thư.", g:"[Thân mật ~아/어요] 보내다 kết thúc ㅐ, gần giống 어 nên rút gọn → 보내요. 편지: thư."},
+      {kr:"아까 소포를 보냈어요.", vi:"Lúc nãy tôi đã gửi bưu kiện.", g:"[Quá khứ ~았/어요] 보내다 + 었어요 → 보냈어요. 아까: lúc nãy, vừa rồi. 소포: bưu kiện."}
     ]},
     {kr:"청소하다", roman:"cheong-so-ha-da", vi:"dọn dẹp, quét dọn", ex:[
-      {kr:"저는 방을 청소합니다.", vi:"Tôi dọn phòng.", g:"[Trang trọng ~ㅂ니다] 청소하다 (gốc 하다) + ㅂ니다 → 청소합니다."},
-      {kr:"식당을 청소해요.", vi:"Tôi dọn quán ăn.", g:"[Thân mật ~아/어요] 하다 → 해요 → 청소해요."},
-      {kr:"아까 청소했어요.", vi:"Lúc nãy tôi đã dọn dẹp.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 청소했어요."}
+      {kr:"저는 방을 청소합니다.", vi:"Tôi dọn phòng.", g:"[Trang trọng ~ㅂ니다] 청소하다 (gốc 하다) + ㅂ니다 → 청소합니다. 저는: tôi (chủ đề). 방: phòng."},
+      {kr:"식당을 청소해요.", vi:"Tôi dọn quán ăn.", g:"[Thân mật ~아/어요] 하다 → 해요 → 청소해요. 식당: quán ăn, nhà hàng."},
+      {kr:"아까 청소했어요.", vi:"Lúc nãy tôi đã dọn dẹp.", g:"[Quá khứ ~았/어요] 하다 → 했어요 → 청소했어요. 아까: lúc nãy, vừa rồi."}
     ]},
     {kr:"던지다", roman:"deon-ji-da", vi:"ném", ex:[
       {kr:"공을 멀리 던져요.", vi:"Tôi ném quả bóng đi xa.", g:"공을: quả bóng (tân ngữ). 멀리: xa (trạng từ). 던져요: ném (chia đuôi hiện tại)."},
@@ -1846,7 +1846,7 @@ const TOPICS = [
     ]},
     {kr:"모으다", roman:"mo-eu-da", vi:"thu thập, gom lại", ex:[
       {kr:"취미로 우표를 모아요.", vi:"Tôi sưu tầm tem như một sở thích.", g:"취미로: bằng sở thích. 우표를: tem. 모아요: thu thập (bất quy tắc 'eu')."},
-      {kr:"저는 우표를 많이 모았어요.", vi:"Tôi đã sưu tầm được nhiều tem.", g:"우표를: tem (우표 + 를, trợ từ tân ngữ). 많이: nhiều. 모았어요: đã sưu tầm, gom lại (모으다 + 았어요 → 모았어요, 으 rụng)."}
+      {kr:"저는 우표를 많이 모았어요.", vi:"Tôi đã sưu tầm được nhiều tem.", g:"우표를: tem (우표 + 를, trợ từ tân ngữ). 많이: nhiều. 모았어요: đã sưu tầm, gom lại (모으다 + 았어요 → 모았어요, 으 rụng). 저는: tôi (chủ đề)."}
     ]},
     {kr:"밀다", roman:"mil-da", vi:"đẩy", ex:[
       {kr:"문을 힘껏 밀어요.", vi:"Đẩy cửa bằng hết sức.", g:"문을: cửa. 힘껏: hết sức. 밀어요: đẩy."},
@@ -1946,7 +1946,7 @@ const TOPICS = [
     ]},
     {kr:"계절", roman:"gye-jeol", vi:"mùa", ex:[
       {kr:"어떤 계절을 좋아해요?", vi:"Bạn thích mùa nào?", g:"어떤: nào. 계절: mùa. 좋아해요: thích (động từ nguyên thể 좋아하다)."},
-      {kr:"한국은 계절이 네 개예요.", vi:"Hàn Quốc có bốn mùa.", g:"계절: mùa. 네 개: bốn cái. 예요: là (đuôi câu danh từ)."}
+      {kr:"한국은 계절이 네 개예요.", vi:"Hàn Quốc có bốn mùa.", g:"계절: mùa. 네 개: bốn cái. 예요: là (đuôi câu danh từ). 한국: Hàn Quốc."}
     ]},
     {kr:"세기", roman:"se-gi", vi:"thế kỷ", ex:[
       {kr:"지금은 21세기입니다.", vi:"Bây giờ là thế kỷ 21.", g:"지금: bây giờ. 21세기: thế kỷ 21. 입니다: là (kính ngữ trang trọng)."},
@@ -1957,7 +1957,7 @@ const TOPICS = [
       {kr:"신청 기간은 오늘까지예요.", vi:"Thời hạn đăng ký là đến hôm nay.", g:"신청: đăng ký. 기간: thời hạn. 오늘까지: đến hôm nay."}
     ]},
     {kr:"당시", roman:"dang-si", vi:"lúc đó, đương thời", ex:[
-      {kr:"그 당시에는 아주 바빴어요.", vi:"Lúc bấy giờ tôi đã rất bận.", g:"그 당시: lúc đó/thời đó. 에는: vào (trợ từ nhấn mạnh). 바빴어요: đã bận."},
+      {kr:"그 당시에는 아주 바빴어요.", vi:"Lúc bấy giờ tôi đã rất bận.", g:"그 당시: lúc đó/thời đó. 에는: vào (trợ từ nhấn mạnh). 바빴어요: đã bận. 아주: rất."},
       {kr:"사고 당시 상황을 말해요.", vi:"Nói về tình huống lúc xảy ra tai nạn.", g:"사고: tai nạn. 당시: thời điểm đó. 상황: tình huống. 말해요: nói."}
     ]},
     {kr:"영원", roman:"yeong-won", vi:"vĩnh cửu, mãi mãi", ex:[
@@ -2057,11 +2057,11 @@ const TOPICS = [
     ]},
     {kr:"재산", roman:"jae-san", vi:"tài sản", ex:[
       {kr:"재산이 아주 많아요.", vi:"Có rất nhiều tài sản.", g:"재산이: tài sản (chủ ngữ). 아주 많아요: rất nhiều."},
-      {kr:"건강이 최고의 재산이에요.", vi:"Sức khỏe là tài sản lớn nhất.", g:"최고의: tốt nhất/lớn nhất (dạng sở hữu). 재산이에요: là tài sản (danh từ + 이예요)."}
+      {kr:"건강이 최고의 재산이에요.", vi:"Sức khỏe là tài sản lớn nhất.", g:"최고의: tốt nhất/lớn nhất (dạng sở hữu). 재산이에요: là tài sản (danh từ + 이예요). 건강: sức khỏe."}
     ]},
     {kr:"부자", roman:"bu-ja", vi:"người giàu", ex:[
       {kr:"그 사람은 정말 부자예요.", vi:"Người đó thật sự là người giàu.", g:"그 사람: người đó. 정말: thật sự. 부자예요: là người giàu (부자 + 예요)."},
-      {kr:"저는 부자가 되고 싶어요.", vi:"Tôi muốn trở thành người giàu.", g:"부자가 되다: trở thành người giàu. -고 싶어요: muốn (ngữ pháp thể hiện mong muốn)."}
+      {kr:"저는 부자가 되고 싶어요.", vi:"Tôi muốn trở thành người giàu.", g:"부자가 되다: trở thành người giàu. -고 싶어요: muốn (ngữ pháp thể hiện mong muốn). 저는: tôi (chủ đề)."}
     ]},
     {kr:"금액", roman:"geum-aek", vi:"số tiền", ex:[
       {kr:"결제 금액을 확인하세요.", vi:"Hãy kiểm tra số tiền thanh toán.", g:"결제 금액: số tiền thanh toán. 확인하세요: hãy kiểm tra (động từ 확인하다 + -(으)세요)."},
@@ -2080,8 +2080,8 @@ const TOPICS = [
       {kr:"돈 낭비가 심해요.", vi:"Việc lãng phí tiền rất nghiêm trọng.", g:"돈 낭비: lãng phí tiền. 심해요: nghiêm trọng/quá mức (tính từ 심하다)."}
     ]},
     {kr:"거지", roman:"geo-ji", vi:"người ăn xin/kẻ nghèo hèn", ex:[
-      {kr:"저는 지금 돈이 없어서 거지예요.", vi:"Bây giờ tôi không có tiền nên là kẻ trắng tay đây.", g:"돈이 없어서: vì không có tiền (cấu trúc -아서/어서). 거지예요: là kẻ nghèo (cách nói vui hoặc ẩn dụ)."},
-      {kr:"거지에게 돈을 줬어요.", vi:"Tôi đã cho tiền người ăn xin.", g:"거지에게: cho người ăn xin (trợ từ 에게). 줬어요: đã cho (quá khứ của 주다)."}
+      {kr:"저는 지금 돈이 없어서 거지예요.", vi:"Bây giờ tôi không có tiền nên là kẻ trắng tay đây.", g:"돈이 없어서: vì không có tiền (cấu trúc -아서/어서). 거지예요: là kẻ nghèo (cách nói vui hoặc ẩn dụ). 저는: tôi (chủ đề). 지금: bây giờ."},
+      {kr:"거지에게 돈을 줬어요.", vi:"Tôi đã cho tiền người ăn xin.", g:"거지에게: cho người ăn xin (trợ từ 에게). 줬어요: đã cho (quá khứ của 주다). 돈: tiền."}
     ]},
     {kr:"손해", roman:"son-hae", vi:"thua lỗ/thiệt hại", ex:[
       {kr:"장사에서 손해를 봤어요.", vi:"Tôi đã bị thua lỗ trong việc buôn bán.", g:"장사에서: trong kinh doanh. 손해를 보다: chịu lỗ (cụm từ cố định)."},
@@ -2187,39 +2187,39 @@ const TOPICS = [
       {kr:"혼자 있으면 불안해요.", vi:"Ở một mình tôi thấy lo lắng.", g:"혼자 있으면: nếu ở một mình (-으면: nếu). 불안해요: lo lắng."}
     ]},
     {kr:"답답하다", roman:"dap-dap-ha-da", vi:"ngột ngạt, bí bách", ex:[
-      {kr:"방이 좁아서 답답해요.", vi:"Phòng hẹp nên thấy ngột ngạt.", g:"좁아서: vì hẹp (-아서/어서: vì... nên). 답답해요: ngột ngạt."},
-      {kr:"일이 안 풀려서 답답해요.", vi:"Công việc không thông suốt nên thấy bí bách.", g:"안 풀려서: vì không được giải quyết. 답답해요: bí bách."}
+      {kr:"방이 좁아서 답답해요.", vi:"Phòng hẹp nên thấy ngột ngạt.", g:"좁아서: vì hẹp (-아서/어서: vì... nên). 답답해요: ngột ngạt. 방: phòng."},
+      {kr:"일이 안 풀려서 답답해요.", vi:"Công việc không thông suốt nên thấy bí bách.", g:"안 풀려서: vì không được giải quyết. 답답해요: bí bách. 일: công việc."}
     ]},
     {kr:"우울하다", roman:"u-ul-ha-da", vi:"u sầu, trầm cảm", ex:[
       {kr:"비가 오면 우울해요.", vi:"Trời mưa là tôi thấy u sầu.", g:"비가 오면: khi/nếu mưa rơi. 우울해요: u sầu."},
       {kr:"요즘 너무 우울해요.", vi:"Dạo này tôi thấy rất u sầu.", g:"요즘: dạo này. 너무: rất. 우울해요: u sầu."}
     ]},
     {kr:"짜증나다", roman:"jja-jeung-na-da", vi:"bực mình, cáu kỉnh", ex:[
-      {kr:"컴퓨터가 느려서 짜증나요.", vi:"Máy tính chậm nên bực mình quá.", g:"느려서: vì chậm. 짜증나요: bực mình."},
-      {kr:"동생 때문에 짜증나요.", vi:"Vì đứa em nên tôi phát cáu.", g:"때문에: vì (danh từ + 때문에). 짜증나요: cáu kỉnh."}
+      {kr:"컴퓨터가 느려서 짜증나요.", vi:"Máy tính chậm nên bực mình quá.", g:"느려서: vì chậm. 짜증나요: bực mình. 컴퓨터: máy tính."},
+      {kr:"동생 때문에 짜증나요.", vi:"Vì đứa em nên tôi phát cáu.", g:"때문에: vì (danh từ + 때문에). 짜증나요: cáu kỉnh. 동생: em."}
     ]},
     {kr:"상쾌하다", roman:"sang-kwae-ha-da", vi:"sảng khoái, tươi mới", ex:[
       {kr:"아침 공기가 상쾌해요.", vi:"Không khí buổi sáng thật sảng khoái.", g:"아침 공기가: không khí buổi sáng. 상쾌해요: sảng khoái."},
       {kr:"샤워를 하니 상쾌해요.", vi:"Vì tắm xong nên thấy sảng khoái.", g:"샤워를 하니: vì/sau khi tắm (-하니: vì/sau khi). 상쾌해요: sảng khoái."}
     ]},
     {kr:"억울하다", roman:"eok-ul-ha-da", vi:"oan ức, tủi thân", ex:[
-      {kr:"저는 잘못이 없어서 억울해요.", vi:"Tôi không có lỗi nên thấy oan ức.", g:"잘못이 없어서: vì không có lỗi. 억울해요: oan ức."},
-      {kr:"그 말을 들으니 억울해요.", vi:"Nghe lời đó xong tôi thấy oan ức.", g:"들으니: nghe thì/vì nghe. 억울해요: oan ức."}
+      {kr:"저는 잘못이 없어서 억울해요.", vi:"Tôi không có lỗi nên thấy oan ức.", g:"잘못이 없어서: vì không có lỗi. 억울해요: oan ức. 저는: tôi (chủ đề)."},
+      {kr:"그 말을 들으니 억울해요.", vi:"Nghe lời đó xong tôi thấy oan ức.", g:"들으니: nghe thì/vì nghe. 억울해요: oan ức. 그: đó. 말: lời, lời nói."}
     ]},
     {kr:"부럽다", roman:"bu-reop-da", vi:"ghen tị, ngưỡng mộ", ex:[
-      {kr:"친구가 새 차를 사서 부러워요.", vi:"Bạn mua xe mới nên tôi ghen tị quá.", g:"사서: vì mua. 부러워요: ghen tị (biến đổi ㅂ -> 워)."},
-      {kr:"당신의 재능이 부러워요.", vi:"Tôi ngưỡng mộ tài năng của bạn.", g:"재능이: tài năng (chủ ngữ). 부러워요: ngưỡng mộ."}
+      {kr:"친구가 새 차를 사서 부러워요.", vi:"Bạn mua xe mới nên tôi ghen tị quá.", g:"사서: vì mua. 부러워요: ghen tị (biến đổi ㅂ -> 워). 친구: bạn. 새: mới. 차: xe ô tô."},
+      {kr:"당신의 재능이 부러워요.", vi:"Tôi ngưỡng mộ tài năng của bạn.", g:"재능이: tài năng (chủ ngữ). 부러워요: ngưỡng mộ. 당신의: của bạn."}
     ]},
     {kr:"당황하다", roman:"dang-hwang-ha-da", vi:"bối rối, lúng túng", ex:[
-      {kr:"갑자기 질문을 받아서 당황했어요.", vi:"Đột nhiên nhận câu hỏi nên tôi đã bối rối.", g:"갑자기: đột nhiên. 받아서: vì nhận. 당황했어요: đã bối rối (quá khứ)."},
-      {kr:"실수를 해서 너무 당황했어요.", vi:"Vì mắc lỗi nên tôi đã rất lúng túng.", g:"실수를 해서: vì làm sai/mắc lỗi. 당황했어요: lúng túng."}
+      {kr:"갑자기 질문을 받아서 당황했어요.", vi:"Đột nhiên nhận câu hỏi nên tôi đã bối rối.", g:"갑자기: đột nhiên. 받아서: vì nhận. 당황했어요: đã bối rối (quá khứ). 질문: câu hỏi."},
+      {kr:"실수를 해서 너무 당황했어요.", vi:"Vì mắc lỗi nên tôi đã rất lúng túng.", g:"실수를 해서: vì làm sai/mắc lỗi. 당황했어요: lúng túng. 너무: rất, quá."}
     ]},
     {kr:"섭섭하다", roman:"seop-seop-ha-da", vi:"buồn lòng, tiếc nuối (về quan hệ)", ex:[
-      {kr:"친구와 헤어져서 섭섭해요.", vi:"Chia tay bạn nên tôi thấy buồn lòng.", g:"헤어져서: vì chia tay. 섭섭해요: buồn lòng."},
-      {kr:"연락이 없어서 섭섭해요.", vi:"Không có liên lạc nên tôi thấy chạnh lòng.", g:"없어서: vì không có. 섭섭해요: buồn lòng/chạnh lòng."}
+      {kr:"친구와 헤어져서 섭섭해요.", vi:"Chia tay bạn nên tôi thấy buồn lòng.", g:"헤어져서: vì chia tay. 섭섭해요: buồn lòng. 친구: bạn."},
+      {kr:"연락이 없어서 섭섭해요.", vi:"Không có liên lạc nên tôi thấy chạnh lòng.", g:"없어서: vì không có. 섭섭해요: buồn lòng/chạnh lòng. 연락: liên lạc."}
     ]},
     {kr:"뿌듯하다", roman:"ppu-deut-ha-da", vi:"tự hào, mãn nguyện", ex:[
-      {kr:"시험을 잘 봐서 뿌듯해요.", vi:"Làm bài thi tốt nên tôi thấy tự hào.", g:"잘 봐서: vì đã thi tốt. 뿌듯해요: mãn nguyện/tự hào."},
+      {kr:"시험을 잘 봐서 뿌듯해요.", vi:"Làm bài thi tốt nên tôi thấy tự hào.", g:"잘 봐서: vì đã thi tốt. 뿌듯해요: mãn nguyện/tự hào. 시험: bài thi, kỳ thi."},
       {kr:"도움을 주니 정말 뿌듯해요.", vi:"Giúp đỡ được ai đó nên tôi thật sự thấy mãn nguyện.", g:"도움을 주니: vì giúp đỡ. 정말: thật sự. 뿌듯해요: mãn nguyện."}
     ]}
   ]},
@@ -2262,7 +2262,7 @@ const TOPICS = [
     ]},
     {kr:"목구멍", roman:"mok-gu-meong", vi:"cổ họng", ex:[
       {kr:"목구멍이 너무 아파요.", vi:"Cổ họng đau quá.", g:"목구멍: cổ họng (danh từ). 너무: quá (phó từ). 아파요: đau (tính từ)."},
-      {kr:"목구멍에 물이 걸렸어요.", vi:"Nước bị mắc ở cổ họng.", g:"목구멍에: ở cổ họng (danh từ + trợ từ vị trí). 걸렸어요: bị mắc/vướng (động từ quá khứ)."}
+      {kr:"목구멍에 물이 걸렸어요.", vi:"Nước bị mắc ở cổ họng.", g:"목구멍에: ở cổ họng (danh từ + trợ từ vị trí). 걸렸어요: bị mắc/vướng (động từ quá khứ). 물: nước."}
     ]},
     {kr:"심장", roman:"sim-jang", vi:"trái tim (cơ quan)", ex:[
       {kr:"심장이 빠르게 뜁니다.", vi:"Trái tim đập nhanh.", g:"심장: tim (danh từ). 빠르게: một cách nhanh chóng (trạng từ). 뜁니다: đập/chạy (động từ)."},
@@ -2282,7 +2282,7 @@ const TOPICS = [
     ]},
     {kr:"무릎", roman:"mu-reup", vi:"đầu gối", ex:[
       {kr:"무릎이 땅에 닿았어요.", vi:"Đầu gối chạm đất.", g:"무릎: đầu gối (danh từ). 땅에: xuống đất (danh từ + trợ từ). 닿았어요: đã chạm (động từ quá khứ)."},
-      {kr:"무릎 위에 책이 있어요.", vi:"Có quyển sách trên đầu gối.", g:"무릎 위: trên đầu gối (cụm danh từ chỉ vị trí). 있어요: có (động từ tồn tại)."}
+      {kr:"무릎 위에 책이 있어요.", vi:"Có quyển sách trên đầu gối.", g:"무릎 위: trên đầu gối (cụm danh từ chỉ vị trí). 있어요: có (động từ tồn tại). 책: sách, quyển sách."}
     ]},
     {kr:"피부", roman:"pi-bu", vi:"da", ex:[
       {kr:"피부가 정말 좋아요.", vi:"Da thật sự rất đẹp.", g:"피부: da (danh từ). 정말: thật sự (phó từ). 좋아요: tốt/đẹp (tính từ)."},
@@ -2300,7 +2300,7 @@ const TOPICS = [
     ]},
     {kr:"장소", roman:"jang-so", vi:"địa điểm, nơi chốn", ex:[
       {kr:"모임 장소가 어디예요?", vi:"Địa điểm họp mặt là ở đâu vậy?", g:"모임: cuộc họp/buổi tụ tập. 어디예요: là đâu (đuôi câu hỏi)."},
-      {kr:"이 장소는 아주 조용합니다.", vi:"Địa điểm này rất yên tĩnh.", g:"이: này. 조용합니다: yên tĩnh (trạng thái)."}
+      {kr:"이 장소는 아주 조용합니다.", vi:"Địa điểm này rất yên tĩnh.", g:"이: này. 조용합니다: yên tĩnh (trạng thái). 아주: rất."}
     ]},
     {kr:"취미", roman:"chwi-mi", vi:"sở thích", ex:[
       {kr:"제 취미는 수영입니다.", vi:"Sở thích của tôi là bơi lội.", g:"제: của tôi. 수영: bơi lội. 입니다: là (đuôi câu khẳng định)."},
@@ -2311,12 +2311,12 @@ const TOPICS = [
       {kr:"지도로 위치를 찾았어요.", vi:"Tôi đã tìm vị trí bằng bản đồ.", g:"지도로: bằng bản đồ (-로: phương tiện/cách thức). 찾았어요: đã tìm (thì quá khứ)."}
     ]},
     {kr:"종류", roman:"jong-nyu", vi:"loại, chủng loại", ex:[
-      {kr:"이 마트에는 과일 종류가 많아요.", vi:"Ở siêu thị này có nhiều loại trái cây.", g:"이 마트에는: ở siêu thị này. 많아요: nhiều."},
-      {kr:"여러 종류의 옷을 샀어요.", vi:"Tôi đã mua nhiều loại quần áo.", g:"여러: nhiều/khác nhau. 샀어요: đã mua."}
+      {kr:"이 마트에는 과일 종류가 많아요.", vi:"Ở siêu thị này có nhiều loại trái cây.", g:"이 마트에는: ở siêu thị này. 많아요: nhiều. 과일: trái cây."},
+      {kr:"여러 종류의 옷을 샀어요.", vi:"Tôi đã mua nhiều loại quần áo.", g:"여러: nhiều/khác nhau. 샀어요: đã mua. 옷: quần áo."}
     ]},
     {kr:"계획", roman:"gye-hwek", vi:"kế hoạch", ex:[
       {kr:"주말 계획이 뭐예요?", vi:"Kế hoạch cuối tuần là gì?", g:"주말: cuối tuần. 뭐예요: là cái gì."},
-      {kr:"방학 때 여행 계획을 세웠어요.", vi:"Tôi đã lập kế hoạch du lịch khi nghỉ hè.", g:"때: khi/lúc. 계획을 세웠어요: đã lập kế hoạch."}
+      {kr:"방학 때 여행 계획을 세웠어요.", vi:"Tôi đã lập kế hoạch du lịch khi nghỉ hè.", g:"때: khi/lúc. 계획을 세웠어요: đã lập kế hoạch. 방학: kỳ nghỉ học. 여행: du lịch."}
     ]},
     {kr:"이유", roman:"i-yu", vi:"lý do", ex:[
       {kr:"늦은 이유를 말해 보세요.", vi:"Hãy thử nói lý do bạn bị muộn.", g:"늦은: việc đã muộn (định ngữ quá khứ). 말해 보세요: hãy thử nói (아/어 보다: thử)."},
@@ -2332,11 +2332,11 @@ const TOPICS = [
     ]},
     {kr:"사용하다", roman:"sa-yong-ha-da", vi:"sử dụng", ex:[
       {kr:"컴퓨터를 사용해요.", vi:"Tôi sử dụng máy tính.", g:"컴퓨터를: máy tính. 사용해요: sử dụng (dùng cho đồ vật, công cụ)."},
-      {kr:"이 화장실을 사용해도 돼요?", vi:"Tôi sử dụng nhà vệ sinh này có được không?", g:"사용해도 돼요: dùng cũng được chứ? (V+아/어 도 되다: cho phép)."}
+      {kr:"이 화장실을 사용해도 돼요?", vi:"Tôi sử dụng nhà vệ sinh này có được không?", g:"사용해도 돼요: dùng cũng được chứ? (V+아/어 도 되다: cho phép). 이: này. 화장실: nhà vệ sinh."}
     ]},
     {kr:"소개하다", roman:"so-gae-ha-da", vi:"giới thiệu", ex:[
       {kr:"자기소개를 해 보세요.", vi:"Hãy thử giới thiệu bản thân đi.", g:"자기소개: tự giới thiệu. 해 보세요: hãy thử làm (V+아/어 보다)."},
-      {kr:"제 친구를 소개할게요.", vi:"Tôi sẽ giới thiệu bạn của tôi.", g:"친구를: bạn bè. 소개할게요: sẽ giới thiệu (V+ㄹ/을게요: hứa hẹn)."}
+      {kr:"제 친구를 소개할게요.", vi:"Tôi sẽ giới thiệu bạn của tôi.", g:"친구를: bạn bè. 소개할게요: sẽ giới thiệu (V+ㄹ/을게요: hứa hẹn). 제: của tôi."}
     ]},
     {kr:"결정하다", roman:"gyeol-jeong-ha-da", vi:"quyết định", ex:[
       {kr:"메뉴를 결정했어요?", vi:"Bạn đã quyết định thực đơn chưa?", g:"메뉴를: thực đơn. 결정했어요: đã quyết định."},
@@ -2348,7 +2348,7 @@ const TOPICS = [
     ]},
     {kr:"기억하다", roman:"gi-eok-ha-da", vi:"nhớ/ghi nhớ", ex:[
       {kr:"그 사람 이름을 기억해요?", vi:"Bạn có nhớ tên người đó không?", g:"그 사람: người đó. 이름을: tên. 기억해요: nhớ."},
-      {kr:"이 단어를 꼭 기억하세요.", vi:"Hãy nhất định ghi nhớ từ vựng này.", g:"단어를: từ vựng. 꼭: nhất định. 기억하세요: hãy nhớ."}
+      {kr:"이 단어를 꼭 기억하세요.", vi:"Hãy nhất định ghi nhớ từ vựng này.", g:"단어를: từ vựng. 꼭: nhất định. 기억하세요: hãy nhớ. 이: này."}
     ]},
     {kr:"낮다", roman:"nat-ta", vi:"thấp", ex:[
       {kr:"이 책상은 너무 낮아서 불편해요.", vi:"Cái bàn này thấp quá nên bất tiện.", g:"이 책상은: cái bàn này. 너무: quá. 낮아서: vì thấp nên (A-아/어서). 불편해요: bất tiện."},
@@ -2360,7 +2360,7 @@ const TOPICS = [
     ]},
     {kr:"작다", roman:"jak-da", vi:"nhỏ, bé", ex:[
       {kr:"제 동생은 키가 작아요.", vi:"Em tôi chiều cao thấp (bé).", g:"제 동생은: em của tôi. 키가: chiều cao. 작아요: nhỏ/thấp."},
-      {kr:"방이 너무 작아서 침대가 안 들어가요.", vi:"Phòng nhỏ quá nên giường không vào được.", g:"방이: căn phòng. 너무: quá. 작아서: vì nhỏ nên. 안 들어가요: không vào."}
+      {kr:"방이 너무 작아서 침대가 안 들어가요.", vi:"Phòng nhỏ quá nên giường không vào được.", g:"방이: căn phòng. 너무: quá. 작아서: vì nhỏ nên. 안 들어가요: không vào. 침대: giường."}
     ]},
     {kr:"어렵다", roman:"eo-ryeop-da", vi:"khó", ex:[
       {kr:"한국어 시험이 아주 어려웠어요.", vi:"Kỳ thi tiếng Hàn đã rất khó.", g:"한국어 시험이: kỳ thi tiếng Hàn. 아주: rất. 어려웠어요: đã khó (chia quá khứ bất quy tắc ㅂ)."},
@@ -2439,7 +2439,7 @@ const TOPICS = [
       {kr:"가까운 우체국이 어디예요?", vi:"Bưu điện gần nhất là ở đâu?", g:"가까운: gần (định ngữ). 어디예요: là đâu (câu hỏi)."}
     ]},
     {kr:"도서실", roman:"do-seo-sil", vi:"phòng đọc sách", ex:[
-      {kr:"학교 도서실에서 책을 읽어요.", vi:"Tôi đọc sách ở phòng đọc sách của trường.", g:"도서실에서: tại phòng đọc sách. 책을 읽어요: đọc sách."},
+      {kr:"학교 도서실에서 책을 읽어요.", vi:"Tôi đọc sách ở phòng đọc sách của trường.", g:"도서실에서: tại phòng đọc sách. 책을 읽어요: đọc sách. 학교: trường học."},
       {kr:"도서실은 조용합니다.", vi:"Phòng đọc sách rất yên tĩnh.", g:"조용합니다: yên tĩnh (đuôi trang trọng -ㅂ니다)."}
     ]},
     {kr:"편의점", roman:"pyeon-ui-jeom", vi:"cửa hàng tiện lợi", ex:[
@@ -2448,7 +2448,7 @@ const TOPICS = [
     ]},
     {kr:"서점", roman:"seo-jeom", vi:"nhà sách", ex:[
       {kr:"서점에서 한국어 책을 샀습니다.", vi:"Tôi đã mua sách tiếng Hàn ở nhà sách.", g:"한국어 책: sách tiếng Hàn. 샀습니다: đã mua."},
-      {kr:"주말에 서점에 같이 갈까요?", vi:"Cuối tuần mình cùng đi nhà sách nhé?", g:"같이: cùng nhau. 갈까요: đi nhé (đề nghị)."}
+      {kr:"주말에 서점에 같이 갈까요?", vi:"Cuối tuần mình cùng đi nhà sách nhé?", g:"같이: cùng nhau. 갈까요: đi nhé (đề nghị). 주말: cuối tuần."}
     ]},
     {kr:"공원", roman:"gong-won", vi:"công viên", ex:[
       {kr:"공원에서 운동을 해요.", vi:"Tôi tập thể dục ở công viên.", g:"공원에서: tại công viên. 운동을 해요: tập thể dục."},
@@ -2464,7 +2464,7 @@ const TOPICS = [
     ]},
     {kr:"놀이터", roman:"no-ri-teo", vi:"sân chơi (cho trẻ em)", ex:[
       {kr:"아이들이 놀이터에서 놀고 있어요.", vi:"Lũ trẻ đang chơi ở sân chơi.", g:"아이들이: trẻ em. 놀고 있어요: đang chơi (-고 있다: đang)."},
-      {kr:"아파트 단지에 놀이터가 있어요.", vi:"Trong khu chung cư có sân chơi.", g:"아파트 단지: khu chung cư. 놀이터가: sân chơi (chủ ngữ)."}
+      {kr:"아파트 단지에 놀이터가 있어요.", vi:"Trong khu chung cư có sân chơi.", g:"아파트 단지: khu chung cư. 놀이터가: sân chơi (chủ ngữ). 있어요: có."}
     ]},
     {kr:"게시판", roman:"ge-si-pan", vi:"bảng thông báo", ex:[
       {kr:"게시판에 공고가 붙었습니다.", vi:"Thông báo đã được dán lên bảng thông báo.", g:"게시판에: trên bảng thông báo (nơi chốn). 공고가: thông báo (chủ ngữ). 붙었습니다: đã được dán (quá khứ của 붙다)."},
@@ -2504,7 +2504,7 @@ const TOPICS = [
     ]},
     {kr:"묻다", roman:"mut-da", vi:"hỏi", ex:[
       {kr:"모르는 것을 선생님께 물었어요.", vi:"Tôi đã hỏi giáo viên điều mình không biết.", g:"모르는 것: điều không biết. 선생님께: cho/với giáo viên (kính ngữ). 물었어요: đã hỏi (biến âm 'ㄷ' thành 'ㄹ')."},
-      {kr:"길을 잘 몰라서 행인에게 물어봐요.", vi:"Vì không biết đường rõ nên tôi thử hỏi người đi đường.", g:"길을: đường đi. 몰라서: vì không biết. 물어봐요: hỏi thử (cấu trúc -아/어 보다)."}
+      {kr:"길을 잘 몰라서 행인에게 물어봐요.", vi:"Vì không biết đường rõ nên tôi thử hỏi người đi đường.", g:"길을: đường đi. 몰라서: vì không biết. 물어봐요: hỏi thử (cấu trúc -아/어 보다). 잘: rõ. 행인: người đi đường."}
     ]},
     {kr:"바르다", roman:"ba-reu-da", vi:"thoa, bôi, dán", ex:[
       {kr:"입술에 립스틱을 발라요.", vi:"Tôi thoa son lên môi.", g:"입술에: lên môi. 립스틱을: son môi. 발라요: thoa (biến bất quy tắc '르')."},
@@ -2523,32 +2523,32 @@ const TOPICS = [
       {kr:"겨울은 해가 짧아요.", vi:"Mùa đông thì ban ngày ngắn.", g:"겨울은: mùa đông. 해가: mặt trời/ngày. 짧아요: ngắn."}
     ]},
     {kr:"어둡다", roman:"eo-dup-da", vi:"tối, tối tăm", ex:[
-      {kr:"방이 너무 어두워요. 불을 켜세요.", vi:"Phòng tối quá. Hãy bật đèn lên.", g:"방이: phòng. 어두워요: tối (bất quy tắc ㅂ). 불을 켜세요: hãy bật đèn."},
+      {kr:"방이 너무 어두워요. 불을 켜세요.", vi:"Phòng tối quá. Hãy bật đèn lên.", g:"방이: phòng. 어두워요: tối (bất quy tắc ㅂ). 불을 켜세요: hãy bật đèn. 너무: quá."},
       {kr:"밖이 어두워서 잘 안 보여요.", vi:"Bên ngoài tối nên không nhìn rõ.", g:"밖이: bên ngoài. 잘 안 보여요: không nhìn rõ."}
     ]},
     {kr:"복잡하다", roman:"bok-jap-ha-da", vi:"phức tạp, đông đúc", ex:[
-      {kr:"주말에는 백화점이 아주 복잡해요.", vi:"Vào cuối tuần trung tâm thương mại rất đông đúc.", g:"주말에는: vào cuối tuần. 백화점이: TTTM. 복잡해요: đông đúc."},
-      {kr:"생각이 너무 복잡해서 잠이 안 와요.", vi:"Vì suy nghĩ quá phức tạp nên tôi không ngủ được.", g:"생각이: suy nghĩ. 잠이 안 와요: không ngủ được."}
+      {kr:"주말에는 백화점이 아주 복잡해요.", vi:"Vào cuối tuần trung tâm thương mại rất đông đúc.", g:"주말에는: vào cuối tuần. 백화점이: TTTM. 복잡해요: đông đúc. 아주: rất."},
+      {kr:"생각이 너무 복잡해서 잠이 안 와요.", vi:"Vì suy nghĩ quá phức tạp nên tôi không ngủ được.", g:"생각이: suy nghĩ. 잠이 안 와요: không ngủ được. 너무: quá."}
     ]},
     {kr:"불편하다", roman:"bul-pyeon-ha-da", vi:"bất tiện, khó chịu", ex:[
-      {kr:"신발이 작아서 아주 불편해요.", vi:"Vì đôi giày nhỏ nên rất khó chịu/bất tiện.", g:"신발이: đôi giày. 작아서: vì nhỏ. 불편해요: khó chịu/bất tiện."},
-      {kr:"교통이 불편해서 학교에 늦었어요.", vi:"Vì giao thông bất tiện nên tôi đã trễ học.", g:"교통이: giao thông. 늦었어요: đã trễ."}
+      {kr:"신발이 작아서 아주 불편해요.", vi:"Vì đôi giày nhỏ nên rất khó chịu/bất tiện.", g:"신발이: đôi giày. 작아서: vì nhỏ. 불편해요: khó chịu/bất tiện. 아주: rất."},
+      {kr:"교통이 불편해서 학교에 늦었어요.", vi:"Vì giao thông bất tiện nên tôi đã trễ học.", g:"교통이: giao thông. 늦었어요: đã trễ. 학교: trường học."}
     ]},
     {kr:"다르다", roman:"da-reu-da", vi:"khác", ex:[
       {kr:"이 옷과 저 옷은 디자인이 달라요.", vi:"Cái áo này và cái áo kia thiết kế khác nhau.", g:"이 옷과 저 옷은: áo này và áo kia. 디자인이: thiết kế. 달라요: khác (bất quy tắc 르)."},
       {kr:"제 생각은 친구와 달라요.", vi:"Suy nghĩ của tôi khác với bạn bè.", g:"제 생각은: suy nghĩ của tôi. 친구와: với bạn bè. 달라요: khác."}
     ]},
     {kr:"부드럽다", roman:"bu-deu-reop-da", vi:"mềm mại, dịu dàng", ex:[
-      {kr:"이 우유는 맛이 아주 부드러워요.", vi:"Sữa này có vị rất dịu nhẹ/mềm mại.", g:"이 우유는: sữa này. 맛이: vị. 부드러워요: mềm mại/dịu (bất quy tắc ㅂ)."},
+      {kr:"이 우유는 맛이 아주 부드러워요.", vi:"Sữa này có vị rất dịu nhẹ/mềm mại.", g:"이 우유는: sữa này. 맛이: vị. 부드러워요: mềm mại/dịu (bất quy tắc ㅂ). 아주: rất."},
       {kr:"선생님은 성격이 부드러운 편이에요.", vi:"Giáo viên thuộc diện có tính cách dịu dàng.", g:"선생님은: giáo viên. 성격이: tính cách. 부드러운 편이에요: thuộc diện dịu dàng (V/A + -ㄴ/은 편이다)."}
     ]},
     {kr:"보통", roman:"bo-tong", vi:"thông thường, bình thường", ex:[
-      {kr:"저는 보통 아침 7시에 일어나요.", vi:"Tôi thường thức dậy lúc 7 giờ sáng.", g:"보통: thông thường. 아침 7시에: vào lúc 7 giờ sáng (-에: chỉ thời gian). 일어나요: thức dậy."},
+      {kr:"저는 보통 아침 7시에 일어나요.", vi:"Tôi thường thức dậy lúc 7 giờ sáng.", g:"보통: thông thường. 아침 7시에: vào lúc 7 giờ sáng (-에: chỉ thời gian). 일어나요: thức dậy. 저는: tôi (chủ đề)."},
       {kr:"주말에는 보통 집에서 쉬어요.", vi:"Vào cuối tuần tôi thường nghỉ ngơi ở nhà.", g:"주말에는: vào cuối tuần (-에는: nhấn mạnh thời gian). 집에서: ở nhà (-에서: chỉ địa điểm hành động). 쉬어요: nghỉ ngơi."}
     ]},
     {kr:"언제나", roman:"eon-je-na", vi:"luôn luôn, bất cứ khi nào", ex:[
       {kr:"그 식당은 언제나 사람이 많아요.", vi:"Nhà hàng đó lúc nào cũng đông người.", g:"그 식당은: nhà hàng đó. 언제나: luôn luôn. 사람이 많아요: nhiều người (đông đúc)."},
-      {kr:"언제나 저를 도와줘서 고마워요.", vi:"Cảm ơn vì đã luôn giúp đỡ tôi.", g:"언제나: luôn luôn. 도와줘서: vì giúp đỡ (-아/어 서: vì). 고마워요: cảm ơn."}
+      {kr:"언제나 저를 도와줘서 고마워요.", vi:"Cảm ơn vì đã luôn giúp đỡ tôi.", g:"언제나: luôn luôn. 도와줘서: vì giúp đỡ (-아/어 서: vì). 고마워요: cảm ơn. 저를: tôi (tân ngữ)."}
     ]},
     {kr:"가끔씩", roman:"ga-kkeum-ssik", vi:"thỉnh thoảng, đôi khi (nhấn mạnh)", ex:[
       {kr:"가끔씩 한국 음식이 먹고 싶어요.", vi:"Thỉnh thoảng tôi muốn ăn món Hàn Quốc.", g:"가끔씩: thỉnh thoảng. 한국 음식: món ăn Hàn. 먹고 싶어요: muốn ăn (-고 싶다: muốn)."},
@@ -2560,7 +2560,7 @@ const TOPICS = [
     ]},
     {kr:"종종", roman:"jong-jong", vi:"hay, thường, thỉnh thoảng", ex:[
       {kr:"공원에 종종 산책하러 가요.", vi:"Tôi hay đi dạo ở công viên.", g:"공원에: đến công viên. 종종: hay/thường. 산책하러 가요: đi để dạo bộ (-(으)러 가다: đi để làm gì)."},
-      {kr:"그를 종종 시장에서 만나요.", vi:"Tôi thường gặp anh ấy ở chợ.", g:"그를: anh ấy (tân ngữ). 종종: thường xuyên/hay. 시장에서: ở chợ."}
+      {kr:"그를 종종 시장에서 만나요.", vi:"Tôi thường gặp anh ấy ở chợ.", g:"그를: anh ấy (tân ngữ). 종종: thường xuyên/hay. 시장에서: ở chợ. 만나요: gặp."}
     ]},
     {kr:"드디어", roman:"deu-di-eo", vi:"cuối cùng thì (mong đợi)", ex:[
       {kr:"드디어 시험이 끝났어요.", vi:"Cuối cùng thì kỳ thi cũng kết thúc rồi.", g:"드디어: cuối cùng thì. 시험이: kỳ thi. 끝났어요: đã kết thúc."},
@@ -2587,7 +2587,7 @@ const TOPICS = [
       {kr:"감기에 걸리지 않게 조심하세요.", vi:"Hãy cẩn thận để không bị cảm lạnh.", g:"감기에 걸리지 않게: để không bị cảm (ngữ pháp -지 않게). 조심하세요: hãy cẩn thận."}
     ]},
     {kr:"구경하다", roman:"gu-gyeong-ha-da", vi:"ngắm nhìn, tham quan", ex:[
-      {kr:"시내에서 쇼핑도 하고 영화관도 구경했어요.", vi:"Tôi đã đi mua sắm và cũng tham quan cả rạp chiếu phim ở nội thành.", g:"시내에서: ở nội thành. 쇼핑도 하고: cũng mua sắm và (liên kết -고). 구경했어요: đã tham quan."},
+      {kr:"시내에서 쇼핑도 하고 영화관도 구경했어요.", vi:"Tôi đã đi mua sắm và cũng tham quan cả rạp chiếu phim ở nội thành.", g:"시내에서: ở nội thành. 쇼핑도 하고: cũng mua sắm và (liên kết -고). 구경했어요: đã tham quan. 영화관: rạp chiếu phim."},
       {kr:"꽃 구경을 하러 공원에 갔습니다.", vi:"Tôi đã đến công viên để ngắm hoa.", g:"꽃 구경을: ngắm hoa. 하러: để làm gì đó (chỉ mục đích -러). 공원에 갔습니다: đã đi đến công viên."}
     ]},
     {kr:"부족하다", roman:"bu-jok-ha-da", vi:"thiếu, không đủ", ex:[
@@ -2596,7 +2596,7 @@ const TOPICS = [
     ]},
     {kr:"정하다", roman:"jeong-ha-da", vi:"quyết định, định ra", ex:[
       {kr:"약속 장소를 어디로 정할까요?", vi:"Chúng ta nên quyết định địa điểm hẹn ở đâu nhỉ?", g:"약속 장소를: địa điểm hẹn. 어디로: ở đâu/hướng nào. 정할까요: chúng ta quyết định nhé (-ㄹ까요)."},
-      {kr:"우리는 여행 날짜를 아직 못 정했습니다.", vi:"Chúng tôi vẫn chưa định được ngày đi du lịch.", g:"여행 날짜를: ngày đi du lịch. 아직: vẫn chưa. 못 정했습니다: không thể quyết định (phủ định 못)."}
+      {kr:"우리는 여행 날짜를 아직 못 정했습니다.", vi:"Chúng tôi vẫn chưa định được ngày đi du lịch.", g:"여행 날짜를: ngày đi du lịch. 아직: vẫn chưa. 못 정했습니다: không thể quyết định (phủ định 못). 우리는: chúng tôi (chủ đề)."}
     ]},
     {kr:"가구", roman:"ga-gu", vi:"đồ nội thất", ex:[
       {kr:"방에 새 가구를 놓았어요.", vi:"Tôi đã đặt đồ nội thất mới trong phòng.", g:"방에: ở trong phòng. 새: mới. 놓았어요: đã đặt/để (thì quá khứ)."},
@@ -2616,11 +2616,11 @@ const TOPICS = [
     ]},
     {kr:"고장", roman:"go-jang", vi:"hư hỏng", ex:[
       {kr:"컴퓨터가 고장이 났어요.", vi:"Máy tính bị hỏng rồi.", g:"컴퓨터가: máy tính (chủ ngữ). 고장이 났어요: đã bị hỏng."},
-      {kr:"에어컨이 고장 나서 더워요.", vi:"Vì máy lạnh hỏng nên nóng quá.", g:"고장 나서: vì hỏng nên (cấu trúc -아서/어서). 더워요: nóng."}
+      {kr:"에어컨이 고장 나서 더워요.", vi:"Vì máy lạnh hỏng nên nóng quá.", g:"고장 나서: vì hỏng nên (cấu trúc -아서/어서). 더워요: nóng. 에어컨: máy lạnh/điều hòa."}
     ]},
     {kr:"관심", roman:"gwan-sim", vi:"sự quan tâm/hứng thú", ex:[
       {kr:"한국 드라마에 관심이 많아요.", vi:"Tôi rất quan tâm đến phim truyền hình Hàn Quốc.", g:"한국 드라마에: đối với phim Hàn. 관심이: sự quan tâm. 많아요: nhiều."},
-      {kr:"그 사람은 저에게 관심이 없어요.", vi:"Người đó không quan tâm đến tôi.", g:"저에게: đối với tôi. 관심이 없어요: không có sự quan tâm."}
+      {kr:"그 사람은 저에게 관심이 없어요.", vi:"Người đó không quan tâm đến tôi.", g:"저에게: đối với tôi. 관심이 없어요: không có sự quan tâm. 그: đó. 사람: người."}
     ]},
     {kr:"광고", roman:"gwang-go", vi:"quảng cáo", ex:[
       {kr:"유튜브에서 광고를 봤어요.", vi:"Tôi đã xem quảng cáo trên Youtube.", g:"유튜브에서: trên Youtube. 광고를: quảng cáo. 봤어요: đã xem."},
@@ -2628,7 +2628,7 @@ const TOPICS = [
     ]},
     {kr:"교육", roman:"gyo-yuk", vi:"giáo dục/đào tạo", ex:[
       {kr:"한국어 교육이 중요합니다.", vi:"Việc giáo dục tiếng Hàn rất quan trọng.", g:"한국어 교육이: giáo dục tiếng Hàn. 중요합니다: quan trọng (trang trọng)."},
-      {kr:"회사에서 안전 교육을 받았어요.", vi:"Tôi đã nhận đào tạo an toàn ở công ty.", g:"안전 교육을: đào tạo an toàn. 받았어요: đã nhận/đã học."}
+      {kr:"회사에서 안전 교육을 받았어요.", vi:"Tôi đã nhận đào tạo an toàn ở công ty.", g:"안전 교육을: đào tạo an toàn. 받았어요: đã nhận/đã học. 회사: công ty."}
     ]},
     {kr:"규칙", roman:"gyu-chik", vi:"quy tắc/luật lệ", ex:[
       {kr:"교실 규칙을 잘 지키세요.", vi:"Hãy tuân thủ tốt các quy tắc trong lớp học.", g:"교실 규칙을: quy tắc lớp học. 잘: tốt. 지키세요: hãy tuân thủ."},
@@ -2651,15 +2651,15 @@ const TOPICS = [
       {kr:"한국어로 대화할 수 있어요.", vi:"Tôi có thể đối thoại bằng tiếng Hàn.", g:"한국어로: bằng tiếng Hàn. 대화할 수 있어요: có thể đối thoại (cấu trúc -ㄹ 수 있다)."}
     ]},
     {kr:"대회", roman:"dae-hoe", vi:"đại hội/cuộc thi", ex:[
-      {kr:"한국어 말하기 대회에 나갔어요.", vi:"Tôi đã tham gia cuộc thi nói tiếng Hàn.", g:"말하기 대회에: tại cuộc thi nói. 나갔어요: đã đi ra/tham gia."},
+      {kr:"한국어 말하기 대회에 나갔어요.", vi:"Tôi đã tham gia cuộc thi nói tiếng Hàn.", g:"말하기 대회에: tại cuộc thi nói. 나갔어요: đã đi ra/tham gia. 한국어: tiếng Hàn."},
       {kr:"축구 대회에서 우승을 했습니다.", vi:"Chúng tôi đã giành chiến thắng trong giải bóng đá.", g:"축구 대회에서: tại giải bóng đá. 우승을 했습니다: đã giành chức vô địch."}
     ]},
     {kr:"도움", roman:"do-um", vi:"sự giúp đỡ", ex:[
       {kr:"도움이 필요하면 말씀하세요.", vi:"Nếu cần giúp đỡ hãy nói cho tôi nhé.", g:"도움이: sự giúp đỡ. 필요하면: nếu cần. 말씀하세요: hãy nói (kính ngữ)."},
-      {kr:"선생님의 도움으로 공부를 마쳤어요.", vi:"Nhờ sự giúp đỡ của giáo viên mà tôi đã hoàn thành việc học.", g:"선생님의 도움으로: bằng/nhờ sự giúp đỡ của thầy. 마쳤어요: đã kết thúc."}
+      {kr:"선생님의 도움으로 공부를 마쳤어요.", vi:"Nhờ sự giúp đỡ của giáo viên mà tôi đã hoàn thành việc học.", g:"선생님의 도움으로: bằng/nhờ sự giúp đỡ của thầy. 마쳤어요: đã kết thúc. 공부: việc học."}
     ]},
     {kr:"마음", roman:"ma-eum", vi:"tâm hồn/tấm lòng", ex:[
-      {kr:"그 사람은 마음이 참 착해요.", vi:"Người đó tâm địa thật hiền lành.", g:"마음이: tâm lòng. 참: thật sự. 착해요: hiền lành."},
+      {kr:"그 사람은 마음이 참 착해요.", vi:"Người đó tâm địa thật hiền lành.", g:"마음이: tâm lòng. 참: thật sự. 착해요: hiền lành. 그: đó. 사람: người."},
       {kr:"제 마음을 이해해 주세요.", vi:"Xin hãy hiểu cho lòng tôi.", g:"제 마음을: lòng của tôi. 이해해 주세요: hãy hiểu cho (cấu trúc -아/어 주세요)."}
     ]},
     {kr:"목표", roman:"mok-pyo", vi:"mục tiêu", ex:[
@@ -2667,12 +2667,12 @@ const TOPICS = [
       {kr:"목표를 정하고 열심히 하세요.", vi:"Hãy xác định mục tiêu và làm việc chăm chỉ.", g:"목표를 정하고: xác định mục tiêu rồi (vĩ tố -고). 열심히 하세요: hãy làm chăm chỉ."}
     ]},
     {kr:"방법", roman:"bang-beop", vi:"phương pháp/cách thức", ex:[
-      {kr:"한국어를 배우는 방법이 뭐예요?", vi:"Cách học tiếng Hàn là gì?", g:"배우는 방법: phương pháp học. 뭐예요?: là gì?."},
-      {kr:"이 기계의 사용 방법을 알려주세요.", vi:"Hãy cho tôi biết cách sử dụng máy này.", g:"사용 방법을: cách sử dụng. 알려주세요: hãy cho biết/chỉ cho."}
+      {kr:"한국어를 배우는 방법이 뭐예요?", vi:"Cách học tiếng Hàn là gì?", g:"배우는 방법: phương pháp học. 뭐예요?: là gì?. 한국어: tiếng Hàn."},
+      {kr:"이 기계의 사용 방법을 알려주세요.", vi:"Hãy cho tôi biết cách sử dụng máy này.", g:"사용 방법을: cách sử dụng. 알려주세요: hãy cho biết/chỉ cho. 이: này. 기계: máy."}
     ]},
     {kr:"방송", roman:"bang-song", vi:"phát sóng/truyền hình", ex:[
       {kr:"텔레비전 방송을 보고 있어요.", vi:"Tôi đang xem chương trình truyền hình.", g:"텔레비전 방송을: truyền hình TV. 보고 있어요: đang xem."},
-      {kr:"지금은 뉴스 방송 시간입니다.", vi:"Bây giờ là giờ phát sóng tin tức.", g:"뉴스 방송 시간: thời gian phát sóng tin tức. 입니다: là."}
+      {kr:"지금은 뉴스 방송 시간입니다.", vi:"Bây giờ là giờ phát sóng tin tức.", g:"뉴스 방송 시간: thời gian phát sóng tin tức. 입니다: là. 지금: bây giờ."}
     ]},
     {kr:"상태", roman:"sang-tae", vi:"trạng thái/tình trạng", ex:[
       {kr:"몸 상태가 안 좋아서 쉽니다.", vi:"Vì tình trạng cơ thể không tốt nên tôi nghỉ ngơi.", g:"몸 상태가: tình trạng cơ thể. 안 좋아서: vì không tốt. 쉽니다: nghỉ ngơi."},
@@ -3774,16 +3774,28 @@ function synBlockHTML(w){
   <div class="ex-more syn-panel" data-p="a"><div class="ex-more-in"><div class="vc-list">${list(a)}</div></div></div>
   <div class="ex-more syn-panel" data-p="h"><div class="ex-more-in"><div class="vc-list">${hl}</div></div></div></div>`;
 }
+let _exampleRomanNormCache=null;
+function exampleRomanization(e){
+  if(e.roman) return e.roman;
+  const map=window.KR_EXAMPLE_ROMANIZATION||{};
+  if(map[e.kr]) return map[e.kr];
+  const norm=s=>String(s||'').trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
+  if(!_exampleRomanNormCache){
+    _exampleRomanNormCache={};
+    Object.entries(map).forEach(([kr,roman])=>{ _exampleRomanNormCache[norm(kr)]=roman; });
+  }
+  return _exampleRomanNormCache[norm(e.kr)]||'';
+}
 function exampleBlocksHTML(examples){
-  return examples.map(e=>`<div class="example">
+  return examples.map(e=>{ const roman=exampleRomanization(e); return `<div class="example">
     <div class="ex-kr-row"><div class="ex-kr">${e.kr}</div><button class="speak-btn-sm" data-kr="${e.kr}">🔊</button></div>
     <div class="ex-vi">${e.vi}</div>
     <button class="ex-toggle" type="button" aria-expanded="false"><span>Giải thích</span><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ex-more"><div class="ex-more-in">
-      ${(e.roman || window.KR_EXAMPLE_ROMANIZATION?.[e.kr]) ? `<div class="ex-roman" lang="ko-Latn"><b lang="vi">Phiên âm (đọc gần giống tiếng Việt)</b>${e.roman || window.KR_EXAMPLE_ROMANIZATION[e.kr]}</div>` : ''}
+      ${roman ? `<div class="ex-roman" lang="ko-Latn"><b lang="vi">Phiên âm (đọc gần giống tiếng Việt)</b>${roman}</div>` : ''}
       ${e.extra ? e.extra : splitGlossHTML(e)}
     </div></div>
-  </div>`).join('');
+  </div>`; }).join('');
 }
 function bindExampleSpeakButtons(container){
   container.querySelectorAll('.syn-btn').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const root=b.closest('.back-content')||container; const t=b.dataset.t;
