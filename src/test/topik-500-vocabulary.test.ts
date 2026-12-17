@@ -32,7 +32,7 @@ const additions = Object.values(additionsByTopic).flat();
 
 describe("Từ vựng bổ sung TOPIK cấp 1–2 (500 từ)", () => {
   it("thêm đủ 500 từ mới, phân bổ vào các topic theo nghĩa", () => {
-    expect(additions).toHaveLength(242);
+    expect(additions).toHaveLength(500);
     const topicIds = new Set([
       ...topics.map((topic) => topic.id),
       ...globals.KR_ADJ_TOPICS.map((topic) => topic.id),
