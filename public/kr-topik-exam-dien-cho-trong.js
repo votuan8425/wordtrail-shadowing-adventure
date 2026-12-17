@@ -1,16 +1,16 @@
-// Luyện đề TOPIK I — dạng: Điền vào chỗ trống trong câu (câu 34–39)
+// Luyện đề TOPIK I — dạng: Điền từ còn thiếu vào câu (câu 34–39)
 // Mỗi câu: { q, options[4], answer (0-3), explain }
 (function () {
   window.KR_TOPIK_EXAM = window.KR_TOPIK_EXAM || {};
   window.KR_TOPIK_EXAM["dien-cho-trong"] = {
     id: "dien-cho-trong",
-    name: "Điền vào chỗ trống",
+    name: "Điền từ còn thiếu",
     range: "Câu 34–39",
-    desc: "Chọn từ hoặc ngữ pháp đúng điền vào chỗ trống trong câu (dạng câu 34–39 của đề Đọc TOPIK I).",
+    desc: "Chọn từ vựng đúng điền vào chỗ trống trong câu (dạng câu 34–39 của đề Đọc TOPIK I).",
     tip: [
       "Đọc cả câu trước và sau chỗ trống rồi mới nhìn đáp án — từ khóa bên cạnh quyết định đáp án.",
-      "Nhìn chữ cuối trước chỗ trống: có patchim thì 이/을, không patchim thì 가/를 (가방이·밥을 / 사과가·커피를).",
-      "Chọn từ vựng thì đọc câu bên cạnh: câu trước nói đói bụng thì chỗ trống là đồ ăn.",
+      "Chọn từ vựng thì đọc câu bên cạnh: câu trước nói đói bụng thì chỗ trống là đồ ăn, nói khát nước thì là đồ uống.",
+      "Nhìn động từ đi kèm: 마시다 đi với đồ uống, 입다 đi với quần áo, 신다 đi với giày — loại đáp án sai cặp từ trước.",
       "Loại đáp án sai loại từ trước (danh từ/động từ/tính từ), rồi mới xét nghĩa."
     ],
     questions: [
@@ -24,26 +24,6 @@
       { q: "길을 모르겠습니다. 경찰에게 ( )을 물어보겠습니다.", options: ["시간", "이름", "가격", "길"], answer: 3, explain: "길을 모르겠습니다 = không biết đường → 물어보겠습니다 hỏi đường (길). 시간 giờ giấc, 이름 tên, 가격 giá không phải thứ đang không biết." },
       { q: "배가 아파서 오늘은 매운 음식을 ( ) 수 없습니다.", options: ["볼", "먹을", "들을", "마실"], answer: 1, explain: "매운 음식 = đồ ăn cay → 먹을 수 없습니다 không thể ăn. 보다 xem, 듣다 nghe, 마시다 uống không đi với 음식." },
       { q: "한국어를 잘하고 싶어서 매일 한국 드라마를 ( ).", options: ["봅니다", "먹습니다", "입습니다", "탑니다"], answer: 0, explain: "드라마 = phim truyền hình → 봅니다 xem. 먹다 ăn, 입다 mặc, 타다 đi (xe) — không đi với 드라마를." },
-      { q: "교실에 학생( ) 많이 있습니다.", options: ["가", "이", "를", "을"], answer: 1, explain: "학생 có patchim ㅇ nên chủ ngữ dùng 이: 학생이. 가 chỉ dùng sau từ không patchim; 를/을 là tiểu từ tân ngữ, sai vai trò." },
-      { q: "저는 아침에 빵( ) 먹습니다.", options: ["를", "가", "이", "을"], answer: 3, explain: "빵 có patchim ㅇ nên tân ngữ dùng 을: 빵을 먹습니다. 를 dùng sau từ không patchim; 가/이 là tiểu từ chủ ngữ, sai vai trò tân ngữ." },
-      { q: "동생은 방( ) 숙제를 합니다.", options: ["에", "에게", "으로", "에서"], answer: 3, explain: "숙제를 합니다 = làm bài tập (hành động) → nơi diễn ra hành động dùng 에서: 방에서. 에 chỉ vị trí tồn tại/đích đến, 에게 cho người, 으로 hướng/phương tiện." },
-      { q: "수업은 아홉 시( ) 시작합니다.", options: ["에서", "으로", "에", "에게"], answer: 2, explain: "아홉 시 [아홉씨] = 9 giờ, mốc thời gian dùng 에: 아홉 시에 시작합니다. 에서 nơi hành động, 으로 hướng, 에게 người nhận — đều sai." },
-      { q: "어머니가 저( ) 용돈을 주셨습니다.", options: ["에서", "에게", "으로", "까지"], answer: 1, explain: "주다 = cho, người nhận dùng 에게: 저에게 주셨습니다. 에서 nơi chốn, 으로 hướng, 까지 đến (mốc) — không chỉ người nhận." },
-      { q: "이 버스는 시청( ) 갑니다.", options: ["로", "를", "으로", "에게"], answer: 2, explain: "시청 có patchim ㅇ nên hướng đi dùng 으로: 시청으로 갑니다. 로 chỉ dùng sau từ không patchim; 를 là tiểu từ tân ngữ, 에게 là người nhận — đều sai." },
-      { q: "한국 사람은 젓가락( ) 밥을 먹습니다.", options: ["로", "으로", "에", "가"], answer: 1, explain: "젓가락 [젇까락] có patchim ㄱ, phương tiện/cách thức dùng 으로: 젓가락으로 먹습니다. 로 dùng sau từ không patchim; 에/가 sai chức năng." },
-      { q: "형은 키가 크지만 동생( ) 키가 작습니다.", options: ["은", "를", "을", "에서"], answer: 0, explain: "So sánh đối lập 형은 … 동생은 … nên dùng 은 (동생 có patchim). 를/을 là tiểu từ tân ngữ, 에서 nơi chốn — không đứng trước 키가 작습니다 được." },
-      { q: "먼저 표를 사( ) 그다음에 기차를 타세요.", options: ["지만", "거나", "려고", "고"], answer: 3, explain: "먼저 … 그다음에 = trước tiên … sau đó, thứ tự hành động dùng -고: 사고 그다음에. -지만 nhưng, -거나 hoặc, -려고 định làm — không hợp trình tự 먼저/그다음에." },
-      { q: "이 가방은 비싸( ) 그래도 사고 싶습니다.", options: ["거나", "지만", "아서", "려고"], answer: 1, explain: "그래도 = dù vậy vẫn, ý đối lập dùng -지만: 비싸지만 그래도 사고 싶습니다. -거나 hoặc, -아서 vì nên, -려고 định — mâu thuẫn với 그래도." },
-      { q: "길이 막혀서 약속에 ( ).", options: ["늦었습니다", "늦고", "늦지만", "늦으면"], answer: 0, explain: "막혀서 [마켜서] = vì tắc đường, kết quả là 늦었습니다 đã đến muộn (kết thúc câu, quá khứ). 늦고/늦지만/늦으면 là dạng nối câu, không đứng cuối câu được." },
-      { q: "어제 친구를 만나서 영화를 ( ).", options: ["봅니다", "볼 겁니다", "봤습니다", "보고 싶습니다"], answer: 2, explain: "어제 = hôm qua → quá khứ 봤습니다 đã xem. 봅니다 hiện tại, 볼 겁니다 tương lai, 보고 싶습니다 muốn xem — đều không hợp 어제." },
-      { q: "내일 날씨가 좋으면 공원에 ( ) 겁니다.", options: ["가고", "갈", "간", "가는"], answer: 1, explain: "내일 = ngày mai, tương lai -(으)ㄹ 겁니다: 갈 겁니다 [갈껌니다]. 가고/간/가는 không kết hợp với 겁니다 theo nghĩa tương lai này." },
-      { q: "한국에 가서 한국 음식을 먹( ) 싶습니다.", options: ["고", "아서", "지만", "면"], answer: 0, explain: "Muốn làm gì dùng -고 싶다: 먹고 싶습니다 muốn ăn. -아서 vì nên, -지만 nhưng, -면 nếu — không đi với 싶습니다." },
-      { q: "수영을 배워서 이제 수영을 할 ( ) 있습니다.", options: ["때", "것", "수", "줄"], answer: 2, explain: "Có thể làm dùng -(으)ㄹ 수 있다: 할 수 있습니다. 때 lúc, 것 cái/việc, 줄 đi với 알다 (할 줄 알다) chứ không đi với 있습니다." },
-      { q: "시간이 있( ) 같이 영화를 봅시다.", options: ["거나", "려고", "지만", "으면"], answer: 3, explain: "Đề nghị 봅시다 đi kèm điều kiện -으면: 있으면 [이쓰면] nếu có thời gian. -거나 hoặc, -려고 định, -지만 nhưng (có thời gian là điều kiện thuận, không đối lập) — không hợp lời rủ rê có điều kiện." },
-      { q: "도서관에서는 큰 소리로 이야기하( ) 마세요.", options: ["고", "지", "아서", "면"], answer: 1, explain: "Cấm đoán dùng -지 마세요: 이야기하지 마세요 đừng nói chuyện. -고/-아서/-면 không tạo cấu trúc cấm đoán với 마세요." },
-      { q: "잘 안 들립니다. 크게 말해 ( ).", options: ["가세요", "오세요", "주세요", "마세요"], answer: 2, explain: "안 들립니다 = không nghe rõ → nhờ người khác làm dùng -아/어 주세요: 말해 주세요 nói giúp tôi. 가세요 đi đi, 오세요 đến đi — không phải lời nhờ; 말해 마세요 sai cấu trúc (cấm đoán là 말하지 마세요)." },
-      { q: "할머니께서 방에서 ( ).", options: ["잡니다", "주무십니다", "먹습니다", "갑니다"], answer: 1, explain: "께서 là kính ngữ cho 할머니, ngủ kính ngữ là 주무십니다. 잡니다 là dạng thường, không xứng với 께서; 먹습니다/갑니다 cũng không phải kính ngữ (phải là 드십니다/가십니다) nên sai cấp độ kính ngữ." },
-      { q: "한국에서 한국어를 공부하( ) 유학을 왔습니다.", options: ["려고", "거나", "면", "지만"], answer: 0, explain: "Mục đích dùng -(으)려고: 공부하려고 유학을 왔습니다 đến du học để học. -거나 hoặc, -면 nếu, -지만 nhưng — không chỉ mục đích của việc đến." },
       { q: "영화관에 들어가려면 ( )을 사야 합니다.", options: ["약", "표", "옷", "우유"], answer: 1, explain: "들어가려면 = muốn vào (rạp phim) thì phải mua 표 vé. 약 thuốc, 옷 quần áo, 우유 sữa không giúp vào xem phim được." },
       { q: "머리가 너무 길어서 짧게 ( ) 싶습니다.", options: ["감고", "빗고", "자르고", "말리고"], answer: 2, explain: "머리가 길어서 = tóc quá dài, 짧게 = ngắn lại → 자르고 싶습니다 muốn cắt. 감다 gội, 빗다 chải, 말리다 sấy — không làm tóc ngắn lại." },
       { q: "겨울에는 날씨가 추워서 눈이 ( ).", options: ["옵니다", "붑니다", "칩니다", "뜹니다"], answer: 0, explain: "눈 = tuyết → 눈이 옵니다 tuyết rơi. 불다 là gió thổi, 치다 là sấm sét đánh, 뜨다 là mặt trời mọc." },
@@ -65,13 +45,33 @@
       { q: "회사에서 회의를 시작하기 전에 회의 자료를 ( ) 했습니다.", options: ["준비", "청소", "운동", "요리"], answer: 0, explain: "회의 자료 = tài liệu họp, trước cuộc họp phải 준비 chuẩn bị. 청소 dọn dẹp, 운동 thể dục, 요리 nấu ăn — không đi với 자료를." },
       { q: "회의에서 새 계획을 ( ) 했습니다.", options: ["청소", "발표", "요리", "운동"], answer: 1, explain: "새 계획 = kế hoạch mới, trong cuộc họp thì 발표 trình bày/công bố. 청소 dọn dẹp, 요리 nấu ăn, 운동 thể dục — không hợp kế hoạch." },
       { q: "열이 나서 약을 먹고 일찍 ( ).", options: ["놀았습니다", "걸었습니다", "뛰었습니다", "잤습니다"], answer: 3, explain: "열이 나서 = bị sốt, uống thuốc rồi 일찍 잤습니다 ngủ sớm. 놀다 chơi, 걷다 đi bộ, 뛰다 chạy — người sốt không làm vậy." },
-      { q: "이 약은 하루에 세 번, 밥을 먹은 ( )에 드세요.", options: ["전", "후", "중", "사이"], answer: 1, explain: "밥을 먹은 후에 = sau khi ăn cơm (uống thuốc sau bữa ăn). 전 trước, 중 đang, 사이 giữa — hướng dẫn uống thuốc chuẩn là sau ăn." },
-      { q: "운동하기 ( )에는 준비 운동을 해야 합니다.", options: ["전", "후", "중", "사이"], answer: 0, explain: "준비 운동 = khởi động, làm trước khi tập: 운동하기 전에는. 후 sau, 중 đang, 사이 giữa — khởi động phải trước buổi tập." },
-      { q: "도서관에서 공부하는 ( )에 친구가 왔습니다.", options: ["전", "후", "때", "중"], answer: 3, explain: "공부하는 중에 = trong lúc đang học thì bạn đến. 전 phải đi với -기 전에, 후 với -(으)ㄴ 후에, 때 với -(으)ㄹ 때 — 공부하는 전/후/때 đều sai dạng." },
+      { q: "날씨가 추워서 따뜻한 ( )을 입었습니다.", options: ["모자", "장갑", "외투", "양말"], answer: 2, explain: "입다 = mặc (quần áo) → 외투 áo khoác ấm khi trời lạnh. 모자 mũ phải dùng 쓰다 (đội), 장갑 găng tay dùng 끼다 (đeo), 양말 tất dùng 신다 (mang) — mỗi món đồ đi với một động từ riêng." },
+      { q: "이가 아파서 ( )에 갔습니다.", options: ["치과", "시장", "은행", "공원"], answer: 0, explain: "이 = răng, đau răng thì đến 치과 nha khoa. 시장 chợ, 은행 ngân hàng, 공원 công viên không chữa răng được." },
+      { q: "배가 고파서 식당에서 ( )을 주문했습니다.", options: ["옷", "책", "신발", "음식"], answer: 3, explain: "배가 고파서 = vì đói bụng, 주문하다 = gọi/đặt món → 음식 món ăn ở nhà hàng. 옷 quần áo, 책 sách, 신발 giày không phải thứ gọi trong nhà hàng khi đói." },
       { q: "친구와 약속을 했는데 갑자기 일이 생겨서 약속을 ( ) 했습니다.", options: ["취소", "준비", "시작", "연습"], answer: 0, explain: "일이 생겨서 = có việc đột xuất → 약속을 취소 했습니다 hủy hẹn. 준비 chuẩn bị, 시작 bắt đầu, 연습 luyện tập — ngược tình huống." },
       { q: "시험 점수가 좋아서 부모님이 ( ) 하셨습니다.", options: ["슬퍼", "기뻐", "피곤해", "배고파"], answer: 1, explain: "점수가 좋아서 = điểm tốt → 기뻐하셨습니다 vui mừng. 슬퍼하다 buồn, 피곤해하다 mệt, 배고파하다 đói — trái với tin vui." },
       { q: "실수를 해서 선생님께 죄송하다고 ( ) 했습니다.", options: ["감사", "인사", "사과", "질문"], answer: 2, explain: "실수 = lỗi/sai sót → 사과 했습니다 xin lỗi. 감사 cảm ơn, 인사 chào hỏi, 질문 đặt câu hỏi — không hợp khi mắc lỗi." },
-      { q: "도움을 받아서 친구에게 고맙다고 ( ) 했습니다.", options: ["사과", "질문", "인사", "감사"], answer: 3, explain: "도움을 받아서 = nhận được sự giúp đỡ → 감사 했습니다 cảm ơn. 사과 xin lỗi, 질문 hỏi, 인사 chào — không đáp lại sự giúp đỡ." }
+      { q: "도움을 받아서 친구에게 고맙다고 ( ) 했습니다.", options: ["사과", "질문", "인사", "감사"], answer: 3, explain: "도움을 받아서 = nhận được sự giúp đỡ → 감사 했습니다 cảm ơn. 사과 xin lỗi, 질문 hỏi, 인사 chào — không đáp lại sự giúp đỡ." },
+      { q: "여름에는 날씨가 더워서 ( )을 켭니다.", options: ["난로", "에어컨", "이불", "장갑"], answer: 1, explain: "더워서 = vì nóng → 에어컨 máy lạnh, 켜다 bật. 난로 lò sưởi chỉ bật khi lạnh; 이불 chăn, 장갑 găng tay không đi với 켜다." },
+      { q: "비가 와서 우산을 ( ).", options: ["썼습니다", "신었습니다", "입었습니다", "먹었습니다"], answer: 0, explain: "우산 = ô/dù → 우산을 쓰다 che ô. 신다 mang giày, 입다 mặc quần áo, 먹다 ăn — mỗi động từ đi với một loại đồ vật riêng." },
+      { q: "시험을 잘 봐서 ( )이 아주 좋습니다.", options: ["날씨", "기분", "소리", "맛"], answer: 1, explain: "시험을 잘 봐서 = làm bài thi tốt nên 기분 tâm trạng tốt: 기분이 좋습니다. 날씨 thời tiết, 소리 âm thanh, 맛 vị — không liên quan đến kết quả thi." },
+      { q: "이 식당은 음식이 맛있고 가격도 ( ). 그래서 돈이 적은 학생들도 자주 옵니다.", options: ["비쌉니다", "시끄럽습니다", "멉니다", "쌉니다"], answer: 3, explain: "맛있고 가격도 싸다 = ngon mà giá lại rẻ nên học sinh ít tiền cũng hay đến: 쌉니다 [쌈니다] rẻ. 비싸다 đắt trái với lý do học sinh ít tiền hay đến; 시끄럽다 ồn ào, 멀다 xa không đi với 가격 (giá)." },
+      { q: "길을 건널 때는 신호등을 보고 ( )을 건너야 합니다.", options: ["공원", "시장", "횡단보도", "주차장"], answer: 2, explain: "신호등 = đèn giao thông, 건너다 = băng qua → 횡단보도 vạch qua đường. 공원 công viên, 시장 chợ, 주차장 bãi đỗ xe không phải chỗ băng qua đường." },
+      { q: "열도 없고 기침도 안 합니다. 이제 몸이 많이 ( ).", options: ["심해졌습니다", "좋아졌습니다", "아파졌습니다", "뜨거워졌습니다"], answer: 1, explain: "열 sốt, 기침 ho đều hết → 몸이 좋아졌습니다 [조아젇씀니다] cơ thể đã khỏe hơn. 심해지다 nặng hơn, 아파지다 đau hơn, 뜨거워지다 nóng hơn — trái với dấu hiệu đã khỏi." },
+      { q: "사진을 찍으려면 ( )가 필요합니다.", options: ["연필", "가위", "숟가락", "카메라"], answer: 3, explain: "사진을 찍다 = chụp ảnh → 카메라 máy ảnh. 연필 bút chì, 가위 kéo, 숟가락 thìa không chụp ảnh được." },
+      { q: "방이 어두워서 ( )을 켰습니다.", options: ["전등", "커튼", "문", "냉장고"], answer: 0, explain: "어두워서 = vì tối → 전등 đèn điện, 켜다 bật. 커튼 rèm, 문 cửa phải dùng 열다 mở; 냉장고 tủ lạnh bật lên cũng không làm phòng sáng." },
+      { q: "내일 여행을 가서 오늘 가방에 옷을 ( ).", options: ["먹었습니다", "읽었습니다", "넣었습니다", "마셨습니다"], answer: 2, explain: "가방에 옷을 넣다 = bỏ quần áo vào túi để đi du lịch. 먹다 ăn, 읽다 đọc, 마시다 uống — không đi với 가방에 옷을." },
+      { q: "이 책은 글자가 커서 읽기 ( ).", options: ["어렵습니다", "쉽습니다", "시끄럽습니다", "맛있습니다"], answer: 1, explain: "글자가 커서 = chữ to nên 읽기 쉽습니다 dễ đọc. 어렵다 khó trái nghĩa; 시끄럽다 ồn ào, 맛있다 ngon không nói về việc đọc sách." },
+      { q: "손에 거품을 내서 씻으려면 ( )이 필요합니다.", options: ["치약", "수건", "비누", "칫솔"], answer: 2, explain: "거품 = bọt, 손을 씻다 = rửa tay → 비누 xà phòng tạo bọt. 치약 kem đánh răng, 칫솔 bàn chải đánh răng, 수건 khăn lau — không tạo bọt rửa tay." },
+      { q: "겨울에 눈이 많이 와서 길이 ( ).", options: ["따뜻합니다", "시원합니다", "조용합니다", "미끄럽습니다"], answer: 3, explain: "눈이 많이 와서 = tuyết rơi nhiều nên 길이 미끄럽습니다 [미끄럽씀니다] đường trơn trượt. 따뜻하다 ấm, 시원하다 mát, 조용하다 yên tĩnh — không phải hậu quả của tuyết trên đường." },
+      { q: "컴퓨터가 고장 나서 ( )을 할 수 없습니다.", options: ["요리", "인터넷", "운동", "수영"], answer: 1, explain: "컴퓨터가 고장 나서 = máy tính hỏng nên không dùng 인터넷 Internet được. 요리 nấu ăn, 운동 thể dục, 수영 bơi không cần máy tính." },
+      { q: "약속 장소를 몰라서 친구에게 전화로 ( )를 보냈습니다.", options: ["메시지", "선물", "책", "옷"], answer: 0, explain: "전화로 = bằng điện thoại → 메시지 tin nhắn gửi qua điện thoại. 선물 quà, 책 sách, 옷 quần áo là đồ vật thật, không gửi qua điện thoại được." },
+      { q: "이 호텔은 방이 깨끗하고 직원들이 ( ). 그래서 다시 오고 싶습니다.", options: ["비쌉니다", "멉니다", "친절합니다", "시끄럽습니다"], answer: 2, explain: "직원 = nhân viên, khen cùng với 방이 깨끗하다 (phòng sạch) và muốn quay lại → 친절합니다 [친절함니다] thân thiện. 시끄럽다 ồn ào trái với lý do muốn quay lại; 비싸다 đắt, 멀다 xa không tả nhân viên được." },
+      { q: "공원에는 산책로가 있습니다. 아침마다 공원에서 ( )을 합니다.", options: ["수영", "산책", "낚시", "스키"], answer: 1, explain: "산책로 = đường đi dạo trong công viên → 산책 đi dạo. 수영 bơi cần hồ bơi, 낚시 câu cá cần sông/hồ, 스키 trượt tuyết cần núi tuyết — không hợp gợi ý 산책로." },
+      { q: "머리가 아파서 조용한 곳에서 ( ) 싶습니다.", options: ["뛰고", "노래하고", "춤추고", "쉬고"], answer: 3, explain: "머리가 아파서 = đau đầu nên muốn 쉬고 싶습니다 nghỉ ngơi ở nơi yên tĩnh. 뛰다 chạy, 노래하다 hát, 춤추다 nhảy múa làm đau đầu nặng hơn." },
+      { q: "한국말을 연습하려고 한국 친구와 자주 ( ).", options: ["잡니다", "이야기합니다", "먹습니다", "걷습니다"], answer: 1, explain: "연습하려고 = để luyện tập → 친구와 이야기합니다 nói chuyện với bạn. 자다 ngủ, 먹다 ăn, 걷다 đi bộ không luyện nói được." },
+      { q: "돈이 부족해서 이 신발을 ( ) 수 없습니다.", options: ["먹을", "입을", "살", "읽을"], answer: 2, explain: "돈이 부족해서 = thiếu tiền nên 살 수 없습니다 không mua được. 먹다 ăn, 입다 mặc, 읽다 đọc — thiếu tiền liên quan đến mua (사다)." },
+      { q: "밤이 되면 하늘에 ( )이 반짝입니다.", options: ["해", "구름", "비", "별"], answer: 3, explain: "밤 = ban đêm, 반짝이다 = lấp lánh → 별 ngôi sao. 해 mặt trời chỉ có ban ngày; 구름 mây, 비 mưa không lấp lánh." }
     ]
   };
 })();
