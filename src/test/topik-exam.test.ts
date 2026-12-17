@@ -25,7 +25,7 @@ type ExamType = {
 };
 
 // Các dạng câu hỏi đã có dữ liệu; thêm id vào đây khi soạn xong dạng mới.
-const EXPECTED = ["dien-cho-trong", "chon-chu-de", "chon-cau-tra-loi"];
+const EXPECTED = ["dien-cho-trong", "chon-chu-de", "chon-cau-tra-loi", "dung-sai-noi-dung"];
 // Dạng Nghe: mọi câu đều phải có script để đọc bằng giọng trình duyệt.
 const LISTENING = ["chon-cau-tra-loi"];
 
