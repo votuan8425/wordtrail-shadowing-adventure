@@ -36,6 +36,8 @@ type ExamType = {
 const EXPECTED = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de", "chon-cau-tra-loi", "dung-sai-noi-dung", "y-chinh", "sap-xep-thu-tu", "doc-hieu-doan-van", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-hoi-thoai-ngan", "nghe-tra-loi-cau-hoi"];
 // Dạng Nghe: mọi câu đều phải có script để đọc bằng giọng trình duyệt.
 const LISTENING = ["chon-cau-tra-loi", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-hoi-thoai-ngan", "nghe-tra-loi-cau-hoi"];
+// Dạng Đọc: có nút nghe đọc câu hỏi (đề + 4 đáp án) bằng giọng tiếng Hàn.
+const READING = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de", "dung-sai-noi-dung", "y-chinh", "sap-xep-thu-tu", "doc-hieu-doan-van"];
 // Dạng đã bổ sung từ vựng then chốt cho toàn bộ câu hỏi (thêm id theo từng đợt;
 // khi đủ 12 dạng thì toàn bộ 696 câu đều có từ vựng).
 const VOCAB_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "nghe-hoi-thoai-ngan", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-tra-loi-cau-hoi", "chon-chu-de", "dung-sai-noi-dung", "doc-hieu-doan-van", "chon-cau-tra-loi", "y-chinh", "sap-xep-thu-tu"];
@@ -85,6 +87,78 @@ describe("Luyện đề TOPIK I", () => {
     }
     expect(total).toBe(696);
     expect(withVocab).toBe(696);
+  });
+
+  it("phần Đọc có nút nghe đọc câu hỏi, không tự phát", () => {
+    expect(html).toContain('id="examReadListen"');
+    expect(html).toContain("playExamQuestion");
+    expect(html).toContain("examQuestionSpeechParts");
+    expect(html).toContain("EXAM_READ_ORDER.includes(type.id)");
+    // Chỉ phần Nghe tự phát khi vào câu; nút Đọc chỉ phát khi bấm.
+    expect(html).toContain("getElementById('examReadListen').onclick=()=>playExamQuestion(q)");
+  });
+
+  it("nội dung đọc câu hỏi Đọc: đề trước, 4 đáp án sau, chỗ trống thành khoảng dừng", () => {
+    // Trích hàm thuần examQuestionSpeechParts từ HTML và chạy trên dữ liệu thật.
+    const start = html.indexOf("function examQuestionSpeechParts");
+    expect(start, "hàm examQuestionSpeechParts tồn tại").toBeGreaterThanOrEqual(0);
+    let i = html.indexOf("{", start);
+    let depth = 0;
+    for (; i < html.length; i++) {
+      if (html[i] === "{") depth++;
+      else if (html[i] === "}") {
+        depth--;
+        if (depth === 0) {
+          i++;
+          break;
+        }
+      }
+    }
+    const sandbox = vm.createContext({});
+    vm.runInContext(html.slice(start, i), sandbox);
+    const partsOf = sandbox["examQuestionSpeechParts"] as (
+      q: ExamQuestion,
+    ) => string[];
+    expect(typeof partsOf).toBe("function");
+
+    for (const id of READING) {
+      const type = loadExamType(id);
+      type.questions.forEach((question, index) => {
+        const label = `${id} câu ${index + 1}`;
+        const parts = partsOf(question);
+        const lines = question.q.split(/\n+/).filter((s) => s.trim()).length;
+        expect(parts.length, `${label}: số đoạn đọc = dòng đề + 4 đáp án`).toBe(lines + 4);
+        for (const part of parts) {
+          expect(part.trim(), `${label}: đoạn đọc không rỗng`).toBeTruthy();
+          expect(part, `${label}: không đọc ký tự chỗ trống`).not.toContain("㉠");
+          expect(part, `${label}: không đọc ký tự chỗ trống`).not.toMatch(/\(\s*\)/);
+        }
+        for (let k = 0; k < 4; k++) {
+          expect(parts[parts.length - 4 + k], `${label}: đáp án ${k + 1} đọc sau đề`).toMatch(
+            new RegExp(`^${k + 1}번\\. `),
+          );
+        }
+      });
+    }
+
+    // Mẫu cụ thể: chỗ trống ( ) thành dấu phẩy (khoảng dừng), đáp án theo thứ tự.
+    const fill = loadExamType("dien-cho-trong").questions[0]!;
+    expect(partsOf(fill)).toEqual([
+      "목이 마릅니다. 시원한, 을 마시고 싶습니다.",
+      "1번. 밥",
+      "2번. 빵",
+      "3번. 물",
+      "4번. 과일",
+    ]);
+    // Dạng Sắp xếp: đọc (가)(나)(다)(라) theo thứ tự hiển thị,
+    // đáp án "(나)-(라)-(다)-(가)" đọc thành dãy chữ.
+    const order = loadExamType("sap-xep-thu-tu").questions[0]!;
+    const orderParts = partsOf(order);
+    expect(orderParts[1]).toMatch(/^\(가\) /);
+    expect(orderParts[2]).toMatch(/^\(나\) /);
+    expect(orderParts[3]).toMatch(/^\(다\) /);
+    expect(orderParts[4]).toMatch(/^\(라\) /);
+    expect(orderParts[5]).toBe("1번. 나, 라, 다, 가");
   });
 
   for (const id of EXPECTED) {

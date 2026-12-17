@@ -3295,8 +3295,12 @@ function examPickVoices(){
   return [sorted[0], second];
 }
 let _examUtterances = []; // giữ tham chiếu, tránh bị cắt giữa chừng ở một số trình duyệt
+let _examReadSpeaking = false; // đang đọc câu hỏi phần Đọc bằng giọng Hàn
+let _examReadToken = 0; // chống onend của lượt đọc cũ tắt trạng thái lượt mới
 function stopExamSpeech(){
   _examUtterances = [];
+  _examReadSpeaking = false;
+  _examReadToken++;
   if('speechSynthesis' in window){
     try{ speechSynthesis.cancel(); }catch(e){}
   }
@@ -3324,6 +3328,70 @@ function playExamScript(q){
     _examUtterances.forEach(u=>speechSynthesis.speak(u));
     return _examUtterances.length>0;
   }catch(e){ console.warn('playExamScript failed', e); return false; }
+}
+// --- Đọc câu hỏi phần Đọc bằng giọng tiếng Hàn (bấm mới đọc, không tự phát) ---
+// Trả về các đoạn text đọc lần lượt: đề bài/đoạn văn (mỗi dòng một đoạn,
+// dạng Sắp xếp đọc (가)(나)(다)(라) theo thứ tự hiển thị) rồi 4 đáp án ①②③④.
+// Chỗ trống ( )/㉠ thành khoảng dừng ngắn (dấu phẩy), không đọc ký tự.
+function examQuestionSpeechParts(q){
+  if(!q) return [];
+  const clean = s => String(s==null?'':s)
+    .replace(/\(\s*\)|（\s*）|㉠/g, ', ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,?!])/g, '$1')
+    .replace(/([.?!]),/g, '$1')
+    .replace(/,([.?!])/g, '$1')
+    .replace(/,(\s*,)+/g, ',')
+    .replace(/^[\s,]+/, '')
+    .trim();
+  const parts = [];
+  String(q.q||'').split(/\n+/).forEach(line=>{
+    const t = clean(line);
+    if(t) parts.push(t);
+  });
+  (Array.isArray(q.options)?q.options:[]).forEach((o,i)=>{
+    // Đáp án sắp xếp "(나)-(라)-(다)-(가)" đọc thành "나, 라, 다, 가"
+    const t = clean(String(o==null?'':o).replace(/\(([가-힣])\)/g,'$1').replace(/-/g,', '));
+    if(t) parts.push((i+1) + '번. ' + t);
+  });
+  return parts;
+}
+function updateExamReadBtn(){
+  const btn = document.getElementById('examReadListen');
+  if(btn) btn.textContent = _examReadSpeaking ? '⏹ Dừng đọc' : '🔊 Nghe đọc câu hỏi';
+}
+// Bấm khi đang đọc thì dừng; chuyển câu/thoát thì stopExamSpeech() dừng đọc câu cũ.
+function playExamQuestion(q){
+  if(!('speechSynthesis' in window)) return false;
+  if(_examReadSpeaking){ stopExamSpeech(); updateExamReadBtn(); return false; }
+  const parts = examQuestionSpeechParts(q);
+  if(!parts.length) return false;
+  try{
+    speechSynthesis.cancel();
+    if(speechSynthesis.paused) speechSynthesis.resume();
+    const voice = examPickVoices()[0];
+    const token = ++_examReadToken;
+    _examUtterances = parts.map((t,i)=>{
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'ko-KR';
+      u.rate = 0.9; // vừa phải cho học sinh cấp 2, như phần Nghe
+      u.volume = 1;
+      u.pitch = 1.0;
+      if(voice) u.voice = voice;
+      if(i===parts.length-1){
+        const done = ()=>{ if(token===_examReadToken){ _examReadSpeaking=false; updateExamReadBtn(); } };
+        u.onend = done;
+        u.onerror = done;
+      }else{
+        u.onerror = ()=>{};
+      }
+      return u;
+    });
+    _examReadSpeaking = true;
+    _examUtterances.forEach(u=>speechSynthesis.speak(u)); // xếp hàng đồng bộ trong handler bấm nút
+    updateExamReadBtn();
+    return true;
+  }catch(e){ console.warn('playExamQuestion failed', e); _examReadSpeaking=false; updateExamReadBtn(); return false; }
 }
 let _examVoicesHooked = false;
 function hookExamVoicesChanged(){
@@ -3398,6 +3466,7 @@ function renderExamQuestion(type){
   const q = s.questions[s.idx];
   const answered = s.picked!==null;
   const hasScript = examHasScript(q);
+  const isRead = EXAM_READ_ORDER.includes(type.id);
   const emojiOpts = q.options.length>0 && q.options.every(isEmojiOption);
   const hasKoVoice = examKoVoices().length>0;
   const vocab = answered ? examVocabOf(q) : [];
@@ -3411,6 +3480,10 @@ function renderExamQuestion(type){
     <button class="exam-listen-btn" id="examListen">🔊 ${answered ? 'Nghe lại' : 'Nghe'}</button>
     <div class="exam-listen-note">Nghe đoạn hội thoại rồi chọn đáp án — bấm để nghe lại, không giới hạn số lần.${answered ? '' : ' Kịch bản sẽ hiện sau khi bạn trả lời.'}</div>
     <div class="exam-voice-warn" id="examVoiceWarn"${hasKoVoice ? ' style="display:none;"' : ''}>⚠️ Máy chưa có giọng đọc tiếng Hàn nên phần nghe có thể không phát đúng. Bạn vẫn làm bài được — kịch bản sẽ hiện sau khi trả lời. Hãy thử mở bằng Chrome/Safari hoặc cài thêm giọng tiếng Hàn trong cài đặt máy.</div>` : ''}
+    ${isRead ? `
+    <button class="exam-listen-btn" id="examReadListen">${_examReadSpeaking ? '⏹ Dừng đọc' : '🔊 Nghe đọc câu hỏi'}</button>
+    <div class="exam-listen-note">Bấm để nghe đọc đề bài và 4 đáp án bằng giọng tiếng Hàn — bấm lần nữa để dừng.</div>
+    <div class="exam-voice-warn" id="examVoiceWarn"${hasKoVoice ? ' style="display:none;"' : ''}>⚠️ Máy chưa có giọng đọc tiếng Hàn nên nút nghe đọc có thể không phát đúng. Hãy thử mở bằng Chrome/Safari hoặc cài thêm giọng tiếng Hàn trong cài đặt máy.</div>` : ''}
   </div>
   <div id="examOpts"${emojiOpts ? ' class="exam-opts-emoji"' : ''}>
     ${q.options.map((o,i)=>{
@@ -3441,6 +3514,11 @@ function renderExamQuestion(type){
       s.autoPlayedIdx = s.idx;
       playExamScript(q);
     }
+  }
+  if(isRead){
+    hookExamVoicesChanged();
+    document.getElementById('examReadListen').onclick=()=>playExamQuestion(q);
+    // Phần Đọc không tự phát — người dùng bấm nút mới đọc.
   }
   app.querySelectorAll('#examOpts .option-btn').forEach(btn=>{
     btn.onclick=()=>{
