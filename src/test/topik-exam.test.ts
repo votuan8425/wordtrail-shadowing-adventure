@@ -56,7 +56,7 @@ describe("Luyện đề TOPIK I", () => {
       it("file dữ liệu tồn tại, nạp được và được gắn vào app", () => {
         const type = loadExamType(id);
         expect(type.id).toBe(id);
-        expect(html).toContain(`<script src="/kr-topik-exam-${id}.js?v=1"></script>`);
+        expect(html).toMatch(new RegExp(`<script src="/kr-topik-exam-${id}\\.js\\?v=\\d+"></script>`));
       });
 
       it("có tên, khoảng câu, mô tả và mẹo làm nhanh", () => {
