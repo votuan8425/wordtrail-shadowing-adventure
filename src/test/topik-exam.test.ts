@@ -19,7 +19,7 @@ type ExamType = {
 };
 
 // Các dạng câu hỏi đã có dữ liệu; thêm id vào đây khi soạn xong dạng mới.
-const EXPECTED = ["dien-cho-trong"];
+const EXPECTED = ["dien-cho-trong", "chon-chu-de"];
 
 const html = readFileSync(resolve("public/hoc-tieng-han.html"), "utf8");
 
