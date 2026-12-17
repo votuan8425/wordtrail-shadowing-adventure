@@ -3,7 +3,13 @@ import { resolve } from "node:path";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 
+type ExamScriptLine = {
+  s: string;
+  t: string;
+};
 type ExamQuestion = {
+  // Câu Nghe có script (kịch bản ẩn, đọc bằng giọng trình duyệt); câu Đọc không có.
+  script?: ExamScriptLine[];
   q: string;
   options: string[];
   answer: number;
@@ -19,7 +25,9 @@ type ExamType = {
 };
 
 // Các dạng câu hỏi đã có dữ liệu; thêm id vào đây khi soạn xong dạng mới.
-const EXPECTED = ["dien-cho-trong", "chon-chu-de"];
+const EXPECTED = ["dien-cho-trong", "chon-chu-de", "chon-cau-tra-loi"];
+// Dạng Nghe: mọi câu đều phải có script để đọc bằng giọng trình duyệt.
+const LISTENING = ["chon-cau-tra-loi"];
 
 const html = readFileSync(resolve("public/hoc-tieng-han.html"), "utf8");
 
@@ -72,8 +80,13 @@ describe("Luyện đề TOPIK I", () => {
         type.questions.forEach((question, index) => {
           const label = `câu ${index + 1}`;
           expect(question.q?.trim(), `${label}: q không rỗng`).toBeTruthy();
-          expect(seen.has(question.q), `${label}: trùng q với câu trước`).toBe(false);
-          seen.add(question.q);
+          // Câu Nghe dùng chung một câu lệnh q ("다음을 듣고...") nên khóa chống
+          // trùng phải gồm cả kịch bản; câu Đọc chỉ cần q.
+          const seenKey = question.script
+            ? `${question.script.map((line) => line.t).join("\n")}\n${question.q}`
+            : question.q;
+          expect(seen.has(seenKey), `${label}: trùng câu với câu trước`).toBe(false);
+          seen.add(seenKey);
 
           expect(question.options, `${label}: đúng 4 đáp án`).toHaveLength(4);
           for (const option of question.options) {
@@ -86,6 +99,21 @@ describe("Luyện đề TOPIK I", () => {
           expect(question.answer, `${label}: answer trong 0–3`).toBeLessThanOrEqual(3);
 
           expect(question.explain?.trim(), `${label}: explain không rỗng`).toBeTruthy();
+
+          // Câu Nghe: nếu có script thì phải là mảng lượt thoại hợp lệ
+          // (người nói A/B, lời thoại không rỗng) để đọc bằng giọng trình duyệt.
+          if (LISTENING.includes(id)) {
+            expect(question.script, `${label}: dạng Nghe phải có script`).toBeTruthy();
+          }
+          if (question.script !== undefined) {
+            expect(Array.isArray(question.script), `${label}: script là mảng`).toBe(true);
+            expect(question.script.length, `${label}: script không rỗng`).toBeGreaterThan(0);
+            question.script.forEach((line, lineIndex) => {
+              const lineLabel = `${label} lượt ${lineIndex + 1}`;
+              expect(["A", "B"], `${lineLabel}: s thuộc A/B`).toContain(line.s);
+              expect(line.t?.trim(), `${lineLabel}: t không rỗng`).toBeTruthy();
+            });
+          }
         });
       });
     });

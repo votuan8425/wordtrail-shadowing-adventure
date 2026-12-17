@@ -80,9 +80,48 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 .option-btn.correct{background:var(--good); color:#fff; border-color:var(--good);}
 .option-btn.wrong{background:var(--bad); color:#fff; border-color:var(--bad);}
 .option-btn:disabled{cursor:default;}
-.exam-q{font-size:1.15rem; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere;}
+/* ===== Luyện đề TOPIK I ===== */
+.exam-section-title{font-size:1rem; font-weight:700; margin:18px 0 10px;}
+.exam-section-title:first-of-type{margin-top:4px;}
+.exam-type-btn{min-height:64px;}
+.exam-type-btn .emoji{flex-shrink:0; width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:var(--accent-soft); border-radius:12px;}
+.exam-type-btn b{line-height:1.35;}
+.exam-type-btn small{line-height:1.45; margin-top:2px;}
+.exam-meta{color:var(--sub); font-size:.88rem; margin-bottom:10px;}
+.exam-count{color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:4px 12px; font-size:.85rem; font-weight:700; white-space:nowrap;}
+.exam-card{background:var(--card); background-image:linear-gradient(color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),linear-gradient(90deg, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px); background-size:22px 22px; padding:18px 16px;}
+.exam-q{font-size:1.13rem; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere;}
 .exam-blank{background:var(--accent-soft); color:var(--accent-ink); font-weight:700; border-radius:6px; padding:0 6px; white-space:nowrap;}
-.exam-explain{background:var(--accent-soft); border-radius:12px; padding:12px 14px; margin:4px 0 14px; font-size:.95rem; line-height:1.6; overflow-wrap:anywhere;}
+.exam-listen-btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:54px; margin-top:16px; background:var(--accent); color:var(--on-accent); border:none; border-radius:14px; padding:14px 20px; font-size:1.08rem; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12);}
+.exam-listen-btn:active{transform:scale(.99);}
+.exam-listen-note{color:var(--sub); font-size:.85rem; line-height:1.55; text-align:center; margin-top:10px;}
+.exam-voice-warn{background:rgba(224,87,91,.12); border:1px solid var(--bad); border-radius:12px; padding:11px 13px; margin-top:12px; font-size:.9rem; line-height:1.6;}
+#examOpts .option-btn{min-height:52px; display:flex; align-items:center; gap:10px; line-height:1.55; overflow-wrap:anywhere;}
+#examOpts .option-btn.correct{background:rgba(76,175,114,.16); color:var(--ink); border-color:var(--good); box-shadow:inset 0 0 0 1px var(--good); font-weight:600;}
+#examOpts .option-btn.wrong{background:rgba(224,87,91,.14); color:var(--ink); border-color:var(--bad); box-shadow:inset 0 0 0 1px var(--bad);}
+.exam-mark{flex-shrink:0; font-size:1.05rem; color:var(--accent-ink); font-weight:700;}
+#examOpts .option-btn.correct .exam-mark{color:var(--good);}
+#examOpts .option-btn.wrong .exam-mark{color:var(--bad);}
+.exam-opt-text{flex:1; min-width:0;}
+.exam-check{flex-shrink:0; color:var(--good); font-weight:800; font-size:1.15rem;}
+.exam-opts-emoji{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;}
+#examOpts.exam-opts-emoji .option-btn{flex-direction:column; justify-content:center; gap:4px; min-height:96px; margin-bottom:0; text-align:center; padding:12px 8px;}
+.exam-opt-emoji{font-size:2.6rem; line-height:1.2;}
+.exam-script{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin:4px 0 10px;}
+.exam-script-title{font-weight:700; margin-bottom:8px;}
+.exam-script-line{display:flex; gap:9px; align-items:flex-start; line-height:1.65; margin-top:6px; overflow-wrap:anywhere;}
+.exam-speaker{flex-shrink:0; width:24px; height:24px; margin-top:1px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:800; color:#fff;}
+.exam-speaker-a{background:#3b82f6;}
+.exam-speaker-b{background:#ec4899;}
+.exam-explain{background:rgba(59,130,246,.10); border-left:4px solid #3b82f6; border-radius:12px; padding:13px 15px; margin:4px 0 14px; font-size:.95rem; line-height:1.65; overflow-wrap:anywhere; white-space:pre-wrap;}
+.exam-tip-card{border-left:4px solid var(--accent); padding:18px 16px;}
+.exam-tip-title{font-size:1.08rem; font-weight:800; margin-bottom:10px;}
+.exam-tip-list{margin:0; padding-left:20px; line-height:1.75;}
+.exam-tip-list li{margin-bottom:6px;}
+.exam-tip-list li:last-child{margin-bottom:0;}
+.exam-result-card{padding:24px 18px;}
+.exam-result-pct{font-size:2.2rem; font-weight:800; line-height:1.15; margin:6px 0 2px;}
+@media (prefers-reduced-motion:reduce){.exam-listen-btn:active{transform:none;}}
 .mc-question{font-size:2rem; font-weight:700; text-align:center; margin:20px 0 6px;}
 .mc-sub{text-align:center; color:var(--sub); margin-bottom:20px;}
 .review-item{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);}
@@ -172,6 +211,7 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 <script src="/kr-topik-500.js?v=1"></script>
 <script src="/kr-topik-exam-dien-cho-trong.js?v=1"></script>
 <script src="/kr-topik-exam-chon-chu-de.js?v=1"></script>
+<script src="/kr-topik-exam-chon-cau-tra-loi.js?v=1"></script>
 <script src="/kr-synonyms.js?v=3"></script><script src="/kr-homonyms.js?v=2"></script>
 <script>
 const TOPICS = [
@@ -3088,27 +3128,107 @@ function renderTopicStats(){
   });
 }
 // ===== Luyện đề TOPIK I (dữ liệu: window.KR_TOPIK_EXAM từ các file kr-topik-exam-<id>.js) =====
-const EXAM_TYPE_ORDER = ['dien-cho-trong','chon-chu-de','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van'];
+// Câu Nghe có thêm script:[{s:"A"|"B", t:"..."}] — kịch bản ẩn đến khi trả lời xong,
+// đọc bằng speechSynthesis giọng ko-KR (A/B khác cao độ, hoặc 2 giọng Hàn nếu máy có).
+const EXAM_LISTEN_ORDER = ['chon-cau-tra-loi','nghe-hoi-thoai-ngan','chon-hinh-anh','xac-dinh-dia-diem','nghe-tra-loi-cau-hoi'];
+const EXAM_READ_ORDER = ['dien-cho-trong','chon-ngu-phap-dung','chon-chu-de','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van'];
+const EXAM_TYPE_ORDER = [...EXAM_LISTEN_ORDER, ...EXAM_READ_ORDER];
 const EXAM_OPTION_MARKS = ['①','②','③','④'];
 function escHtml(s){
   return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-function examTypes(){
+function examTypesByIds(ids){
   const data = window.KR_TOPIK_EXAM || {};
-  return EXAM_TYPE_ORDER.map(id=>data[id]).filter(t=>t && Array.isArray(t.questions) && t.questions.length>0);
+  return ids.map(id=>data[id]).filter(t=>t && Array.isArray(t.questions) && t.questions.length>0);
+}
+function examTypes(){
+  return examTypesByIds(EXAM_TYPE_ORDER);
 }
 function examQuestionHTML(q){
   return escHtml(q)
     .replace(/\(\s*\)|（\s*）/g,'<span class="exam-blank">( )</span>')
     .replace(/㉠/g,'<span class="exam-blank">㉠</span>');
 }
+function examHasScript(q){
+  return !!(q && Array.isArray(q.script) && q.script.some(line=>line && String(line.t||'').trim()));
+}
+function isEmojiOption(o){
+  const t = String(o==null?'':o).trim();
+  if(!t || /[\uAC00-\uD7A3A-Za-z0-9]/.test(t)) return false;
+  return /\p{Extended_Pictographic}/u.test(t);
+}
+// --- Giọng đọc tiếng Hàn cho phần Nghe (danh sách giọng nạp bất đồng bộ) ---
+function examKoVoices(){
+  if(!('speechSynthesis' in window)) return [];
+  try{
+    return speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().replace('_','-').startsWith('ko'));
+  }catch(e){ return []; }
+}
+function examPickVoices(){
+  const vs = examKoVoices();
+  if(!vs.length) return [null,null];
+  const score = v=>{ const n=(v.name||'').toLowerCase(); let s=0;
+    if(/natural|neural|online|premium|enhanced/.test(n)) s+=5;
+    if(/google/.test(n)) s+=4; if(/samsung/.test(n)) s+=3; if(/yuna|sora|heami|sunhi/.test(n)) s+=2;
+    if(v.localService) s+=1; return s; };
+  const sorted = [...vs].sort((a,b)=>score(b)-score(a));
+  const second = sorted.find(v=>v!==sorted[0] && v.name!==sorted[0].name) || null;
+  return [sorted[0], second];
+}
+let _examUtterances = []; // giữ tham chiếu, tránh bị cắt giữa chừng ở một số trình duyệt
+function stopExamSpeech(){
+  _examUtterances = [];
+  if('speechSynthesis' in window){
+    try{ speechSynthesis.cancel(); }catch(e){}
+  }
+}
+function playExamScript(q){
+  if(!('speechSynthesis' in window) || !examHasScript(q)) return false;
+  try{
+    speechSynthesis.cancel();
+    if(speechSynthesis.paused) speechSynthesis.resume();
+    const [voiceA, voiceB] = examPickVoices();
+    _examUtterances = q.script
+      .filter(line=>line && String(line.t||'').trim())
+      .map(line=>{
+        const u = new SpeechSynthesisUtterance(String(line.t).trim());
+        const isB = line.s==='B';
+        u.lang = 'ko-KR';
+        u.rate = 0.9; // vừa phải cho học sinh cấp 2
+        u.volume = 1;
+        u.pitch = isB ? 1.3 : 1.0; // phân biệt người A/B kể cả khi chỉ có 1 giọng Hàn
+        const voice = (isB && voiceB) ? voiceB : voiceA;
+        if(voice) u.voice = voice;
+        u.onerror = ()=>{};
+        return u;
+      });
+    _examUtterances.forEach(u=>speechSynthesis.speak(u));
+    return _examUtterances.length>0;
+  }catch(e){ console.warn('playExamScript failed', e); return false; }
+}
+let _examVoicesHooked = false;
+function hookExamVoicesChanged(){
+  if(_examVoicesHooked || !('speechSynthesis' in window)) return;
+  _examVoicesHooked = true;
+  const updateWarn = ()=>{
+    const el = document.getElementById('examVoiceWarn');
+    if(el) el.style.display = examKoVoices().length ? 'none' : '';
+  };
+  if(typeof speechSynthesis.addEventListener==='function'){
+    speechSynthesis.addEventListener('voiceschanged', updateWarn);
+  }else{
+    speechSynthesis.onvoiceschanged = updateWarn;
+  }
+  examKoVoices(); // kích hoạt nạp danh sách giọng
+}
 function startExamSession(type){
+  stopExamSpeech();
   const questions = [...type.questions];
   for(let i=questions.length-1;i>0;i--){
     const j = Math.floor(Math.random()*(i+1));
     [questions[i],questions[j]] = [questions[j],questions[i]];
   }
-  examSession = {questions, idx:0, correct:0, picked:null, done:false};
+  examSession = {questions, idx:0, correct:0, picked:null, done:false, autoPlayedIdx:-1};
 }
 function renderExam(){
   const type = examTypeId ? (window.KR_TOPIK_EXAM || {})[examTypeId] : null;
@@ -3118,32 +3238,39 @@ function renderExam(){
   return renderExamQuestion(type);
 }
 function renderExamTypeList(){
-  const types = examTypes();
+  const sections = [
+    {title:'🎧 Phần Nghe', icon:'🎧', types:examTypesByIds(EXAM_LISTEN_ORDER)},
+    {title:'📖 Phần Đọc', icon:'📖', types:examTypesByIds(EXAM_READ_ORDER)},
+  ].filter(sec=>sec.types.length>0);
   app.innerHTML = `
   <div class="topbar"><button class="ghost" id="back">← Quay lại</button></div>
   <h1>📝 Luyện đề TOPIK I</h1>
-  <div class="sub">Chọn dạng câu hỏi để luyện (phần Đọc)</div>
-  ${types.length===0 ? '<div class="card">Chưa có dữ liệu câu hỏi. Hãy thử lại sau nhé!</div>' :
-    types.map(t=>`<button class="mode-btn" data-exam-id="${escHtml(t.id)}"><span class="emoji">📝</span><div><b>${escHtml(t.name)}</b><small>${escHtml(t.range)} · ${t.questions.length} câu</small><small>${escHtml(t.desc)}</small></div></button>`).join('')}
+  <div class="sub">Chọn dạng câu hỏi để luyện — mục tiêu cấp 2</div>
+  ${sections.length===0 ? '<div class="card">Chưa có dữ liệu câu hỏi. Hãy thử lại sau nhé!</div>' :
+    sections.map(sec=>`
+    <div class="exam-section-title">${sec.title}</div>
+    ${sec.types.map(t=>`<button class="mode-btn exam-type-btn" data-exam-id="${escHtml(t.id)}"><span class="emoji">${sec.icon}</span><div><b>${escHtml(t.name)}</b><small>${escHtml(t.range)} · ${t.questions.length} câu</small><small>${escHtml(t.desc)}</small></div></button>`).join('')}`).join('')}
   `;
-  document.getElementById('back').onclick=()=>{ inExamTab=false; examTypeId=null; examSession=null; render(); };
+  document.getElementById('back').onclick=()=>{ stopExamSpeech(); inExamTab=false; examTypeId=null; examSession=null; render(); };
   app.querySelectorAll('[data-exam-id]').forEach(b=>{
     b.onclick=()=>{ examTypeId=b.dataset.examId; examSession=null; render(); };
   });
 }
 function renderExamTip(type){
   const tips = Array.isArray(type.tip) ? type.tip : [];
+  const isListen = EXAM_LISTEN_ORDER.includes(type.id) || type.questions.some(examHasScript);
   app.innerHTML = `
   <div class="topbar"><button class="ghost" id="back">← Quay lại</button></div>
-  <h1>📝 ${escHtml(type.name)}</h1>
+  <h1>${isListen ? '🎧' : '📖'} ${escHtml(type.name)}</h1>
   <div class="sub">${escHtml(type.range)} · ${type.questions.length} câu — ${escHtml(type.desc)}</div>
-  <div class="card">
-    <div style="font-weight:700; margin-bottom:8px;">💡 Mẹo làm nhanh</div>
-    ${tips.length ? `<ul style="margin:0; padding-left:20px; line-height:1.7;">${tips.map(t=>`<li>${escHtml(t)}</li>`).join('')}</ul>` : '<div class="sub" style="margin:0;">Chưa có mẹo cho dạng này.</div>'}
+  <div class="card exam-tip-card">
+    <div class="exam-tip-title">💡 Mẹo làm nhanh</div>
+    ${tips.length ? `<ul class="exam-tip-list">${tips.map(t=>`<li>${escHtml(t)}</li>`).join('')}</ul>` : '<div class="sub" style="margin:0;">Chưa có mẹo cho dạng này.</div>'}
   </div>
+  ${isListen ? '<div class="card">🎧 Dạng nghe: bấm <b>🔊 Nghe</b> để nghe đoạn hội thoại (nghe lại không giới hạn số lần). Kịch bản chỉ hiện sau khi bạn trả lời.</div>' : ''}
   <button class="primary" id="examStart">Bắt đầu làm bài</button>
   `;
-  document.getElementById('back').onclick=()=>{ examTypeId=null; examSession=null; render(); };
+  document.getElementById('back').onclick=()=>{ stopExamSpeech(); examTypeId=null; examSession=null; render(); };
   document.getElementById('examStart').onclick=()=>{ startExamSession(type); render(); };
 }
 function renderExamQuestion(type){
@@ -3151,23 +3278,49 @@ function renderExamQuestion(type){
   const total = s.questions.length;
   const q = s.questions[s.idx];
   const answered = s.picked!==null;
+  const hasScript = examHasScript(q);
+  const emojiOpts = q.options.length>0 && q.options.every(isEmojiOption);
+  const hasKoVoice = examKoVoices().length>0;
   app.innerHTML = `
-  <div class="topbar"><button class="ghost" id="back">← Thoát</button><span class="sub" style="margin:0;">Câu ${s.idx+1}/${total}</span></div>
-  ${progressBar(s.idx,total)}
-  <div class="sub" style="margin-bottom:10px;">${escHtml(type.name)} · ${escHtml(type.range)}</div>
-  <div class="card"><div class="exam-q">${examQuestionHTML(q.q)}</div></div>
-  <div id="examOpts">
+  <div class="topbar"><button class="ghost" id="back">← Thoát</button><span class="exam-count">Câu ${s.idx+1}/${total}</span></div>
+  ${progressBar(answered ? s.idx+1 : s.idx, total)}
+  <div class="exam-meta">${escHtml(type.name)} · ${escHtml(type.range)}</div>
+  <div class="card exam-card">
+    <div class="exam-q">${examQuestionHTML(q.q)}</div>
+    ${hasScript ? `
+    <button class="exam-listen-btn" id="examListen">🔊 ${answered ? 'Nghe lại' : 'Nghe'}</button>
+    <div class="exam-listen-note">Nghe đoạn hội thoại rồi chọn đáp án — bấm để nghe lại, không giới hạn số lần.${answered ? '' : ' Kịch bản sẽ hiện sau khi bạn trả lời.'}</div>
+    <div class="exam-voice-warn" id="examVoiceWarn"${hasKoVoice ? ' style="display:none;"' : ''}>⚠️ Máy chưa có giọng đọc tiếng Hàn nên phần nghe có thể không phát đúng. Bạn vẫn làm bài được — kịch bản sẽ hiện sau khi trả lời. Hãy thử mở bằng Chrome/Safari hoặc cài thêm giọng tiếng Hàn trong cài đặt máy.</div>` : ''}
+  </div>
+  <div id="examOpts"${emojiOpts ? ' class="exam-opts-emoji"' : ''}>
     ${q.options.map((o,i)=>{
       let cls = 'option-btn';
       if(answered && i===q.answer) cls += ' correct';
       else if(answered && i===s.picked) cls += ' wrong';
-      return `<button class="${cls}" data-i="${i}"${answered?' disabled':''}>${EXAM_OPTION_MARKS[i]} ${escHtml(o)}${answered && i===q.answer ? ' ✓' : ''}</button>`;
+      const check = answered && i===q.answer ? '<span class="exam-check">✓</span>' : '';
+      const body = emojiOpts
+        ? `<span class="exam-opt-emoji">${escHtml(o)}</span>`
+        : `<span class="exam-opt-text">${escHtml(o)}</span>`;
+      return `<button class="${cls}" data-i="${i}"${answered?' disabled':''}><span class="exam-mark">${EXAM_OPTION_MARKS[i]}</span>${body}${check}</button>`;
     }).join('')}
   </div>
+  ${answered && hasScript ? `<div class="exam-script">
+    <div class="exam-script-title">🎧 Kịch bản</div>
+    ${q.script.filter(line=>line && String(line.t||'').trim()).map(line=>`<div class="exam-script-line"><span class="exam-speaker ${line.s==='B' ? 'exam-speaker-b' : 'exam-speaker-a'}">${line.s==='B' ? 'B' : 'A'}</span><span>${escHtml(line.t)}</span></div>`).join('')}
+  </div>` : ''}
   ${answered ? `<div class="exam-explain">💡 <b>Giải thích:</b> ${escHtml(q.explain)}</div>
   <button class="primary" id="examNext">${s.idx>=total-1 ? 'Xem kết quả' : 'Câu tiếp theo'}</button>` : ''}
   `;
-  document.getElementById('back').onclick=()=>{ examTypeId=null; examSession=null; render(); };
+  document.getElementById('back').onclick=()=>{ stopExamSpeech(); examTypeId=null; examSession=null; render(); };
+  if(hasScript){
+    hookExamVoicesChanged();
+    document.getElementById('examListen').onclick=()=>playExamScript(q);
+    // Tự động phát 1 lần khi vào câu Nghe; nếu trình duyệt chặn autoplay, nút Nghe vẫn bấm được.
+    if(!answered && s.autoPlayedIdx!==s.idx){
+      s.autoPlayedIdx = s.idx;
+      playExamScript(q);
+    }
+  }
   app.querySelectorAll('#examOpts .option-btn').forEach(btn=>{
     btn.onclick=()=>{
       if(s.picked!==null) return;
@@ -3178,6 +3331,7 @@ function renderExamQuestion(type){
   });
   const nextBtn = document.getElementById('examNext');
   if(nextBtn) nextBtn.onclick=()=>{
+    stopExamSpeech();
     if(s.idx>=total-1) s.done=true;
     else { s.idx++; s.picked=null; }
     render();
@@ -3188,11 +3342,12 @@ function renderExamResult(type){
   const total = s.questions.length;
   const pct = total ? Math.round(s.correct/total*100) : 0;
   app.innerHTML = `
-  <div class="card" style="text-align:center;">
+  <div class="card exam-result-card" style="text-align:center;">
     <div class="result-emoji">${pct>=50 ? '🎉' : '💪'}</div>
     <h1 style="text-align:center;">Kết quả</h1>
-    <div class="sub">${escHtml(type.name)} · ${escHtml(type.range)}</div>
-    <div style="font-weight:700; font-size:1.1rem;">Đúng ${s.correct}/${total} câu (${pct}%)</div>
+    <div class="sub" style="margin-bottom:6px;">${escHtml(type.name)} · ${escHtml(type.range)}</div>
+    <div class="exam-result-pct">${pct}%</div>
+    <div style="font-weight:700;">Đúng ${s.correct}/${total} câu</div>
     <div class="stat-row">
       <div><b style="color:var(--good)">${s.correct}</b>Câu đúng</div>
       <div><b style="color:var(--bad)">${total-s.correct}</b>Câu sai</div>
@@ -3205,8 +3360,8 @@ function renderExamResult(type){
     <button class="ghost" id="examHome">← Về trang chủ</button>
   </div>`;
   document.getElementById('examAgain').onclick=()=>{ startExamSession(type); render(); };
-  document.getElementById('examTypes').onclick=()=>{ examTypeId=null; examSession=null; render(); };
-  document.getElementById('examHome').onclick=()=>{ inExamTab=false; examTypeId=null; examSession=null; render(); };
+  document.getElementById('examTypes').onclick=()=>{ stopExamSpeech(); examTypeId=null; examSession=null; render(); };
+  document.getElementById('examHome').onclick=()=>{ stopExamSpeech(); inExamTab=false; examTypeId=null; examSession=null; render(); };
 }
 function renderHome(){
   const streak = computeStreak();
