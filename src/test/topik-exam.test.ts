@@ -7,6 +7,12 @@ type ExamScriptLine = {
   s: string;
   t: string;
 };
+type ExamVocab = {
+  kr: string;
+  vi: string;
+  roman: string;
+  pron?: string;
+};
 type ExamQuestion = {
   // Câu Nghe có script (kịch bản ẩn, đọc bằng giọng trình duyệt); câu Đọc không có.
   script?: ExamScriptLine[];
@@ -14,6 +20,8 @@ type ExamQuestion = {
   options: string[];
   answer: number;
   explain: string;
+  // Từ vựng then chốt hiện trong hộp giải thích (mỗi từ một màu, bấm thêm vào đã học).
+  vocab?: ExamVocab[];
 };
 type ExamType = {
   id: string;
@@ -28,6 +36,9 @@ type ExamType = {
 const EXPECTED = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de", "chon-cau-tra-loi", "dung-sai-noi-dung", "y-chinh", "sap-xep-thu-tu", "doc-hieu-doan-van", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-hoi-thoai-ngan", "nghe-tra-loi-cau-hoi"];
 // Dạng Nghe: mọi câu đều phải có script để đọc bằng giọng trình duyệt.
 const LISTENING = ["chon-cau-tra-loi", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-hoi-thoai-ngan", "nghe-tra-loi-cau-hoi"];
+// Dạng đã bổ sung từ vựng then chốt cho toàn bộ câu hỏi (thêm id theo từng đợt;
+// khi đủ 12 dạng thì toàn bộ 696 câu đều có từ vựng).
+const VOCAB_READY = ["dien-cho-trong"];
 
 const html = readFileSync(resolve("public/hoc-tieng-han.html"), "utf8");
 
@@ -49,6 +60,16 @@ function loadExamType(id: string): ExamType {
 describe("Luyện đề TOPIK I", () => {
   it("app có nút vào phần luyện đề", () => {
     expect(html).toContain('id="examTabBtn"');
+  });
+
+  it("hộp giải thích có từ vựng tô màu và nút thêm vào mục đã học", () => {
+    expect(html).toContain("exam-vocab");
+    expect(html).toContain("addExamVocabToLearned");
+    expect(html).toContain("examWordIsLearned");
+    // Từ thêm từ luyện đề dùng chung hệ thống kr_learned; từ chưa có topic
+    // nào chứa thì lưu ở kr_exam_words và hiện thành topic Luyện đề TOPIK I.
+    expect(html).toContain("kr_exam_words");
+    expect(html).toContain("luyen-de");
   });
 
   for (const id of EXPECTED) {
@@ -112,6 +133,29 @@ describe("Luyện đề TOPIK I", () => {
               const lineLabel = `${label} lượt ${lineIndex + 1}`;
               expect(["A", "B"], `${lineLabel}: s thuộc A/B`).toContain(line.s);
               expect(line.t?.trim(), `${lineLabel}: t không rỗng`).toBeTruthy();
+            });
+          }
+
+          // Từ vựng then chốt: dạng đã bổ sung thì mọi câu phải có 3–7 mục
+          // hợp lệ; dạng chưa bổ sung thì nếu có vocab cũng phải hợp lệ.
+          if (VOCAB_READY.includes(id)) {
+            expect(question.vocab, `${label}: phải có từ vựng then chốt`).toBeTruthy();
+          }
+          if (question.vocab !== undefined) {
+            expect(Array.isArray(question.vocab), `${label}: vocab là mảng`).toBe(true);
+            expect(question.vocab.length, `${label}: vocab có 3–7 mục`).toBeGreaterThanOrEqual(3);
+            expect(question.vocab.length, `${label}: vocab có 3–7 mục`).toBeLessThanOrEqual(7);
+            const vocabSeen = new Set<string>();
+            question.vocab.forEach((word, wordIndex) => {
+              const wordLabel = `${label} từ vựng ${wordIndex + 1}`;
+              expect(word.kr?.trim(), `${wordLabel}: kr không rỗng`).toBeTruthy();
+              expect(word.vi?.trim(), `${wordLabel}: vi không rỗng`).toBeTruthy();
+              expect(word.roman?.trim(), `${wordLabel}: roman không rỗng`).toBeTruthy();
+              if (word.pron !== undefined) {
+                expect(word.pron.trim(), `${wordLabel}: pron không rỗng`).toBeTruthy();
+              }
+              expect(vocabSeen.has(word.kr), `${wordLabel}: trùng từ ${word.kr}`).toBe(false);
+              vocabSeen.add(word.kr);
             });
           }
         });

@@ -12,16 +12,19 @@ button,[onclick],.flashcard,.card,[role=button],label,a{-webkit-user-select:none
 :root{
   --bg:#f7f5f2; --card:#ffffff; --ink:#20232a; --sub:#6b7280;
   --accent:#f2b705; --accent2:#8a5d00; --accent-ink:#8a5d00; --on-accent:#2b2100; --accent-soft:#fff3c4; --good:#4caf72; --bad:#e0575b;
+  --ev0:#d63a52; --ev1:#1f8a4c; --ev2:#2563c4; --ev3:#a96e06;
   --border:#e6e2db; --radius:16px;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#191a1f; --card:#24262e; --ink:#eceef2; --sub:#9aa0ab; --border:#33353e; --accent-soft:#3a3214; --accent-ink:#f5c842;
+    --ev0:#ff7a90; --ev1:#3ecf7e; --ev2:#5ea8ff; --ev3:#f0b93e;
   }
 }
 :root[data-theme="dark"]{
   --bg:#191a1f; --card:#24262e; --ink:#eceef2; --sub:#9aa0ab; --border:#33353e; --accent-soft:#3a3214; --accent-ink:#f5c842;
+  --ev0:#ff7a90; --ev1:#3ecf7e; --ev2:#5ea8ff; --ev3:#f0b93e;
 }
 *{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
@@ -114,6 +117,20 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 .exam-speaker-a{background:#3b82f6;}
 .exam-speaker-b{background:#ec4899;}
 .exam-explain{background:rgba(59,130,246,.10); border-left:4px solid #3b82f6; border-radius:12px; padding:13px 15px; margin:4px 0 14px; font-size:.95rem; line-height:1.65; overflow-wrap:anywhere; white-space:pre-wrap;}
+/* Từ vựng then chốt trong giải thích: mỗi từ một màu, Hàn + nghĩa Việt cùng màu */
+.ev-c0{color:var(--ev0);} .ev-c1{color:var(--ev1);} .ev-c2{color:var(--ev2);} .ev-c3{color:var(--ev3);}
+.ev-hl{font-weight:700;}
+.exam-vocab{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px 6px; margin:0 0 14px;}
+.exam-vocab-title{font-weight:800; font-size:1rem; margin-bottom:2px;}
+.exam-vocab-hint{color:var(--sub); font-size:.82rem; line-height:1.5; margin-bottom:6px;}
+.exam-vocab-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px dashed var(--border);}
+.exam-vocab-main{flex:1; min-width:0; line-height:1.55; overflow-wrap:anywhere;}
+.exam-vocab-kr{font-weight:800; font-size:1.05rem;}
+.exam-vocab-pron{color:var(--sub); font-size:.85rem;}
+.exam-vocab-roman{color:var(--sub); font-size:.82rem;}
+.exam-vocab-vi{font-weight:600;}
+.exam-vocab-add{flex-shrink:0; min-height:38px; padding:7px 13px; border-radius:999px; border:1.5px solid currentColor; background:transparent; font-size:.85rem; font-weight:700; cursor:pointer; white-space:nowrap;}
+.exam-vocab-add.done{opacity:.75; cursor:default;}
 .exam-tip-card{border-left:4px solid var(--accent); padding:18px 16px;}
 .exam-tip-title{font-size:1.08rem; font-weight:800; margin-bottom:10px;}
 .exam-tip-list{margin:0; padding-left:20px; line-height:1.75;}
@@ -209,7 +226,7 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 <script src="/kr-adjectives.js?v=1"></script>
 <script src="/kr-topik-2.js?v=1"></script>
 <script src="/kr-topik-500.js?v=1"></script>
-<script src="/kr-topik-exam-dien-cho-trong.js?v=2"></script>
+<script src="/kr-topik-exam-dien-cho-trong.js?v=3"></script>
 <script src="/kr-topik-exam-chon-ngu-phap-dung.js?v=1"></script>
 <script src="/kr-topik-exam-chon-chu-de.js?v=1"></script>
 <script src="/kr-topik-exam-chon-cau-tra-loi.js?v=1"></script>
@@ -2677,6 +2694,21 @@ if(window.KR_TOPIK_500) for(const [topicId, words] of Object.entries(window.KR_T
   const t = TOPICS.find(topic=>topic.id===topicId);
   if(t) t.words.push(...words);
 }
+// Từ vựng người dùng tự thêm từ phần Luyện đề TOPIK I vào mục đã học:
+// lưu ở localStorage 'kr_exam_words' [{kr,vi,roman,ex:[]}], hiện thành topic riêng
+// để Ôn tập/Thống kê dùng chung hệ thống kr_learned như mọi topic khác.
+function examStoredWords(){
+  try{ const a = JSON.parse(localStorage.getItem('kr_exam_words')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+}
+function ensureExamTopic(){
+  let t = TOPICS.find(topic=>topic.id==='luyen-de');
+  if(!t){
+    t = {id:'luyen-de', name:'Luyện đề TOPIK I', emoji:'📝', words:examStoredWords()};
+    TOPICS.push(t);
+  }
+  return t;
+}
+if(examStoredWords().length) ensureExamTopic();
 const TOPIC_GROUPS = [{id:"tinhtu", name:"Tính từ", emoji:"🔤"}];
 
 const NUMBER_TABLE = {
@@ -3158,6 +3190,84 @@ function examQuestionHTML(q){
     .replace(/\(\s*\)|（\s*）/g,'<span class="exam-blank">( )</span>')
     .replace(/㉠/g,'<span class="exam-blank">㉠</span>');
 }
+// --- Từ vựng then chốt trong giải thích: mỗi từ một màu xoay vòng
+// (hồng san hô, xanh lá, xanh dương, vàng hổ phách như phụ đề video),
+// từ Hàn + nghĩa Việt cùng màu, và tô cùng màu khi từ xuất hiện trong đề/đáp án/kịch bản.
+function examVocabOf(q){
+  return (q && Array.isArray(q.vocab))
+    ? q.vocab.filter(w=>w && String(w.kr||'').trim() && String(w.vi||'').trim())
+    : [];
+}
+const EXAM_PARTICLES = ['에서는','에서','으로','에게','한테','부터','까지','보다','처럼','이랑','하고','을','를','이','가','은','는','에','로','와','과','도','만','의','랑'];
+function highlightExamVocab(html, vocab){
+  if(!vocab.length) return html;
+  // Dạng khớp: từ đầy đủ, cộng gốc từ của động/tính từ nguyên thể
+  // (모르다 khớp 모르겠습니다, 물어보다 khớp 물어보겠습니다).
+  const forms = new Map(); // dạng khớp -> {color, full}
+  vocab.forEach((w,i)=>{
+    forms.set(w.kr, {color:i%4, full:true});
+    if(w.kr.length>=3 && w.kr.endsWith('다')){
+      const stem = w.kr.slice(0,-1);
+      if(!forms.has(stem)) forms.set(stem, {color:i%4, full:false});
+    }
+  });
+  const alts = [...forms.keys()].sort((a,b)=>b.length-a.length)
+    .map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const re = new RegExp('(^|[^\\uAC00-\\uD7A3])(' + alts.join('|') + ')', 'g');
+  return html.replace(re, (m, pre, w, offset, str)=>{
+    const info = forms.get(w);
+    if(info.full){
+      // Từ đầy đủ chỉ tô khi đứng độc lập hoặc kèm tiểu từ,
+      // tránh tô một phần của từ dài hơn (길 trong 길다).
+      const rest = str.slice(offset + pre.length + w.length);
+      const ok = rest==='' || !/^[\uAC00-\uD7A3]/.test(rest) ||
+        EXAM_PARTICLES.some(p=>rest.startsWith(p) && !/^[\uAC00-\uD7A3]/.test(rest.slice(p.length)));
+      if(!ok) return m;
+    }
+    return pre + '<span class="ev-hl ev-c' + info.color + '">' + w + '</span>';
+  });
+}
+function examWordIsLearned(kr){
+  return TOPICS.some(t=>learned[t.id] && learned[t.id][kr]);
+}
+// Thêm từ vựng luyện đề vào mục đã học, dùng chung hệ thống kr_learned:
+// từ đã có trong một topic thì đánh dấu theo topic đó; từ chưa có topic nào
+// thì vào topic runtime 'luyen-de' (lưu ở kr_exam_words) để Ôn tập/Thống kê hiện đúng.
+function addExamVocabToLearned(w){
+  if(!w || examWordIsLearned(w.kr)) return false;
+  const today = todayStr();
+  const entry = {d:today, lvl:1, next:addDays(today, LEITNER_DAYS[1])};
+  const topic = TOPICS.find(t=>t.id!=='luyen-de' && (t.words||[]).some(x=>x.kr===w.kr));
+  if(topic){
+    if(!learned[topic.id]) learned[topic.id] = {};
+    learned[topic.id][w.kr] = entry;
+  }else{
+    const t = ensureExamTopic();
+    if(!t.words.some(x=>x.kr===w.kr)){
+      t.words.push({kr:w.kr, vi:w.vi, roman:w.roman||'', ex:[]});
+      try{ localStorage.setItem('kr_exam_words', JSON.stringify(t.words)); }catch(e){}
+    }
+    if(!learned[t.id]) learned[t.id] = {};
+    learned[t.id][w.kr] = entry;
+  }
+  saveLearned();
+  return true;
+}
+function examVocabHTML(q){
+  const vocab = examVocabOf(q);
+  if(!vocab.length) return '';
+  return `<div class="exam-vocab">
+    <div class="exam-vocab-title">📚 Từ vựng then chốt</div>
+    <div class="exam-vocab-hint">Mỗi từ một màu — từ Hàn và nghĩa Việt cùng màu. Bấm <b>+ Đã học</b> để thêm từ vào mục Ôn tập từ đã học.</div>
+    ${vocab.map((w,i)=>{
+      const done = examWordIsLearned(w.kr);
+      return `<div class="exam-vocab-row">
+        <div class="exam-vocab-main"><span class="exam-vocab-kr ev-c${i%4}">${escHtml(w.kr)}</span>${w.pron?` <span class="exam-vocab-pron">${escHtml(w.pron)}</span>`:''}${w.roman?` <span class="exam-vocab-roman">${escHtml(w.roman)}</span>`:''} <span class="exam-vocab-vi ev-c${i%4}">= ${escHtml(w.vi)}</span></div>
+        <button class="exam-vocab-add ev-c${i%4}${done?' done':''}" data-vocab-i="${i}" type="button"${done?' disabled':''}>${done?'✓ Đã học':'+ Đã học'}</button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
 function examHasScript(q){
   return !!(q && Array.isArray(q.script) && q.script.some(line=>line && String(line.t||'').trim()));
 }
@@ -3290,12 +3400,13 @@ function renderExamQuestion(type){
   const hasScript = examHasScript(q);
   const emojiOpts = q.options.length>0 && q.options.every(isEmojiOption);
   const hasKoVoice = examKoVoices().length>0;
+  const vocab = answered ? examVocabOf(q) : [];
   app.innerHTML = `
   <div class="topbar"><button class="ghost" id="back">← Thoát</button><span class="exam-count">Câu ${s.idx+1}/${total}</span></div>
   ${progressBar(answered ? s.idx+1 : s.idx, total)}
   <div class="exam-meta">${escHtml(type.name)} · ${escHtml(type.range)}</div>
   <div class="card exam-card">
-    <div class="exam-q">${examQuestionHTML(q.q)}</div>
+    <div class="exam-q">${highlightExamVocab(examQuestionHTML(q.q), vocab)}</div>
     ${hasScript ? `
     <button class="exam-listen-btn" id="examListen">🔊 ${answered ? 'Nghe lại' : 'Nghe'}</button>
     <div class="exam-listen-note">Nghe đoạn hội thoại rồi chọn đáp án — bấm để nghe lại, không giới hạn số lần.${answered ? '' : ' Kịch bản sẽ hiện sau khi bạn trả lời.'}</div>
@@ -3309,15 +3420,16 @@ function renderExamQuestion(type){
       const check = answered && i===q.answer ? '<span class="exam-check">✓</span>' : '';
       const body = emojiOpts
         ? `<span class="exam-opt-emoji">${escHtml(o)}</span>`
-        : `<span class="exam-opt-text">${escHtml(o)}</span>`;
+        : `<span class="exam-opt-text">${highlightExamVocab(escHtml(o), vocab)}</span>`;
       return `<button class="${cls}" data-i="${i}"${answered?' disabled':''}><span class="exam-mark">${EXAM_OPTION_MARKS[i]}</span>${body}${check}</button>`;
     }).join('')}
   </div>
   ${answered && hasScript ? `<div class="exam-script">
     <div class="exam-script-title">🎧 Kịch bản</div>
-    ${q.script.filter(line=>line && String(line.t||'').trim()).map(line=>`<div class="exam-script-line"><span class="exam-speaker ${line.s==='B' ? 'exam-speaker-b' : 'exam-speaker-a'}">${line.s==='B' ? 'B' : 'A'}</span><span>${escHtml(line.t)}</span></div>`).join('')}
+    ${q.script.filter(line=>line && String(line.t||'').trim()).map(line=>`<div class="exam-script-line"><span class="exam-speaker ${line.s==='B' ? 'exam-speaker-b' : 'exam-speaker-a'}">${line.s==='B' ? 'B' : 'A'}</span><span>${highlightExamVocab(escHtml(line.t), vocab)}</span></div>`).join('')}
   </div>` : ''}
   ${answered ? `<div class="exam-explain">💡 <b>Giải thích:</b> ${escHtml(q.explain)}</div>
+  ${examVocabHTML(q)}
   <button class="primary" id="examNext">${s.idx>=total-1 ? 'Xem kết quả' : 'Câu tiếp theo'}</button>` : ''}
   `;
   document.getElementById('back').onclick=()=>{ stopExamSpeech(); examTypeId=null; examSession=null; render(); };
@@ -3336,6 +3448,16 @@ function renderExamQuestion(type){
       s.picked = Number(btn.dataset.i);
       if(s.picked===q.answer) s.correct++;
       render();
+    };
+  });
+  app.querySelectorAll('.exam-vocab-add').forEach(btn=>{
+    btn.onclick=()=>{
+      const w = examVocabOf(q)[Number(btn.dataset.vocabI)];
+      if(!w || btn.disabled) return;
+      addExamVocabToLearned(w);
+      btn.disabled = true;
+      btn.classList.add('done');
+      btn.textContent = '✓ Đã học';
     };
   });
   const nextBtn = document.getElementById('examNext');
@@ -3738,7 +3860,7 @@ function bindChart(){
 }
 
 function exportBackup(){
-  const data = { learned, studyLog, exportedAt: todayStr() };
+  const data = { learned, studyLog, examWords: examStoredWords(), exportedAt: todayStr() };
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -3751,6 +3873,12 @@ function importBackup(file){
   reader.onload = (e)=>{
     try{
       const data = JSON.parse(e.target.result);
+      if(Array.isArray(data.examWords)){
+        try{ localStorage.setItem('kr_exam_words', JSON.stringify(data.examWords)); }catch(err){}
+        const i = TOPICS.findIndex(t=>t.id==='luyen-de');
+        if(i>=0) TOPICS.splice(i,1);
+        if(data.examWords.length) ensureExamTopic();
+      }
       if(data.learned){ learned = data.learned; saveLearned(); }
       if(data.studyLog){ studyLog = data.studyLog; try{ localStorage.setItem('kr_study_log', JSON.stringify(studyLog)); }catch(err){} }
       alert('Đã khôi phục dữ liệu thành công!');
