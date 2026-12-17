@@ -38,7 +38,7 @@ const EXPECTED = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de", "chon-c
 const LISTENING = ["chon-cau-tra-loi", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-hoi-thoai-ngan", "nghe-tra-loi-cau-hoi"];
 // Dạng đã bổ sung từ vựng then chốt cho toàn bộ câu hỏi (thêm id theo từng đợt;
 // khi đủ 12 dạng thì toàn bộ 696 câu đều có từ vựng).
-const VOCAB_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "nghe-hoi-thoai-ngan", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-tra-loi-cau-hoi", "chon-chu-de", "dung-sai-noi-dung", "doc-hieu-doan-van", "chon-cau-tra-loi"];
+const VOCAB_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "nghe-hoi-thoai-ngan", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-tra-loi-cau-hoi", "chon-chu-de", "dung-sai-noi-dung", "doc-hieu-doan-van", "chon-cau-tra-loi", "y-chinh", "sap-xep-thu-tu"];
 
 const html = readFileSync(resolve("public/hoc-tieng-han.html"), "utf8");
 
@@ -70,6 +70,21 @@ describe("Luyện đề TOPIK I", () => {
     // nào chứa thì lưu ở kr_exam_words và hiện thành topic Luyện đề TOPIK I.
     expect(html).toContain("kr_exam_words");
     expect(html).toContain("luyen-de");
+  });
+
+  it("toàn bộ 696 câu của 12 dạng đều có từ vựng then chốt", () => {
+    expect([...VOCAB_READY].sort()).toEqual([...EXPECTED].sort());
+    let total = 0;
+    let withVocab = 0;
+    for (const id of EXPECTED) {
+      const type = loadExamType(id);
+      total += type.questions.length;
+      withVocab += type.questions.filter(
+        (question) => Array.isArray(question.vocab) && question.vocab.length >= 3,
+      ).length;
+    }
+    expect(total).toBe(696);
+    expect(withVocab).toBe(696);
   });
 
   for (const id of EXPECTED) {
