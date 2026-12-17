@@ -47,7 +47,7 @@ const READING = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de", "dung-sa
 const VOCAB_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "nghe-hoi-thoai-ngan", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-tra-loi-cau-hoi", "chon-chu-de", "dung-sai-noi-dung", "doc-hieu-doan-van", "chon-cau-tra-loi", "y-chinh", "sap-xep-thu-tu"];
 // Dạng Đọc đã bổ sung dịch toàn bộ câu (thêm id theo từng đợt; khi đủ 7 dạng
 // thì toàn bộ 406 câu Đọc đều có qVi + optionsVi).
-const TRANSLATION_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de"];
+const TRANSLATION_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de", "dung-sai-noi-dung", "y-chinh", "sap-xep-thu-tu", "doc-hieu-doan-van"];
 
 const html = readFileSync(resolve("public/hoc-tieng-han.html"), "utf8");
 
