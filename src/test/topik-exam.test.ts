@@ -22,6 +22,10 @@ type ExamQuestion = {
   explain: string;
   // Từ vựng then chốt hiện trong hộp giải thích (mỗi từ một màu, bấm thêm vào đã học).
   vocab?: ExamVocab[];
+  // Dịch toàn bộ câu (phần Đọc): qVi dịch đề/đoạn văn, optionsVi dịch đáp án
+  // là câu hoàn chỉnh (đáp án từ/tiểu từ để ""). Phần Nghe không có.
+  qVi?: string;
+  optionsVi?: string[];
 };
 type ExamType = {
   id: string;
@@ -41,6 +45,9 @@ const READING = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de", "dung-sa
 // Dạng đã bổ sung từ vựng then chốt cho toàn bộ câu hỏi (thêm id theo từng đợt;
 // khi đủ 12 dạng thì toàn bộ 696 câu đều có từ vựng).
 const VOCAB_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "nghe-hoi-thoai-ngan", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-tra-loi-cau-hoi", "chon-chu-de", "dung-sai-noi-dung", "doc-hieu-doan-van", "chon-cau-tra-loi", "y-chinh", "sap-xep-thu-tu"];
+// Dạng Đọc đã bổ sung dịch toàn bộ câu (thêm id theo từng đợt; khi đủ 7 dạng
+// thì toàn bộ 406 câu Đọc đều có qVi + optionsVi).
+const TRANSLATION_READY = ["dien-cho-trong", "chon-ngu-phap-dung", "chon-chu-de"];
 
 const html = readFileSync(resolve("public/hoc-tieng-han.html"), "utf8");
 
@@ -107,6 +114,31 @@ describe("Luyện đề TOPIK I", () => {
     expect(explainAt).toBeGreaterThanOrEqual(0);
     expect(vocabAt).toBeGreaterThan(explainAt);
     expect(nextAt).toBeGreaterThan(vocabAt);
+  });
+
+  it("phần Đọc có dịch toàn bộ câu trong hộp giải thích", () => {
+    expect(html).toContain("exam-translation");
+    expect(html).toContain("examTranslationHTML");
+    expect(html).toContain("${examTranslationHTML(q)}");
+    let total = 0;
+    for (const id of TRANSLATION_READY) {
+      const type = loadExamType(id);
+      type.questions.forEach((question, index) => {
+        const label = `${id} câu ${index + 1}`;
+        expect(question.qVi?.trim(), `${label}: qVi không rỗng`).toBeTruthy();
+        expect(
+          Array.isArray(question.optionsVi) && question.optionsVi.length === 4,
+          `${label}: optionsVi đủ 4 phần tử`,
+        ).toBe(true);
+        for (const optionVi of question.optionsVi ?? []) {
+          expect(typeof optionVi, `${label}: optionsVi là chuỗi`).toBe("string");
+        }
+        total++;
+      });
+    }
+    if ([...TRANSLATION_READY].sort().join() === [...READING].sort().join()) {
+      expect(total).toBe(406);
+    }
   });
 
   it("phần Đọc có nút nghe đọc câu hỏi, không tự phát", () => {
