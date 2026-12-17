@@ -89,6 +89,26 @@ describe("Luyện đề TOPIK I", () => {
     expect(withVocab).toBe(696);
   });
 
+  it("hộp từ vựng then chốt hiện sau khi trả lời ở cả phần Đọc lẫn phần Nghe", () => {
+    // renderExamQuestion dùng chung cho 12 dạng: khối giải thích sau khi trả
+    // lời phải gọi examVocabHTML(q) vô điều kiện theo phần (không gate theo
+    // hasScript/EXAM_READ_ORDER), nếu không phần Đọc sẽ thiếu hộp từ vựng.
+    const start = html.indexOf("function renderExamQuestion");
+    expect(start, "hàm renderExamQuestion tồn tại").toBeGreaterThanOrEqual(0);
+    const end = html.indexOf("function renderExamResult", start);
+    const body = html.slice(start, end);
+    expect(body).toContain("${examVocabHTML(q)}");
+    expect(body).not.toMatch(/hasScript \? `[^`]*examVocabHTML/);
+    expect(body).not.toMatch(/isRead \? `[^`]*examVocabHTML/);
+    // Hộp từ vựng nằm trong khối answered (sau giải thích, trước nút câu tiếp).
+    const explainAt = body.indexOf("exam-explain");
+    const vocabAt = body.indexOf("${examVocabHTML(q)}");
+    const nextAt = body.indexOf('id="examNext"');
+    expect(explainAt).toBeGreaterThanOrEqual(0);
+    expect(vocabAt).toBeGreaterThan(explainAt);
+    expect(nextAt).toBeGreaterThan(vocabAt);
+  });
+
   it("phần Đọc có nút nghe đọc câu hỏi, không tự phát", () => {
     expect(html).toContain('id="examReadListen"');
     expect(html).toContain("playExamQuestion");
