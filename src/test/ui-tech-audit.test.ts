@@ -189,9 +189,9 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
   const RECORDED: Record<string, string> = {
     "example-romanization.js": "e033caf4dee083cb",
     "kr-adjectives.js": "abcca153128c214c",
-    "kr-homonyms.js": "ae551bca2f8c16f7",
-    "kr-related-examples.js": "289864b9860dfd90",
-    "kr-synonyms.js": "dbaea2768f1968af",
+    "kr-homonyms.js": "b0494ee9c0257a68",
+    "kr-related-examples.js": "d6f0093e6cff3a00",
+    "kr-synonyms.js": "c880c3930d541d2a",
     "kr-topik-2.js": "ad8acffd877813dc",
     "kr-topik-220.js": "62d0f47897819c0f",
     "kr-topik-500.js": "e9e7a9724433a29a",

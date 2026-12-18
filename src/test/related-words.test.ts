@@ -20,6 +20,11 @@ for (const file of [
   "kr-homonyms.js",
   "kr-related-examples.js",
   "example-romanization.js",
+  "kr-adjectives.js",
+  "kr-topik-2.js",
+  "kr-topik-500.js",
+  "kr-topik-220.js",
+  "kr-foundation-words.js",
 ]) {
   vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, { filename: file });
 }
@@ -29,10 +34,23 @@ const globals = sandbox["window"] as {
   KR_RELATED_EXAMPLES: Record<string, RelatedContent>;
   KR_HOM_GLOSS: Record<string, string>;
   KR_EXAMPLE_ROMANIZATION: Record<string, string>;
+  KR_ADJ_TOPICS: Topic[];
+  KR_TOPIK_I_2_WORDS: Word[];
+  KR_TOPIK_500: Record<string, Word[]>;
+  KR_TOPIK_220: Record<string, Word[]>;
+  KR_FOUNDATION_WORDS: Record<string, Word[]>;
 };
 
 const knownWords = new Map<string, Word>();
-for (const topic of topics) {
+const allTopics: Topic[] = [
+  ...topics,
+  ...globals.KR_ADJ_TOPICS,
+  { words: globals.KR_TOPIK_I_2_WORDS },
+  ...Object.values(globals.KR_TOPIK_500).map((words) => ({ words })),
+  ...Object.values(globals.KR_TOPIK_220).map((words) => ({ words })),
+  ...Object.values(globals.KR_FOUNDATION_WORDS).map((words) => ({ words })),
+];
+for (const topic of allTopics) {
   for (const word of topic.words ?? []) {
     if (!knownWords.has(word.kr)) knownWords.set(word.kr, word);
   }
@@ -119,6 +137,73 @@ describe("Từ liên quan được thêm vào buổi học", () => {
       for (const [, sentence] of meanings) {
         if (!sentence) throw new Error(`${kr}: nghĩa khác thiếu câu ví dụ`);
         expect(globals.KR_HOM_GLOSS[sentence]?.trim(), `${kr}: ${sentence}`).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
+  it("headword cùng chữ khác nghĩa không bị mở sai thẻ", () => {
+    const fnSource = /function relatedContent\(k\)\{[\s\S]*?\n\}/.exec(html)?.[0];
+    const findSource = /function synFindWord\(k,v,r\)\{[\s\S]*?\n\}/.exec(html)?.[0];
+    if (!fnSource || !findSource) throw new Error("Không đọc được synFindWord");
+    const context = vm.createContext({
+      window: globals,
+      TOPICS: [
+        { id: "dongtu", words: [
+          { kr: "차다", vi: "đá (bóng)", ex: [] },
+          { kr: "쓰다", vi: "viết", ex: [] },
+          { kr: "싸다", vi: "rẻ", ex: [] },
+          { kr: "타다", vi: "đi (phương tiện), cưỡi", ex: [] },
+        ] },
+        { id: "tt_muivi", words: [{ kr: "쓰다", vi: "đắng", ex: [] }] },
+        { id: "thoitiet", words: [
+          { kr: "공기", vi: "không khí", ex: [] },
+          { kr: "해", vi: "mặt trời", ex: [] },
+        ] },
+        { id: "topik1", words: [{ kr: "출발하다", vi: "khởi hành", ex: [] }] },
+      ],
+    });
+    vm.runInContext(`${fnSource}\n${findSource}`, context);
+    const find = (context as { synFindWord: (k: string, v: string, r: string) => { vi: string; ex: unknown[] } }).synFindWord;
+    expect(find("차다", "lạnh", "cha-đa").vi).toBe("lạnh");
+    expect(find("공기", "bát (cơm)", "kong-ki").vi).toBe("bát (cơm)");
+    expect(find("해", "năm", "he").vi).toBe("năm");
+    expect(find("쓰다", "đội (mũ)", "ssư-đa").vi).toBe("đội (mũ)");
+    expect(find("쓰다", "dùng", "ssư-đa").vi).toBe("dùng");
+    expect(find("싸다", "gói lại", "ssa-đa").vi).toBe("gói lại");
+    expect(find("타다", "lên xe", "tha-đa").vi).toBe("lên xe");
+    expect(find("출발하다", "xuất phát", "chul-bal-ha-đa").vi).toBe("xuất phát");
+    // Nghĩa khớp headword thì vẫn mở thẻ headword giàu ví dụ hơn
+    expect(find("쓰다", "đắng", "ssư-đa").vi).toBe("đắng");
+    for (const [k, v] of [["차다", "lạnh"], ["공기", "bát (cơm)"], ["쓰다", "đội (mũ)"]] as const) {
+      expect(find(k, v, "").ex.length, `${k}/${v} có ví dụ đúng nghĩa`).toBeGreaterThan(0);
+    }
+  });
+
+  it("không còn mục từ liên quan chết và chiều ngược đã bổ sung khi đích là headword", () => {
+    const targets = new Set<string>();
+    for (const groups of Object.values(globals.KR_SYN)) {
+      for (const type of ["s", "a"] as const) {
+        for (const [kr] of groups[type] ?? []) targets.add(kr);
+      }
+    }
+    for (const kr of Object.keys(globals.KR_RELATED_EXAMPLES)) {
+      expect(targets.has(kr), `${kr} phải được một cặp đồng/trái nghĩa trỏ tới`).toBe(true);
+    }
+    const pairs = new Set<string>();
+    for (const [base, groups] of Object.entries(globals.KR_SYN)) {
+      for (const type of ["s", "a"] as const) {
+        for (const [kr] of groups[type] ?? []) pairs.add(`${base}|${type}|${kr}`);
+      }
+    }
+    for (const [base, groups] of Object.entries(globals.KR_SYN)) {
+      for (const type of ["s", "a"] as const) {
+        for (const [kr] of groups[type] ?? []) {
+          if (knownWords.has(kr)) {
+            expect(pairs.has(`${kr}|${type}|${base}`), `${kr} -> ${base} (${type}) thiếu chiều ngược`).toBe(true);
+          }
+        }
       }
     }
   });

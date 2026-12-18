@@ -4185,7 +4185,7 @@ function levenshtein(a,b){
 // phiên âm ví dụ ~540KB) thay vì chặn màn đầu. Giữ nguyên ?v= từng file.
 const LAZY_DATA_SCRIPTS = {
   exam: ['/kr-topik-exam-dien-cho-trong.js?v=6', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=5', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=5', '/kr-topik-exam-y-chinh.js?v=4', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=5', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-foundation.js?v=4'],
-  study: ['/example-romanization.js?v=7', '/kr-related-examples.js?v=5', '/kr-synonyms.js?v=3', '/kr-homonyms.js?v=2'],
+  study: ['/example-romanization.js?v=7', '/kr-related-examples.js?v=6', '/kr-synonyms.js?v=4', '/kr-homonyms.js?v=3'],
 };
 const _lazyDataState = {};
 function lazyDataReady(kind){
@@ -6253,13 +6253,28 @@ function activeSess(){ return inReviewTab ? reviewSession : session; }
 function synAddBtn(o){ const i=window._synAdd.push(o)-1; const S=activeSess(); const inS=S&&S.words&&S.words.some(x=>x.kr===o.kr&&x.vi===o.vi); return `<button class="syn-add${inS?' done':''}" data-i="${i}" type="button" title="Thêm vào phiên học">${inS?'✓':'+'}</button>`; }
 function relatedContent(k){ return (window.KR_RELATED_EXAMPLES||{})[k]||null; }
 function synFindWord(k,v,r){
-  for(const t of TOPICS){ const f=(t.words||[]).find(x=>x.kr===k); if(f) return {...f,_src:t.id,_topicId:t.id}; }
+  // Chọn thẻ đúng nghĩa của cặp đồng/trái nghĩa: ưu tiên headword có nghĩa
+  // khớp với nghĩa ghi trong cặp; nếu headword cùng chữ nhưng khác nghĩa
+  // (차다 lạnh/đá bóng, 공기 bát cơm/không khí, 쓰다 đội mũ/viết...) thì
+  // dùng ví dụ từ liên quan của đúng nghĩa đó, không mở sai thẻ.
+  const toks=s=>new Set(String(s||'').toLowerCase().replace(/\([^)]*\)/g,' ').split(/[^0-9a-zà-ỹ]+/).filter(x=>x.length>=2));
+  const vt=toks(v); let best=null,bestScore=0;
+  for(const t of TOPICS){ for(const f of (t.words||[])){ if(f.kr!==k) continue;
+    const score=[...toks(f.vi)].filter(x=>vt.has(x)).length;
+    if(score>bestScore){ bestScore=score; best={...f,_src:t.id,_topicId:t.id}; }
+  } }
+  if(best) return best;
   const c=relatedContent(k);
+  if(c?.ex?.length) return {kr:k,vi:v,roman:r||'',ex:c.ex,_src:null,_topicId:null};
+  for(const t of TOPICS){ const f=(t.words||[]).find(x=>x.kr===k); if(f) return {...f,_src:t.id,_topicId:t.id}; }
   return {kr:k,vi:v,roman:r||'',ex:c?.ex||[],_src:null,_topicId:null};
 }
 function synBlockHTML(w){
   const d=(window.KR_SYN||{})[w.kr]||{};
-  const s=d.s||[], a=d.a||[], h=(window.KR_HOM||{})[w.kr]||[]; if(!s.length&&!a.length&&!h.length) return '';
+  const s=d.s||[], a=d.a||[];
+  const _toks=x=>new Set(String(x||'').toLowerCase().replace(/\([^)]*\)/g,' ').split(/[^0-9a-zà-ỹ]+/).filter(y=>y.length>=2));
+  const _wt=_toks(w.vi);
+  const h=((window.KR_HOM||{})[w.kr]||[]).filter(([v])=>![..._toks(v)].some(x=>_wt.has(x))); if(!s.length&&!a.length&&!h.length) return '';
   const hl=h.map(([v,ek,ev,er])=>{
     const g=(window.KR_HOM_GLOSS||{})[ek]||'';
     // Homonyms must retain their own explanation, not the base word's dictionary meaning.
@@ -6271,7 +6286,7 @@ function synBlockHTML(w){
     const note=n||relatedContent(k)?.note||'';
     return `<div class="syn-item"><div class="syn-top"><b lang="ko">${escHtml(k)}</b><button type="button" class="speak-btn-sm" data-kr="${escHtml(k)}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>${synAddBtn(synFindWord(k,v,r))}</div>${r?`<div class="syn-roman">${escHtml(r)}</div>`:''}<div class="syn-vi">${escHtml(v)}</div>${note?`<div class="syn-note">${escHtml(note)}</div>`:''}</div>`;
   }).join('');
-  return `<div class="syn-wrap"><div class="syn-title">Từ liên quan</div><div class="syn-row">${s.length?`<button class="syn-btn" data-t="s" type="button" aria-pressed="false">≈ Đồng nghĩa (${s.length})</button>`:''}${a.length?`<button class="syn-btn" data-t="a" type="button" aria-pressed="false">⇄ Trái nghĩa (${a.length})</button>`:''}${h.length?`<button class="syn-btn" data-t="h" type="button" aria-pressed="false">✳ Nghĩa khác (${h.length})</button>`:''}</div>
+  return `<div class="syn-wrap"><div class="syn-title">Từ liên quan</div><div class="syn-row">${s.length?`<button class="syn-btn" data-t="s" type="button" aria-pressed="false">≈ Đồng nghĩa (${s.length})</button>`:''}${a.length?`<button class="syn-btn" data-t="a" type="button" aria-pressed="false">⇄ Đối lập / liên quan (${a.length})</button>`:''}${h.length?`<button class="syn-btn" data-t="h" type="button" aria-pressed="false">✳ Nghĩa khác (${h.length})</button>`:''}</div>
   <div class="ex-more syn-panel" data-p="s" inert><div class="ex-more-in"><div class="vc-list">${list(s)}</div></div></div>
   <div class="ex-more syn-panel" data-p="a" inert><div class="ex-more-in"><div class="vc-list">${list(a)}</div></div></div>
   <div class="ex-more syn-panel" data-p="h" inert><div class="ex-more-in"><div class="vc-list">${hl}</div></div></div></div>`;
