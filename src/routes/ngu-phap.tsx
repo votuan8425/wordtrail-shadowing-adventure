@@ -27,7 +27,7 @@ import { speak } from "@/lib/speak";
 export const Route = createFileRoute("/ngu-phap")({
   head: () => ({
     meta: [
-      { title: "Ngữ pháp tiếng Hàn cơ bản — 은/는, 이/가, 을/를" },
+      { title: "Ngữ pháp tiếng Hàn cơ bản – 은/는, 이/가, 을/를" },
       {
         name: "description",
         content:
@@ -180,6 +180,8 @@ function GrammarPage() {
                     <div
                       className="grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
                       style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+                      aria-hidden={!open}
+                      inert={!open}
                     >
                       <div className="overflow-hidden">
                         <div className="space-y-5 border-t border-border/70 px-4 pb-5 pt-4">

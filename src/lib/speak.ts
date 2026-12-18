@@ -16,6 +16,8 @@ function pickKoreanVoice() {
   return voices.sort((a, b) => score(b) - score(a))[0];
 }
 
+let warnedNoKoreanVoice = false;
+
 export function speak(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
@@ -27,6 +29,12 @@ export function speak(text: string) {
   if (!clean) return;
   const short = clean.replace(/\s/g, "").length <= 4;
   const voice = pickKoreanVoice();
+  if (!voice && !warnedNoKoreanVoice) {
+    warnedNoKoreanVoice = true;
+    console.warn(
+      "Máy chưa có giọng đọc tiếng Hàn nên phát âm có thể không đúng. Hãy thử Chrome/Safari hoặc cài thêm giọng tiếng Hàn.",
+    );
+  }
   for (const part of clean.split(/(?<=[.!?])\s+/).filter(Boolean)) {
     const u = new SpeechSynthesisUtterance(part);
     u.lang = "ko-KR";

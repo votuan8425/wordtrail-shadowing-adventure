@@ -61,7 +61,12 @@ export function buildRangeResponseHeaders(
   totalSize: number,
   start: number,
   end: number,
-): { "Content-Range": string; "Content-Length": string; "Accept-Ranges": string; "Content-Type": string } {
+): {
+  "Content-Range": string;
+  "Content-Length": string;
+  "Accept-Ranges": string;
+  "Content-Type": string;
+} {
   return {
     "Content-Range": `bytes ${start}-${end}/${totalSize}`,
     "Content-Length": `${end - start + 1}`,
@@ -113,7 +118,11 @@ export async function cachedVideoUrls(urls: string[]): Promise<Set<string>> {
 export async function saveVideoToCache(url: string): Promise<number> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to cache video: ${url} (HTTP ${res.status})`);
-  const size = (await res.clone().arrayBuffer()).byteLength;
+  const headerSize = Number(res.headers.get("content-length"));
+  const size =
+    Number.isFinite(headerSize) && headerSize > 0
+      ? headerSize
+      : (await res.clone().arrayBuffer()).byteLength;
   await (await openVideoCache()).put(url, res);
   return size;
 }

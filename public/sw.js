@@ -1,26 +1,45 @@
 /**
- * Service worker for offline Shadowing videos.
+ * Service worker: offline Shadowing videos + app shell.
  *
- * Classic script, no imports. It ONLY handles GET requests for shadowing
- * video assets (URLs containing `shadowing_video_` and ending in `.mp4`
- * before any query string). Every other request — pages, APIs, other files —
- * is left alone so the browser handles it normally.
+ * Classic script, no imports.
  *
- * How it works: a video already in the cache is served from there (with
- * Range support so the player can seek). On first play the video streams
- * straight through to the player while a full copy is saved to the cache in
- * the background, so the next play costs no data. Partial (206) responses
- * are NEVER cached — only complete responses go into the cache.
+ * Videos (URLs containing `shadowing_video_` and ending in `.mp4`):
+ * served from Cache Storage when present (Range via Blob.slice, so seeking
+ * does not load the whole file into memory). On first play the live response
+ * streams to the player and a clone is cached — the file is downloaded once,
+ * never fetched twice. Partial (206) responses are never cached.
+ *
+ * App shell (same-origin HTML/JS/CSS GETs, excluding /api): network-first so
+ * online users always get fresh code, falling back to the cached copy when
+ * offline so the app (and saved videos) can still open without network.
  */
 
 // Keep in sync with VIDEO_CACHE_NAME in src/lib/video-cache.ts.
 const CACHE_NAME = "shadowing-videos-v1";
+const SHELL_CACHE_NAME = "wordtrail-shell-v1";
 
 /** Same rule as isVideoRequestUrl() in src/lib/video-cache.ts. */
 function isVideoRequestUrl(url) {
   if (url.indexOf("shadowing_video_") === -1) return false;
   const path = url.split("?")[0];
   return path.slice(-4) === ".mp4";
+}
+
+function isShellRequest(request) {
+  if (request.method !== "GET") return false;
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch (e) {
+    return false;
+  }
+  if (url.origin !== self.location.origin) return false;
+  if (url.pathname.indexOf("/api/") === 0) return false;
+  return (
+    request.mode === "navigate" ||
+    /\.(html|js|css)$/.test(url.pathname) ||
+    url.pathname === "/"
+  );
 }
 
 /**
@@ -34,7 +53,6 @@ function parseRangeHeader(range, totalSize) {
   const spec = range.slice("bytes=".length);
   if (!spec) return null;
 
-  // Suffix form: bytes=-N → the last N bytes.
   if (spec.charAt(0) === "-") {
     const n = Number(spec.slice(1));
     if (!Number.isInteger(n) || n <= 0) return null;
@@ -50,7 +68,6 @@ function parseRangeHeader(range, totalSize) {
 }
 
 self.addEventListener("install", () => {
-  // Nothing to precache — videos are cached on demand, on first play.
   self.skipWaiting();
 });
 
@@ -60,7 +77,11 @@ self.addEventListener("activate", (event) => {
       const names = await caches.keys();
       await Promise.all(
         names
-          .filter((name) => name.indexOf("shadowing-videos-") === 0 && name !== CACHE_NAME)
+          .filter(
+            (name) =>
+              (name.indexOf("shadowing-videos-") === 0 && name !== CACHE_NAME) ||
+              (name.indexOf("wordtrail-shell-") === 0 && name !== SHELL_CACHE_NAME),
+          )
           .map((name) => caches.delete(name)),
       );
       await self.clients.claim();
@@ -68,58 +89,106 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-self.addEventListener("fetch", (event) => {
-  // Only video GETs. Everything else gets no respondWith: the browser
-  // handles it normally.
-  if (event.request.method !== "GET" || !isVideoRequestUrl(event.request.url)) return;
-
-  event.respondWith(
+// The page sends the current video URL list; drop cached videos from older
+// builds (stale hashed filenames) so the cache does not grow forever.
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || data.type !== "prune-video-cache" || !Array.isArray(data.urls)) return;
+  const keep = new Set(data.urls);
+  event.waitUntil(
     (async () => {
-      try {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(event.request.url);
-
-        if (cached) {
-          const range = event.request.headers.get("Range");
-          if (!range) return cached;
-          const buf = await cached.arrayBuffer();
-          const total = buf.byteLength;
-          const parsed = parseRangeHeader(range, total);
-          if (!parsed) {
-            return new Response(null, {
-              status: 416,
-              headers: { "Content-Range": "bytes */" + total },
-            });
-          }
-          return new Response(buf.slice(parsed.start, parsed.end + 1), {
-            status: 206,
-            headers: {
-              "Content-Range": "bytes " + parsed.start + "-" + parsed.end + "/" + total,
-              "Content-Length": String(parsed.end - parsed.start + 1),
-              "Accept-Ranges": "bytes",
-              "Content-Type": "video/mp4",
-            },
-          });
-        }
-
-        // Not cached yet: save the full response in the background, and
-        // stream the live fetch to the player right away (never cache a
-        // partial 206 response).
-        event.waitUntil(
-          (async () => {
-            try {
-              const full = await fetch(event.request.url);
-              if (full && full.ok) {
-                const c = await caches.open(CACHE_NAME);
-                await c.put(event.request.url, full);
-              }
-            } catch (e) {}
-          })(),
-        );
-        return fetch(event.request);
-      } catch (e) {
-        return fetch(event.request);
-      }
+      const cache = await caches.open(CACHE_NAME);
+      const keys = await cache.keys();
+      await Promise.all(
+        keys.filter((req) => !keep.has(req.url)).map((req) => cache.delete(req)),
+      );
     })(),
   );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
+  if (isVideoRequestUrl(event.request.url)) {
+    event.respondWith(
+      (async () => {
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          const cached = await cache.match(event.request.url);
+
+          if (cached) {
+            const range = event.request.headers.get("Range");
+            if (!range) return cached;
+            const blob = await cached.blob();
+            const total = blob.size;
+            const parsed = parseRangeHeader(range, total);
+            if (!parsed) {
+              return new Response(null, {
+                status: 416,
+                headers: { "Content-Range": "bytes */" + total },
+              });
+            }
+            return new Response(blob.slice(parsed.start, parsed.end + 1), {
+              status: 206,
+              headers: {
+                "Content-Range": "bytes " + parsed.start + "-" + parsed.end + "/" + total,
+                "Content-Length": String(parsed.end - parsed.start + 1),
+                "Accept-Ranges": "bytes",
+                "Content-Type": "video/mp4",
+              },
+            });
+          }
+
+          // Not cached: stream the single live fetch to the player and cache
+          // a clone of that same response (no second download). Only complete
+          // 200 responses are cached; a 206 partial is left uncached.
+          const response = await fetch(event.request);
+          if (response && response.ok && response.status === 200) {
+            const copy = response.clone();
+            event.waitUntil(
+              (async () => {
+                try {
+                  const c = await caches.open(CACHE_NAME);
+                  await c.put(event.request.url, copy);
+                } catch (e) {}
+              })(),
+            );
+          }
+          return response;
+        } catch (e) {
+          return fetch(event.request);
+        }
+      })(),
+    );
+    return;
+  }
+
+  if (isShellRequest(event.request)) {
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(event.request);
+          if (response && response.ok) {
+            const copy = response.clone();
+            event.waitUntil(
+              (async () => {
+                try {
+                  const c = await caches.open(SHELL_CACHE_NAME);
+                  await c.put(event.request, copy);
+                } catch (e) {}
+              })(),
+            );
+          }
+          return response;
+        } catch (e) {
+          const cache = await caches.open(SHELL_CACHE_NAME);
+          const cached =
+            (await cache.match(event.request)) ||
+            (event.request.mode === "navigate" ? await cache.match("/") : undefined);
+          if (cached) return cached;
+          throw e;
+        }
+      })(),
+    );
+  }
 });

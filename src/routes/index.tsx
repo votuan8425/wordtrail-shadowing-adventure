@@ -4,16 +4,16 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Học Từ Vựng Tiếng Hàn" },
+      { title: "Wordtrail — Học tiếng Hàn: từ vựng, luyện đề TOPIK I, shadowing" },
       {
         name: "description",
         content:
-          "Học từ vựng tiếng Hàn theo chủ đề với flashcard, trắc nghiệm và ôn tập lặp lại ngắt quãng.",
+          "Học từ vựng tiếng Hàn theo chủ đề với flashcard, trắc nghiệm, ôn tập lặp lại ngắt quãng, luyện đề TOPIK I và shadowing.",
       },
-      { property: "og:title", content: "Học Từ Vựng Tiếng Hàn" },
+      { property: "og:title", content: "Wordtrail — Học tiếng Hàn" },
       {
         property: "og:description",
-        content: "Flashcard, trắc nghiệm, công thức chia động từ chi tiết.",
+        content: "Từ vựng, ngữ pháp, luyện đề TOPIK I và shadowing trong một app học mỗi ngày.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

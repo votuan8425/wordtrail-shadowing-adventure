@@ -27,7 +27,9 @@ import {
   X,
 } from "lucide-react";
 import {
+  lazy,
   memo,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -38,7 +40,11 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
-import { LessonGuideView } from "@/components/lesson-guide-view";
+
+// F-37: Học kiến thức (dữ liệu guide nặng) nạp lười, không vào chunk danh sách.
+const LessonGuideView = lazy(() =>
+  import("@/components/lesson-guide-view").then((m) => ({ default: m.LessonGuideView })),
+);
 import { SHADOWING_VIDEO_POSTERS } from "@/lib/shadowing-video-posters";
 import {
   SHADOWING_LESSONS,
@@ -106,9 +112,9 @@ export const Route = createFileRoute("/shadowing")({
 
 const FAV_KEY = "kr_shadowing_favorites";
 const SORT_LABELS: Record<LengthSortOrder, string> = {
-  default: "⇅ Mặc định",
-  asc: "↑ Ngắn nhất trước",
-  desc: "↓ Dài nhất trước",
+  default: "Mặc định",
+  asc: "Ngắn nhất trước",
+  desc: "Dài nhất trước",
 };
 
 /**
@@ -168,11 +174,11 @@ function SpeedControl({ rate, onRate }: { rate: PlaybackRate; onRate: (r: Playba
           step={0.25}
           value={rate}
           onChange={(e) => onRate(nearestPlaybackRate(Number(e.target.value)))}
-          className="block h-6 w-full accent-primary"
+          className="block h-11 w-full accent-primary"
           aria-label="Tốc độ phát"
         />
         <div
-          className="flex justify-between px-0.5 text-[10px] tabular-nums text-muted-foreground"
+          className="flex justify-between px-0.5 text-xs tabular-nums text-muted-foreground"
           aria-hidden
         >
           {PLAYBACK_RATES.map((r) => (
@@ -194,8 +200,8 @@ function TopicPill({ topicId }: { topicId: ShadowingTopic }) {
   const topic = SHADOWING_TOPICS.find((t) => t.id === topicId);
   if (!topic) return null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
-      <span aria-hidden>{topic.icon}</span> {topic.label}
+    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+      {topic.label}
     </span>
   );
 }
@@ -245,6 +251,7 @@ function ShadowingPage() {
   const [saveProgress, setSaveProgress] = useState({ done: 0, total: 0, bytes: 0 });
   /** How many videos failed to save in the last pass (0 = no error line). */
   const [saveFailed, setSaveFailed] = useState(0);
+  const [saveQuotaError, setSaveQuotaError] = useState(false);
   /** Whether this browser can cache videos (Cache Storage available). Set on mount. */
   const [offlineSupported, setOfflineSupported] = useState(false);
   /** Set on unmount so a save pass in flight stops after the current video. */
@@ -260,11 +267,13 @@ function ShadowingPage() {
   const refreshCachedStatus = useCallback(async () => {
     if (!supportsOfflineCache()) return;
     try {
-      setCachedUrls(
-        await cachedVideoUrls(
-          videoList.map((l) => l.video).filter((u): u is string => typeof u === "string"),
-        ),
-      );
+      const urls = videoList.map((l) => l.video).filter((u): u is string => typeof u === "string");
+      setCachedUrls(await cachedVideoUrls(urls));
+      // Dọn video hash cũ của bản build trước khỏi cache (F-32).
+      navigator.serviceWorker?.controller?.postMessage({
+        type: "prune-video-cache",
+        urls: urls.map((u) => new URL(u, window.location.href).href),
+      });
     } catch {
       /* Cache Storage read failed — keep the last known status. */
     }
@@ -284,6 +293,8 @@ function ShadowingPage() {
    */
   const saveAllVideos = useCallback(async () => {
     if (saving || !supportsOfflineCache()) return;
+    saveCancelRef.current = false;
+    setSaveQuotaError(false);
     setSaving(true);
     setSaveFailed(0);
     setSaveProgress({ done: 0, total: videoList.length, bytes: 0 });
@@ -295,8 +306,12 @@ function ShadowingPage() {
       if (lesson?.video && !cachedUrls.has(lesson.video)) {
         try {
           savedBytes += await saveVideoToCache(lesson.video);
-        } catch {
+        } catch (err) {
           failed += 1;
+          if (err instanceof DOMException && err.name === "QuotaExceededError") {
+            setSaveQuotaError(true);
+            break;
+          }
         }
       }
       setSaveProgress({ done: i + 1, total: videoList.length, bytes: savedBytes });
@@ -462,7 +477,7 @@ function ShadowingPage() {
   return (
     <div className="shadowing-theme relative z-10 min-h-screen bg-background text-foreground">
       <div
-        className={`screen-in mx-auto max-w-2xl px-4 pt-4 ${lesson && lessonMode === "play" ? "pb-80" : "pb-12"}`}
+        className={`screen-in mx-auto max-w-2xl px-4 pt-4 ${lesson && lessonMode === "play" ? "pb-[calc(20rem+env(safe-area-inset-bottom))]" : "pb-[calc(3rem+env(safe-area-inset-bottom))]"}`}
       >
         {lesson ? (
           <Button asChild variant="outline" className="mb-4 h-11 rounded-full px-4">
@@ -508,9 +523,26 @@ function ShadowingPage() {
           </div>
         )}
 
+        {bai && !lesson && (
+          <p
+            role="alert"
+            className="mb-4 rounded-[1.75rem] border border-border bg-card p-4 text-sm leading-relaxed shadow-soft"
+          >
+            Không tìm thấy bài shadowing “{bai}” — có thể link đã cũ. Hãy chọn một bài trong danh
+            sách bên dưới nhé.
+          </p>
+        )}
         {lesson ? (
           lessonMode === "guide" ? (
-            <LessonGuideView lesson={lesson} />
+            <Suspense
+              fallback={
+                <p className="rounded-[1.75rem] border border-border bg-card p-5 text-sm text-muted-foreground shadow-soft">
+                  Đang tải phần học kiến thức…
+                </p>
+              }
+            >
+              <LessonGuideView lesson={lesson} />
+            </Suspense>
           ) : (
             <LessonPlayer
               key={lesson.id}
@@ -616,7 +648,7 @@ function ShadowingPage() {
                     >
                       Tất cả
                       <span
-                        className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
+                        className={`rounded-full px-1.5 py-px text-xs tabular-nums ${
                           selectedTopic === "all" ? "bg-primary-foreground/15" : "bg-secondary"
                         }`}
                       >
@@ -638,9 +670,9 @@ function ShadowingPage() {
                               : "border-border bg-card text-muted-foreground hover:text-foreground"
                           }`}
                         >
-                          <span aria-hidden>{t.icon}</span> {t.label}
+                          {t.label}
                           <span
-                            className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
+                            className={`rounded-full px-1.5 py-px text-xs tabular-nums ${
                               on ? "bg-primary-foreground/15" : "bg-secondary"
                             }`}
                           >
@@ -740,7 +772,7 @@ function ShadowingPage() {
                               }`}
                             >
                               {on && <Check className="size-4" strokeWidth={2.2} />}
-                              <span aria-hidden>{t.icon}</span> {t.label}
+                              {t.label}
                             </button>
                           );
                         })}
@@ -832,7 +864,7 @@ function ShadowingPage() {
                             )}
                             <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
                               <TopicPill topicId={l.topic} />
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
                                 <Clock3 className="size-3" strokeWidth={1.8} />
                                 {formatTime(lessonDuration(l))} · {l.lines.length} câu
                               </span>
@@ -902,8 +934,8 @@ function ShadowingPage() {
                   </div>
                   <div className="mt-3.5 flex gap-2">
                     <Button
-                      onClick={saveAllVideos}
-                      disabled={!offlineSupported || saving}
+                      onClick={saving ? () => (saveCancelRef.current = true) : saveAllVideos}
+                      disabled={!offlineSupported}
                       className="h-12 min-w-0 flex-1 rounded-2xl text-[15px]"
                     >
                       {saving ? (
@@ -911,7 +943,7 @@ function ShadowingPage() {
                           <LoaderCircle className="animate-spin" strokeWidth={1.8} />
                           <span className="truncate tabular-nums">
                             Đang lưu {saveProgress.done}/{saveProgress.total}… (
-                            {formatBytes(saveProgress.bytes)})
+                            {formatBytes(saveProgress.bytes)}) — bấm để dừng
                           </span>
                         </>
                       ) : cachedUrls.size >= videoList.length && videoList.length > 0 ? (
@@ -938,12 +970,15 @@ function ShadowingPage() {
                   </div>
                   {saveFailed > 0 && !saving && (
                     <p role="alert" className="mt-2 text-xs text-destructive">
-                      Không lưu được {saveFailed} video — bấm lưu lại để thử tiếp
+                      {saveQuotaError
+                        ? "Bộ nhớ trình duyệt đã đầy nên chưa lưu hết video. Hãy xóa bớt dữ liệu của các trang khác rồi bấm lưu lại."
+                        : `Không lưu được ${saveFailed} video — bấm lưu lại để thử tiếp`}
                     </p>
                   )}
                   <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
-                    Nên lưu khi có WiFi — xem lại không tốn 4G/5G. Video đã lưu có thể bị trình
-                    duyệt xóa khi đầy bộ nhớ — bấm lưu lại là được.
+                    Nên lưu khi có WiFi — xem lại không tốn 4G/5G. Chỉ video trong danh sách này
+                    được lưu; vỏ app cũng được giữ để mở lại khi mất mạng. Video đã lưu có thể bị
+                    trình duyệt xóa khi đầy bộ nhớ — bấm lưu lại là được.
                   </p>
                   {!offlineSupported && (
                     <p className="mt-2 text-xs text-muted-foreground">
@@ -986,7 +1021,7 @@ function ShadowingPage() {
                               </span>
                             </span>
                             <span
-                              className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white"
+                              className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-xs font-bold tabular-nums text-white"
                               aria-hidden
                             >
                               <Clock3 className="size-3" strokeWidth={1.8} />
@@ -994,7 +1029,7 @@ function ShadowingPage() {
                             </span>
                             {offlineSupported && (
                               <span
-                                className={`absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                className={`absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${
                                   isCached
                                     ? "bg-emerald-600/90 text-white"
                                     : "bg-black/55 text-white"
@@ -1025,7 +1060,7 @@ function ShadowingPage() {
                             )}
                             <span className="mt-2 flex flex-wrap items-center gap-1.5">
                               <TopicPill topicId={l.topic} />
-                              <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+                              <span className="text-xs font-semibold tabular-nums text-muted-foreground">
                                 {l.lines.length} câu
                               </span>
                             </span>
@@ -1184,7 +1219,7 @@ function VideoPlayer({
           )}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <TopicPill topicId={lesson.topic} />
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
               <Clock3 className="size-3" strokeWidth={1.8} />
               {formatTime(lessonDuration(lesson))} · {lesson.lines.length} câu
             </span>
@@ -1248,7 +1283,7 @@ function VideoPlayer({
             step={0.1}
             value={Math.min(time, total || time)}
             onChange={(e) => seek(Number(e.target.value))}
-            className="block h-7 w-full accent-primary"
+            className="block h-11 w-full accent-primary"
             aria-label="Vị trí video"
           />
           <div className="flex justify-between text-xs font-semibold tabular-nums text-muted-foreground">
@@ -1567,7 +1602,7 @@ function LessonPlayer({
           )}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <TopicPill topicId={lesson.topic} />
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
               <Clock3 className="size-3" strokeWidth={1.8} />
               {formatTime(lessonDuration(lesson))} · {lesson.lines.length} câu
             </span>
@@ -1709,7 +1744,7 @@ function LessonPlayer({
       </ol>
 
       {/* Floating player card (đợt 4): same controls/logic, lifted off the edge. */}
-      <div className="fixed inset-x-3 bottom-3 z-20 mx-auto max-w-2xl rounded-[1.75rem] border border-border bg-card/95 px-4 pb-3.5 pt-3 shadow-pop backdrop-blur-md">
+      <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-2xl rounded-[1.75rem] border border-border bg-card/95 px-4 pb-3.5 pt-3 shadow-pop backdrop-blur-md">
         {error && (
           <p role="alert" className="mb-2 text-sm text-destructive">
             {error}
@@ -1727,7 +1762,7 @@ function LessonPlayer({
           {segmentMode && (
             <Button
               variant="ghost"
-              className="h-8 shrink-0 rounded-full px-2.5 text-xs"
+              className="h-11 shrink-0 rounded-full px-3 text-xs"
               onClick={() => {
                 audioRef.current?.pause();
                 setSegmentMode(false);

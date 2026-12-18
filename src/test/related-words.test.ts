@@ -15,7 +15,12 @@ if (!topicsSource) throw new Error("Không đọc được danh sách chủ đ�
 const topics = vm.runInNewContext(`(${topicsSource})`) as Topic[];
 
 const sandbox = vm.createContext({ window: {} });
-for (const file of ["kr-synonyms.js", "kr-homonyms.js", "kr-related-examples.js", "example-romanization.js"]) {
+for (const file of [
+  "kr-synonyms.js",
+  "kr-homonyms.js",
+  "kr-related-examples.js",
+  "example-romanization.js",
+]) {
   vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, { filename: file });
 }
 const globals = sandbox["window"] as {
@@ -51,9 +56,11 @@ describe("Từ liên quan được thêm vào buổi học", () => {
   });
 
   it("thêm nghĩa khác giữ giải thích riêng thay vì nghĩa gốc của từ", () => {
+    const escSource = /function escHtml\(s\)\{[\s\S]*?\n\}/.exec(html)?.[0];
     const formatSource = /function formatGrammar\(g\)\{[\s\S]*?\n\}/.exec(html)?.[0];
     const blockSource = /function synBlockHTML\(w\)\{[\s\S]*?\n\}/.exec(html)?.[0];
-    if (!formatSource || !blockSource) throw new Error("Không đọc được hàm thêm nghĩa khác");
+    if (!escSource || !formatSource || !blockSource)
+      throw new Error("Không đọc được hàm thêm nghĩa khác");
     const added: { ex: { kr: string; g: string; extra: string }[] }[] = [];
     const context = vm.createContext({
       window: globals,
@@ -64,7 +71,10 @@ describe("Từ liên quan được thêm vào buổi học", () => {
         return "";
       },
     });
-    vm.runInContext(`${formatSource}\n${blockSource}\nsynBlockHTML({kr:'고장',roman:'go-jang'});`, context);
+    vm.runInContext(
+      `${escSource}\n${formatSource}\n${blockSource}\nsynBlockHTML({kr:'고장',roman:'go-jang'});`,
+      context,
+    );
     const example = added[0]?.ex[0];
     expect(example?.kr).toBe("이 고장은 사과로 유명해요.");
     expect(example?.extra).toContain("vùng này (chủ đề)");
@@ -95,7 +105,8 @@ describe("Từ liên quan được thêm vào buổi học", () => {
           const example = examples?.[0];
           expect(example?.kr.trim(), `${base} → ${kr}: câu ví dụ`).toBeTruthy();
           expect(example?.vi.trim(), `${base} → ${kr}: bản dịch`).toBeTruthy();
-          const roman = example?.roman || (example ? globals.KR_EXAMPLE_ROMANIZATION[example.kr] : "");
+          const roman =
+            example?.roman || (example ? globals.KR_EXAMPLE_ROMANIZATION[example.kr] : "");
           expect(roman?.trim(), `${base} → ${kr}: phiên âm`).toBeTruthy();
           expect(example?.g?.trim(), `${base} → ${kr}: giải thích`).toBeTruthy();
         }

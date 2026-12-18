@@ -9,7 +9,7 @@ import {
   useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -82,15 +82,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Học Từ Vựng Tiếng Hàn" },
+      { title: "Wordtrail — Học tiếng Hàn: từ vựng, luyện đề TOPIK I, shadowing" },
       {
         name: "description",
-        content: "Học từ vựng tiếng Hàn theo chủ đề với flashcard, trắc nghiệm và ôn tập.",
+        content:
+          "Wordtrail Shadowing Adventure: học từ vựng tiếng Hàn theo chủ đề, ôn tập lặp lại ngắt quãng, luyện đề TOPIK I và shadowing nghe nói theo.",
       },
-      { property: "og:title", content: "Học Từ Vựng Tiếng Hàn" },
+      { property: "og:title", content: "Wordtrail — Học tiếng Hàn" },
       {
         property: "og:description",
-        content: "Flashcard, trắc nghiệm, công thức chia động từ chi tiết.",
+        content: "Từ vựng, ngữ pháp, luyện đề TOPIK I và shadowing trong một app học mỗi ngày.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -154,16 +155,45 @@ function LearningShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const pending = useRouterState({ select: (s) => s.status === "pending" });
   const [navigating, setNavigating] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => setNavigating(false), [pathname]);
+
+  // Lớp phủ "Đang tải" không bao giờ kẹt quá 4 giây (route lỗi/đổi ý).
+  useEffect(() => {
+    if (!navigating) return;
+    const t = setTimeout(() => setNavigating(false), 4000);
+    return () => clearTimeout(t);
+  }, [navigating]);
+
+  // F-31: đồng bộ màn trong iframe với hash để Back/deep-link hoạt động.
+  useEffect(() => {
+    const sendHash = () => {
+      iframeRef.current?.contentWindow?.postMessage(
+        { krGoto: window.location.hash.replace(/^#\/?/, "") },
+        window.location.origin,
+      );
+    };
+    window.addEventListener("hashchange", sendHash);
+    return () => window.removeEventListener("hashchange", sendHash);
+  }, []);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      const to = (event.data as { krNav?: unknown } | null)?.krNav;
+      const data = event.data as { krNav?: unknown; krScreen?: unknown } | null;
+      const to = data?.krNav;
       if (typeof to === "string" && to.startsWith("/")) {
         setNavigating(true);
         setTimeout(() => router.navigate({ to }), 30);
+        return;
+      }
+      const screen = data?.krScreen;
+      if (typeof screen === "string" && window.location.pathname === "/") {
+        const hash = screen ? `#/${screen}` : "#/";
+        if (window.location.hash !== hash) {
+          window.history.pushState(null, "", hash);
+        }
       }
     };
     window.addEventListener("message", onMessage);
@@ -183,10 +213,21 @@ function LearningShell() {
         </div>
       )}
       <iframe
-        src="/hoc-tieng-han.html?v=39"
-        title="Học Từ Vựng Tiếng Hàn"
+        ref={iframeRef}
+        src="/hoc-tieng-han.html?v=40"
+        title="Wordtrail — Học tiếng Hàn"
         className="fixed inset-0 h-full w-full border-0"
         style={{ visibility: onHome ? "visible" : "hidden", zIndex: onHome ? 0 : -1 }}
+        aria-hidden={!onHome}
+        inert={!onHome}
+        onLoad={() => {
+          if (window.location.hash) {
+            iframeRef.current?.contentWindow?.postMessage(
+              { krGoto: window.location.hash.replace(/^#\/?/, "") },
+              window.location.origin,
+            );
+          }
+        }}
       />
     </>
   );

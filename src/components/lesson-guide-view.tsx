@@ -1,4 +1,13 @@
-import { BookOpen, Clock3, Lightbulb, MessageSquareQuote, NotebookText } from "lucide-react";
+import {
+  BookOpen,
+  Clock3,
+  Lightbulb,
+  MessageSquareQuote,
+  NotebookText,
+  Volume2,
+} from "lucide-react";
+
+import { speak } from "@/lib/speak";
 
 import type { ShadowingLesson } from "@/data/shadowing-lessons";
 import { getLessonGuide } from "@/data/shadowing-lesson-guides";
@@ -33,11 +42,11 @@ export function LessonGuideView({ lesson }: { lesson: ShadowingLesson }) {
           )}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {topic && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
-                <span aria-hidden>{topic.icon}</span> {topic.label}
+              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+                {topic.label}
               </span>
             )}
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
               <Clock3 className="size-3" strokeWidth={1.8} />
               {formatTime(lessonDuration(lesson))} · {lesson.lines.length} câu
             </span>
@@ -91,7 +100,7 @@ export function LessonGuideView({ lesson }: { lesson: ShadowingLesson }) {
                 <div className="space-y-3 border-t border-border bg-secondary/40 px-4 py-3.5">
                   {s.vocab.length > 0 && (
                     <div>
-                      <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+                      <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-muted-foreground">
                         <NotebookText className="size-3.5" strokeWidth={1.8} /> Từ vựng mới
                       </p>
                       <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -117,7 +126,7 @@ export function LessonGuideView({ lesson }: { lesson: ShadowingLesson }) {
                         strokeWidth={1.8}
                       />
                       <span className="min-w-0">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
+                        <span className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">
                           Động từ chính:{" "}
                         </span>
                         <span className="font-bold" lang="ko">
@@ -128,18 +137,29 @@ export function LessonGuideView({ lesson }: { lesson: ShadowingLesson }) {
                     </p>
                   )}
 
-                  <p className="flex items-start gap-1.5 text-sm leading-relaxed">
-                    <Lightbulb
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                      strokeWidth={1.8}
-                    />
-                    <span className="min-w-0">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">
-                        Cách dùng:{" "}
+                  {s.usage && (
+                    <p className="flex items-start gap-1.5 text-sm leading-relaxed">
+                      <Lightbulb
+                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                        strokeWidth={1.8}
+                      />
+                      <span className="min-w-0">
+                        <span className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">
+                          Cách dùng:{" "}
+                        </span>
+                        {s.usage}
                       </span>
-                      {s.usage}
-                    </span>
-                  </p>
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => speak(s.kr)}
+                    aria-label={`Nghe phát âm: ${s.kr}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-bold shadow-soft transition-transform duration-200 active:scale-95 motion-reduce:transition-none"
+                  >
+                    <Volume2 className="size-4" strokeWidth={1.8} aria-hidden />
+                    Nghe câu này
+                  </button>
                 </div>
               )}
             </li>
