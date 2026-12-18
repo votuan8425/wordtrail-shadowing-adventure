@@ -287,6 +287,238 @@ button.primary:active,button.secondary:active,.home-link:active,.mode-btn:active
   button.primary:active,button.secondary:active,.home-link:active,.mode-btn:active,.option-btn:not(:disabled):active,.count-chip:active,.self-eval button:active,.speak-btn:active,.topic-btn:active,.match-card:active,.num-cell:active{transform:none;}
   .match-card.selected{transform:none;}
 }
+
+/* ===== Đợt 1 cấu trúc mới: trang chủ + danh sách topic + thẻ ôn =====
+   Icon SVG nét mảnh đồng nhất, thẻ lớn, lưới chức năng, bottom nav (chỉ trang chủ),
+   thẻ ôn dạng chồng thẻ. Màu giữ hệ giấy ấm/mật ong dịu mắt sáng/tối. */
+:root{--radius-xl:26px;}
+.ic{width:22px;height:22px;flex-shrink:0;}
+.home-wrap{padding-bottom:108px;}
+.home-wrap>*{animation:screen-in .32s var(--ease) both;}
+.home-wrap>*:nth-child(2){animation-delay:.04s;} .home-wrap>*:nth-child(3){animation-delay:.08s;}
+.home-wrap>*:nth-child(4){animation-delay:.12s;} .home-wrap>*:nth-child(n+5){animation-delay:.15s;}
+/* --- Header chào --- */
+.home-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:2px 0 16px;}
+.home-eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);}
+.home-hero h1{font-size:1.58rem;margin:3px 0 4px;}
+.home-hero .sub{margin:0;font-size:.92rem;}
+.brand-mark{flex-shrink:0;width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));color:var(--on-accent);
+  font-size:1.42rem;font-weight:800;box-shadow:0 10px 22px -12px color-mix(in srgb,var(--accent) 85%,transparent);}
+/* --- Thẻ tổng quan --- */
+.overview-card{background:linear-gradient(140deg,var(--card),var(--accent-softer));border:1px solid var(--border);
+  border-radius:var(--radius-xl);padding:18px;box-shadow:var(--shadow-pop);margin-bottom:14px;}
+.overview-top{display:flex;gap:16px;align-items:center;}
+.ring-wrap{position:relative;width:108px;height:108px;flex-shrink:0;}
+.ring-wrap svg{width:108px;height:108px;transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:var(--border);stroke-width:10;}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .7s var(--ease);}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.ring-center b{font-size:1.52rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;}
+.ring-center span{font-size:.72rem;color:var(--sub);font-weight:650;}
+.overview-stats{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px;}
+.ov-row{display:flex;align-items:center;gap:10px;font-size:.93rem;min-width:0;}
+.ov-row .ov-ico{flex-shrink:0;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);color:var(--accent-ink);}
+.ov-row .ov-ico .ic{width:19px;height:19px;}
+.ov-row .ov-label{color:var(--sub);font-weight:600;overflow-wrap:anywhere;}
+.ov-row b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;}
+button.ov-row{width:100%;background:transparent;border:none;padding:5px 0;margin:-5px 0;min-height:44px;
+  font-family:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:12px;}
+button.ov-row .ov-label{color:var(--accent-ink);font-weight:700;}
+.continue-btn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;padding:10px 16px;text-align:center;width:100%;min-height:56px;margin-top:16px;
+  border:none;border-radius:17px;cursor:pointer;font-family:inherit;font-size:1.03rem;font-weight:750;color:var(--on-accent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent));
+  box-shadow:0 10px 22px -12px color-mix(in srgb,var(--accent) 85%,transparent);
+  transition:transform var(--dur) var(--ease),filter var(--dur) var(--ease);}
+.continue-btn small{font-weight:650;opacity:.78;font-size:.88rem;overflow-wrap:anywhere;}
+.continue-btn .ic{width:20px;height:20px;}
+.recent-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;}
+.recent-label{font-size:.84rem;color:var(--sub);font-weight:650;}
+button.recent-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:999px;
+  font-size:.9rem;font-weight:650;}
+button.recent-chip .ic{width:17px;height:17px;color:color-mix(in srgb,var(--topic-c,var(--accent)) 78%,var(--ink));}
+/* --- Tiêu đề mục + lưới chức năng --- */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:24px 0 12px;}
+.section-head h2{font-size:1.14rem;font-weight:800;letter-spacing:-.01em;margin:0;}
+.section-head span{font-size:.85rem;color:var(--sub);white-space:nowrap;}
+.feature-wide,.feature-tile{background:var(--card);border:1px solid var(--border);border-radius:20px;color:var(--ink);
+  font-family:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-card);
+  transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);}
+.feature-wide{display:flex;align-items:center;gap:14px;width:100%;min-height:86px;padding:16px;margin-bottom:10px;}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.feature-tile{display:flex;flex-direction:column;gap:10px;min-height:122px;padding:16px;font-size:1rem;}
+a.feature-tile.home-link{width:auto;margin:0;font-weight:400;}
+.tile-ico{flex-shrink:0;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--tile-c,var(--accent)) 16%,var(--card));
+  color:color-mix(in srgb,var(--tile-c,var(--accent)) 80%,var(--ink));}
+.tile-ico .ic{width:25px;height:25px;}
+.feature-wide .tile-text,.feature-tile .tile-text{flex:1;min-width:0;}
+.feature-wide b,.feature-tile b{display:block;font-size:1.02rem;font-weight:750;line-height:1.35;overflow-wrap:anywhere;}
+.feature-wide small,.feature-tile small{display:block;color:var(--sub);font-size:.86rem;line-height:1.45;margin-top:2px;overflow-wrap:anywhere;}
+.tile-chev{color:var(--faint);flex-shrink:0;}
+.tile-badge{flex-shrink:0;background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);
+  border-radius:999px;padding:4px 11px;font-size:.8rem;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.mode-toggle-row button{display:flex;align-items:center;justify-content:center;gap:8px;}
+.mode-toggle-row button .ic{width:18px;height:18px;}
+.home-card{border-radius:var(--radius-xl);padding:18px;}
+.home-card-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.home-card-head .tile-ico{width:44px;height:44px;border-radius:14px;}
+.home-card-head b{display:block;font-size:1.02rem;font-weight:750;}
+.home-card-head small{display:block;color:var(--sub);font-size:.86rem;line-height:1.45;}
+.backup-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.backup-actions button.secondary{display:inline-flex;align-items:center;gap:8px;min-height:48px;}
+.backup-actions .ic{width:18px;height:18px;}
+/* --- Bottom nav (chỉ trang chủ) --- */
+@keyframes nav-in{from{opacity:0;transform:translate(-50%,14px);}to{opacity:1;transform:translate(-50%,0);}}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  width:min(488px,calc(100% - 24px));z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;
+  background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow-pop);animation:nav-in .38s var(--ease) both;}
+.bottom-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:56px;border:none;border-radius:16px;background:transparent;color:var(--sub);cursor:pointer;
+  font-family:inherit;font-size:.74rem;font-weight:650;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur) var(--ease);}
+.bottom-nav button .ic{width:23px;height:23px;}
+.bottom-nav button.on{background:var(--accent-soft);color:var(--accent-ink);}
+.bottom-nav .nav-badge{position:absolute;top:5px;right:calc(50% - 24px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  background:var(--bad);color:var(--card);font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;}
+/* --- Thẻ topic lớn --- */
+.topic-grid{gap:12px;}
+.topic-btn{display:flex;flex-direction:column;gap:8px;padding:14px;min-height:152px;border-radius:20px;}
+.topic-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.topic-ico{flex-shrink:0;width:47px;height:47px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--topic-c,var(--accent)) 16%,var(--card));
+  color:color-mix(in srgb,var(--topic-c,var(--accent)) 80%,var(--ink));}
+.topic-ico .ic{width:25px;height:25px;}
+.topic-fav-btn{position:static;width:44px;height:44px;margin:-9px -9px 0 0;border-radius:50%;}
+.topic-fav-btn .ic{width:21px;height:21px;}
+.topic-fav-btn.active .ic{fill:currentColor;}
+.topic-btn b.topic-name{font-size:1.03rem;font-weight:750;line-height:1.32;margin:0;padding:0;overflow-wrap:anywhere;}
+.topic-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;
+  color:var(--sub);font-size:.83rem;line-height:1.4;font-variant-numeric:tabular-nums;}
+.topic-pct{flex-shrink:0;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;
+  padding:2px 9px;font-size:.78rem;font-weight:800;}
+.topic-btn.done .topic-pct{background:var(--good-soft);color:var(--good);}
+.topic-bar{height:6px;background:var(--border);border-radius:999px;overflow:hidden;}
+.topic-bar i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--topic-c,var(--accent)),color-mix(in srgb,var(--topic-c,var(--accent)) 62%,var(--good)));
+  transition:width .6s var(--ease);}
+.topic-sub{color:var(--sub);font-size:.81rem;line-height:1.4;}
+/* --- Lộ trình / đầu màn topic --- */
+.stage-card{border-radius:var(--radius-xl);padding:16px;}
+.stage-head{display:flex;align-items:center;gap:12px;}
+.stage-step{flex-shrink:0;width:39px;height:39px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);color:var(--accent-ink);font-weight:800;font-size:1rem;}
+.stage-head b{font-size:1.03rem;font-weight:800;line-height:1.35;overflow-wrap:anywhere;}
+.stage-head small{display:block;color:var(--sub);font-size:.84rem;font-weight:400;}
+.stage-pct{margin-left:auto;flex-shrink:0;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;
+  padding:4px 11px;font-size:.82rem;font-weight:800;font-variant-numeric:tabular-nums;}
+.stage-card .stage-bar{margin:13px 0;}
+button.back-pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 15px 9px 12px;margin:0;
+  background:var(--card);border:1px solid var(--border);border-radius:999px;color:var(--ink);
+  font-size:.92rem;font-weight:650;box-shadow:var(--shadow-card);}
+button.back-pill .ic{width:18px;height:18px;}
+.mode-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.mode-head .topic-ico{width:57px;height:57px;border-radius:18px;}
+.mode-head .topic-ico .ic{width:29px;height:29px;}
+.mode-head h1{margin:0;font-size:1.38rem;}
+.mode-head .sub{margin:2px 0 0;}
+.mode-progress{margin-bottom:16px;}
+.mode-progress .topic-bar{height:7px;}
+.mode-progress-meta{display:flex;justify-content:space-between;gap:10px;color:var(--sub);font-size:.86rem;margin-top:7px;font-variant-numeric:tabular-nums;}
+.mode-btn span.emoji .ic{width:25px;height:25px;color:var(--accent-ink);}
+/* --- Thẻ ôn: chồng thẻ + thứ bậc chữ --- */
+.study-topbar{align-items:center;}
+.study-topic-chip{display:flex;align-items:center;gap:7px;min-width:0;color:var(--sub);font-size:.9rem;font-weight:650;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.study-topic-chip .ic{width:18px;height:18px;color:color-mix(in srgb,var(--topic-c,var(--accent)) 80%,var(--ink));}
+.study-count{margin:0;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:6px 13px;
+  font-size:.88rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.study-progress-meta{display:flex;justify-content:space-between;gap:10px;color:var(--sub);font-size:.86rem;margin-bottom:7px;font-variant-numeric:tabular-nums;}
+.study-progress-meta b{color:var(--ink);}
+.study-progressbar{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:18px;}
+.study-progress-fill{height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 62%,var(--good)));
+  transition:width .45s var(--ease);}
+@keyframes card-in{from{opacity:0;transform:translateY(10px) scale(.985);}to{opacity:1;transform:none;}}
+.study-deck{position:relative;margin:2px 5px 0;animation:card-in .32s var(--ease) both;}
+.study-deck::before,.study-deck::after{content:"";position:absolute;inset:0;border-radius:var(--radius-xl);
+  background:var(--card-2);border:1px solid var(--border);}
+.study-deck::before{transform:rotate(-1.5deg) translateY(6px);}
+.study-deck::after{transform:rotate(1.2deg) translateY(4px);opacity:.75;}
+.flashcard.study-card{position:relative;z-index:1;min-height:352px;border-radius:var(--radius-xl);
+  padding:20px 20px 28px;justify-content:flex-start;overflow:hidden;}
+.flashcard.study-card::before{content:"";position:absolute;top:-96px;right:-72px;width:224px;height:224px;border-radius:50%;
+  background:var(--accent-soft);opacity:.5;pointer-events:none;}
+.study-card-top{position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.study-card .star-btn,.study-card .speak-btn{position:static;width:46px;height:46px;border-radius:50%;
+  background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-card);}
+.study-card .star-btn{color:var(--faint);font-size:1rem;}
+.study-card .star-btn.active{color:var(--accent);}
+.study-card .star-btn.active .ic{fill:currentColor;}
+.study-card .speak-btn{background:var(--accent-soft);color:var(--accent-ink);font-size:1rem;}
+.study-card .star-btn .ic,.study-card .speak-btn .ic{width:22px;height:22px;}
+.study-front{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:30px;width:100%;}
+.study-eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px;}
+.study-card .kr-word{font-size:clamp(2.55rem,11vw,3.25rem);margin-bottom:12px;}
+.roman-pill{display:inline-block;background:var(--card-2);border:1px solid var(--border);border-radius:999px;
+  padding:5px 16px;color:var(--sub);font-size:.98rem;font-weight:600;}
+.study-dots{display:flex;gap:7px;margin:26px 0 4px;}
+.study-dots i{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.55;}
+.study-dots i:nth-child(2){opacity:.8;} .study-dots i:nth-child(3){opacity:1;}
+.tap-hint.study-hint{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:10px 17px;border-radius:999px;
+  background:var(--accent-softer);border:1px solid var(--border);color:var(--sub);font-size:.9rem;font-weight:650;}
+.tap-hint.study-hint .ic{width:17px;height:17px;color:var(--accent-ink);}
+.study-back{position:relative;z-index:1;width:100%;text-align:left;}
+.study-back-head{text-align:center;margin-bottom:6px;}
+.study-back-kr{font-size:1.42rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
+.study-back-roman{color:var(--sub);font-size:.92rem;margin-top:2px;}
+.study-meaning-label{text-align:center;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);margin-top:14px;}
+.study-card .meaning{text-align:center;font-size:1.58rem;margin:4px 0 14px;}
+.study-card .example{border-radius:16px;padding:14px 16px;margin-top:10px;
+  background:color-mix(in srgb,var(--card) 84%,var(--accent-softer));border-left:3px solid var(--accent);}
+.study-card .example .ex-kr{font-size:1.08rem;font-weight:700;line-height:1.6;overflow-wrap:anywhere;}
+.study-card .example .ex-vi{font-size:.96rem;line-height:1.6;margin-top:2px;}
+.study-card .speak-btn-sm{width:44px;height:44px;}
+.speak-btn-sm .ic{width:18px;height:18px;}
+.study-card .ex-toggle{min-height:44px;}
+.study-card .syn-btn{min-height:44px;}
+.study-card .syn-add{width:44px;height:44px;}
+.study-card .syn-title{letter-spacing:.09em;font-weight:700;}
+.self-eval.study-eval{gap:12px;margin-top:18px;}
+.self-eval.study-eval button{display:flex;align-items:center;justify-content:center;gap:11px;min-height:70px;
+  border-radius:20px;padding:12px 10px;text-align:left;}
+.self-eval.study-eval button.eval-yes{background:color-mix(in srgb,var(--good) 17%,var(--card));}
+.eval-ico{flex-shrink:0;width:39px;height:39px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,currentColor 14%,var(--card));}
+.eval-ico .ic{width:21px;height:21px;}
+.eval-text{display:flex;flex-direction:column;line-height:1.3;min-width:0;}
+.eval-text b{font-size:1.06rem;}
+.eval-text small{font-size:.8rem;font-weight:600;opacity:.85;}
+/* Phản hồi chạm cho phần tử mới */
+.continue-btn:active,.feature-wide:active,.feature-tile:active,.bottom-nav button:active,
+button.back-pill:active,button.recent-chip:active{transform:scale(.98);}
+@media (hover:hover){
+  .continue-btn:hover{filter:brightness(1.04);}
+  .feature-wide:hover,.feature-tile:hover{transform:translateY(-1px);border-color:var(--border-strong);box-shadow:var(--shadow-pop);}
+  .bottom-nav button:hover{color:var(--accent-ink);}
+  button.back-pill:hover{border-color:var(--border-strong);}
+}
+@media (max-width:380px){
+  .ring-wrap,.ring-wrap svg{width:96px;height:96px;}
+  .overview-top{gap:13px;}
+  .ov-row{font-size:.88rem;gap:8px;}
+  .feature-tile{padding:14px;min-height:116px;}
+  .topic-btn{padding:12px;min-height:146px;}
+  .flashcard.study-card{padding:18px 15px 24px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .home-wrap>*,.bottom-nav,.study-deck{animation:none;}
+  .ring-fill,.topic-bar i,.study-progress-fill,.continue-btn,.feature-wide,.feature-tile,.bottom-nav button{transition:none;}
+  .continue-btn:active,.feature-wide:active,.feature-tile:active,.bottom-nav button:active,
+  button.back-pill:active,button.recent-chip:active{transform:none;}
+}
 </style>
 </head>
 <body>
@@ -3149,22 +3381,112 @@ function render(){
   if(selMode==='review') return renderReview();
 }
 
+// ===== Hệ icon SVG đồng nhất (nét 1.8, bo tròn) + màu mềm riêng từng topic =====
+const ICONS = {
+  home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  repeat:'<path d="m17 2.5 4 4-4 4"/><path d="M3 12.5v-1a5 5 0 0 1 5-5h13"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1a5 5 0 0 1-5 5H3"/>',
+  fileText:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
+  chart:'<path d="M4 20h17"/><path d="M7 20v-6M12.5 20V6M18 20v-9"/>',
+  bookOpen:'<path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v14"/>',
+  headphones:'<path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><path d="M3.5 14.5A1.5 1.5 0 0 1 5 13h1.5v7H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M20.5 14.5A1.5 1.5 0 0 0 19 13h-1.5v7H19a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  play:'<path d="M7.5 4.8v14.4L19 12z"/>',
+  flame:'<path d="M12 3c.8 3.2-2.2 4.6-2.2 7.2a4.4 4.4 0 0 0 8.8 0c0-1.6-.6-2.8-1.6-4.1-.3 1.1-1 1.9-2 2.3C15.6 6.2 14.1 4.2 12 3z"/><path d="M12 21a3.2 3.2 0 0 1-3.2-3.2c0-1.5 1-2.4 1.9-3.4.5-.6 1-1.2 1.3-2 .3.8.8 1.4 1.3 2 .9 1 1.9 1.9 1.9 3.4A3.2 3.2 0 0 1 12 21z"/>',
+  checkCircle:'<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.4 2.6 2.6 4.8-5.2"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  chevronRight:'<path d="m9 5 7 7-7 7"/>',
+  arrowLeft:'<path d="M19.5 12h-15"/><path d="m11 6-6 6 6 6"/>',
+  star:'<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+  volume:'<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/>',
+  check:'<path d="m4.5 12.5 5 5L19.5 7"/>',
+  rotateCcw:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>',
+  layers:'<path d="m12 3.5 8.5 4.5L12 12.5 3.5 8z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4.5 8.5-4.5"/>',
+  grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  route:'<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.8 4.9a3.5 3.5 0 0 1 0 6.2"/><path d="M18.3 14.8c1.7.9 2.7 2.6 2.7 5.2"/>',
+  grad:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.5"/><path d="M21.5 9.5V15"/>',
+  utensils:'<path d="M7 3v7"/><path d="M4.5 3v3.8a2.5 2.5 0 0 0 5 0V3"/><path d="M7 10v11"/><ellipse cx="17" cy="6.8" rx="3" ry="3.8"/><path d="M17 10.6V21"/>',
+  bowl:'<path d="M3.5 12.5h17c-.5 4.6-4 7.7-8.5 7.7s-8-3.1-8.5-7.7z"/><path d="M8 9.2c0-1.6 1.1-1.9 1.1-3.7M12.5 9.2c0-1.6 1.1-1.9 1.1-3.7M17 9.2c0-1.6 1.1-1.9 1.1-3.7"/>',
+  briefcase:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M3 13h18"/>',
+  bag:'<path d="M5 8h14l-1.1 12.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8z"/><path d="M9 10.5V6a3 3 0 0 1 6 0v4.5"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>',
+  cloudSun:'<circle cx="8" cy="7.5" r="2.8"/><path d="M8 2.2v1.6M3.2 7.5h1.6M4.6 4.1l1.1 1.1"/><path d="M10.5 20.5h7.2a3.8 3.8 0 0 0 .6-7.5 5.5 5.5 0 0 0-10.6 1.3A3.4 3.4 0 0 0 10.5 20.5z"/>',
+  bus:'<rect x="4" y="3.5" width="16" height="14" rx="2.5"/><path d="M4 10.5h16"/><circle cx="8" cy="14.5" r=".6" fill="currentColor"/><circle cx="16" cy="14.5" r=".6" fill="currentColor"/><path d="M6.5 17.5V20M17.5 17.5V20"/>',
+  heart:'<path d="M12 20.3S4 15.4 4 9.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.5-8 10.4-8 10.4z"/><path d="M6.5 12h3l1.4-2.4 2.2 4.4 1.4-2h3"/>',
+  send:'<path d="M21 3 10.8 13.2"/><path d="M21 3l-6.8 18-3.4-7.8L3 9.8z"/>',
+  hash:'<path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M4 8.5h16.5M3.5 15.5H20"/>',
+  activity:'<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.8" cy="14.8" r="1" fill="currentColor" stroke="none"/>',
+  palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.8-1.8 0-.8-.6-1.3-.6-2.1 0-1 .8-1.7 1.9-1.7H17a4.5 4.5 0 0 0 4.5-4.4C21.3 6.3 17.1 3.5 12 3.5z"/><circle cx="7.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10" r="1" fill="currentColor" stroke="none"/>',
+  smile:'<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r=".7" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".7" fill="currentColor" stroke="none"/><path d="M8.5 14.3c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/>',
+  person:'<circle cx="12" cy="4.8" r="2.6"/><path d="M12 8v6"/><path d="M5 10.8c2.3.8 4.7 1.2 7 1.2s4.7-.4 7-1.2"/><path d="m12 14-3 7M12 14l3 7"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+  type:'<path d="M5 5h14M12 5v14M9 19h6"/>',
+  clipboard:'<rect x="6" y="4.5" width="12" height="16.5" rx="2"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0"/><path d="m9.3 14 2 2 3.6-4.2"/>',
+  ruler:'<path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="m8 12 1.8 1.8M11 9l1.8 1.8M14 6l1.8 1.8"/>',
+  tag:'<path d="M3.5 12.5v-8a1 1 0 0 1 1-1h8L21 12l-8.5 8.5z"/><circle cx="8" cy="8" r="1.3"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  citrus:'<circle cx="11.5" cy="13.5" r="7"/><path d="M11.5 6.5c0-2.2 1.7-3.5 4-3.5 0 2.2-1.7 3.5-4 3.5z"/><path d="M11.5 13.5 8 10M11.5 13.5l3.5-3.5M11.5 13.5v5"/>',
+  listChecks:'<path d="M9.5 6H20M9.5 12H20M9.5 18H20"/><path d="m3.5 6 1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6"/>',
+  download:'<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',
+  upload:'<path d="M12 15V4"/><path d="m7 8 5-5 5 5"/><path d="M5 20h14"/>',
+  save:'<path d="M5 3.5h11L20.5 8v12a1 1 0 0 1-1 1h-14a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 .5-1z"/><path d="M8 3.5V9h8V3.5"/><path d="M8 21v-7h8v7"/>',
+  sparkles:'<path d="M12 4l1.7 4.3L18 10l-4.3 1.7L12 16l-1.7-4.3L6 10l4.3-1.7z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'
+};
+function icon(name){
+  return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS.layers}</svg>`;
+}
+const TOPIC_META = {
+  giadinh:['users','#c26a45'], truonghoc:['grad','#4a7fb5'], quanan:['utensils','#b5546d'],
+  doan:['bowl','#bd8127'], dilam:['briefcase','#5b7a99'], muasam:['bag','#9468ad'],
+  thoitiet:['sun','#c99322'], giaothong:['bus','#47806f'], sukhoe:['heart','#bb5566'],
+  dulich:['send','#4587ad'], bangso:['hash','#767c45'], dongtu:['activity','#c26a45'],
+  thoigian:['clock','#6478ad'], tien:['wallet','#57804a'], mausac:['palette','#ad5484'],
+  camxuc:['smile','#c99322'], cothe:['person','#52808f'], topik1:['target','#b04e43'],
+  tinhtu:['type','#7463ad'], 'luyen-de':['clipboard','#b04e43'],
+  tt_thoitiet:['cloudSun','#4587ad'], tt_tinhcach:['users','#bb5f83'], tt_ngoaihinh:['eye','#9468ad'],
+  tt_kichthuoc:['ruler','#5b7a99'], tt_muivi:['citrus','#bd8127'], tt_trangthai:['smile','#578065'],
+  tt_dovat:['tag','#ad7440']
+};
+function topicMeta(id){ return TOPIC_META[id] || ['layers','#a9761c']; }
+function topicIcoHTML(id){
+  const m = topicMeta(id);
+  return `<span class="topic-ico" style="--topic-c:${m[1]}">${icon(m[0])}</span>`;
+}
 function topicCardHTML(t){
   const fav = isFavTopic(t.id);
-  const starBtn = `<button class="topic-fav-btn${fav?' active':''}" data-fav-id="${t.id}" title="Yêu thích">${fav?'⭐':'☆'}</button>`;
+  const m = topicMeta(t.id);
+  const starBtn = `<button type="button" class="topic-fav-btn${fav?' active':''}" data-fav-id="${t.id}" title="Yêu thích" aria-label="Đánh dấu yêu thích chủ đề ${t.name}">${icon('star')}</button>`;
   if(t.type==='table'){
-    return `<div class="topic-btn" data-id="${t.id}">${starBtn}<b>${t.emoji} ${t.name}</b><small>Bảng tra cứu · chỉ xem & nghe</small></div>`;
+    return `<div class="topic-btn" data-id="${t.id}" role="button" tabindex="0" aria-label="Mở chủ đề ${t.name}" style="--topic-c:${m[1]}">
+      <div class="topic-top">${topicIcoHTML(t.id)}${starBtn}</div>
+      <b class="topic-name">${t.name}</b>
+      <div class="topic-meta"><span>Bảng tra cứu</span><span class="topic-pct">Xem &amp; nghe</span></div>
+      <div class="topic-sub">Chạm để xem và nghe phát âm</div>
+    </div>`;
   }
   const cnt = learnedCount(t.id);
-  return `<div class="topic-btn" data-id="${t.id}">${starBtn}<b>${t.emoji} ${t.name}</b><small>${t.words.length} từ · đã học ${cnt}</small></div>`;
+  const total = t.words.length;
+  const pct = total ? Math.round(cnt/total*100) : 0;
+  const sub = cnt===0 ? 'Chưa bắt đầu học' : cnt>=total ? 'Đã học hết chủ đề' : `Đã học ${cnt} · còn ${total-cnt} từ mới`;
+  return `<div class="topic-btn${cnt>=total&&total?' done':''}" data-id="${t.id}" role="button" tabindex="0" aria-label="Mở chủ đề ${t.name}, đã học ${cnt} trên ${total} từ" style="--topic-c:${m[1]}">
+    <div class="topic-top">${topicIcoHTML(t.id)}${starBtn}</div>
+    <b class="topic-name">${t.name}</b>
+    <div class="topic-meta"><span>${total} từ</span><span class="topic-pct">${pct}%</span></div>
+    <div class="topic-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="topic-sub">${sub}</div>
+  </div>`;
 }
 function bindTopicCardEvents(){
   app.querySelectorAll('.topic-btn').forEach(b=>{
-    if(b.dataset.group){ b.onclick=()=>{ selGroup=b.dataset.group; render(); }; return; }
-    b.onclick = (ev)=>{
+    if(b.dataset.group){ b.onclick=()=>{ selGroup=b.dataset.group; render(); }; }
+    else b.onclick = (ev)=>{
       if(ev.target.closest('.topic-fav-btn')) return;
       selTopic = TOPICS.find(t=>t.id===b.dataset.id); selMode=null; session=null;
       logRecentTopic(b.dataset.id); render();
+    };
+    b.onkeydown = (ev)=>{
+      if(ev.target.closest('.topic-fav-btn')) return;
+      if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); b.click(); }
     };
   });
   app.querySelectorAll('.topic-fav-btn').forEach(b=>{
@@ -3173,35 +3495,47 @@ function bindTopicCardEvents(){
 }
 function renderCustomTabHTML(){
   const sorted = [...TOPICS].filter(t=>!t.parent).sort((a,b)=>(isFavTopic(b.id)?1:0)-(isFavTopic(a.id)?1:0));
-  return `<div class="sub">Tất cả chủ đề đã tạo</div><div class="topic-grid">${TOPIC_GROUPS.map(groupCardHTML).join('')}${sorted.map(topicCardHTML).join('')}</div>`;
+  return `<div class="topic-grid">${TOPIC_GROUPS.map(groupCardHTML).join('')}${sorted.map(topicCardHTML).join('')}</div>`;
 }
 function groupCardHTML(g){
   const subs = TOPICS.filter(t=>t.parent===g.id);
   const total = subs.reduce((n,t)=>n+t.words.length,0);
   const cnt = subs.reduce((n,t)=>n+learnedCount(t.id),0);
-  return `<div class="topic-btn group-btn" data-group="${g.id}"><b>${g.emoji} ${g.name}</b><small>${subs.length} nhóm · ${total} từ · đã học ${cnt}</small></div>`;
+  const pct = total ? Math.round(cnt/total*100) : 0;
+  const m = topicMeta(g.id);
+  const sub = cnt===0 ? 'Chưa bắt đầu' : cnt>=total ? 'Đã học hết nhóm này' : `Đã học ${cnt} · còn ${total-cnt} từ mới`;
+  return `<div class="topic-btn group-btn${cnt>=total&&total?' done':''}" data-group="${g.id}" role="button" tabindex="0" aria-label="Mở nhóm ${g.name}, đã học ${cnt} trên ${total} từ" style="--topic-c:${m[1]}">
+    <div class="topic-top">${topicIcoHTML(g.id)}</div>
+    <b class="topic-name">${g.name}</b>
+    <div class="topic-meta"><span>${subs.length} nhóm · ${total} từ</span><span class="topic-pct">${pct}%</span></div>
+    <div class="topic-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="topic-sub">${sub}</div>
+  </div>`;
 }
 function renderGroup(){
   const g = TOPIC_GROUPS.find(x=>x.id===selGroup);
   if(!g){ selGroup=null; return renderHome(); }
   const subs = TOPICS.filter(t=>t.parent===g.id);
-  app.innerHTML = `<div class="topbar"><button class="ghost" id="back">← Quay lại</button></div>
-  <h1>${g.emoji} ${g.name}</h1><div class="sub">Chọn một nhóm để học</div>
+  const total = subs.reduce((n,t)=>n+t.words.length,0);
+  const cnt = subs.reduce((n,t)=>n+learnedCount(t.id),0);
+  app.innerHTML = `<div class="topbar"><button type="button" class="ghost back-pill" id="back">${icon('arrowLeft')} Quay lại</button></div>
+  <div class="mode-head">${topicIcoHTML(g.id)}<div><h1>${g.name}</h1><div class="sub">${subs.length} nhóm · ${total} từ · đã học ${cnt} — chọn một nhóm để học</div></div></div>
   <div class="topic-grid">${subs.map(topicCardHTML).join('')}</div>`;
   document.getElementById('back').onclick=()=>{ selGroup=null; render(); };
   bindTopicCardEvents();
 }
 function renderRoadmapTabHTML(){
-  return ROADMAP_STAGES.map(stage=>{
+  return ROADMAP_STAGES.map((stage,i)=>{
     const p = stageProgress(stage);
     const topics = stage.ids.map(id=>TOPICS.find(t=>t.id===id)).filter(Boolean);
-    return `<div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <div style="font-weight:700;">${stage.emoji} ${stage.name}</div>
-        <small class="sub">${p.learnedN}/${p.totalN} từ</small>
+    return `<div class="card stage-card">
+      <div class="stage-head">
+        <span class="stage-step">${i+1}</span>
+        <div><b>${stage.name}</b><small>Đã học ${p.learnedN}/${p.totalN} từ</small></div>
+        <span class="stage-pct">${p.pct}%</span>
       </div>
       <div class="stage-bar"><div class="stage-bar-fill" style="width:${p.pct}%"></div></div>
-      <div class="topic-grid" style="margin-top:12px;">${topics.map(topicCardHTML).join('')}</div>
+      <div class="topic-grid">${topics.map(topicCardHTML).join('')}</div>
     </div>`;
   }).join('');
 }
@@ -3670,46 +4004,117 @@ function renderHome(){
   const newToday = todayNewCount();
   const totalLearned = totalLearnedCount();
   const totalWords = TOPICS.reduce((s,t)=> s + (t.type==='table'?0:t.words.length), 0);
+  const pct = totalWords ? Math.round(totalLearned/totalWords*100) : 0;
+  const pctLabel = totalWords && totalLearned>0 && totalLearned/totalWords<0.1 ? (totalLearned/totalWords*100).toFixed(1)+'%' : pct+'%';
+  const ringC = 2*Math.PI*44;
   const recent = recentTopics.map(r=>TOPICS.find(t=>t.id===r.id)).filter(Boolean).slice(0,3);
+  const unfinished = TOPICS.find(t=>t.type!=='table' && !t.parent && learnedCount(t.id)<t.words.length);
+  const continueTopic = recent[0] || unfinished || null;
+  const topicTotal = TOPICS.filter(t=>!t.parent).length + TOPIC_GROUPS.length;
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour<12 ? 'Chào buổi sáng' : hour<18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+  const weekday = ['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][now.getDay()];
+  const dateLine = `${weekday}, ${now.getDate()}/${now.getMonth()+1} · Học một chút mỗi ngày nhé`;
   app.innerHTML = `
-  <h1>🇰🇷 Học Từ Vựng Tiếng Hàn</h1>
-  <div class="row" style="margin-bottom:10px;">
-    ${streak>0 ? `<div class="card" style="padding:8px 14px; margin:0;">🔥 <b>${streak}</b> ngày liên tiếp</div>` : ''}
-    <div class="card" style="padding:8px 14px; margin:0;">✅ Hôm nay: <b>${newToday}</b> từ mới</div>
-    ${due>0 ? `<div class="card" style="padding:8px 14px; margin:0; cursor:pointer;" id="dueBadge">⏰ <b>${due}</b> từ cần ôn</div>` : ''}
+  <div class="home-wrap">
+  <header class="home-hero">
+    <div>
+      <div class="home-eyebrow">Wordtrail · Học từ vựng tiếng Hàn</div>
+      <h1>${greeting}</h1>
+      <div class="sub">${dateLine}</div>
+    </div>
+    <div class="brand-mark" aria-hidden="true">한</div>
+  </header>
+  <section class="overview-card" aria-label="Tổng quan học tập">
+    <div class="overview-top">
+      <div class="ring-wrap" role="img" aria-label="Đã học ${totalLearned} trên ${totalWords} từ, ${pct} phần trăm">
+        <svg viewBox="0 0 108 108"><circle class="ring-track" cx="54" cy="54" r="44"/><circle class="ring-fill" cx="54" cy="54" r="44" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${(ringC*(1-pct/100)).toFixed(1)}"/></svg>
+        <div class="ring-center"><b>${pctLabel}</b><span>đã học</span></div>
+      </div>
+      <div class="overview-stats">
+        <div class="ov-row"><span class="ov-ico">${icon('checkCircle')}</span><span class="ov-label">Từ đã học</span><b>${totalLearned}/${totalWords}</b></div>
+        <div class="ov-row"><span class="ov-ico">${icon('sparkles')}</span><span class="ov-label">Từ mới hôm nay</span><b>${newToday}</b></div>
+        <div class="ov-row"><span class="ov-ico">${icon('flame')}</span><span class="ov-label">Ngày học liên tiếp</span><b>${streak}</b></div>
+        ${due>0
+          ? `<button type="button" class="ov-row" id="dueBadge"><span class="ov-ico">${icon('clock')}</span><span class="ov-label">Từ cần ôn hôm nay</span><b>${due}</b></button>`
+          : `<div class="ov-row"><span class="ov-ico">${icon('clock')}</span><span class="ov-label">Từ cần ôn hôm nay</span><b>0</b></div>`}
+      </div>
+    </div>
+    ${continueTopic
+      ? `<button type="button" class="continue-btn" id="continueBtn" data-id="${continueTopic.id}">${icon('play')} ${recent[0]?'Tiếp tục học':'Bắt đầu học'} <small>· ${continueTopic.name}</small></button>`
+      : `<button type="button" class="continue-btn" id="continueBtn" data-action="review">${icon('repeat')} Ôn tập <small>· giữ vững trí nhớ</small></button>`}
+    ${recent.length>0 ? `<div class="recent-row"><span class="recent-label">Gần đây:</span>${recent.map(t=>`<button type="button" class="secondary recent-chip" data-id="${t.id}" style="--topic-c:${topicMeta(t.id)[1]}">${icon(topicMeta(t.id)[0])}${t.name}</button>`).join('')}</div>` : ''}
+  </section>
+  <div class="section-head"><h2>Học theo cách của bạn</h2></div>
+  <button type="button" class="feature-wide" id="reviewTabBtn" style="--tile-c:#47806f">
+    <span class="tile-ico">${icon('repeat')}</span>
+    <span class="tile-text"><b>Ôn tập từ đã học</b><small>${due>0?`${due} từ đến hạn ôn hôm nay`:'Ôn lại theo thời gian, nhớ lâu hơn'}</small></span>
+    ${due>0?`<span class="tile-badge">${due} từ</span>`:''}
+    <span class="tile-chev">${icon('chevronRight')}</span>
+  </button>
+  <div class="feature-grid">
+    <button type="button" class="feature-tile" id="examTabBtn" style="--tile-c:#b04e43">
+      <span class="tile-ico">${icon('fileText')}</span>
+      <span class="tile-text"><b>Luyện đề TOPIK I</b><small>696 câu · 12 dạng Nghe &amp; Đọc</small></span>
+    </button>
+    <button type="button" class="feature-tile" id="statsTabBtn" style="--tile-c:#6478ad">
+      <span class="tile-ico">${icon('chart')}</span>
+      <span class="tile-text"><b>Thống kê</b><small>Tiến độ từng chủ đề</small></span>
+    </button>
+    <a class="home-link feature-tile" href="/ngu-phap" target="_top" style="--tile-c:#9468ad">
+      <span class="tile-ico">${icon('bookOpen')}</span>
+      <span class="tile-text"><b>Ngữ pháp cơ bản</b><small>Cấu trúc câu nền tảng</small></span>
+    </a>
+    <a class="home-link feature-tile" href="/shadowing" target="_top" style="--tile-c:#4587ad">
+      <span class="tile-ico">${icon('headphones')}</span>
+      <span class="tile-text"><b>Shadowing</b><small>27 bài nghe &amp; nói theo</small></span>
+    </a>
   </div>
-  <div class="card">
-    <div style="font-weight:600; margin-bottom:6px;">📊 Tiến độ tổng: ${totalLearned}/${totalWords} từ</div>
-    ${renderChartHTML()}
-  </div>
-  ${recent.length>0 ? `<div class="card">
-    <div style="font-weight:600; margin-bottom:8px;">🕘 Gần đây học</div>
-    <div class="row">${recent.map(t=>`<button class="secondary recent-chip" data-id="${t.id}">${t.emoji} ${t.name}</button>`).join('')}</div>
-  </div>` : ''}
-  <button class="secondary" id="reviewTabBtn" style="width:100%; margin-bottom:10px; text-align:left;">🔁 Ôn tập từ đã học (theo thời gian)</button>
-  <button class="secondary" id="examTabBtn" style="width:100%; margin-bottom:10px; text-align:left;">📝 Luyện đề TOPIK I</button>
-  <button class="secondary" id="statsTabBtn" style="width:100%; margin-bottom:14px; text-align:left;">📊 Thống kê từ vựng theo chủ đề</button>
-  <a class="home-link" href="/ngu-phap" target="_top">📘 Ngữ pháp cơ bản</a>
-  <a class="home-link" href="/shadowing" target="_top">🎧 Shadowing</a>
+  <div class="section-head"><h2>Chủ đề từ vựng</h2><span>${topicTotal} chủ đề · ${totalWords} từ</span></div>
   <div class="mode-toggle-row" style="margin-bottom:14px;">
-    <button class="${homeTab==='custom'?'primary':'secondary'}" id="tabCustom" style="margin-bottom:0;">📂 Chủ đề của tôi</button>
-    <button class="${homeTab==='roadmap'?'primary':'secondary'}" id="tabRoadmap" style="margin-bottom:0;">🗺️ Lộ trình</button>
+    <button type="button" class="${homeTab==='custom'?'primary':'secondary'}" id="tabCustom" style="margin-bottom:0;">${icon('grid')} Chủ đề của tôi</button>
+    <button type="button" class="${homeTab==='roadmap'?'primary':'secondary'}" id="tabRoadmap" style="margin-bottom:0;">${icon('route')} Lộ trình</button>
   </div>
   ${homeTab==='custom' ? renderCustomTabHTML() : renderRoadmapTabHTML()}
-  <div class="card" style="margin-top:18px;">
-    <div style="font-weight:600; margin-bottom:6px;">💾 Sao lưu dữ liệu</div>
-    <div class="sub" style="margin-bottom:10px;">Tiến độ chỉ lưu trên trình duyệt này. Xuất file để lưu dự phòng hoặc chuyển sang máy khác.</div>
-    <div class="row">
-      <button class="secondary" id="exportBtn">⬇️ Xuất dữ liệu</button>
-      <button class="secondary" id="importBtn">⬆️ Nhập dữ liệu</button>
+  <div class="section-head"><h2>Nhịp học của bạn</h2><span>${totalLearned}/${totalWords} từ</span></div>
+  <div class="card home-card">${renderChartHTML()}</div>
+  <div class="card home-card">
+    <div class="home-card-head">
+      <span class="tile-ico" style="--tile-c:#767c45">${icon('save')}</span>
+      <div><b>Sao lưu dữ liệu</b><small>Tiến độ chỉ lưu trên trình duyệt này. Xuất file để lưu dự phòng hoặc chuyển sang máy khác.</small></div>
+    </div>
+    <div class="backup-actions">
+      <button type="button" class="secondary" id="exportBtn">${icon('download')} Xuất dữ liệu</button>
+      <button type="button" class="secondary" id="importBtn">${icon('upload')} Nhập dữ liệu</button>
       <input type="file" id="importFile" accept="application/json" style="display:none;">
     </div>
-  </div>`;
-  document.getElementById('reviewTabBtn').onclick = ()=>{ inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
-  document.getElementById('examTabBtn').onclick = ()=>{ inExamTab=true; examTypeId=null; examSession=null; render(); };
-  document.getElementById('statsTabBtn').onclick = ()=>{ inStatsTab=true; render(); };
+  </div>
+  </div>
+  <nav class="bottom-nav" aria-label="Điều hướng chính">
+    <button type="button" class="on" id="navHome" aria-current="page">${icon('home')}<span>Trang chủ</span></button>
+    <button type="button" id="navReview">${icon('repeat')}<span>Ôn tập</span>${due>0?`<span class="nav-badge">${due}</span>`:''}</button>
+    <button type="button" id="navExam">${icon('fileText')}<span>Luyện đề</span></button>
+    <button type="button" id="navStats">${icon('chart')}<span>Thống kê</span></button>
+  </nav>`;
+  const goReview = ()=>{ inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
+  const goExam = ()=>{ inExamTab=true; examTypeId=null; examSession=null; render(); };
+  const goStats = ()=>{ inStatsTab=true; render(); };
+  document.getElementById('reviewTabBtn').onclick = goReview;
+  document.getElementById('examTabBtn').onclick = goExam;
+  document.getElementById('statsTabBtn').onclick = goStats;
+  document.getElementById('navReview').onclick = goReview;
+  document.getElementById('navExam').onclick = goExam;
+  document.getElementById('navStats').onclick = goStats;
+  document.getElementById('navHome').onclick = ()=>{ window.scrollTo({top:0,behavior:'smooth'}); };
   const dueBadge = document.getElementById('dueBadge');
   if(dueBadge) dueBadge.onclick = ()=>{ reviewRange='all'; inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
+  const continueBtn = document.getElementById('continueBtn');
+  continueBtn.onclick = ()=>{
+    if(continueBtn.dataset.action==='review'){ goReview(); return; }
+    selTopic = TOPICS.find(t=>t.id===continueBtn.dataset.id); selMode=null; session=null;
+    logRecentTopic(continueBtn.dataset.id); render();
+  };
   document.getElementById('tabCustom').onclick = ()=>{ homeTab='custom'; render(); };
   document.getElementById('tabRoadmap').onclick = ()=>{ homeTab='roadmap'; render(); };
   app.querySelectorAll('.recent-chip').forEach(b=>{
@@ -3721,7 +4126,6 @@ function renderHome(){
   document.getElementById('importFile').onchange=(e)=>{ if(e.target.files[0]) importBackup(e.target.files[0]); };
   bindTopicCardEvents();
 }
-
 function renderNumberTable(){
   app.innerHTML = `
   <div class="topbar"><button class="ghost" id="back">← Quay lại</button></div>
@@ -3749,10 +4153,17 @@ enhanceVerbExamples();
 function renderModeScreen(){
   const maxW = selTopic.words.length;
   let chosenCount = Math.min(10,maxW);
+  const learnedN = learnedCount(selTopic.id);
+  const freshN = selTopic.words.filter(w=>!(learned[selTopic.id]||{})[w.kr]).length;
+  const pct = maxW ? Math.round(learnedN/maxW*100) : 0;
+  const m = topicMeta(selTopic.id);
   app.innerHTML = `
-  <div class="topbar"><button class="ghost" id="back">← Đổi chủ đề</button></div>
-  <h1>${selTopic.emoji} ${selTopic.name}</h1>
-  <div class="sub">${selTopic.words.length} từ trong chủ đề này · còn <b>${selTopic.words.filter(w=>!(learned[selTopic.id]||{})[w.kr]).length}</b> từ mới chưa học${selTopic.words.every(w=>(learned[selTopic.id]||{})[w.kr])?" — bạn đã học hết, phiên này sẽ ôn các từ cần ôn nhất":""}</div>
+  <div class="topbar"><button type="button" class="ghost back-pill" id="back">${icon('arrowLeft')} Đổi chủ đề</button></div>
+  <div class="mode-head">${topicIcoHTML(selTopic.id)}<div><h1>${selTopic.name}</h1><div class="sub">${maxW} từ · còn <b>${freshN}</b> từ mới chưa học${freshN===0?" — bạn đã học hết, phiên này sẽ ôn các từ cần ôn nhất":""}</div></div></div>
+  <div class="mode-progress" style="--topic-c:${m[1]}">
+    <div class="topic-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="mode-progress-meta"><span>Đã học ${learnedN}/${maxW} từ</span><span>${pct}%</span></div>
+  </div>
   <div class="card">
     <div style="font-weight:600; margin-bottom:8px;">Hôm nay học bao nhiêu từ?</div>
     <div class="count-row" id="countRow">
@@ -3763,9 +4174,9 @@ function renderModeScreen(){
       <small class="sub">(tối đa ${maxW})</small>
     </div>
   </div>
-  <div class="mode-btn" id="flashBtn"><span class="emoji">🗂️</span><div>Flashcard<small>Lật thẻ để xem nghĩa & ví dụ</small></div></div>
-  <div class="mode-btn" id="mcBtn"><span class="emoji">✅</span><div>Chọn đáp án<small>Trắc nghiệm 4 lựa chọn</small></div></div>
-  <div class="mode-btn" id="reviewBtn"><span class="emoji">📖</span><div>Ôn tập từ đã học<small>${learnedCount(selTopic.id)} từ đã học trong chủ đề này</small></div></div>
+  <div class="mode-btn" id="flashBtn"><span class="emoji">${icon('layers')}</span><div>Flashcard<small>Lật thẻ để xem nghĩa & ví dụ</small></div></div>
+  <div class="mode-btn" id="mcBtn"><span class="emoji">${icon('listChecks')}</span><div>Chọn đáp án<small>Trắc nghiệm 4 lựa chọn</small></div></div>
+  <div class="mode-btn" id="reviewBtn"><span class="emoji">${icon('bookOpen')}</span><div>Ôn tập từ đã học<small>${learnedN} từ đã học trong chủ đề này</small></div></div>
   `;
   document.getElementById('back').onclick = ()=>{ selTopic=null; render(); };
   const chips = app.querySelectorAll('.count-chip');
@@ -3790,7 +4201,6 @@ function renderModeScreen(){
   };
   document.getElementById('reviewBtn').onclick=()=>{ selMode='review'; render(); };
 }
-
 function progressBar(idx,total){ return `<div class="progressbar"><div style="width:${(idx/total)*100}%"></div></div>`; }
 
 function formatGrammar(g){
@@ -3834,11 +4244,11 @@ function synBlockHTML(w){
     // Homonyms must retain their own explanation, not the base word's dictionary meaning.
     const extra=g?`<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list"><div class="vc">${formatGrammar(g)}</div></div></div>`:'';
     const ex=ek?[{kr:ek,vi:ev||'',roman:er,g,extra}]:[];
-    return `<div class="syn-item"><div class="syn-top"><b>${w.kr}</b><span class="syn-vi">= ${v}</span>${synAddBtn({_src:null,_topicId:null,kr:w.kr,vi:v,roman:w.roman,ex})}</div>${ek?`<div class="ex-kr-row" style="margin-top:4px"><div class="syn-vi" lang="ko">${ek}</div><button class="speak-btn-sm" data-kr="${ek}">🔊</button></div>${er?`<div class="syn-roman">${er}</div>`:''}<div class="syn-note">${ev||''}</div>`:''}</div>`;
+    return `<div class="syn-item"><div class="syn-top"><b>${w.kr}</b><span class="syn-vi">= ${v}</span>${synAddBtn({_src:null,_topicId:null,kr:w.kr,vi:v,roman:w.roman,ex})}</div>${ek?`<div class="ex-kr-row" style="margin-top:4px"><div class="syn-vi" lang="ko">${ek}</div><button type="button" class="speak-btn-sm" data-kr="${ek}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button></div>${er?`<div class="syn-roman">${er}</div>`:''}<div class="syn-note">${ev||''}</div>`:''}</div>`;
   }).join('');
   const list=(arr)=>arr.map(([k,v,r,n])=>{
     const note=n||relatedContent(k)?.note||'';
-    return `<div class="syn-item"><div class="syn-top"><b>${k}</b><button class="speak-btn-sm" data-kr="${k}">🔊</button>${synAddBtn(synFindWord(k,v,r))}</div>${r?`<div class="syn-roman">${r}</div>`:''}<div class="syn-vi">${v}</div>${note?`<div class="syn-note">💡 ${note}</div>`:''}</div>`;
+    return `<div class="syn-item"><div class="syn-top"><b>${k}</b><button type="button" class="speak-btn-sm" data-kr="${k}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>${synAddBtn(synFindWord(k,v,r))}</div>${r?`<div class="syn-roman">${r}</div>`:''}<div class="syn-vi">${v}</div>${note?`<div class="syn-note">💡 ${note}</div>`:''}</div>`;
   }).join('');
   return `<div class="syn-wrap"><div class="syn-title">Từ liên quan</div><div class="syn-row">${s.length?`<button class="syn-btn" data-t="s" type="button">≈ Đồng nghĩa (${s.length})</button>`:''}${a.length?`<button class="syn-btn" data-t="a" type="button">⇄ Trái nghĩa (${a.length})</button>`:''}${h.length?`<button class="syn-btn" data-t="h" type="button">✳ Nghĩa khác (${h.length})</button>`:''}</div>
   <div class="ex-more syn-panel" data-p="s"><div class="ex-more-in"><div class="vc-list">${list(s)}</div></div></div>
@@ -3859,7 +4269,7 @@ function exampleRomanization(e){
 }
 function exampleBlocksHTML(examples){
   return examples.map(e=>{ const roman=exampleRomanization(e); return `<div class="example">
-    <div class="ex-kr-row"><div class="ex-kr">${e.kr}</div><button class="speak-btn-sm" data-kr="${e.kr}">🔊</button></div>
+    <div class="ex-kr-row"><div class="ex-kr">${e.kr}</div><button type="button" class="speak-btn-sm" data-kr="${e.kr}" aria-label="Nghe phát âm">${icon('volume')}</button></div>
     <div class="ex-vi">${e.vi}</div>
     <button class="ex-toggle" type="button" aria-expanded="false"><span>Giải thích</span><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ex-more"><div class="ex-more-in">
@@ -3874,7 +4284,7 @@ function bindExampleSpeakButtons(container){
     root.querySelectorAll('.syn-panel').forEach(p=>p.classList.toggle('open', p.dataset.p===t && b.classList.contains('on'))); }; });
   container.querySelectorAll('.syn-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const S=activeSess(); if(b.classList.contains('done')||!S||!S.words) return; const o=window._synAdd[+b.dataset.i]; if(!o) return;
     if(!S.words.some(x=>x.kr===o.kr&&x.vi===o.vi)) S.words.push(o);
-    b.classList.add('done'); b.textContent='✓'; const sub=document.querySelector('.topbar .sub'); if(sub) sub.textContent=(S.idx+1)+'/'+S.words.length; }; });
+    b.classList.add('done'); b.textContent='✓'; const sub=document.querySelector('.topbar .sub'); if(sub) sub.textContent=(S.idx+1)+'/'+S.words.length; const fill=document.querySelector('.study-progress-fill'); if(fill) fill.style.width=(S.idx/S.words.length*100)+'%'; const rem=document.querySelector('.study-remaining'); if(rem) rem.textContent='còn '+(S.words.length-S.idx-1)+' thẻ'; }; });
   container.querySelectorAll('.speak-btn-sm').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); speak(b.dataset.kr); }; });
   container.querySelectorAll('.ex-toggle').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const ex=b.closest('.example'); const o=ex.classList.toggle('open'); b.setAttribute('aria-expanded',o); b.querySelector('span').textContent=o?'Thu gọn':'Giải thích'; }; });
 }
@@ -3883,33 +4293,51 @@ function renderFlashcard(){
   const {words, idx} = session;
   if(idx>=words.length) return renderSessionDone();
   const w = words[idx];
+  const difficultNow = isDifficult(selTopic.id,w.kr);
+  const m = topicMeta(selTopic.id);
   app.innerHTML = `
-  <div class="topbar"><button class="ghost" id="exit">← Thoát</button><span class="sub">${idx+1}/${words.length}</span></div>
-  ${progressBar(idx,words.length)}
-  <div class="flashcard" id="card">
-    <button class="star-btn${isDifficult(selTopic.id,w.kr)?' active':''}" id="starBtn" title="Đánh dấu từ khó">${isDifficult(selTopic.id,w.kr)?'⭐':'☆'}</button>
-    <button class="speak-btn" id="speakBtn">🔊</button>
-    <div class="front-content">
-      <div class="kr-word">${w.kr}</div>
-      <div class="roman">${w.roman}</div>
-      <div class="tap-hint">Chạm để xem nghĩa</div>
+  <div class="topbar study-topbar">
+    <button type="button" class="ghost back-pill" id="exit">${icon('arrowLeft')} Thoát</button>
+    <span class="study-topic-chip" style="--topic-c:${m[1]}">${icon(m[0])}${selTopic.name}</span>
+    <span class="sub study-count">${idx+1}/${words.length}</span>
+  </div>
+  <div class="study-progress-meta"><span>Thẻ <b>${idx+1}</b> / ${words.length}</span><span class="study-remaining">còn ${words.length-idx-1} thẻ</span></div>
+  <div class="study-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="${words.length}" aria-valuenow="${idx}" aria-label="Tiến trình phiên học"><div class="study-progress-fill" style="width:${(idx/words.length)*100}%"></div></div>
+  <div class="study-deck">
+  <div class="flashcard study-card" id="card">
+    <div class="study-card-top">
+      <button type="button" class="star-btn${difficultNow?' active':''}" id="starBtn" title="Đánh dấu từ khó" aria-label="Đánh dấu từ khó">${icon('star')}</button>
+      <button type="button" class="speak-btn" id="speakBtn" title="Nghe phát âm" aria-label="Nghe phát âm">${icon('volume')}</button>
     </div>
-    <div class="back-content">
+    <div class="front-content study-front">
+      <div class="study-eyebrow">Từ vựng tiếng Hàn</div>
+      <div class="kr-word" lang="ko">${w.kr}</div>
+      <div class="roman-pill" lang="ko-Latn">${w.roman}</div>
+      <div class="study-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="tap-hint study-hint">${icon('repeat')} Chạm vào thẻ để xem nghĩa</div>
+    </div>
+    <div class="back-content study-back">
+      <div class="study-back-head">
+        <div class="study-back-kr" lang="ko">${w.kr}</div>
+        <div class="study-back-roman" lang="ko-Latn">${w.roman}</div>
+      </div>
+      <div class="study-meaning-label">Nghĩa</div>
       <div class="meaning">${w.vi}</div>
       ${exampleBlocksHTML(w.ex)}
       ${synBlockHTML(w)}
     </div>
   </div>
-  <div class="self-eval" id="evalRow" style="display:none;">
-    <button class="eval-no" id="evalNo">😕 Chưa nhớ</button>
-    <button class="eval-yes" id="evalYes">😊 Đã nhớ</button>
+  </div>
+  <div class="self-eval study-eval" id="evalRow" style="display:none;">
+    <button type="button" class="eval-no" id="evalNo"><span class="eval-ico">${icon('rotateCcw')}</span><span class="eval-text"><b>Chưa nhớ</b><small>Học lại thẻ này</small></span></button>
+    <button type="button" class="eval-yes" id="evalYes"><span class="eval-ico">${icon('check')}</span><span class="eval-text"><b>Đã nhớ</b><small>Chuyển thẻ tiếp theo</small></span></button>
   </div>`;
   const card = document.getElementById('card');
   document.getElementById('speakBtn').onclick=(e)=>{ e.stopPropagation(); speak(w.kr); };
   document.getElementById('starBtn').onclick=(e)=>{ e.stopPropagation(); toggleDifficult(selTopic.id,w.kr); render(); };
   bindExampleSpeakButtons(card);
   card.onclick=(ev)=>{
-    if(ev.target.closest('.speak-btn-sm')||ev.target.closest('.ex-toggle')||ev.target.closest(".syn-btn")||ev.target.closest('.ex-more')||ev.target.closest('.star-btn')) return;
+    if(ev.target.closest('.speak-btn-sm')||ev.target.closest('.ex-toggle')||ev.target.closest(".syn-btn")||ev.target.closest('.ex-more')||ev.target.closest('.star-btn')||ev.target.closest('.speak-btn')) return;
     card.classList.toggle('flipped');
     document.getElementById('evalRow').style.display = card.classList.contains('flipped') ? 'flex':'none';
   };
@@ -3921,7 +4349,6 @@ function renderFlashcard(){
     session.idx++; render();
   };
 }
-
 function renderMC(){
   const {words, idx} = session;
   if(idx>=words.length) return renderSessionDone();
