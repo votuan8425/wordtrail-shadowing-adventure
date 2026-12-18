@@ -1007,6 +1007,120 @@ button.exam-type-card:active{transform:scale(.98);}
   button.exam-type-card{transition:none;}
   button.exam-type-card:active{transform:none;}
 }
+/* ===== Kiến thức nền tảng TOPIK I (đợt 1: cấu trúc đề + ngữ pháp cốt lõi) ===== */
+button.fdn-entry{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;margin-top:16px;
+  padding:15px 16px;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;
+  background:linear-gradient(140deg,var(--card),var(--accent-softer));border:1px solid var(--border-strong);
+  border-radius:var(--radius-xl);box-shadow:var(--shadow-card);
+  transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);}
+button.fdn-entry:active{transform:scale(.99);}
+@media (hover:hover){button.fdn-entry:hover{transform:translateY(-1px);box-shadow:var(--shadow-pop);}}
+.fdn-entry .tile-ico{width:50px;height:50px;border-radius:16px;}
+.fdn-entry .tile-ico .ic{width:26px;height:26px;}
+.fdn-entry-main{flex:1;min-width:0;}
+.fdn-entry-main b{display:block;font-size:1.06rem;font-weight:800;line-height:1.35;overflow-wrap:anywhere;}
+.fdn-entry-main small{display:block;color:var(--sub);font-size:.86rem;line-height:1.5;margin-top:2px;overflow-wrap:anywhere;}
+.fdn-entry-go{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;color:var(--accent-ink);font-weight:800;white-space:nowrap;}
+.fdn-entry-go .ic{width:17px;height:17px;}
+.fdn-menu{display:flex;flex-direction:column;gap:10px;}
+button.fdn-menu-card{display:flex;align-items:center;gap:13px;width:100%;min-height:78px;padding:15px 16px;
+  text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-card);
+  transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);}
+button.fdn-menu-card:active{transform:scale(.99);}
+@media (hover:hover){button.fdn-menu-card:not(:disabled):hover{transform:translateY(-1px);border-color:var(--border-strong);box-shadow:var(--shadow-pop);}}
+button.fdn-menu-card:disabled{cursor:default;opacity:.72;}
+.fdn-menu-card .tile-ico{width:50px;height:50px;border-radius:16px;}
+.fdn-menu-card .tile-ico .ic{width:26px;height:26px;}
+.fdn-menu-main{flex:1;min-width:0;}
+.fdn-menu-main b{display:block;font-size:1.04rem;font-weight:800;line-height:1.35;overflow-wrap:anywhere;}
+.fdn-menu-main small{display:block;color:var(--sub);font-size:.86rem;line-height:1.5;margin-top:2px;overflow-wrap:anywhere;}
+.fdn-soon{flex-shrink:0;background:var(--accent-soft);color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:800;white-space:nowrap;}
+.fdn-menu-card .fdn-entry-go .ic{width:18px;height:18px;}
+.fdn-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px;}
+.fdn-score-card{background:linear-gradient(160deg,var(--card),var(--accent-softer));border:1px solid var(--border);
+  border-radius:20px;padding:15px 8px;text-align:center;box-shadow:var(--shadow-card);min-width:0;}
+.fdn-score-card b{display:block;font-size:1.7rem;font-weight:800;line-height:1.12;font-variant-numeric:tabular-nums;}
+.fdn-score-card span{display:block;color:var(--sub);font-size:.79rem;font-weight:700;line-height:1.4;margin-top:3px;overflow-wrap:anywhere;}
+.fdn-score-card.goal{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));}
+.fdn-score-card.goal b{color:var(--accent-ink);}
+.fdn-sec-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl);
+  padding:17px 16px;margin-bottom:12px;box-shadow:var(--shadow-card);}
+.fdn-sec-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.fdn-sec-head .tile-ico{width:46px;height:46px;border-radius:15px;}
+.fdn-sec-head .tile-ico .ic{width:24px;height:24px;}
+.fdn-sec-head h2{font-size:1.12rem;font-weight:800;margin:0;line-height:1.3;}
+.fdn-sec-head p{margin:1px 0 0;color:var(--sub);font-size:.85rem;line-height:1.45;}
+.fdn-sec-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;}
+.fdn-sec-stat{background:var(--card-2);border:1px solid var(--border);border-radius:15px;padding:10px 6px;text-align:center;min-width:0;}
+.fdn-sec-stat b{display:block;font-size:1.22rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;}
+.fdn-sec-stat span{display:block;color:var(--sub);font-size:.76rem;font-weight:700;line-height:1.35;margin-top:2px;}
+.fdn-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;}
+.fdn-list li{position:relative;padding:11px 13px 11px 36px;background:color-mix(in srgb,var(--card) 88%,transparent);
+  border:1px solid var(--border);border-radius:15px;line-height:1.65;font-size:.93rem;overflow-wrap:anywhere;}
+.fdn-list li::before{content:"";position:absolute;left:15px;top:19px;width:8px;height:8px;border-radius:3px;background:var(--accent);}
+.fdn-desc{color:var(--sub);line-height:1.65;margin:0 0 4px;overflow-wrap:anywhere;}
+.fdn-search{width:100%;min-height:50px;padding:12px 15px;border-radius:16px;border:1px solid var(--border);
+  background:var(--card);color:var(--ink);font-size:1rem;font-family:inherit;box-shadow:var(--shadow-card);}
+.fdn-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none;}
+.fdn-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.fdn-chips::-webkit-scrollbar{display:none;}
+button.fdn-chip{flex-shrink:0;min-height:44px;padding:9px 15px;border-radius:999px;border:1px solid var(--border);
+  background:var(--card);color:var(--ink);font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease);}
+button.fdn-chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+.fdn-count{color:var(--sub);font-size:.88rem;margin:12px 2px 10px;font-variant-numeric:tabular-nums;}
+.fdn-group-head{display:flex;align-items:center;gap:11px;margin:20px 0 10px;}
+.fdn-group-head .tile-ico{width:42px;height:42px;border-radius:14px;}
+.fdn-group-head .tile-ico .ic{width:22px;height:22px;}
+.fdn-group-head h2{font-size:1.05rem;font-weight:800;margin:0;line-height:1.3;}
+.fdn-group-head p{margin:1px 0 0;color:var(--sub);font-size:.83rem;line-height:1.45;overflow-wrap:anywhere;}
+.fdn-point{background:var(--card);border:1px solid var(--border);border-radius:20px;margin-bottom:10px;
+  box-shadow:var(--shadow-card);overflow:hidden;}
+button.fdn-point-head{display:flex;align-items:center;gap:11px;width:100%;min-height:60px;padding:13px 15px;
+  text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;background:transparent;border:none;}
+.fdn-point-num{flex-shrink:0;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:var(--accent-softer);border:1px solid var(--border);color:var(--accent-ink);font-size:.85rem;font-weight:800;
+  font-variant-numeric:tabular-nums;}
+.fdn-point-title{flex:1;min-width:0;}
+.fdn-point-title b{display:block;font-size:1rem;font-weight:750;line-height:1.4;overflow-wrap:anywhere;}
+.fdn-point-title small{display:block;color:var(--sub);font-size:.85rem;line-height:1.45;margin-top:1px;overflow-wrap:anywhere;}
+.fdn-point-head .ic{flex-shrink:0;width:19px;height:19px;color:var(--faint);transition:transform var(--dur) var(--ease);}
+.fdn-point.open .fdn-point-head .ic{transform:rotate(90deg);}
+.fdn-point-body{display:none;padding:2px 15px 15px;animation:screen-in .26s var(--ease) both;}
+.fdn-point.open .fdn-point-body{display:block;}
+.fdn-form{background:var(--accent-softer);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:13px;padding:10px 13px;font-weight:700;line-height:1.6;overflow-wrap:anywhere;margin-bottom:10px;}
+.fdn-use{margin:0 0 12px;padding-left:20px;line-height:1.7;font-size:.94rem;}
+.fdn-use li{margin-bottom:4px;overflow-wrap:anywhere;}
+.fdn-ex{display:flex;gap:10px;align-items:flex-start;background:var(--card-2);border:1px solid var(--border);
+  border-radius:15px;padding:12px 13px;margin-bottom:8px;}
+.fdn-ex-main{flex:1;min-width:0;}
+.fdn-ex-kr{font-size:1.06rem;font-weight:700;line-height:1.6;overflow-wrap:anywhere;}
+.fdn-ex-ro{color:var(--sub);font-size:.88rem;line-height:1.55;overflow-wrap:anywhere;}
+.fdn-ex-vi{line-height:1.6;overflow-wrap:anywhere;}
+button.fdn-speak{flex-shrink:0;width:46px;height:46px;border-radius:50%;border:1px solid var(--border);
+  background:var(--accent-soft);color:var(--accent-ink);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:transform var(--dur) var(--ease),background var(--dur) var(--ease);}
+button.fdn-speak:active{transform:scale(.95);}
+button.fdn-speak .ic{width:21px;height:21px;}
+.fdn-note{display:flex;gap:10px;align-items:flex-start;background:var(--info-soft);
+  border:1px solid color-mix(in srgb,var(--info) 35%,var(--border));border-radius:15px;padding:12px 13px;
+  font-size:.92rem;line-height:1.65;overflow-wrap:anywhere;}
+.fdn-note .ic{flex-shrink:0;width:20px;height:20px;color:var(--info);margin-top:2px;}
+.fdn-empty{background:var(--card);border:1px dashed var(--border-strong);border-radius:20px;padding:22px 16px;
+  text-align:center;color:var(--sub);line-height:1.65;}
+@media (max-width:380px){
+  .fdn-score-card b{font-size:1.45rem;}
+  .fdn-sec-card{padding:15px 13px;}
+  button.fdn-menu-card,button.fdn-entry{padding:13px;}
+}
+@media (prefers-reduced-motion:reduce){
+  button.fdn-entry,button.fdn-menu-card,button.fdn-chip,button.fdn-speak,.fdn-point-head .ic{transition:none;}
+  button.fdn-entry:active,button.fdn-menu-card:active,button.fdn-speak:active{transform:none;}
+  .fdn-point-body{animation:none;}
+}
 
 </style>
 </head>
@@ -1032,6 +1146,7 @@ button.exam-type-card:active{transform:scale(.98);}
 <script src="/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=3"></script>
 <script src="/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=3"></script>
 <script src="/kr-synonyms.js?v=3"></script><script src="/kr-homonyms.js?v=2"></script>
+<script src="/kr-topik-foundation.js?v=1"></script>
 <script>
 const TOPICS = [
   {id:"giadinh", name:"Gia đình", emoji:"👨‍👩‍👧", words:[
@@ -3809,6 +3924,10 @@ let inStatsTab = false;
 let inExamTab = false;
 let examTypeId = null; // id dạng câu hỏi TOPIK đang chọn
 let examSession = null; // {questions (đã xáo trộn), idx, correct, picked, done}
+let foundationView = null; // null | 'menu' | 'exam' | 'grammar' — Kiến thức nền tảng trong màn Luyện đề
+let foundationGroupId = 'all'; // nhóm ngữ pháp đang lọc
+let foundationQuery = ''; // từ khóa tìm ngữ pháp
+let foundationOpen = new Set(); // id điểm ngữ pháp đang mở
 let reviewRange = 'today'; // today | today_yesterday | week | 2weeks | all | difficult
 let reviewMode = null; // null | 'flash' | 'mc' | 'match' | 'type'
 let reviewSession = null;
@@ -3931,7 +4050,10 @@ const ICONS = {
   arrowRight:'<path d="M4.5 12h15"/><path d="m13 6 6 6-6 6"/>',
   award:'<circle cx="12" cy="9.5" r="5.5"/><path d="m8.8 14-2 7 5.2-3 5.2 3-2-7"/>',
   flag:'<path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 12 0v9c-5 2-8-2-12 0"/>',
-  sparkles:'<path d="M12 4l1.7 4.3L18 10l-4.3 1.7L12 16l-1.7-4.3L6 10l4.3-1.7z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'
+  sparkles:'<path d="M12 4l1.7 4.3L18 10l-4.3 1.7L12 16l-1.7-4.3L6 10l4.3-1.7z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  link:'<path d="M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 1 0-6.4-6.4l-1.5 1.5"/><path d="M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 1 0 6.4 6.4l1.5-1.5"/>',
+  scale:'<path d="M12 4v16M8 20h8"/><path d="M12 6H5m7 0h7"/><path d="m5 6-2.5 6a3.5 3.5 0 0 0 5 0z"/><path d="m19 6-2.5 6a3.5 3.5 0 0 0 5 0z"/>',
+  circleHelp:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/>'
 };
 function icon(name){
   return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS.layers}</svg>`;
@@ -4484,11 +4606,217 @@ function startExamSession(type){
   examSession = {questions, idx:0, correct:0, picked:null, done:false, autoPlayedIdx:-1};
 }
 function renderExam(){
+  if(foundationView==='menu') return renderFoundationMenu();
+  if(foundationView==='exam') return renderFoundationExam();
+  if(foundationView==='grammar') return renderFoundationGrammar();
   const type = examTypeId ? (window.KR_TOPIK_EXAM || {})[examTypeId] : null;
   if(!type){ examTypeId=null; examSession=null; return renderExamTypeList(); }
   if(!examSession) return renderExamTip(type);
   if(examSession.done) return renderExamResult(type);
   return renderExamQuestion(type);
+}
+// ===== Kiến thức nền tảng TOPIK I (dữ liệu: window.KR_TOPIK_FOUNDATION) =====
+function foundationData(){ return window.KR_TOPIK_FOUNDATION || null; }
+function foundationGrammarStats(){
+  const F = foundationData();
+  const groups = (F && F.grammarGroups) || [];
+  return {
+    groups: groups.length,
+    points: groups.reduce((n,g)=>n+g.points.length,0),
+    examples: groups.reduce((n,g)=>n+g.points.reduce((m,p)=>m+p.examples.length,0),0),
+  };
+}
+function foundationBackHTML(label){
+  return `<div class="topbar"><button type="button" class="ghost back-pill" id="fdnBack">${icon('arrowLeft')} ${label}</button></div>`;
+}
+function renderFoundationMenu(){
+  const F = foundationData();
+  const st = foundationGrammarStats();
+  const soon = ((F && F.comingSoon) || []).map(s=>`
+    <button type="button" class="fdn-menu-card" disabled aria-disabled="true" data-fdn-soon="${escHtml(s.id)}">
+      <span class="tile-ico" style="--tile-c:${escHtml(s.color)}">${icon(s.icon)}</span>
+      <span class="fdn-menu-main"><b>${escHtml(s.name)}</b><small>${escHtml(s.desc)}</small></span>
+      <span class="fdn-soon">Sắp có</span>
+    </button>`).join('');
+  app.innerHTML = `
+  <div class="page-wrap exam-wrap">
+  ${foundationBackHTML('Quay lại luyện đề')}
+  ${pageHeadHTML('grad','#96690e','TOPIK I · Mục tiêu cấp 2','Kiến thức nền tảng','Nắm chắc cấu trúc đề và ngữ pháp cốt lõi trước khi luyện từng dạng')}
+  <div class="fdn-menu">
+    <button type="button" class="fdn-menu-card" id="fdnGoExam">
+      <span class="tile-ico" style="--tile-c:#b04e43">${icon('clipboard')}</span>
+      <span class="fdn-menu-main"><b>Cấu trúc đề TOPIK I</b><small>Nghe 30 câu/40 phút · Đọc 40 câu/60 phút · mốc cấp 1–2 và cách phân bổ thời gian</small></span>
+      <span class="fdn-entry-go">${icon('chevronRight')}</span>
+    </button>
+    <button type="button" class="fdn-menu-card" id="fdnGoGrammar">
+      <span class="tile-ico" style="--tile-c:#7463ad">${icon('bookOpen')}</span>
+      <span class="fdn-menu-main"><b>Ngữ pháp cốt lõi cấp 1–2</b><small>${st.groups} nhóm · ${st.points} điểm ngữ pháp · ${st.examples} ví dụ có phiên âm, dịch và nút nghe</small></span>
+      <span class="fdn-entry-go">${icon('chevronRight')}</span>
+    </button>
+    ${soon}
+  </div>
+  </div>`;
+  document.getElementById('fdnBack').onclick=()=>{ stopExamSpeech(); foundationView=null; render(); };
+  document.getElementById('fdnGoExam').onclick=()=>{ foundationView='exam'; render(); window.scrollTo(0,0); };
+  document.getElementById('fdnGoGrammar').onclick=()=>{ foundationView='grammar'; render(); window.scrollTo(0,0); };
+}
+function renderFoundationExam(){
+  const F = foundationData();
+  const ex = F && F.exam;
+  if(!ex){ foundationView='menu'; return renderFoundationMenu(); }
+  const secIcon = {listen:['headphones','#b5546d'], read:['bookOpen','#47806f']};
+  app.innerHTML = `
+  <div class="page-wrap exam-wrap">
+  ${foundationBackHTML('Kiến thức nền tảng')}
+  ${pageHeadHTML('clipboard','#b04e43','Kiến thức nền tảng','Cấu trúc đề TOPIK I','70 câu · thang điểm 200 · biết rõ đề để phân bổ sức và thời gian')}
+  <div class="fdn-score">
+    <div class="fdn-score-card"><b>200</b><span>tổng điểm<br>Nghe 100 + Đọc 100</span></div>
+    ${ex.levels.map(l=>`<div class="fdn-score-card${l.level===2?' goal':''}"><b>${l.score}</b><span>${escHtml(l.label)}<br>${escHtml(l.desc.replace(/^Đạt từ \d+\/200 điểm trở lên ?—? ?/,'')) || 'điểm trở lên'}</span></div>`).join('')}
+  </div>
+  ${ex.sections.map(sec=>{ const m = secIcon[sec.id] || ['clipboard','#b04e43']; return `
+  <div class="fdn-sec-card">
+    <div class="fdn-sec-head">
+      <span class="tile-ico" style="--tile-c:${m[1]}">${icon(m[0])}</span>
+      <div><h2>${escHtml(sec.name)}</h2><p>${escHtml(sec.range)} · ${sec.score} điểm</p></div>
+      <span class="exam-sec-count">${sec.questions} câu</span>
+    </div>
+    <div class="fdn-sec-stats">
+      <div class="fdn-sec-stat"><b>${sec.questions}</b><span>câu hỏi</span></div>
+      <div class="fdn-sec-stat"><b>${sec.minutes} phút</b><span>thời gian</span></div>
+      <div class="fdn-sec-stat"><b>${sec.score}</b><span>điểm tối đa</span></div>
+    </div>
+    <p class="fdn-desc">${escHtml(sec.desc)}</p>
+    <ul class="fdn-list">${sec.types.map(t=>`<li>${escHtml(t)}</li>`).join('')}</ul>
+  </div>`; }).join('')}
+  <div class="exam-sec-head">
+    <span class="tile-ico" style="--tile-c:#c99322">${icon('clock')}</span>
+    <div><h2>Phân bổ thời gian</h2><p>Gợi ý của giáo viên để không cháy giờ ở câu khó</p></div>
+  </div>
+  ${ex.timePlan.map(plan=>`
+  <div class="fdn-sec-card">
+    <div class="fdn-sec-head"><div><h2>${escHtml(plan.title)}</h2></div></div>
+    <ul class="fdn-list">${plan.points.map(p=>`<li>${escHtml(p)}</li>`).join('')}</ul>
+  </div>`).join('')}
+  <div class="exam-sec-head">
+    <span class="tile-ico" style="--tile-c:#47806f">${icon('route')}</span>
+    <div><h2>Thứ tự làm bài gợi ý</h2><p>Đi từ chắc điểm đến câu khó, không bỏ trống</p></div>
+  </div>
+  <div class="fdn-sec-card"><ul class="fdn-list">${ex.order.map(o=>`<li>${escHtml(o)}</li>`).join('')}</ul></div>
+  <div class="exam-sec-head">
+    <span class="tile-ico" style="--tile-c:#3563a6">${icon('bulb')}</span>
+    <div><h2>Lưu ý quan trọng</h2><p>Đọc kỹ trước ngày thi</p></div>
+  </div>
+  <div class="fdn-sec-card"><ul class="fdn-list">${ex.notes.map(n=>`<li>${escHtml(n)}</li>`).join('')}</ul></div>
+  <div class="exam-sticky-bar">
+    <button type="button" class="primary" id="fdnToGrammar">${icon('bookOpen')} Ôn ngữ pháp cốt lõi</button>
+  </div>
+  </div>`;
+  document.getElementById('fdnBack').onclick=()=>{ stopExamSpeech(); foundationView='menu'; render(); };
+  document.getElementById('fdnToGrammar').onclick=()=>{ foundationView='grammar'; render(); window.scrollTo(0,0); };
+}
+function foundationNorm(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+}
+function foundationPointMatches(p, q){
+  if(!q) return true;
+  const hay = foundationNorm([p.title,p.form,(p.use||[]).join(' '),p.note||'',
+    ...(p.examples||[]).flatMap(e=>[e.kr,e.ro,e.vi])].join(' '));
+  return q.split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
+}
+function foundationPointHTML(p, num){
+  const open = foundationOpen.has(p.id);
+  return `<div class="fdn-point${open?' open':''}" data-fdn-point="${escHtml(p.id)}">
+    <button type="button" class="fdn-point-head" data-fdn-toggle="${escHtml(p.id)}" aria-expanded="${open?'true':'false'}">
+      <span class="fdn-point-num">${num}</span>
+      <span class="fdn-point-title"><b>${escHtml(p.title)}</b><small>${escHtml(p.form)}</small></span>
+      ${icon('chevronRight')}
+    </button>
+    <div class="fdn-point-body">
+      <div class="fdn-form">${escHtml(p.form)}</div>
+      <ul class="fdn-use">${(p.use||[]).map(u=>`<li>${escHtml(u)}</li>`).join('')}</ul>
+      ${(p.examples||[]).map(e=>`<div class="fdn-ex">
+        <div class="fdn-ex-main">
+          <div class="fdn-ex-kr">${escHtml(e.kr)}</div>
+          <div class="fdn-ex-ro">${escHtml(e.ro)}</div>
+          <div class="fdn-ex-vi">${escHtml(e.vi)}</div>
+        </div>
+        <button type="button" class="fdn-speak" data-fdn-speak="${escHtml(e.kr)}" aria-label="Nghe đọc ví dụ: ${escHtml(e.kr)}">${icon('volume')}</button>
+      </div>`).join('')}
+      ${p.note?`<div class="fdn-note">${icon('bulb')}<div><b>Lưu ý dễ nhầm:</b> ${escHtml(p.note)}</div></div>`:''}
+    </div>
+  </div>`;
+}
+function foundationGrammarListHTML(){
+  const F = foundationData();
+  const groups = (F && F.grammarGroups) || [];
+  const q = foundationNorm(foundationQuery.trim());
+  let shown = 0;
+  const html = groups
+    .filter(g=>foundationGroupId==='all' || g.id===foundationGroupId)
+    .map(g=>{
+      const pts = g.points.filter(p=>foundationPointMatches(p,q));
+      if(!pts.length) return '';
+      shown += pts.length;
+      return `<div class="fdn-group-head">
+        <span class="tile-ico" style="--tile-c:${escHtml(g.color)}">${icon(g.icon)}</span>
+        <div><h2>${escHtml(g.name)}</h2><p>${escHtml(g.desc)}</p></div>
+        <span class="exam-sec-count">${pts.length} điểm</span>
+      </div>
+      ${pts.map((p,i)=>foundationPointHTML(p, g.points.indexOf(p)+1)).join('')}`;
+    }).join('');
+  return {html, shown};
+}
+function bindFoundationGrammarList(){
+  const list = document.getElementById('fdnGrammarList');
+  if(!list) return;
+  list.querySelectorAll('[data-fdn-toggle]').forEach(b=>{
+    b.onclick=()=>{
+      const id = b.dataset.fdnToggle;
+      if(foundationOpen.has(id)) foundationOpen.delete(id); else foundationOpen.add(id);
+      const card = list.querySelector(`[data-fdn-point="${id}"]`);
+      if(card){ card.classList.toggle('open', foundationOpen.has(id)); b.setAttribute('aria-expanded', foundationOpen.has(id)?'true':'false'); }
+    };
+  });
+  list.querySelectorAll('[data-fdn-speak]').forEach(b=>{
+    b.onclick=()=>{ speak(b.dataset.fdnSpeak); };
+  });
+}
+function renderFoundationGrammar(){
+  const F = foundationData();
+  const groups = (F && F.grammarGroups) || [];
+  const st = foundationGrammarStats();
+  const noVoice = !('speechSynthesis' in window) || examKoVoices().length===0;
+  app.innerHTML = `
+  <div class="page-wrap exam-wrap">
+  ${foundationBackHTML('Kiến thức nền tảng')}
+  ${pageHeadHTML('bookOpen','#7463ad','Kiến thức nền tảng','Ngữ pháp cốt lõi cấp 1–2',`${st.groups} nhóm theo chức năng · ${st.points} điểm · ${st.examples} ví dụ có phiên âm + dịch + nghe đọc`)}
+  <input type="search" class="fdn-search" id="fdnSearch" placeholder="Tìm ngữ pháp: 은/는, quá khứ, điều kiện…" value="${escHtml(foundationQuery)}" aria-label="Tìm điểm ngữ pháp">
+  <div class="fdn-chips" role="tablist" aria-label="Lọc theo nhóm ngữ pháp">
+    <button type="button" class="fdn-chip${foundationGroupId==='all'?' on':''}" data-fdn-group="all">Tất cả</button>
+    ${groups.map(g=>`<button type="button" class="fdn-chip${foundationGroupId===g.id?' on':''}" data-fdn-group="${escHtml(g.id)}">${escHtml(g.name)}</button>`).join('')}
+  </div>
+  <div class="exam-voice-warn" id="examVoiceWarn" style="${noVoice?'':'display:none;'}">Máy này chưa có giọng đọc tiếng Hàn nên nút nghe có thể đọc sai hoặc không phát tiếng. Hãy thử mở bằng Chrome/Safari, hoặc cài thêm giọng tiếng Hàn trong cài đặt máy.</div>
+  <div class="fdn-count" id="fdnCount"></div>
+  <div id="fdnGrammarList"></div>
+  </div>`;
+  const refreshList = ()=>{
+    const {html, shown} = foundationGrammarListHTML();
+    document.getElementById('fdnGrammarList').innerHTML = html ||
+      '<div class="fdn-empty">Không tìm thấy điểm ngữ pháp nào khớp.<br>Hãy thử từ khóa ngắn hơn, ví dụ “quá khứ” hoặc “은/는”.</div>';
+    document.getElementById('fdnCount').textContent = `Đang hiển thị ${shown}/${st.points} điểm ngữ pháp · bấm vào từng điểm để mở cách dùng và ví dụ`;
+    bindFoundationGrammarList();
+  };
+  refreshList();
+  hookExamVoicesChanged();
+  document.getElementById('fdnBack').onclick=()=>{ stopExamSpeech(); foundationView='menu'; render(); };
+  document.getElementById('fdnSearch').addEventListener('input', e=>{ foundationQuery = e.target.value; refreshList(); });
+  app.querySelectorAll('[data-fdn-group]').forEach(b=>{
+    b.onclick=()=>{
+      foundationGroupId = b.dataset.fdnGroup;
+      app.querySelectorAll('[data-fdn-group]').forEach(x=>x.classList.toggle('on', x===b));
+      refreshList();
+    };
+  });
 }
 function renderExamTypeList(){
   const listenTypes = examTypesByIds(EXAM_LISTEN_ORDER);
@@ -4533,6 +4861,11 @@ function renderExamTypeList(){
       <span><i class="dot-read"></i>Đọc · <b>${readTypes.length} dạng · ${readQ} câu</b></span>
     </div>
   </div>
+  <button type="button" class="fdn-entry" id="foundationEntry" aria-label="Mở Kiến thức nền tảng TOPIK I">
+    <span class="tile-ico" style="--tile-c:#96690e">${icon('grad')}</span>
+    <span class="fdn-entry-main"><b>Kiến thức nền tảng</b><small>Cấu trúc đề · Ngữ pháp cốt lõi cấp 1–2 · ôn nhanh trước khi luyện dạng</small></span>
+    <span class="fdn-entry-go">Mở ${icon('arrowRight')}</span>
+  </button>
   ${sections.map(sec=>`
     <div class="exam-sec-head">
       <span class="tile-ico" style="--tile-c:${sec.color}">${icon(sec.icon)}</span>
@@ -4548,7 +4881,9 @@ function renderExamTypeList(){
     <div class="exam-step"><span class="exam-step-num">3</span><b>Làm &amp; xem giải thích</b><small>Dịch câu, từ vựng then chốt sau mỗi câu</small></div>
   </div>`}
   </div>`;
-  document.getElementById('back').onclick=()=>{ stopExamSpeech(); inExamTab=false; examTypeId=null; examSession=null; render(); };
+  document.getElementById('back').onclick=()=>{ stopExamSpeech(); inExamTab=false; examTypeId=null; examSession=null; foundationView=null; render(); };
+  const fdnEntry = document.getElementById('foundationEntry');
+  if(fdnEntry) fdnEntry.onclick=()=>{ foundationView='menu'; render(); window.scrollTo(0,0); };
   app.querySelectorAll('[data-exam-id]').forEach(b=>{
     b.onclick=()=>{ examTypeId=b.dataset.examId; examSession=null; render(); };
   });
@@ -4771,7 +5106,7 @@ function renderExamResult(type){
   </div>`;
   document.getElementById('examAgain').onclick=()=>{ startExamSession(type); render(); };
   document.getElementById('examTypes').onclick=()=>{ stopExamSpeech(); examTypeId=null; examSession=null; render(); };
-  document.getElementById('examHome').onclick=()=>{ stopExamSpeech(); inExamTab=false; examTypeId=null; examSession=null; render(); };
+  document.getElementById('examHome').onclick=()=>{ stopExamSpeech(); inExamTab=false; examTypeId=null; examSession=null; foundationView=null; render(); };
 }
 function renderHome(){
   const streak = computeStreak();
@@ -4873,7 +5208,7 @@ function renderHome(){
     <button type="button" id="navStats">${icon('chart')}<span>Thống kê</span></button>
   </nav>`;
   const goReview = ()=>{ inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
-  const goExam = ()=>{ inExamTab=true; examTypeId=null; examSession=null; render(); };
+  const goExam = ()=>{ inExamTab=true; examTypeId=null; examSession=null; foundationView=null; render(); };
   const goStats = ()=>{ inStatsTab=true; render(); };
   document.getElementById('reviewTabBtn').onclick = goReview;
   document.getElementById('examTabBtn').onclick = goExam;
