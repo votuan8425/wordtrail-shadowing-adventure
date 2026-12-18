@@ -63,6 +63,8 @@ import {
   PLAYBACK_RATES,
   playlistStep,
   queueDisplay,
+  queueModeForOpen,
+  segmentResumeTarget,
   queueSeekTarget,
   segmentsFor,
   skip,
@@ -79,11 +81,19 @@ import {
   wordProgress,
 } from "@/lib/shadowing";
 import {
-  cachedVideoUrls,
-  deleteVideoCache,
+  AUDIO_CACHE_NAME,
+  POSTER_CACHE_NAME,
+  VIDEO_CACHE_NAME,
+  cachedUrlsIn,
+  deleteOfflineCache,
+  fetchContentLength,
   formatBytes,
-  saveVideoToCache,
+  pruneOfflineCaches,
+  saveAppShell,
+  saveToCache,
+  serviceWorkerStatus,
   supportsOfflineCache,
+  type ServiceWorkerStatus,
 } from "@/lib/video-cache";
 
 export const Route = createFileRoute("/shadowing")({
@@ -111,6 +121,7 @@ export const Route = createFileRoute("/shadowing")({
 });
 
 const FAV_KEY = "kr_shadowing_favorites";
+const PREFS_KEY = "kr_shadowing_prefs";
 const SORT_LABELS: Record<LengthSortOrder, string> = {
   default: "Mặc định",
   asc: "Ngắn nhất trước",
@@ -241,97 +252,292 @@ function ShadowingPage() {
    * lesson itself stays open (bai / videoId are untouched).
    */
   const [lessonMode, setLessonMode] = useState<"play" | "guide">("play");
+  /**
+   * Player preferences shared by audio + video and kept across lessons
+   * (playlist advance remounts the player per lesson, so these must live
+   * here, not inside the players). Persisted in localStorage.
+   */
+  const [rate, setRate] = useState<PlaybackRate>(1);
+  const [showVi, setShowVi] = useState(true);
+  const [loop, setLoop] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null") as {
+        rate?: unknown;
+        showVi?: unknown;
+        loop?: unknown;
+      } | null;
+      if (saved) {
+        if (typeof saved.rate === "number") setRate(nearestPlaybackRate(saved.rate));
+        if (typeof saved.showVi === "boolean") setShowVi(saved.showVi);
+        if (typeof saved.loop === "boolean") setLoop(saved.loop);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const updatePrefs = useCallback(
+    (next: { rate: PlaybackRate; showVi: boolean; loop: boolean }) => {
+      setRate(next.rate);
+      setShowVi(next.showVi);
+      setLoop(next.loop);
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+    },
+    [],
+  );
+  const onRate = useCallback(
+    (r: PlaybackRate) => updatePrefs({ rate: r, showVi, loop }),
+    [updatePrefs, showVi, loop],
+  );
+  const onShowVi = useCallback(
+    (v: boolean) => updatePrefs({ rate, showVi: v, loop }),
+    [updatePrefs, rate, loop],
+  );
+  const onLoop = useCallback(
+    (v: boolean) => updatePrefs({ rate, showVi, loop: v }),
+    [updatePrefs, rate, showVi],
+  );
   /** The open <video> element, so switching away can pause it explicitly. */
   const videoElRef = useRef<HTMLVideoElement | null>(null);
-  /** URLs of videos already saved in the browser cache for offline viewing. */
-  const [cachedUrls, setCachedUrls] = useState<Set<string>>(new Set());
-  /** True while a "save all" pass is running. */
-  const [saving, setSaving] = useState(false);
-  /** Progress of the current save pass: videos processed / total, bytes saved in this pass. */
+  /** URLs of media already saved in Cache Storage for offline use. */
+  const [cachedVideoUrls, setCachedVideoUrls] = useState<Set<string>>(new Set());
+  const [cachedAudioUrls, setCachedAudioUrls] = useState<Set<string>>(new Set());
+  const [cachedPosterUrls, setCachedPosterUrls] = useState<Set<string>>(new Set());
+  /** Which save pass is running ("video" | "audio" | a lesson id), if any. */
+  const [savingKind, setSavingKind] = useState<string | null>(null);
+  const saving = savingKind !== null;
+  /** Progress of the current save pass: items processed / total, bytes saved. */
   const [saveProgress, setSaveProgress] = useState({ done: 0, total: 0, bytes: 0 });
-  /** How many videos failed to save in the last pass (0 = no error line). */
+  /** How many items failed to save in the last pass (0 = no error line). */
   const [saveFailed, setSaveFailed] = useState(0);
   const [saveQuotaError, setSaveQuotaError] = useState(false);
-  /** Whether this browser can cache videos (Cache Storage available). Set on mount. */
+  /** Whether this browser can cache media (Cache Storage available). */
   const [offlineSupported, setOfflineSupported] = useState(false);
-  /** Set on unmount so a save pass in flight stops after the current video. */
+  /** Real service-worker state — saved media only plays offline when controlled. */
+  const [swStatus, setSwStatus] = useState<ServiceWorkerStatus>("unsupported");
+  /** Estimated bytes still missing per tab, shown BEFORE saving (HEAD sizes). */
+  const [missingBytes, setMissingBytes] = useState<{ video: number | null; audio: number | null }>({
+    video: null,
+    audio: null,
+  });
+  /** Free bytes the browser reports for this origin, when it reports any. */
+  const [storageFree, setStorageFree] = useState<number | null>(null);
+  /** Set on unmount so a save pass in flight stops after the current item. */
   const saveCancelRef = useRef(false);
+  /** HEAD size cache so tab switches do not re-measure every file. */
+  const sizeCacheRef = useRef(new Map<string, number>());
   useEffect(() => {
     setOfflineSupported(supportsOfflineCache());
+    let alive = true;
+    const check = () => void serviceWorkerStatus().then((s) => alive && setSwStatus(s));
+    check();
+    navigator.serviceWorker?.addEventListener?.("controllerchange", check);
     return () => {
+      alive = false;
       saveCancelRef.current = true;
+      navigator.serviceWorker?.removeEventListener?.("controllerchange", check);
     };
   }, []);
 
-  /** Re-read which videos are in the cache (single source of truth for the card badges). */
+  const allVideoUrls = useMemo(
+    () => videoList.map((l) => l.video).filter((u): u is string => typeof u === "string"),
+    [videoList],
+  );
+  const allAudioUrls = useMemo(() => SHADOWING_LESSONS.map((l) => l.audio), []);
+  const allPosterUrls = useMemo(
+    () =>
+      videoList
+        .map((l) => (l.video ? SHADOWING_VIDEO_POSTERS[l.video] : undefined))
+        .filter((u): u is string => typeof u === "string"),
+    [videoList],
+  );
+
+  /** Re-read which media are in the caches (single source of truth for badges). */
   const refreshCachedStatus = useCallback(async () => {
     if (!supportsOfflineCache()) return;
     try {
-      const urls = videoList.map((l) => l.video).filter((u): u is string => typeof u === "string");
-      setCachedUrls(await cachedVideoUrls(urls));
-      // Dọn video hash cũ của bản build trước khỏi cache (F-32).
-      navigator.serviceWorker?.controller?.postMessage({
-        type: "prune-video-cache",
-        urls: urls.map((u) => new URL(u, window.location.href).href),
+      const [videos, audios, posters] = await Promise.all([
+        cachedUrlsIn(VIDEO_CACHE_NAME, allVideoUrls),
+        cachedUrlsIn(AUDIO_CACHE_NAME, allAudioUrls),
+        cachedUrlsIn(POSTER_CACHE_NAME, allPosterUrls),
+      ]);
+      setCachedVideoUrls(videos);
+      setCachedAudioUrls(audios);
+      setCachedPosterUrls(posters);
+      // Dọn media hash cũ của bản build trước khỏi cache.
+      const abs = (urls: string[]) => urls.map((u) => new URL(u, window.location.href).href);
+      pruneOfflineCaches({
+        [VIDEO_CACHE_NAME]: abs(allVideoUrls),
+        [AUDIO_CACHE_NAME]: abs(allAudioUrls),
+        [POSTER_CACHE_NAME]: abs(allPosterUrls),
       });
+      setSwStatus(await serviceWorkerStatus());
+      try {
+        const estimate = await navigator.storage?.estimate?.();
+        if (estimate && estimate.quota != null && estimate.usage != null)
+          setStorageFree(Math.max(0, estimate.quota - estimate.usage));
+      } catch {
+        /* storage estimate unavailable */
+      }
     } catch {
       /* Cache Storage read failed — keep the last known status. */
     }
-  }, [videoList]);
+  }, [allVideoUrls, allAudioUrls, allPosterUrls]);
 
-  // Load the saved status when the Video tab opens (and when the list changes).
+  // Load the saved status when either tab opens (and when the lists change).
   useEffect(() => {
-    if (tab !== "video" || !offlineSupported) return;
+    if (!offlineSupported) return;
     void refreshCachedStatus();
   }, [tab, offlineSupported, refreshCachedStatus]);
 
+  // Estimate the missing download size for the open tab BEFORE the user
+  // commits to "Lưu tất cả" (HEAD requests only, no media bytes).
+  useEffect(() => {
+    if (!offlineSupported || saving) return;
+    const media = tab === "video" ? allVideoUrls : allAudioUrls;
+    const cached = tab === "video" ? cachedVideoUrls : cachedAudioUrls;
+    const missing = [
+      ...media.filter((u) => !cached.has(u)),
+      ...allPosterUrls.filter((u) => !cachedPosterUrls.has(u)),
+    ];
+    if (!missing.length) {
+      setMissingBytes((prev) => ({ ...prev, [tab]: 0 }));
+      return;
+    }
+    let alive = true;
+    void (async () => {
+      let total = 0;
+      let unknown = false;
+      for (const url of missing) {
+        let size = sizeCacheRef.current.get(url);
+        if (size == null) {
+          size = (await fetchContentLength(url)) ?? undefined;
+          if (size != null) sizeCacheRef.current.set(url, size);
+        }
+        if (size == null) unknown = true;
+        else total += size;
+      }
+      if (alive) setMissingBytes((prev) => ({ ...prev, [tab]: unknown ? null : total }));
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [
+    tab,
+    offlineSupported,
+    saving,
+    allVideoUrls,
+    allAudioUrls,
+    allPosterUrls,
+    cachedVideoUrls,
+    cachedAudioUrls,
+    cachedPosterUrls,
+  ]);
+
   /**
-   * Save every video into Cache Storage, one at a time, skipping videos
-   * already cached. A failed video is counted and skipped so the rest still
-   * save; tapping again resumes with only the videos still missing. The
-   * button shows progress ("Đang lưu 5/27… (123,4 MB)") while it runs.
+   * Save media into Cache Storage, one item at a time, skipping items
+   * already cached. This is the ONLY path that caches media — playing a
+   * lesson never downloads anything in the background. A quota error stops
+   * the pass immediately instead of pointlessly downloading the rest.
    */
-  const saveAllVideos = useCallback(async () => {
-    if (saving || !supportsOfflineCache()) return;
-    saveCancelRef.current = false;
-    setSaveQuotaError(false);
-    setSaving(true);
-    setSaveFailed(0);
-    setSaveProgress({ done: 0, total: videoList.length, bytes: 0 });
-    let failed = 0;
-    let savedBytes = 0;
-    for (let i = 0; i < videoList.length; i++) {
-      if (saveCancelRef.current) break;
-      const lesson = videoList[i];
-      if (lesson?.video && !cachedUrls.has(lesson.video)) {
+  const saveMedia = useCallback(
+    async (kind: string, items: { cacheName: string; url: string }[]) => {
+      if (saving || !supportsOfflineCache()) return;
+      saveCancelRef.current = false;
+      setSaveQuotaError(false);
+      setSavingKind(kind);
+      setSaveFailed(0);
+      setSaveProgress({ done: 0, total: items.length, bytes: 0 });
+      let failed = 0;
+      let savedBytes = 0;
+      for (let i = 0; i < items.length; i++) {
+        if (saveCancelRef.current) break;
+        const item = items[i]!;
         try {
-          savedBytes += await saveVideoToCache(lesson.video);
+          savedBytes += await saveToCache(item.cacheName, item.url);
         } catch (err) {
           failed += 1;
           if (err instanceof DOMException && err.name === "QuotaExceededError") {
             setSaveQuotaError(true);
+            setSaveProgress({ done: i + 1, total: items.length, bytes: savedBytes });
             break;
           }
         }
+        setSaveProgress({ done: i + 1, total: items.length, bytes: savedBytes });
       }
-      setSaveProgress({ done: i + 1, total: videoList.length, bytes: savedBytes });
-    }
-    setSaveFailed(failed);
-    setSaving(false);
-    await refreshCachedStatus();
-  }, [saving, videoList, cachedUrls, refreshCachedStatus]);
+      // App shell too, so the app itself can reopen offline.
+      try {
+        await saveAppShell();
+      } catch {
+        /* shell caching is best-effort */
+      }
+      setSaveFailed(failed);
+      setSavingKind(null);
+      await refreshCachedStatus();
+    },
+    [saving, refreshCachedStatus],
+  );
 
-  /** Delete all cached videos, but only after the user confirms. */
-  const clearCachedVideos = useCallback(async () => {
-    if (saving || cachedUrls.size === 0) return;
-    if (!window.confirm("Xóa tất cả video đã lưu ngoại tuyến để giải phóng dung lượng?")) return;
-    try {
-      await deleteVideoCache();
-    } catch {
-      /* Even if the delete threw, re-read the status below. */
-    }
-    await refreshCachedStatus();
-  }, [saving, cachedUrls, refreshCachedStatus]);
+  const saveAll = useCallback(
+    (kind: "video" | "audio") => {
+      const mediaItems = (kind === "video" ? allVideoUrls : allAudioUrls)
+        .filter((u) => !(kind === "video" ? cachedVideoUrls : cachedAudioUrls).has(u))
+        .map((url) => ({
+          cacheName: kind === "video" ? VIDEO_CACHE_NAME : AUDIO_CACHE_NAME,
+          url,
+        }));
+      const posterItems = allPosterUrls
+        .filter((u) => !cachedPosterUrls.has(u))
+        .map((url) => ({ cacheName: POSTER_CACHE_NAME, url }));
+      void saveMedia(kind, [...mediaItems, ...posterItems]);
+    },
+    [
+      allVideoUrls,
+      allAudioUrls,
+      allPosterUrls,
+      cachedVideoUrls,
+      cachedAudioUrls,
+      cachedPosterUrls,
+      saveMedia,
+    ],
+  );
+
+  /** Save one lesson's media (+ its poster) for offline use. */
+  const saveOneLesson = useCallback(
+    (lesson: ShadowingLesson, kind: "video" | "audio") => {
+      const items: { cacheName: string; url: string }[] = [];
+      if (kind === "video" && lesson.video && !cachedVideoUrls.has(lesson.video))
+        items.push({ cacheName: VIDEO_CACHE_NAME, url: lesson.video });
+      if (kind === "audio" && !cachedAudioUrls.has(lesson.audio))
+        items.push({ cacheName: AUDIO_CACHE_NAME, url: lesson.audio });
+      const poster = lesson.video ? SHADOWING_VIDEO_POSTERS[lesson.video] : undefined;
+      if (poster && !cachedPosterUrls.has(poster))
+        items.push({ cacheName: POSTER_CACHE_NAME, url: poster });
+      if (items.length) void saveMedia(lesson.id, items);
+    },
+    [cachedVideoUrls, cachedAudioUrls, cachedPosterUrls, saveMedia],
+  );
+
+  /** Delete one tab's saved media, but only after the user confirms. */
+  const clearSaved = useCallback(
+    async (kind: "video" | "audio") => {
+      if (saving) return;
+      const label = kind === "video" ? "video" : "bài nghe";
+      if (!window.confirm(`Xóa tất cả ${label} đã lưu ngoại tuyến để giải phóng dung lượng?`))
+        return;
+      try {
+        await deleteOfflineCache(kind === "video" ? VIDEO_CACHE_NAME : AUDIO_CACHE_NAME);
+      } catch {
+        /* Even if the delete threw, re-read the status below. */
+      }
+      await refreshCachedStatus();
+    },
+    [saving, refreshCachedStatus],
+  );
 
   // Playlist: topics picked for a queue (multi-select, separate from the
   // single-topic view filter above). The queue survives moving between
@@ -424,7 +630,7 @@ function ShadowingPage() {
     setQueue(ids);
     setQueueTopics(playlistTopics);
     setQueueFavorites(false);
-    setQueueMode("playlist");
+    setQueueMode(queueModeForOpen("playlist"));
     // Clear the picked topics so the panel does not keep showing the old
     // selection when the user comes back to the list.
     setPlaylistTopics([]);
@@ -438,15 +644,25 @@ function ShadowingPage() {
     setQueue(ids);
     setQueueTopics([]);
     setQueueFavorites(true);
-    setQueueMode("playlist");
+    setQueueMode(queueModeForOpen("favorites"));
     goToLesson(ids[0]!, true);
   };
 
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]");
-      if (Array.isArray(saved))
-        setFavorites(migrateFavorites(saved.filter((x) => typeof x === "string")));
+      if (Array.isArray(saved)) {
+        const migrated = migrateFavorites(saved.filter((x) => typeof x === "string"));
+        setFavorites(migrated);
+        // Write the migrated ids back so storage matches what is shown.
+        if (JSON.stringify(migrated) !== JSON.stringify(saved)) {
+          try {
+            localStorage.setItem(FAV_KEY, JSON.stringify(migrated));
+          } catch {
+            /* ignore */
+          }
+        }
+      }
     } catch {
       /* ignore */
     }
@@ -470,6 +686,9 @@ function ShadowingPage() {
       } catch {
         /* ignore */
       }
+      // A running "Bài yêu thích" queue follows star changes immediately,
+      // instead of silently playing the old list.
+      if (queueFavorites) setQueue(buildFavoritesQueue(SHADOWING_LESSONS, next, sortOrder));
       return next;
     });
   };
@@ -558,6 +777,12 @@ function ShadowingPage() {
               onStartAtUsed={clearPendingSeek}
               onQueueSeek={handleQueueSeek}
               onSelectLesson={(id, auto) => goToLesson(id, auto)}
+              rate={rate}
+              onRate={onRate}
+              showVi={showVi}
+              onShowVi={onShowVi}
+              loop={loop}
+              onLoop={onLoop}
             />
           )
         ) : videoLesson ? (
@@ -566,10 +791,13 @@ function ShadowingPage() {
           ) : (
             <VideoPlayer
               lesson={videoLesson}
-              onBack={() => setVideoId(null)}
               videoRef={videoElRef}
               favorite={favorites.includes(videoLesson.id)}
               onFavorite={() => toggleFavorite(videoLesson.id)}
+              rate={rate}
+              onRate={onRate}
+              loop={loop}
+              onLoop={onLoop}
             />
           )
         ) : (
@@ -799,6 +1027,25 @@ function ShadowingPage() {
                     </div>
                   )}
                 </div>
+                <OfflinePanel
+                  kind="audio"
+                  savedCount={Math.min(cachedAudioUrls.size, SHADOWING_LESSONS.length)}
+                  total={SHADOWING_LESSONS.length}
+                  posterSaved={Math.min(cachedPosterUrls.size, allPosterUrls.length)}
+                  posterTotal={allPosterUrls.length}
+                  missingBytes={missingBytes.audio}
+                  storageFree={storageFree}
+                  swStatus={swStatus}
+                  offlineSupported={offlineSupported}
+                  saving={saving}
+                  savingThis={savingKind === "audio"}
+                  saveProgress={saveProgress}
+                  saveFailed={saveFailed}
+                  saveQuotaError={saveQuotaError}
+                  onSaveAll={() => saveAll("audio")}
+                  onStop={() => (saveCancelRef.current = true)}
+                  onClear={() => void clearSaved("audio")}
+                />
                 {visibleLessons.length === 0 && (
                   <p className="mt-5 text-sm text-muted-foreground">
                     Không có bài nào trong chủ đề này.
@@ -826,7 +1073,7 @@ function ShadowingPage() {
                             setQueue(visibleListQueue(visibleLessons));
                             setQueueTopics(selectedTopic === "all" ? [] : [selectedTopic]);
                             setQueueFavorites(false);
-                            setQueueMode("single");
+                            setQueueMode(queueModeForOpen("list"));
                             goToLesson(l.id, false);
                           }}
                           className="flex w-full min-w-0 items-stretch gap-3.5 p-3.5 text-left outline-none"
@@ -866,7 +1113,7 @@ function ShadowingPage() {
                               <TopicPill topicId={l.topic} />
                               <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
                                 <Clock3 className="size-3" strokeWidth={1.8} />
-                                {formatTime(lessonDuration(l))} · {l.lines.length} câu
+                                {formatTime(lessonDuration(l))} · {l.lines.length} dòng
                               </span>
                             </span>
                           </span>
@@ -876,6 +1123,28 @@ function ShadowingPage() {
                           >
                             <Play className="size-4 fill-current" strokeWidth={1.8} />
                           </span>
+                        </button>
+                        <button
+                          type="button"
+                          className="absolute right-12 top-1.5 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground motion-reduce:transition-none disabled:opacity-50"
+                          onClick={() => saveOneLesson(l, "audio")}
+                          disabled={!offlineSupported || saving || cachedAudioUrls.has(l.audio)}
+                          aria-label={
+                            cachedAudioUrls.has(l.audio)
+                              ? `Đã lưu ngoại tuyến: ${name}`
+                              : `Lưu ngoại tuyến: ${name}`
+                          }
+                          title={
+                            cachedAudioUrls.has(l.audio) ? "Đã lưu ngoại tuyến" : "Lưu ngoại tuyến"
+                          }
+                        >
+                          {savingKind === l.id ? (
+                            <LoaderCircle className="size-5 animate-spin" strokeWidth={1.8} />
+                          ) : cachedAudioUrls.has(l.audio) ? (
+                            <Check className="size-5 text-emerald-600" strokeWidth={2.2} />
+                          ) : (
+                            <Download className="size-5" strokeWidth={1.8} />
+                          )}
                         </button>
                         <button
                           type="button"
@@ -902,95 +1171,30 @@ function ShadowingPage() {
             )}
             {tab === "video" && (
               <>
-                {/* Offline viewing: save all videos into Cache Storage (on WiFi),
-                    then the app plays them from the cache without mobile data. */}
-                <div className="mt-4 rounded-[1.75rem] border border-border bg-card p-4 shadow-soft">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-                      <Download className="size-5" strokeWidth={1.8} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[15px] font-extrabold leading-tight">Xem ngoại tuyến</p>
-                      <p className="text-xs tabular-nums text-muted-foreground">
-                        Đã lưu {Math.min(cachedUrls.size, videoList.length)}/{videoList.length}{" "}
-                        video trong app
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    className="mt-3 h-2 overflow-hidden rounded-full bg-secondary"
-                    role="progressbar"
-                    aria-label="Số video đã lưu ngoại tuyến"
-                    aria-valuemin={0}
-                    aria-valuemax={videoList.length}
-                    aria-valuenow={Math.min(cachedUrls.size, videoList.length)}
-                  >
-                    <div
-                      className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
-                      style={{
-                        width: `${videoList.length ? Math.min(100, (cachedUrls.size / videoList.length) * 100) : 0}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="mt-3.5 flex gap-2">
-                    <Button
-                      onClick={saving ? () => (saveCancelRef.current = true) : saveAllVideos}
-                      disabled={!offlineSupported}
-                      className="h-12 min-w-0 flex-1 rounded-2xl text-[15px]"
-                    >
-                      {saving ? (
-                        <>
-                          <LoaderCircle className="animate-spin" strokeWidth={1.8} />
-                          <span className="truncate tabular-nums">
-                            Đang lưu {saveProgress.done}/{saveProgress.total}… (
-                            {formatBytes(saveProgress.bytes)}) — bấm để dừng
-                          </span>
-                        </>
-                      ) : cachedUrls.size >= videoList.length && videoList.length > 0 ? (
-                        <>
-                          <Check strokeWidth={2.2} />
-                          <span className="truncate">Đã lưu tất cả {videoList.length} video</span>
-                        </>
-                      ) : (
-                        <>
-                          <Download strokeWidth={1.8} />
-                          <span className="truncate">Lưu tất cả ({videoList.length})</span>
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={clearCachedVideos}
-                      disabled={!offlineSupported || saving || cachedUrls.size === 0}
-                      className="h-12 shrink-0 rounded-2xl px-3.5"
-                      aria-label="Xóa video đã lưu ngoại tuyến"
-                    >
-                      <Trash2 strokeWidth={1.8} /> Xóa đã lưu
-                    </Button>
-                  </div>
-                  {saveFailed > 0 && !saving && (
-                    <p role="alert" className="mt-2 text-xs text-destructive">
-                      {saveQuotaError
-                        ? "Bộ nhớ trình duyệt đã đầy nên chưa lưu hết video. Hãy xóa bớt dữ liệu của các trang khác rồi bấm lưu lại."
-                        : `Không lưu được ${saveFailed} video — bấm lưu lại để thử tiếp`}
-                    </p>
-                  )}
-                  <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
-                    Nên lưu khi có WiFi — xem lại không tốn 4G/5G. Chỉ video trong danh sách này
-                    được lưu; vỏ app cũng được giữ để mở lại khi mất mạng. Video đã lưu có thể bị
-                    trình duyệt xóa khi đầy bộ nhớ — bấm lưu lại là được.
-                  </p>
-                  {!offlineSupported && (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      Trình duyệt này không hỗ trợ lưu video ngoại tuyến.
-                    </p>
-                  )}
-                </div>
+                <OfflinePanel
+                  kind="video"
+                  savedCount={Math.min(cachedVideoUrls.size, videoList.length)}
+                  total={videoList.length}
+                  posterSaved={Math.min(cachedPosterUrls.size, allPosterUrls.length)}
+                  posterTotal={allPosterUrls.length}
+                  missingBytes={missingBytes.video}
+                  storageFree={storageFree}
+                  swStatus={swStatus}
+                  offlineSupported={offlineSupported}
+                  saving={saving}
+                  savingThis={savingKind === "video"}
+                  saveProgress={saveProgress}
+                  saveFailed={saveFailed}
+                  saveQuotaError={saveQuotaError}
+                  onSaveAll={() => saveAll("video")}
+                  onStop={() => (saveCancelRef.current = true)}
+                  onClear={() => void clearSaved("video")}
+                />
                 <ul className="mt-4 grid gap-3.5 sm:grid-cols-2">
                   {videoList.map((l) => {
                     const { icon, name, kr } = splitTitle(l.title);
                     const fav = favorites.includes(l.id);
-                    const isCached = l.video !== undefined && cachedUrls.has(l.video);
+                    const isCached = l.video !== undefined && cachedVideoUrls.has(l.video);
                     return (
                       <li
                         key={l.id}
@@ -1061,10 +1265,28 @@ function ShadowingPage() {
                             <span className="mt-2 flex flex-wrap items-center gap-1.5">
                               <TopicPill topicId={l.topic} />
                               <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-                                {l.lines.length} câu
+                                {l.lines.length} dòng
                               </span>
                             </span>
                           </span>
+                        </button>
+                        <button
+                          type="button"
+                          className="absolute left-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-[2px] transition-colors motion-reduce:transition-none disabled:opacity-70"
+                          onClick={() => saveOneLesson(l, "video")}
+                          disabled={!offlineSupported || saving || isCached}
+                          aria-label={
+                            isCached ? `Đã lưu ngoại tuyến: ${name}` : `Lưu ngoại tuyến: ${name}`
+                          }
+                          title={isCached ? "Đã lưu ngoại tuyến" : "Lưu ngoại tuyến"}
+                        >
+                          {savingKind === l.id ? (
+                            <LoaderCircle className="size-5 animate-spin" strokeWidth={1.8} />
+                          ) : isCached ? (
+                            <Check className="size-5" strokeWidth={2.2} />
+                          ) : (
+                            <Download className="size-5" strokeWidth={1.8} />
+                          )}
                         </button>
                         <button
                           type="button"
@@ -1097,16 +1319,249 @@ function ShadowingPage() {
   );
 }
 
+/**
+ * Offline panel shared by the Nghe and Video tabs. Shows what is really
+ * saved (media + posters), the total download size still missing BEFORE
+ * saving, free browser storage when reported, and the real service-worker
+ * state — saved files only play offline when a worker controls the page.
+ */
+function OfflinePanel({
+  kind,
+  savedCount,
+  total,
+  posterSaved,
+  posterTotal,
+  missingBytes,
+  storageFree,
+  swStatus,
+  offlineSupported,
+  saving,
+  savingThis,
+  saveProgress,
+  saveFailed,
+  saveQuotaError,
+  onSaveAll,
+  onStop,
+  onClear,
+}: {
+  kind: "video" | "audio";
+  savedCount: number;
+  total: number;
+  posterSaved: number;
+  posterTotal: number;
+  missingBytes: number | null;
+  storageFree: number | null;
+  swStatus: ServiceWorkerStatus;
+  offlineSupported: boolean;
+  saving: boolean;
+  savingThis: boolean;
+  saveProgress: { done: number; total: number; bytes: number };
+  saveFailed: number;
+  saveQuotaError: boolean;
+  onSaveAll: () => void;
+  onStop: () => void;
+  onClear: () => void;
+}) {
+  const noun = kind === "video" ? "video" : "bài nghe";
+  const allSaved = total > 0 && savedCount >= total;
+  const notEnoughSpace = missingBytes != null && storageFree != null && missingBytes > storageFree;
+  return (
+    <div className="mt-4 rounded-[1.75rem] border border-border bg-card p-4 shadow-soft">
+      <div className="flex items-center gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+          <Download className="size-5" strokeWidth={1.8} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-extrabold leading-tight">
+            {kind === "video" ? "Xem ngoại tuyến" : "Nghe ngoại tuyến"}
+          </p>
+          <p className="text-xs tabular-nums text-muted-foreground">
+            Đã lưu {savedCount}/{total} {noun} · ảnh bìa {posterSaved}/{posterTotal}
+          </p>
+        </div>
+      </div>
+      <div
+        className="mt-3 h-2 overflow-hidden rounded-full bg-secondary"
+        role="progressbar"
+        aria-label={`Số ${noun} đã lưu ngoại tuyến`}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={savedCount}
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+          style={{ width: `${total ? Math.min(100, (savedCount / total) * 100) : 0}%` }}
+        />
+      </div>
+      {!allSaved && offlineSupported && (
+        <p className="mt-2.5 text-xs tabular-nums text-muted-foreground">
+          {missingBytes == null
+            ? "Chưa ước tính được tổng dung lượng cần tải thêm."
+            : `Còn thiếu khoảng ${formatBytes(missingBytes)} (gồm ảnh bìa) nếu lưu tất cả.`}
+          {storageFree != null
+            ? ` Trình duyệt báo còn trống khoảng ${formatBytes(storageFree)}.`
+            : ""}
+        </p>
+      )}
+      {notEnoughSpace && (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          Dung lượng trống có thể không đủ cho tất cả — hãy lưu từng bài bằng nút tải trên thẻ bài,
+          hoặc giải phóng bộ nhớ trước.
+        </p>
+      )}
+      <div className="mt-3.5 flex gap-2">
+        <Button
+          onClick={savingThis ? onStop : onSaveAll}
+          disabled={!offlineSupported || (saving && !savingThis)}
+          className="h-12 min-w-0 flex-1 rounded-2xl text-[15px]"
+        >
+          {savingThis ? (
+            <>
+              <LoaderCircle className="animate-spin" strokeWidth={1.8} />
+              <span className="truncate tabular-nums">
+                Đang lưu {saveProgress.done}/{saveProgress.total}… (
+                {formatBytes(saveProgress.bytes)}) — bấm để dừng
+              </span>
+            </>
+          ) : allSaved ? (
+            <>
+              <Check strokeWidth={2.2} />
+              <span className="truncate">
+                Đã lưu tất cả {total} {noun}
+              </span>
+            </>
+          ) : (
+            <>
+              <Download strokeWidth={1.8} />
+              <span className="truncate">
+                Lưu tất cả ({total}){missingBytes ? ` · ${formatBytes(missingBytes)}` : ""}
+              </span>
+            </>
+          )}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={onClear}
+          disabled={!offlineSupported || saving || savedCount === 0}
+          className="h-12 shrink-0 rounded-2xl px-3.5"
+          aria-label={`Xóa ${noun} đã lưu ngoại tuyến`}
+        >
+          <Trash2 strokeWidth={1.8} /> Xóa đã lưu
+        </Button>
+      </div>
+      {saveFailed > 0 && !saving && (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {saveQuotaError
+            ? "Bộ nhớ trình duyệt đã đầy nên chưa lưu hết. Hãy xóa bớt dữ liệu của các trang khác, hoặc lưu từng bài, rồi bấm lưu lại."
+            : `Không lưu được ${saveFailed} mục — bấm lưu lại để thử tiếp các mục còn thiếu.`}
+        </p>
+      )}
+      <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+        Chỉ lưu khi bạn bấm nút Lưu — nghe/xem thử không tải ngầm cả file. Nên lưu khi có WiFi; phạm
+        vi lưu gồm {noun}, ảnh bìa và vỏ app đã tải, để mở lại khi mất mạng. Đã lưu có thể bị trình
+        duyệt xóa khi đầy bộ nhớ — bấm lưu lại là được.
+      </p>
+      {!offlineSupported ? (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Trình duyệt này không hỗ trợ lưu ngoại tuyến.
+        </p>
+      ) : swStatus === "controlling" ? (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Bộ phát ngoại tuyến đang hoạt động trên trang này.
+        </p>
+      ) : (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          Bộ phát ngoại tuyến chưa điều khiển trang này
+          {swStatus === "registered"
+            ? " (đã đăng ký, cần tải lại trang một lần)"
+            : swStatus === "not-registered"
+              ? " (chưa đăng ký được)"
+              : ""}{" "}
+          — file đã lưu có thể chưa phát được khi mất mạng. Hãy tải lại trang rồi kiểm tra lại.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Media Session (lock screen / headphone controls) for the players.
+ * Best-effort: browsers without it simply skip.
+ */
+function useMediaSession({
+  title,
+  playing,
+  onPlay,
+  onPause,
+  onNext,
+  onPrev,
+  onSeekBy,
+}: {
+  title: string;
+  playing: boolean;
+  onPlay: () => void;
+  onPause: () => void;
+  onNext?: (() => void) | null;
+  onPrev?: (() => void) | null;
+  onSeekBy: (seconds: number) => void;
+}) {
+  useEffect(() => {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title,
+        artist: "Shadowing tiếng Hàn",
+        album: "Wordtrail Shadowing Adventure",
+      });
+      navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+    } catch {
+      /* ignore */
+    }
+  }, [title, playing]);
+  useEffect(() => {
+    if (!("mediaSession" in navigator)) return;
+    const ms = navigator.mediaSession;
+    const set = (action: MediaSessionAction, handler: MediaSessionActionHandler | null) => {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        /* unsupported action */
+      }
+    };
+    set("play", () => onPlay());
+    set("pause", () => onPause());
+    set("nexttrack", onNext ? () => onNext() : null);
+    set("previoustrack", onPrev ? () => onPrev() : null);
+    set("seekbackward", (d) => onSeekBy(-(d.seekOffset ?? 10)));
+    set("seekforward", (d) => onSeekBy(d.seekOffset ?? 10));
+    return () => {
+      set("play", null);
+      set("pause", null);
+      set("nexttrack", null);
+      set("previoustrack", null);
+      set("seekbackward", null);
+      set("seekforward", null);
+    };
+  }, [onPlay, onPause, onNext, onPrev, onSeekBy]);
+}
+
 function VideoPlayer({
   lesson,
   videoRef,
   favorite,
   onFavorite,
+  rate,
+  onRate,
+  loop,
+  onLoop,
 }: {
   lesson: ShadowingLesson;
-  onBack: () => void;
   favorite: boolean;
   onFavorite: () => void;
+  rate: PlaybackRate;
+  onRate: (r: PlaybackRate) => void;
+  loop: boolean;
+  onLoop: (v: boolean) => void;
   /** Ref to the <video> element, owned by the page so it can pause it on tab switches. */
   videoRef: RefObject<HTMLVideoElement | null>;
 }) {
@@ -1114,11 +1569,16 @@ function VideoPlayer({
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [rate, setRate] = useState<PlaybackRate>(1);
   const [error, setError] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
-  /** Repeat the whole video when it reaches the end. */
-  const [loop, setLoop] = useState(false);
+  /**
+   * Real aspect of this video: 25 lessons are portrait 720x1280, the two
+   * "_balanced" ones are landscape 1280x720. Default from the lesson id so
+   * the frame does not jump, then confirm from the loaded metadata.
+   */
+  const [portrait, setPortrait] = useState(
+    lesson.id !== "an-uong-ngoai" && lesson.id !== "restaurant-reservation",
+  );
   const title = splitTitle(lesson.title);
   // Total from the video metadata once loaded; the lesson data (end of the
   // last line) before that — the video is built from the same audio.
@@ -1161,6 +1621,17 @@ function VideoPlayer({
     void play();
   }, [seek, play]);
 
+  useMediaSession({
+    title: title.name,
+    playing,
+    onPlay: () => void play(),
+    onPause: () => videoRef.current?.pause(),
+    onSeekBy: (seconds) => {
+      const video = videoRef.current;
+      if (video) seek(video.currentTime + seconds);
+    },
+  });
+
   // Playback speed applies to the video element (same 6 speeds as the audio player).
   useEffect(() => {
     if (videoRef.current) videoRef.current.playbackRate = rate;
@@ -1177,25 +1648,63 @@ function VideoPlayer({
   }, []);
 
   const toggleFullscreen = useCallback(async () => {
+    const video = videoRef.current as
+      | (HTMLVideoElement & {
+          webkitEnterFullscreen?: () => void;
+          webkitExitFullscreen?: () => void;
+          webkitDisplayingFullscreen?: boolean;
+        })
+      | null;
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await containerRef.current?.requestFullscreen();
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (video?.webkitDisplayingFullscreen) {
+        video.webkitExitFullscreen?.();
+      } else if (containerRef.current?.requestFullscreen) {
+        await containerRef.current.requestFullscreen();
+      } else if (video?.webkitEnterFullscreen) {
+        // iPhone Safari/Brave: no fullscreen on a div, only on the video.
+        video.webkitEnterFullscreen();
+      } else {
+        setError("Trình duyệt này không hỗ trợ toàn màn hình.");
+      }
     } catch {
-      /* Fullscreen is unavailable (e.g. inside an iframe without the permission). */
+      // Fall back to the WebKit video fullscreen before giving up.
+      try {
+        if (video?.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        else setError("Không mở được toàn màn hình.");
+      } catch {
+        setError("Không mở được toàn màn hình.");
+      }
     }
-  }, []);
+  }, [videoRef]);
 
   // The browser's own PiP window (Brave on mobile supports this); the
   // karaoke text is burned into the video, so it stays visible in PiP.
   const togglePip = useCallback(async () => {
-    const video = videoRef.current;
-    if (!video || !("requestPictureInPicture" in video)) {
-      setError("Trình duyệt này không hỗ trợ Picture-in-Picture.");
-      return;
-    }
+    const video = videoRef.current as
+      | (HTMLVideoElement & {
+          webkitSetPresentationMode?: (mode: string) => void;
+          webkitSupportsPresentationMode?: (mode: string) => boolean;
+          webkitPresentationMode?: string;
+        })
+      | null;
+    if (!video) return;
     try {
-      if (document.pictureInPictureElement) await document.exitPictureInPicture();
-      else await video.requestPictureInPicture();
+      if (typeof video.requestPictureInPicture === "function") {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else await video.requestPictureInPicture();
+      } else if (
+        video.webkitSetPresentationMode &&
+        video.webkitSupportsPresentationMode?.("picture-in-picture")
+      ) {
+        // iPhone Safari/Brave WebKit presentation mode.
+        video.webkitSetPresentationMode(
+          video.webkitPresentationMode === "picture-in-picture" ? "inline" : "picture-in-picture",
+        );
+      } else {
+        setError("Trình duyệt này không hỗ trợ Picture-in-Picture.");
+      }
     } catch {
       setError("Không mở được Picture-in-Picture.");
     }
@@ -1221,7 +1730,7 @@ function VideoPlayer({
             <TopicPill topicId={lesson.topic} />
             <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
               <Clock3 className="size-3" strokeWidth={1.8} />
-              {formatTime(lessonDuration(lesson))} · {lesson.lines.length} câu
+              {formatTime(lessonDuration(lesson))} · {lesson.lines.length} dòng
             </span>
           </div>
         </div>
@@ -1258,6 +1767,8 @@ function VideoPlayer({
           onLoadedMetadata={(e) => {
             const d = e.currentTarget.duration;
             if (Number.isFinite(d)) setDuration(d);
+            if (e.currentTarget.videoWidth && e.currentTarget.videoHeight)
+              setPortrait(e.currentTarget.videoHeight > e.currentTarget.videoWidth);
           }}
           onDurationChange={(e) => {
             const d = e.currentTarget.duration;
@@ -1266,15 +1777,42 @@ function VideoPlayer({
           onEnded={() => setPlaying(false)}
           onError={() => {
             setPlaying(false);
-            setError("Không tải được video. Vui lòng thử lại sau khi video đã được dựng xong.");
+            setError(
+              "Không tải được video — có thể do mất mạng hoặc bản đã lưu bị hỏng. Bấm Thử lại, hoặc lưu lại video khi có mạng.",
+            );
           }}
-          className={isFullscreen ? "min-h-0 w-full flex-1 object-contain" : "aspect-video w-full"}
+          className={
+            isFullscreen
+              ? "min-h-0 w-full flex-1 object-contain"
+              : portrait
+                ? "mx-auto aspect-[9/16] max-h-[70vh] w-full max-w-[420px] object-contain"
+                : "aspect-video w-full object-contain"
+          }
         />
         <div className="bg-card px-4 pb-4 pt-2.5">
           {error && (
-            <p role="alert" className="mb-2 text-sm text-destructive">
-              {error}
-            </p>
+            <div role="alert" className="mb-2 flex items-center gap-2 text-sm text-destructive">
+              <p className="min-w-0 flex-1">{error}</p>
+              <Button
+                variant="outline"
+                className="h-11 shrink-0 rounded-full px-3.5"
+                onClick={() => {
+                  const video = videoRef.current;
+                  if (!video) return;
+                  const at = video.currentTime;
+                  setError("");
+                  video.load();
+                  const restore = () => {
+                    video.currentTime = at;
+                    video.removeEventListener("loadedmetadata", restore);
+                  };
+                  video.addEventListener("loadedmetadata", restore);
+                  void play();
+                }}
+              >
+                <RefreshCw strokeWidth={1.8} /> Thử lại
+              </Button>
+            </div>
           )}
           <input
             type="range"
@@ -1295,7 +1833,7 @@ function VideoPlayer({
               variant="secondary"
               size="icon"
               className="h-12 w-12 rounded-full"
-              onClick={() => seek(time - 10)}
+              onClick={() => seek((videoRef.current?.currentTime ?? time) - 10)}
               aria-label="Lùi 10 giây"
               title="Lùi 10 giây"
             >
@@ -1322,7 +1860,7 @@ function VideoPlayer({
               variant="secondary"
               size="icon"
               className="h-12 w-12 rounded-full"
-              onClick={() => seek(time + 10)}
+              onClick={() => seek((videoRef.current?.currentTime ?? time) + 10)}
               aria-label="Tới 10 giây"
               title="Tới 10 giây"
             >
@@ -1347,7 +1885,7 @@ function VideoPlayer({
             <Button
               variant={loop ? "default" : "outline"}
               className="h-11 rounded-full px-3.5"
-              onClick={() => setLoop(!loop)}
+              onClick={() => onLoop(!loop)}
               aria-label="Lặp lại video"
               aria-pressed={loop}
               title={loop ? "Tắt lặp lại" : "Lặp lại video từ đầu"}
@@ -1376,7 +1914,7 @@ function VideoPlayer({
             </Button>
           </div>
           <div className="mt-3 border-t border-border pt-3">
-            <SpeedControl rate={rate} onRate={setRate} />
+            <SpeedControl rate={rate} onRate={onRate} />
           </div>
         </div>
       </div>
@@ -1397,6 +1935,12 @@ function LessonPlayer({
   onStartAtUsed,
   onQueueSeek,
   onSelectLesson,
+  rate,
+  onRate,
+  showVi,
+  onShowVi,
+  loop,
+  onLoop,
 }: {
   lesson: ShadowingLesson;
   favorite: boolean;
@@ -1417,20 +1961,24 @@ function LessonPlayer({
   /** Slider dragged into another lesson: open it and resume at that second. */
   onQueueSeek: (id: string, t: number) => void;
   onSelectLesson: (id: string, auto: boolean) => void;
+  /** Shared player preferences (kept across lessons by the page). */
+  rate: PlaybackRate;
+  onRate: (r: PlaybackRate) => void;
+  showVi: boolean;
+  onShowVi: (v: boolean) => void;
+  loop: boolean;
+  onLoop: (v: boolean) => void;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const lineRefs = useRef<(HTMLLIElement | null)[]>([]);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
-  const [showVi, setShowVi] = useState(true);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
   const [segmentMode, setSegmentMode] = useState(false);
-  const [loop, setLoop] = useState(false);
   const [buffering, setBuffering] = useState(false);
   const [error, setError] = useState("");
-  const [rate, setRate] = useState<PlaybackRate>(1);
 
   // Position inside the playlist, or -1 when playing a single lesson.
   const queueIndex = queue ? queue.indexOf(lesson.id) : -1;
@@ -1486,6 +2034,19 @@ function LessonPlayer({
     setTime(audio.currentTime);
   }, []);
 
+  useMediaSession({
+    title: title.name,
+    playing,
+    onPlay: () => void play(),
+    onPause: () => audioRef.current?.pause(),
+    onNext: nextId ? () => onSelectLesson(nextId, true) : null,
+    onPrev: prevId ? () => onSelectLesson(prevId, true) : null,
+    onSeekBy: (seconds) => {
+      const audio = audioRef.current;
+      if (audio) seek(audio.currentTime + seconds);
+    },
+  });
+
   // Playback speed applies to the audio element of this lesson.
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate;
@@ -1518,7 +2079,7 @@ function LessonPlayer({
     const tick = () => {
       const audio = audioRef.current;
       if (audio) {
-        const jump = nextJump(audio.currentTime, segments, loop);
+        const jump = nextJump(audio.currentTime, segments, loop, rate);
         if (jump === "stop") audio.pause();
         else if (typeof jump === "number") audio.currentTime = jump;
         setTime(audio.currentTime);
@@ -1527,7 +2088,7 @@ function LessonPlayer({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, segments, loop]);
+  }, [playing, segments, loop, rate]);
 
   // Metadata can finish loading before hydration attaches the audio event handlers.
   useEffect(() => {
@@ -1604,7 +2165,7 @@ function LessonPlayer({
             <TopicPill topicId={lesson.topic} />
             <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
               <Clock3 className="size-3" strokeWidth={1.8} />
-              {formatTime(lessonDuration(lesson))} · {lesson.lines.length} câu
+              {formatTime(lessonDuration(lesson))} · {lesson.lines.length} dòng
             </span>
           </div>
         </div>
@@ -1627,7 +2188,7 @@ function LessonPlayer({
           type="button"
           role="switch"
           aria-checked={showVi}
-          onClick={() => setShowVi(!showVi)}
+          onClick={() => onShowVi(!showVi)}
           className="flex h-11 items-center gap-2.5 rounded-full border border-border bg-card px-3.5 text-sm font-bold shadow-soft"
         >
           <span
@@ -1657,7 +2218,7 @@ function LessonPlayer({
       {selecting && (
         <div className="sticky top-2 z-10 mt-3 flex items-center gap-2 rounded-full border border-border bg-card/95 py-1.5 pl-4 pr-1.5 shadow-pop backdrop-blur-md">
           <span className="min-w-0 flex-1 truncate text-sm font-bold tabular-nums">
-            Đã chọn {selected.length} câu
+            Đã chọn {selected.length} dòng
           </span>
           <Button
             variant="ghost"
@@ -1755,7 +2316,7 @@ function LessonPlayer({
             {inQueue
               ? `Bài ${queueIndex + 1}/${queue!.length}${queueLabel ? ` · ${queueLabel}` : ""}`
               : segmentMode
-                ? `${selected.length} câu đã chọn`
+                ? `${selected.length} dòng đã chọn`
                 : "Toàn bài"}
             {loop ? " · Lặp lại" : ""}
           </span>
@@ -1775,10 +2336,12 @@ function LessonPlayer({
         <input
           type="range"
           min={0}
-          max={wholeQueue ? shownTotal : duration || 1}
+          max={wholeQueue ? shownTotal : duration || singleTotal || 1}
           step={0.1}
           value={
-            wholeQueue ? Math.min(shownPosition, shownTotal) : Math.min(time, duration || time)
+            wholeQueue
+              ? Math.min(shownPosition, shownTotal)
+              : Math.min(time, duration || singleTotal || time)
           }
           onChange={(e) => {
             const t = Number(e.target.value);
@@ -1798,7 +2361,7 @@ function LessonPlayer({
         />
         <div className="flex justify-between text-xs font-semibold tabular-nums text-muted-foreground">
           <span>{formatTime(wholeQueue ? shownPosition : time)}</span>
-          <span>{formatTime(wholeQueue ? shownTotal : duration)}</span>
+          <span>{formatTime(wholeQueue ? shownTotal : duration || singleTotal)}</span>
         </div>
         <div className="mt-1 flex items-center justify-center gap-2">
           <Button
@@ -1818,7 +2381,8 @@ function LessonPlayer({
             className="h-12 w-12 rounded-full"
             onClick={() => {
               if (segmentMode) setSegmentMode(false);
-              seek(skip(time, -1, duration || time));
+              const now = audioRef.current?.currentTime ?? time;
+              seek(skip(now, -1, duration || singleTotal || now));
             }}
             aria-label="Lùi 5 giây"
             title="Lùi 5 giây"
@@ -1837,8 +2401,13 @@ function LessonPlayer({
               if (playing) {
                 audioRef.current?.pause();
               } else {
-                if (segmentMode && nextJump(time, segments, false) !== null)
-                  seek(segments[0]?.s ?? 0);
+                if (segmentMode) {
+                  const target = segmentResumeTarget(
+                    audioRef.current?.currentTime ?? time,
+                    segments,
+                  );
+                  if (target != null) seek(target);
+                }
                 play();
               }
             }}
@@ -1858,7 +2427,8 @@ function LessonPlayer({
             className="h-12 w-12 rounded-full"
             onClick={() => {
               if (segmentMode) setSegmentMode(false);
-              seek(skip(time, 1, duration || time + 5));
+              const now = audioRef.current?.currentTime ?? time;
+              seek(skip(now, 1, duration || singleTotal || now + 5));
             }}
             aria-label="Tiếp 5 giây"
             title="Tiếp 5 giây"
@@ -1895,16 +2465,16 @@ function LessonPlayer({
           <Button
             variant={loop ? "default" : "outline"}
             className="h-11 min-w-0 flex-1 rounded-full px-3"
-            onClick={() => setLoop(!loop)}
+            onClick={() => onLoop(!loop)}
             aria-label="Nghe lặp lại"
             aria-pressed={loop}
-            title={loop ? "Tắt lặp lại" : "Lặp toàn bài hoặc các câu đã chọn"}
+            title={loop ? "Tắt lặp lại" : "Lặp toàn bài hoặc các dòng đã chọn"}
           >
             <Repeat strokeWidth={1.8} /> Lặp lại
           </Button>
         </div>
         <div className="mt-2">
-          <SpeedControl rate={rate} onRate={setRate} />
+          <SpeedControl rate={rate} onRate={onRate} />
         </div>
       </div>
     </div>
@@ -1946,7 +2516,7 @@ const LessonLine = memo(function LessonLine({
           : selected
             ? "border-primary/40 bg-primary/10"
             : "border-border/70 bg-card/60"
-      } ${state === "past" && !selected ? "opacity-75" : ""}`}
+      } ${state === "past" && !selected ? "opacity-90" : ""}`}
     >
       <span
         className={`absolute inset-y-0 left-0 w-1.5 transition-colors duration-200 motion-reduce:transition-none ${
@@ -1969,7 +2539,7 @@ const LessonLine = memo(function LessonLine({
           type="checkbox"
           checked={selected}
           onChange={() => onToggle(index)}
-          aria-label={`Chọn câu ${index + 1}`}
+          aria-label={`Chọn dòng ${index + 1}`}
           className="mt-2 h-6 w-6 shrink-0 accent-primary"
         />
       )}
@@ -1977,7 +2547,7 @@ const LessonLine = memo(function LessonLine({
         type="button"
         className="block min-h-11 min-w-0 flex-1 text-left outline-none"
         onClick={() => onPress(index)}
-        aria-label={`Nghe câu ${index + 1}: ${line.kr}`}
+        aria-label={`Nghe dòng ${index + 1}: ${line.kr}`}
         aria-current={state === "active" ? "true" : undefined}
       >
         <span
@@ -1986,7 +2556,7 @@ const LessonLine = memo(function LessonLine({
         >
           {line.w.map(([word, ws, we], wi) => {
             const progress =
-              state === "active" ? wordProgress(time, ws, we) : state === "past" ? 1 : 0;
+              state === "active" ? wordProgress(time, ws, we, word) : state === "past" ? 1 : 0;
             const pct = `${(progress * 100).toFixed(1)}%`;
             return (
               <span

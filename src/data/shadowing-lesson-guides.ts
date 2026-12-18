@@ -6,8 +6,12 @@
 //   from one line of that lesson in src/data/shadowing-lessons.ts. Never
 //   re-translate, never invent a sentence, never guess a meaning.
 // - Every vocab word must be an exact substring of that sentence's kr.
-// - The verb is the dictionary (base) form + meaning; omit it when the
-//   sentence has no clear main verb (e.g. a copula -이에요 sentence).
+// - The verb is the dictionary (base) form of the main predicate + meaning,
+//   including adjectives (맵다, 쉽다, 괜찮다...); omit it only when the
+//   sentence has no clear main predicate (e.g. a copula -이에요 sentence
+//   or a noun-phrase fragment).
+// - Vocab shows the word as it appears in the sentence; keep it to the
+//   core word, not a whole conjugated chunk, when the core is a substring.
 // - usage is 1–2 lines of Vietnamese: when to use it, which grammar
 //   pattern, how polite it is.
 
@@ -39,7 +43,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
     lessonId: "di-cho",
     sentences: [
       {
-        kr: "저는 편의점에 가요",
+        kr: "저는 편의점에 가요.",
         vi: "Tôi đi cửa hàng tiện lợi.",
         vocab: [{ word: "편의점", meaning: "cửa hàng tiện lợi" }],
         verb: { form: "가다", meaning: "đi" },
@@ -47,7 +51,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
           "Dùng khi nói mình đi đâu: nơi chốn + -에 + 가다. Đuôi -아요/-어요 (해요체), lịch sự thân mật, dùng với người quen.",
       },
       {
-        kr: "저는 편의점을 제일 좋아해요",
+        kr: "저는 편의점을 제일 좋아해요.",
         vi: "Tôi thích cửa hàng tiện lợi nhất.",
         vocab: [
           { word: "편의점", meaning: "cửa hàng tiện lợi" },
@@ -148,7 +152,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         vi: "Xin chào. Cho tôi một hộp cơm này.",
         vocab: [{ word: "도시락", meaning: "hộp cơm" }, { word: "하나", meaning: "một (cái)" }],
         verb: { form: "주다", meaning: "cho, đưa" },
-        usage: "Mẫu -아/어 주세요 dùng để nhờ người bán lấy đồ cho mình, lịch sự thông thường (해요체). Câu mở đầu quen thuộc khi gọi món, mua hàng ở cửa hàng tiện lợi.",
+        usage: "Mẫu N + 주세요 (danh từ + 주세요) dùng để nhờ người bán lấy đồ cho mình, lịch sự thông thường (해요체). Khác -아/어 주세요 (động từ + -아/어 주세요: làm gì giúp). Câu mở đầu quen thuộc khi gọi món, mua hàng ở cửa hàng tiện lợi.",
       },
       {
         kr: "네, 어서 오세요. 음료도 같이 계산할까요?",
@@ -168,7 +172,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         kr: "네, 모두 팔천 원입니다.",
         vi: "Vâng, tổng cộng là 8.000 won ạ.",
         vocab: [{ word: "모두", meaning: "tất cả, tổng cộng" }, { word: "팔천", meaning: "tám nghìn" }, { word: "원", meaning: "won (đơn vị tiền Hàn Quốc)" }],
-        usage: "Nhân viên báo tổng số tiền phải trả. 모두 + số tiền + -입니다 là mẫu câu báo giá chuẩn ở quầy tính tiền; 해요체 lịch sự.",
+        usage: "Nhân viên báo tổng số tiền phải trả. 모두 + số tiền + -입니다 là mẫu câu báo giá chuẩn ở quầy tính tiền; -입니다 là 합쇼체 (lối nói trang trọng), không phải 해요체.",
       },
       {
         kr: "휴대폰으로 결제할게요. 여기 대면 되나요?",
@@ -201,7 +205,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "예쁘네요. 입어봐도 될까요?",
         vi: "Đẹp đấy. Tôi thử được không ạ?",
-        vocab: [{ word: "입어봐도", meaning: "thử mặc (xem sao)" }],
+        vocab: [{ word: "입어봐", meaning: "thử mặc (xem sao)" }],
         verb: { form: "입다", meaning: "mặc (quần áo)" },
         usage: "Khen đồ đẹp rồi xin phép thử đồ. Mẫu -아/어 봐도 될까요? dùng để xin phép làm thử việc gì đó; -네요 diễn đạt cảm thán; 해요체 lịch sự.",
       },
@@ -262,6 +266,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         kr: "필터 청소는 쉬워요?",
         vi: "Vệ sinh bộ lọc có dễ không ạ?",
         vocab: [{ word: "필터", meaning: "bộ lọc" }, { word: "청소", meaning: "sự vệ sinh, dọn dẹp" }],
+        verb: { form: "쉽다", meaning: "dễ (tính từ)" },
         usage: "Hỏi về việc bảo trì, vệ sinh sản phẩm trước khi mua. Câu hỏi với tính từ 쉽다 (dễ); 해요체 lịch sự, dùng khi hỏi nhân viên bán hàng.",
       },
       {
@@ -374,9 +379,9 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "오늘 장을 봐야겠어요.",
         vi: "Hôm nay phải đi chợ ạ.",
-        vocab: [{ word: "오늘", meaning: "hôm nay" }, { word: "장", meaning: "chợ" }],
-        verb: { form: "보다", meaning: "đi chợ" },
-        usage: "Cụm 장을 보다 nghĩa là \"đi chợ\". -야겠다 diễn tả quyết định/dự định (\"phải đi chợ thôi\"). 해요체.",
+        vocab: [{ word: "오늘", meaning: "hôm nay" }, { word: "장", meaning: "đồ đi chợ, thực phẩm mua về (trong cụm 장을 보다)" }],
+        verb: { form: "보다", meaning: "đi chợ mua thực phẩm (trong cụm 장을 보다)" },
+        usage: "Cụm cố định 장을 보다 nghĩa là \"đi chợ mua thực phẩm\" (장 ở đây không phải là \"chợ\"). -야겠다 diễn tả quyết định/dự định (\"phải đi chợ thôi\"). 해요체.",
       },
       {
         kr: "계란하고 우유를 사고 싶어요.",
@@ -388,7 +393,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "장을 보고 저녁도 같이 만들어요.",
         vi: "Đi chợ xong mình cùng nấu bữa tối ạ.",
-        vocab: [{ word: "장", meaning: "chợ" }, { word: "저녁", meaning: "bữa tối" }, { word: "같이", meaning: "cùng nhau" }],
+        vocab: [{ word: "장", meaning: "đồ đi chợ, thực phẩm mua về (trong cụm 장을 보다)" }, { word: "저녁", meaning: "bữa tối" }, { word: "같이", meaning: "cùng nhau" }],
         verb: { form: "만들다", meaning: "làm, nấu" },
         usage: "Đề nghị cùng nấu bữa tối sau khi đi chợ. -고 nối hai hành động theo thứ tự (\"đi chợ xong rồi...\"). 해요체.",
       },
@@ -448,7 +453,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "근데 저는 만들 줄 몰라요.",
         vi: "Nhưng tôi không biết làm ạ.",
-        vocab: [{ word: "만들 줄 몰라요", meaning: "không biết làm" }],
+        vocab: [{ word: "몰라요", meaning: "không biết" }],
         verb: { form: "만들다", meaning: "làm" },
         usage: "Nói mình không biết làm việc gì đó. Mẫu -(으)ㄹ 줄 모르다: không biết làm gì. 해요체.",
       },
@@ -543,7 +548,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       },
       {
         kr: "중간에 계속 저어 줘야 해요.",
-        vi: "Thỉnh thoảng phải đảo đều ạ.",
+        vi: "Trong lúc nấu phải đảo liên tục ạ.",
         vocab: [{ word: "중간에", meaning: "giữa chừng" }, { word: "계속", meaning: "liên tục" }],
         verb: { form: "젓다", meaning: "khuấy, đảo" },
         usage: "Dặn khi nấu tteokbokki: phải khuấy liên tục giữa chừng kẻo bánh dính nồi. -아/어 줘야 해요: phải làm gì. 해요체.",
@@ -605,9 +610,9 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "감사합니다. 뭐가 맛있어요? 추천해주세요.",
         vi: "Cảm ơn. Món gì ngon vậy? Hãy giới thiệu cho tôi với.",
-        vocab: [{ word: "맛있어요", meaning: "ngon" }, { word: "추천해주세요", meaning: "hãy giới thiệu cho tôi" }],
+        vocab: [{ word: "맛있어요", meaning: "ngon" }, { word: "추천해", meaning: "giới thiệu, gợi ý" }],
         verb: { form: "추천하다", meaning: "giới thiệu, gợi ý" },
-        usage: "Hỏi nhân viên món nào ngon và nhờ giới thiệu. 추천해주세요 là cách nhờ gợi ý lịch sự. 해요체.",
+        usage: "Hỏi nhân viên món nào ngon và nhờ giới thiệu. 추천해주세요 là cách nhờ gợi ý lịch sự (해요체); riêng 감사합니다 mở đầu là 합쇼체 trang trọng.",
       },
       {
         kr: "음, 불고기는 맵지 않아요. 비빔밥은 고추장을 조금 넣으면 매워요.",
@@ -654,7 +659,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         vi: "Vâng, làm bớt cay một chút giúp tôi nhé.",
         vocab: [{ word: "조금만", meaning: "chỉ một chút thôi" }, { word: "덜 맵게", meaning: "ít cay hơn" }],
         verb: { form: "하다", meaning: "làm" },
-        usage: "Nhờ làm món ít cay hơn một chút (ở quán tteokbokki). Mẫu N을/를 덜 맵게 해 주세요. 해요체.",
+        usage: "Nhờ làm món ít cay hơn một chút (ở quán tteokbokki). Mẫu 덜 맵게 해 주세요: làm bớt cay giúp tôi (câu này không có tân ngữ; khi nêu món thì thêm N을/를 ở trước). 해요체.",
       },
     ],
   },
@@ -741,7 +746,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         vi: "Tôi muốn đặt bàn ạ.",
         vocab: [{ word: "예약", meaning: "đặt bàn, đặt trước" }],
         verb: { form: "예약하다", meaning: "đặt bàn, đặt trước" },
-        usage: "Nói muốn đặt bàn ở nhà hàng. Mẫu N하고 싶어요: muốn làm gì. Đây là câu mở đầu khi gọi điện đặt bàn. 해요체.",
+        usage: "Nói muốn đặt bàn ở nhà hàng. Mẫu V-고 싶어요 (예약하다 → 예약하고 싶어요): muốn làm gì. Đây là câu mở đầu khi gọi điện đặt bàn. 해요체.",
       },
       {
         kr: "오늘 저녁 7시에 가능해요?",
@@ -801,7 +806,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "계산해주세요.",
         vi: "Cho tôi thanh toán ạ.",
-        vocab: [{ word: "계산해주세요", meaning: "cho tôi thanh toán" }],
+        vocab: [{ word: "계산해", meaning: "thanh toán (tính tiền)" }],
         verb: { form: "계산하다", meaning: "thanh toán, tính tiền" },
         usage: "Gọi tính tiền sau khi ăn xong. 계산해주세요 là mẫu câu thanh toán cơ bản nhất ở nhà hàng. 해요체.",
       },
@@ -820,7 +825,8 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "저 배불러요.",
         vi: "Mình no rồi ạ.",
-        vocab: [{ word: "배불러요", meaning: "no rồi" }],
+        vocab: [{ word: "배불러", meaning: "no (bụng)" }],
+        verb: { form: "배부르다", meaning: "no (tính từ)" },
         usage: "Từ chối vì đã no. 저 배불러요 = tôi no rồi. Câu ngắn, rất hay dùng sau bữa ăn. 해요체.",
       },
       {
@@ -834,6 +840,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         kr: "한 조각 정도는 괜찮지 않아요?",
         vi: "Một miếng thì không sao chứ ạ?",
         vocab: [{ word: "한 조각", meaning: "một miếng" }, { word: "정도", meaning: "khoảng, chừng" }],
+        verb: { form: "괜찮다", meaning: "không sao, ổn (tính từ)" },
         usage: "Thuyết phục bạn ăn: \"Một miếng thì không sao chứ?\". 한 조각 정도는 = chỉ một miếng thôi mà. Câu hỏi đuôi -지 않아요? 해요체.",
       },
       {
@@ -942,7 +949,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         vi: "Còn phải ăn cơm chiên nữa nên phải để dành một chút.",
         vocab: [{ word: "볶음밥", meaning: "cơm chiên" }, { word: "남겨야 해", meaning: "phải để dành" }],
         verb: { form: "남기다", meaning: "để lại, để dành" },
-        usage: "Nhắc phải để bụng ăn cơm chiên nữa: món tráng miệng sau dakgalbi. -아/어야 해: phải làm gì. 반말.",
+        usage: "Nhắc phải để bụng ăn cơm chiên nữa: cơm chiên rang với sốt dakgalbi còn lại, món ăn kèm cuối bữa (không phải món tráng miệng). -아/어야 해: phải làm gì. 반말.",
       },
       {
         kr: "우리 앞으로는 더 자주 보자.",
@@ -971,9 +978,9 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         usage: "Hỏi vị trí đồ vật trong nhà. Mẫu N은/는 어디에 있어요? là câu hỏi vị trí cơ bản, dùng với người thân trong gia đình. 해요체.",
       },
       {
-        kr: "먼저 배개를 치워 주세요.",
+        kr: "먼저 베개를 치워 주세요.",
         vi: "Dọn gối ra trước giúp em nhé ạ.",
-        vocab: [{ word: "먼저", meaning: "trước tiên, trước hết" }, { word: "배개", meaning: "gối (viết đúng: 베개)" }, { word: "치워", meaning: "dọn ra, cất đi" }],
+        vocab: [{ word: "먼저", meaning: "trước tiên, trước hết" }, { word: "베개", meaning: "gối" }, { word: "치워", meaning: "dọn ra, cất đi" }],
         verb: { form: "치우다", meaning: "dọn dẹp, cất đi" },
         usage: "Nhờ người khác dọn gối ra trước khi thay ga giường. -(으)세요 trong 주세요 là mẫu nhờ vả lịch sự. 해요체.",
       },
@@ -1039,21 +1046,21 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         usage: "Mở đầu câu chuyện, hỏi thời tiết hôm nay. Mẫu N(이)가 어때요? dùng để hỏi cảm nhận/đánh giá về một thứ. 해요체, nói với nhiều người.",
       },
       {
-        kr: "오늘 한국은 날씨가 아주 좋아요",
+        kr: "오늘 한국은 날씨가 아주 좋아요.",
         vi: "Hôm nay ở Hàn Quốc, thời tiết rất đẹp.",
         vocab: [{ word: "오늘", meaning: "hôm nay" }, { word: "한국", meaning: "Hàn Quốc" }, { word: "아주", meaning: "rất" }],
         verb: { form: "좋다", meaning: "tốt, đẹp" },
         usage: "Nhận xét thời tiết: hôm nay ở Hàn Quốc trời rất đẹp. 아주 nhấn mạnh mức độ, dùng trước tính từ. 해요체.",
       },
       {
-        kr: "바람이 불어서 시원해요",
+        kr: "바람이 불어서 시원해요.",
         vi: "Có gió nên mát quá.",
         vocab: [{ word: "바람", meaning: "gió" }, { word: "불어서", meaning: "vì thổi" }, { word: "시원해요", meaning: "mát mẻ" }],
         verb: { form: "불다", meaning: "thổi (gió)" },
         usage: "Giải thích nguyên nhân: có gió nên mát. -(아/어)서 = vì... nên..., nối nguyên nhân với kết quả. 해요체.",
       },
       {
-        kr: "이런 날에는 산책을 하고 싶어요",
+        kr: "이런 날에는 산책을 하고 싶어요.",
         vi: "Vào những ngày như thế này, tôi muốn đi dạo.",
         vocab: [{ word: "이런", meaning: "như thế này" }, { word: "날", meaning: "ngày" }, { word: "산책", meaning: "đi dạo" }],
         verb: { form: "산책하다", meaning: "đi dạo" },
@@ -1088,7 +1095,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         usage: "Nêu thực tế: nhiều người bị dị ứng phấn hoa. Mẫu N이/가 있다 = có..., dùng để nói về sự tồn tại. 해요체.",
       },
       {
-        kr: "오늘은 벚꽃을 보러 갔어요",
+        kr: "오늘은 벚꽃을 보러 갔어요.",
         vi: "Hôm nay tôi đã đi ngắm hoa anh đào.",
         vocab: [{ word: "오늘", meaning: "hôm nay" }, { word: "벚꽃", meaning: "hoa anh đào" }, { word: "보러", meaning: "để xem, để ngắm" }],
         verb: { form: "가다", meaning: "đi" },
@@ -1123,7 +1130,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "이건 투 플러스 원이에요.",
         vi: "Đây là chương trình mua hai tặng một.",
-        vocab: [{ word: "투", meaning: "hai" }, { word: "플러스", meaning: "cộng, thêm" }, { word: "원", meaning: "một (one)" }],
+        vocab: [{ word: "투", meaning: "hai" }, { word: "플러스", meaning: "cộng, thêm" }, { word: "원", meaning: "một (one, trong 투 플러스 원 = mua 2 tặng 1; không phải 원 = won tiền)" }],
         usage: "Nói về chương trình mua 2 tặng 1 ở cửa hàng. 원 플러스 원 / 투 플러스 원 là cách nói khuyến mãi bằng tiếng Anh pha Hàn, rất hay gặp ở siêu thị Hàn Quốc. Câu danh từ, không có động từ chính.",
       },
       {
@@ -1273,7 +1280,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         vi: "Nhưng cảm ơn bạn đã chờ mình ạ.",
         vocab: [{ word: "그래도", meaning: "nhưng mà, dù vậy" }, { word: "기다려", meaning: "chờ" }, { word: "감사합니다", meaning: "cảm ơn" }],
         verb: { form: "기다리다", meaning: "chờ đợi" },
-        usage: "Cảm ơn người đã chờ mình dù suýt đóng cửa. -아/어 주셔서 감사합니다 = cảm ơn vì đã làm gì cho mình, mẫu cảm ơn lịch sự. 해요체.",
+        usage: "Cảm ơn người đã chờ mình dù suýt đóng cửa. -아/어 주셔서 감사합니다 = cảm ơn vì đã làm gì cho mình; 감사합니다 là 합쇼체 trang trọng, không phải 해요체.",
       },
       {
         kr: "몇 층 가세요?",
@@ -1322,7 +1329,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         vi: "Hôm nay cảm ơn bạn thật nhiều ạ.",
         vocab: [{ word: "오늘", meaning: "hôm nay" }, { word: "진짜", meaning: "thật, thật sự" }, { word: "감사합니다", meaning: "cảm ơn" }],
         verb: { form: "감사하다", meaning: "cảm ơn" },
-        usage: "Cảm ơn chân thành trước khi chia tay trong thang máy. 진짜 nhấn mạnh mức độ, 감사합니다 là cách cảm ơn lịch sự cơ bản. 해요체.",
+        usage: "Cảm ơn chân thành trước khi chia tay trong thang máy. 진짜 nhấn mạnh mức độ, 감사합니다 là cách cảm ơn 합쇼체 trang trọng.",
       },
     ],
   },
@@ -1334,7 +1341,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         vi: "Ơ? Tiền đã trừ rồi mà sao không ra nhỉ?",
         vocab: [{ word: "돈", meaning: "tiền" }, { word: "나갔는데", meaning: "đã trừ (tiền) rồi mà" }, { word: "왜", meaning: "sao, tại sao" }],
         verb: { form: "나가다", meaning: "ra, bị trừ (tiền)" },
-        usage: "Thắc mắc khi máy bán hàng trừ tiền mà không ra đồ. -는데 nối hai vế đối lập (tiền đã trừ, nhưng đồ không ra), 왜 hỏi lý do. 반말 pha 해요체, nói với bạn.",
+        usage: "Thắc mắc khi máy bán hàng trừ tiền mà không ra đồ. -는데 nối hai vế đối lập (tiền đã trừ, nhưng đồ không ra), 왜 hỏi lý do. Thuần 반말 (đuôi -지?), nói với bạn thân; không phải 해요체.",
       },
       {
         kr: "음료수 뽑았는데 안 나와요.",
@@ -1591,7 +1598,8 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
       {
         kr: "저는 아무거나 괜찮아요.",
         vi: "Mình ăn gì cũng được ạ.",
-        vocab: [{ word: "아무거나", meaning: "cái gì cũng được, bất cứ gì" }, { word: "괜찮아요", meaning: "ổn, được" }],
+        vocab: [{ word: "아무거나", meaning: "cái gì cũng được, bất cứ gì" }, { word: "괜찮아", meaning: "ổn, được" }],
+        verb: { form: "괜찮다", meaning: "không sao, ổn (tính từ)" },
         usage: "아무거나 괜찮아요 = ăn gì cũng được. Câu cửa miệng khi đồng nghiệp rủ chọn món ăn trưa; 해요체.",
       },
       {
@@ -1627,7 +1635,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
     lessonId: "di-lai",
     sentences: [
       {
-        kr: "여기는 버스 정류장이에요",
+        kr: "여기는 버스 정류장이에요.",
         vi: "Đây là trạm xe buýt.",
         vocab: [{ word: "여기", meaning: "đây, chỗ này" }, { word: "버스", meaning: "xe buýt" }, { word: "정류장", meaning: "trạm, bến xe" }],
         usage: "Mẫu giới thiệu địa điểm: N이에요/예요 = là... Câu cơ bản nhất của bài, dùng khi chỉ địa điểm; 해요체.",
@@ -1640,28 +1648,28 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         usage: "Mẫu hỏi số lượng: 몇 개 있어요? = có mấy cái? Dùng khi đếm hành lý, đồ đạc; 해요체.",
       },
       {
-        kr: "가방 두 개 있어요",
+        kr: "가방 두 개 있어요.",
         vi: "Có hai cái túi.",
         vocab: [{ word: "가방", meaning: "túi, cặp" }, { word: "두", meaning: "hai (số đếm thuần Hàn)" }, { word: "개", meaning: "cái (đơn vị đếm đồ vật)" }],
         verb: { form: "있다", meaning: "có" },
         usage: "Trả lời số lượng: số đếm thuần Hàn (두) + 개. Cặp với câu hỏi 몇 개 있어요?; 해요체.",
       },
       {
-        kr: "버스를 타요",
+        kr: "버스를 타요.",
         vi: "Tôi lên xe buýt.",
         vocab: [{ word: "버스", meaning: "xe buýt" }, { word: "타요", meaning: "lên (xe), đi (xe)" }],
         verb: { form: "타다", meaning: "lên xe, đi (phương tiện)" },
         usage: "Mẫu -를/을 타다 = lên, đi phương tiện giao thông. Câu kể đơn giản về việc đi lại; 해요체.",
       },
       {
-        kr: "창문 밖을 봐요",
+        kr: "창문 밖을 봐요.",
         vi: "Tôi nhìn ra ngoài cửa sổ.",
         vocab: [{ word: "창문", meaning: "cửa sổ" }, { word: "밖", meaning: "bên ngoài" }, { word: "봐요", meaning: "nhìn, xem" }],
         verb: { form: "보다", meaning: "nhìn, xem" },
         usage: "Mẫu -을/를 보다 = nhìn cái gì. Tả cảnh ngồi trên xe buýt nhìn ra ngoài cửa sổ; 해요체.",
       },
       {
-        kr: "창문 밖에 바다가 있어요",
+        kr: "창문 밖에 바다가 있어요.",
         vi: "Ngoài cửa sổ có biển.",
         vocab: [{ word: "창문", meaning: "cửa sổ" }, { word: "밖", meaning: "bên ngoài" }, { word: "바다", meaning: "biển" }],
         verb: { form: "있다", meaning: "có" },
@@ -1675,21 +1683,21 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         usage: "Mẫu N을/를 좋아해요? = có thích... không? Hỏi sở thích của nhiều người; 해요체.",
       },
       {
-        kr: "저는 바다를 진짜 좋아해요",
+        kr: "저는 바다를 진짜 좋아해요.",
         vi: "Tôi thật sự rất thích biển.",
         vocab: [{ word: "저는", meaning: "tôi (chủ ngữ, lịch sự)" }, { word: "바다", meaning: "biển" }, { word: "진짜", meaning: "thật sự, thật là" }],
         verb: { form: "좋아하다", meaning: "thích" },
         usage: "진짜 đứng trước động từ để nhấn mạnh mức độ rất thích. Trả lời câu hỏi về sở thích; 해요체.",
       },
       {
-        kr: "버스에서 내려요",
+        kr: "버스에서 내려요.",
         vi: "Tôi xuống xe buýt.",
         vocab: [{ word: "버스", meaning: "xe buýt" }, { word: "내려요", meaning: "xuống (xe)" }],
         verb: { form: "내리다", meaning: "xuống (xe)" },
         usage: "Mẫu -에서 내리다 = xuống xe ở... Cặp với 타요 (lên xe); câu kể về việc đi lại, 해요체.",
       },
       {
-        kr: "비행기가 올라가요",
+        kr: "비행기가 올라가요.",
         vi: "Máy bay cất cánh.",
         vocab: [{ word: "비행기", meaning: "máy bay" }, { word: "올라가요", meaning: "bay lên, đi lên" }],
         verb: { form: "올라가다", meaning: "bay lên, đi lên" },
@@ -1999,7 +2007,7 @@ export const SHADOWING_LESSON_GUIDES: Record<string, LessonGuide> = {
         kr: "실례합니다. 혹시 한국 사람이에요?",
         vi: "Xin lỗi anh. Anh có phải là người Hàn Quốc không?",
         vocab: [{ word: "실례합니다", meaning: "xin lỗi (mở đầu câu hỏi)" }, { word: "혹시", meaning: "không biết, có phải" }, { word: "한국 사람", meaning: "người Hàn Quốc" }],
-        usage: "Câu bắt chuyện với người lạ trên đường: mở đầu bằng 실례합니다 + 혹시 cho lịch sự. Mẫu N이에요? hỏi xác nhận; 해요체.",
+        usage: "Câu bắt chuyện với người lạ trên đường: mở đầu bằng 실례합니다 (합쇼체 trang trọng) + 혹시 cho lịch sự. Mẫu N이에요? hỏi xác nhận thuộc 해요체.",
       },
       {
         kr: "아, 아니에요? 한국어 할 수 있어요?",

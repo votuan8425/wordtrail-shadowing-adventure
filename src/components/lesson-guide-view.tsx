@@ -127,7 +127,7 @@ export function LessonGuideView({ lesson }: { lesson: ShadowingLesson }) {
                       />
                       <span className="min-w-0">
                         <span className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">
-                          Động từ chính:{" "}
+                          Động từ/tính từ chính:{" "}
                         </span>
                         <span className="font-bold" lang="ko">
                           {s.verb.form}

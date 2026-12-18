@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  AUDIO_CACHE_NAME,
+  POSTER_CACHE_NAME,
   VIDEO_CACHE_NAME,
-  buildRangeResponseHeaders,
   formatBytes,
+  isAudioRequestUrl,
+  isPosterRequestUrl,
+  isUnsatisfiableRange,
   isVideoRequestUrl,
   parseRangeHeader,
   supportsOfflineCache,
@@ -94,20 +98,43 @@ describe("shadowing video cache", () => {
     });
   });
 
-  describe("buildRangeResponseHeaders", () => {
-    it("builds exact 206 headers", () => {
-      expect(buildRangeResponseHeaders(1000, 0, 99)).toEqual({
-        "Content-Range": "bytes 0-99/1000",
-        "Content-Length": "100",
-        "Accept-Ranges": "bytes",
-        "Content-Type": "video/mp4",
-      });
+  describe("audio and poster cache URLs", () => {
+    it("uses the cache names the service worker expects", () => {
+      expect(AUDIO_CACHE_NAME).toBe("shadowing-audio-v1");
+      expect(POSTER_CACHE_NAME).toBe("shadowing-posters-v1");
     });
 
-    it("sizes Content-Length from the inclusive range", () => {
-      const headers = buildRangeResponseHeaders(36175872, 1000000, 1999999);
-      expect(headers["Content-Range"]).toBe("bytes 1000000-1999999/36175872");
-      expect(headers["Content-Length"]).toBe("1000000");
+    it("matches lesson audio but not video or posters", () => {
+      expect(isAudioRequestUrl("/assets/shadowing_di_lai-ABC123.mp3")).toBe(true);
+      expect(isAudioRequestUrl("/assets/shadowing_video_di_lai-ABC123.mp4")).toBe(false);
+      expect(isAudioRequestUrl("/assets/shadowing_video_di_lai.jpg")).toBe(false);
+      expect(isAudioRequestUrl("/assets/intro.mp3")).toBe(false);
+    });
+
+    it("matches video posters but not the videos themselves", () => {
+      expect(isPosterRequestUrl("/__l5e/assets-v1/x/shadowing_video_di_lai.jpg")).toBe(true);
+      expect(isPosterRequestUrl("/assets/shadowing_video_di_lai-ABC123.mp4")).toBe(false);
+      expect(isPosterRequestUrl("/assets/shadowing_di_lai-ABC123.mp3")).toBe(false);
+    });
+  });
+
+  describe("isUnsatisfiableRange (416 vs ignore-and-serve-200)", () => {
+    it("flags a valid single range past the end of the file", () => {
+      expect(isUnsatisfiableRange("bytes=1000-2000", 1000)).toBe(true);
+      expect(isUnsatisfiableRange("bytes=500-400", 1000)).toBe(true);
+      expect(isUnsatisfiableRange("bytes=-0", 1000)).toBe(true);
+    });
+
+    it("does not flag satisfiable ranges", () => {
+      expect(isUnsatisfiableRange("bytes=0-99", 1000)).toBe(false);
+      expect(isUnsatisfiableRange("bytes=-500", 1000)).toBe(false);
+    });
+
+    it("does not flag malformed or multi-range headers (serve 200 instead)", () => {
+      expect(isUnsatisfiableRange("bytes=0-99,200-299", 1000)).toBe(false);
+      expect(isUnsatisfiableRange("bytes=abc-", 1000)).toBe(false);
+      expect(isUnsatisfiableRange("items=0-99", 1000)).toBe(false);
+      expect(isUnsatisfiableRange(null, 1000)).toBe(false);
     });
   });
 

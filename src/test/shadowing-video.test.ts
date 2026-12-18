@@ -3,11 +3,9 @@ import { describe, expect, it } from "vitest";
 import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
 import { lessonDuration, sortLessons, videoLessons } from "@/lib/shadowing";
 
-// NOTE: the twenty-seven MP4s are built by a separate step and do not exist yet in
-// src/assets/shadowing/. Importing the data module therefore fails until
-// they land — every test in this file (and every other test importing the
-// data module) fails with "Failed to resolve import" until then. That is
-// expected; do not work around it by mocking the videos.
+// NOTE: 25 of the 27 MP4s live in src/assets/shadowing/; the two
+// "_balanced" landscape videos (an-uong-ngoai, restaurant-reservation) are
+// CDN assets referenced through .asset.json files.
 
 /**
  * The only lessons with a video version, in the order the Video tab lists

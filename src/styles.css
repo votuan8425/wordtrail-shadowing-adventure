@@ -91,7 +91,7 @@
   --popover: oklch(0.992 0.006 90);
   --popover-foreground: oklch(0.31 0.015 260);
   --primary: oklch(0.74 0.13 78);
-  --karaoke: oklch(0.76 0.13 80);
+  --karaoke: oklch(0.52 0.14 62);
   --primary-foreground: oklch(0.28 0.05 75);
   --secondary: oklch(0.93 0.018 85);
   --secondary-foreground: oklch(0.36 0.02 260);
@@ -203,9 +203,18 @@
   }
 }
 
-/* Shadowing: điểm nhấn mật ong cho karaoke ở cả sáng/tối (không ép nền đen). */
+/* Shadowing karaoke: mật ong đậm đủ tương phản trên thẻ sáng; nền tối dùng
+   mật ong sáng. Không ép nền đen. */
 .shadowing-theme {
-  --karaoke: oklch(0.76 0.13 80);
+  --karaoke: oklch(0.52 0.14 62);
+}
+.dark .shadowing-theme {
+  --karaoke: oklch(0.8 0.12 80);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .shadowing-theme {
+    --karaoke: oklch(0.8 0.12 80);
+  }
 }
 
 @layer base {

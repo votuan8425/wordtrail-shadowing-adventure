@@ -4,7 +4,6 @@ import type { ShadowingLesson } from "@/data/shadowing-lessons";
 import {
   buildPlaylist,
   nearestPlaybackRate,
-  nextPlaybackRate,
   PLAYBACK_RATES,
   playlistStep,
   sortLessons,
@@ -34,7 +33,11 @@ describe("playlist queue", () => {
   });
 
   it("keeps favorites first inside the queue", () => {
-    expect(buildPlaylist(lessons, ["an-uong", "doi-song"], ["d"], "default")).toEqual(["d", "a", "c"]);
+    expect(buildPlaylist(lessons, ["an-uong", "doi-song"], ["d"], "default")).toEqual([
+      "d",
+      "a",
+      "c",
+    ]);
   });
 
   it("builds nothing when no topic is selected", () => {
@@ -67,15 +70,6 @@ describe("playback speed", () => {
   it("offers six slider steps from 0.25× to 1.5×, default 1×", () => {
     expect([...PLAYBACK_RATES]).toEqual([0.25, 0.5, 0.75, 1, 1.25, 1.5]);
     expect(PLAYBACK_RATES).toContain(1);
-  });
-
-  it("cycles 0.25× → 0.5× → 0.75× → 1× → 1.25× → 1.5× → 0.25×", () => {
-    expect(nextPlaybackRate(0.25)).toBe(0.5);
-    expect(nextPlaybackRate(0.5)).toBe(0.75);
-    expect(nextPlaybackRate(0.75)).toBe(1);
-    expect(nextPlaybackRate(1)).toBe(1.25);
-    expect(nextPlaybackRate(1.25)).toBe(1.5);
-    expect(nextPlaybackRate(1.5)).toBe(0.25);
   });
 
   it("snaps a slider value to the nearest offered speed", () => {

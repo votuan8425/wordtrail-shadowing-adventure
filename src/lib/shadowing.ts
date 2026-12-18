@@ -29,12 +29,35 @@ export function segmentsFor(lines: ShadowingLine[], selected: number[]): Segment
  * While playing only selected segments: null = keep playing, number = jump there,
  * "stop" = past the last segment (and not looping).
  */
-export function nextJump(time: number, segments: Segment[], loop: boolean): number | "stop" | null {
+export function nextJump(
+  time: number,
+  segments: Segment[],
+  loop: boolean,
+  rate = 1,
+): number | "stop" | null {
   if (!segments.length) return null;
-  if (segments.findIndex((seg) => time >= seg.s - 0.04 && time < seg.e - 0.025) >= 0) return null;
+  // End margin scales with playback rate: at 1.5x one animation frame covers
+  // ~25ms of audio, so a fixed 25ms margin can overshoot into an unselected
+  // line for a beat before the jump fires.
+  const endMargin = 0.025 * Math.max(1, rate);
+  if (segments.findIndex((seg) => time >= seg.s - 0.04 && time < seg.e - endMargin) >= 0)
+    return null;
   const next = segments.find((seg) => seg.s > time);
   if (next) return next.s;
   return loop ? (segments[0]?.s ?? "stop") : "stop";
+}
+
+/**
+ * Where pressing Play should resume in segment mode: stay put inside a
+ * segment, jump to the NEXT segment when paused in a gap between segments,
+ * and restart from the first segment only when past the last one.
+ * Null = no seek needed.
+ */
+export function segmentResumeTarget(time: number, segments: Segment[]): number | null {
+  if (!segments.length) return null;
+  if (segments.some((seg) => time >= seg.s - 0.04 && time < seg.e)) return null;
+  const next = segments.find((seg) => seg.s > time);
+  return next ? next.s : (segments[0]?.s ?? null);
 }
 
 export const SHADOWING_TOPICS: { id: ShadowingTopic; label: string; icon: string }[] = [
@@ -67,18 +90,18 @@ export function sortLessons<T extends ShadowingLesson>(lessons: T[], favorites: 
   );
 }
 
-export const formatTime = (t: number) =>
-  `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+/** m:ss, or h:mm:ss once the total reaches an hour (whole-queue readout). */
+export const formatTime = (t: number) => {
+  const total = Math.max(0, Math.floor(t));
+  const s = String(total % 60).padStart(2, "0");
+  const m = Math.floor(total / 60) % 60;
+  const h = Math.floor(total / 3600);
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+};
 
 /** Playback speeds offered by the player, in slider order. */
 export const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5] as const;
 export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
-
-/** Next speed in the cycle (wraps from 1.5× back to 0.25×). */
-export function nextPlaybackRate(rate: number): PlaybackRate {
-  const i = PLAYBACK_RATES.indexOf(rate as PlaybackRate);
-  return PLAYBACK_RATES[(i + 1) % PLAYBACK_RATES.length]!;
-}
 
 /** Snap a slider value to the nearest offered speed (slider steps are 0.25). */
 export function nearestPlaybackRate(value: number): PlaybackRate {
@@ -342,11 +365,22 @@ export function activeLineIndex(lines: ShadowingLine[], t: number) {
   return found;
 }
 
-/** 0..1 fill of one word at time t. */
-export function wordProgress(t: number, start: number, end: number) {
+/**
+ * 0..1 fill of one word at time t.
+ *
+ * Forced alignment sometimes compresses a long word into <0.15s (the time
+ * is handed to the next word), so the karaoke fill flashes past unreadably.
+ * Words of 3+ Hangul syllables get a minimum display window
+ * (0.06s per syllable, capped at 0.30s) extending past the measured end;
+ * the measured timings themselves are unchanged.
+ */
+export function wordProgress(t: number, start: number, end: number, word = "") {
+  const syllables = [...word].filter((ch) => ch >= "\uAC00" && ch <= "\uD7A3").length;
+  const floor = syllables >= 3 ? Math.min(0.3, 0.06 * syllables) : 0;
+  const effEnd = Math.max(end, start + floor);
   if (t <= start) return 0;
-  if (t >= end) return 1;
-  return (t - start) / Math.max(0.01, end - start);
+  if (t >= effEnd) return 1;
+  return (t - start) / Math.max(0.01, effEnd - start);
 }
 
 /** "💼 Phỏng vấn (알바 면접)" → { icon: "💼", name: "Phỏng vấn", kr: "알바 면접" }. */

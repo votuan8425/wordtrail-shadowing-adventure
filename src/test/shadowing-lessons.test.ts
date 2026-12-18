@@ -4,7 +4,10 @@ import { SHADOWING_LESSONS } from "@/data/shadowing-lessons";
 import {
   SHADOWING_TOPICS,
   activeLineIndex,
+  formatTime,
   lessonDuration,
+  nextJump,
+  segmentResumeTarget,
   segmentsFor,
   sortLessons,
   wordProgress,
@@ -14,7 +17,12 @@ describe("shadowing lessons", () => {
   it("has no duplicate lessons", () => {
     const ids = SHADOWING_LESSONS.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const openings = SHADOWING_LESSONS.map((l) => l.lines.slice(0, 5).map((x) => x.kr).join("|"));
+    const openings = SHADOWING_LESSONS.map((l) =>
+      l.lines
+        .slice(0, 5)
+        .map((x) => x.kr)
+        .join("|"),
+    );
     expect(new Set(openings).size).toBe(openings.length);
   });
 
@@ -122,7 +130,9 @@ describe("topics and length sort", () => {
       const sign = order === "asc" ? 1 : -1;
       for (const group of [out.slice(0, 3), out.slice(3)]) {
         for (let i = 1; i < group.length; i++) {
-          expect(sign * (lessonDuration(group[i]!) - lessonDuration(group[i - 1]!))).toBeGreaterThanOrEqual(0);
+          expect(
+            sign * (lessonDuration(group[i]!) - lessonDuration(group[i - 1]!)),
+          ).toBeGreaterThanOrEqual(0);
         }
       }
       expect(ids(out.slice(0, 3)).sort()).toEqual([...favs].sort());
@@ -133,5 +143,57 @@ describe("topics and length sort", () => {
     expect(ids(sortLessons(SHADOWING_LESSONS, [], "default"))).toEqual(ids(SHADOWING_LESSONS));
     const out = ids(sortLessons(SHADOWING_LESSONS, ["hiking"], "default"));
     expect(out).toEqual(["hiking", ...ids(SHADOWING_LESSONS).filter((x) => x !== "hiking")]);
+  });
+});
+
+describe("audit fixes 2026-12-18", () => {
+  it("gives long words a minimum karaoke display window (M11)", () => {
+    // 감사합니다 compressed into 0.12s: fill must not finish at the measured end.
+    expect(wordProgress(0.12, 0, 0.12, "감사합니다.")).toBeLessThan(1);
+    expect(wordProgress(0.3, 0, 0.12, "감사합니다.")).toBe(1);
+    // Short words keep their measured window.
+    expect(wordProgress(0.12, 0, 0.12, "네,")).toBe(1);
+    expect(wordProgress(2.5, 2, 3, "감사합니다.")).toBe(0.5);
+  });
+
+  it("formats hour-plus totals as h:mm:ss (S4)", () => {
+    expect(formatTime(65)).toBe("1:05");
+    expect(formatTime(3599)).toBe("59:59");
+    expect(formatTime(11923)).toBe("3:18:43");
+  });
+
+  it("resumes segment playback at the next segment, not the first (S3)", () => {
+    const segments = [
+      { s: 0, e: 2 },
+      { s: 6, e: 8 },
+    ];
+    expect(segmentResumeTarget(1, segments)).toBeNull();
+    expect(segmentResumeTarget(4, segments)).toBe(6);
+    expect(segmentResumeTarget(9, segments)).toBe(0);
+    expect(segmentResumeTarget(4, [])).toBeNull();
+  });
+
+  it("widens the segment end margin at higher playback rates (S3)", () => {
+    const segments = [{ s: 0, e: 10 }];
+    // 30ms before the end: still inside at 1x, already jumping at 1.5x.
+    expect(nextJump(9.97, segments, false, 1)).toBeNull();
+    expect(nextJump(9.97, segments, false, 1.5)).toBe("stop");
+  });
+
+  it("has no known transcript spelling errors left (M8)", () => {
+    const all = SHADOWING_LESSONS.flatMap((l) => l.lines.map((x) => x.kr)).join("\n");
+    for (const wrong of [
+      "배개",
+      "모둠 회의",
+      "덕분해요",
+      "시트에요",
+      "자리에요",
+      "재림 이에요",
+      "얼마에요",
+    ]) {
+      expect(all).not.toContain(wrong);
+    }
+    expect(all).toContain("베개");
+    expect(all).toContain("모둠회 중자");
   });
 });
