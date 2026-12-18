@@ -3,12 +3,12 @@
 (function(){
   var G = [
   ["tt_thoitiet","Thời tiết","🌦️",[
-    ["맑다","malk-da","trong, quang đãng","오늘은 하늘이 맑아요.","Hôm nay trời quang đãng.","하늘이: bầu trời (chủ ngữ). 맑아요: trong xanh (맑다 + 아요). 오늘: hôm nay."],
+    ["맑다","mak-tta","trong, quang đãng","오늘은 하늘이 맑아요.","Hôm nay trời quang đãng.","하늘이: bầu trời (chủ ngữ). 맑아요: trong xanh (맑다 + 아요). 오늘: hôm nay."],
     ["흐리다","heu-ri-da","âm u, nhiều mây","날씨가 흐려요.","Trời âm u.","날씨가: thời tiết. 흐려요: âm u (흐리다 + 어요 → 흐려요)."],
-    ["따뜻하다","tta-tteut-ha-da","ấm áp","봄은 따뜻해요.","Mùa xuân ấm áp.","봄은: mùa xuân (은 chủ đề). 따뜻해요: ấm (하다 → 해요)."],
+    ["따뜻하다","tta-tteu-ta-da","ấm áp","봄은 따뜻해요.","Mùa xuân ấm áp.","봄은: mùa xuân (은 chủ đề). 따뜻해요: ấm (하다 → 해요)."],
     ["시원하다","si-won-ha-da","mát mẻ","바람이 시원해요.","Gió mát.","바람이: gió. 시원해요: mát mẻ."],
     ["쌀쌀하다","ssal-ssal-ha-da","se lạnh","아침에는 좀 쌀쌀해요.","Buổi sáng hơi se lạnh.","아침에는: vào buổi sáng. 좀: hơi. 쌀쌀해요: se lạnh."],
-    ["습하다","seup-ha-da","ẩm ướt","여름에는 정말 습해요.","Mùa hè thật sự ẩm.","여름에는: vào mùa hè. 정말: thật sự. 습해요: ẩm."],
+    ["습하다","seu-pa-da","ẩm ướt","여름에는 정말 습해요.","Mùa hè thật sự ẩm.","여름에는: vào mùa hè. 정말: thật sự. 습해요: ẩm."],
     ["건조하다","geon-jo-ha-da","khô hanh","겨울에는 공기가 건조해요.","Mùa đông không khí khô.","공기가: không khí. 건조해요: khô hanh. 겨울: mùa đông."],
     ["포근하다","po-geun-ha-da","ấm dịu","오늘 날씨가 포근하네요.","Hôm nay trời ấm dịu nhỉ.","포근하네요: ấm dịu (네요 — cảm thán khi nhận ra). 오늘: hôm nay. 날씨: thời tiết."],
     ["무덥다","mu-deop-da","oi bức","무더운 여름이에요.","Đó là mùa hè oi bức.","무더운: oi bức (bất quy tắc ㅂ → 운, định ngữ). 여름이에요: là mùa hè."],
@@ -53,7 +53,7 @@
     ["넓다","neol-da","rộng","거실이 넓어요.","Phòng khách rộng.","거실이: phòng khách. 넓어요: rộng."],
     ["좁다","jop-da","hẹp","길이 좁아요.","Đường hẹp.","길이: con đường. 좁아요: hẹp."],
     ["높다","nop-da","cao","산이 높아요.","Núi cao.","산이: núi. 높아요: cao."],
-    ["낮다","nat-da","thấp","책상이 낮아요.","Bàn thấp.","책상이: bàn học. 낮아요: thấp."],
+    ["낮다","nat-ta","thấp","책상이 낮아요.","Bàn thấp.","책상이: bàn học. 낮아요: thấp."],
     ["두껍다","du-kkeop-da","dày","이 책은 두꺼워요.","Quyển sách này dày.","두꺼워요: dày (bất quy tắc ㅂ). 이: này. 책: sách."],
     ["얇다","yal-da","mỏng","얇은 옷을 입었어요.","Tôi mặc áo mỏng.","얇은 옷: áo mỏng. 입었어요: đã mặc."],
     ["무겁다","mu-geop-da","nặng","짐이 무거워요.","Hành lý nặng.","짐이: hành lý. 무거워요: nặng."],

@@ -245,7 +245,7 @@
       ["우회전","u-hoe-jeon","rẽ phải","다음 사거리에서 우회전하세요.","Hãy rẽ phải ở ngã tư tiếp theo.","다음: tiếp theo. -하세요: hãy (lịch sự). 사거리: ngã tư."],
       ["직진","jik-jin","đi thẳng","직진하면 역이 나와요.","Đi thẳng thì sẽ thấy ga.","-(으)면: nếu. 나와요: hiện ra, tới (nơi chốn). 역: ga."],
       ["대중교통","dae-jung-gyo-tong","giao thông công cộng","저는 대중교통으로 학교에 가요.","Tôi đi học bằng phương tiện giao thông công cộng.","으로: bằng (phương tiện); 에: đến (nơi chốn); 가요: đi, đuôi -아요. 저는: tôi (chủ đề). 학교: trường học."],
-      ["시내버스","si-nae-beo-seu","xe buýt nội thành","시내버스가 곧 도착해요.","Xe buýt nội thành sắp đến.","가: trợ từ chủ ngữ; 곧: sắp, ngay; 도착해요: đến, đuôi -어요"],
+      ["시내버스","si-nae-beo-seu","xe buýt nội thành","시내버스가 곧 도착해요.","Xe buýt nội thành sắp đến.","가: trợ từ chủ ngữ; 곧: sắp, ngay; 도착해요: đến, đuôi -어요."],
       ["지하철역","ji-ha-cheol-lyeok","ga tàu điện ngầm","지하철역이 집에서 가까워요.","Ga tàu điện ngầm gần nhà.","이: trợ từ chủ ngữ; 에서: từ; 가까워요: 가깝다 chia -어요 (bất quy tắc ㅂ). 집: nhà. 가까워요: gần."],
       ["노선도","no-seon-do","sơ đồ tuyến","노선도를 보고 환승역을 찾았어요.","Tôi xem sơ đồ tuyến và tìm ga chuyển tuyến.","를: trợ từ tân ngữ; -고: và, rồi; 찾았어요: quá khứ -았/었어요. 보고: xem, nhìn. 환승역: ga chuyển tuyến. 찾았어요: đã tìm, đã tìm thấy."],
       ["개찰구","gae-chal-gu","cổng soát vé","개찰구에서 교통카드를 찍어요.","Tôi quẹt thẻ giao thông ở cổng soát vé.","에서: tại; 를: trợ từ tân ngữ; 찍어요: quẹt, chạm (thẻ). 교통: giao thông. 카드: thẻ."],

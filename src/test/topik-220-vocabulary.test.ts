@@ -75,7 +75,7 @@ describe("Từ vựng bổ sung TOPIK cấp 1–2 đợt 2 (220 từ)", () => {
   });
 
   it("được gắn vào các topic tương ứng trong app", () => {
-    expect(html).toContain('<script src="/kr-topik-220.js?v=1"></script>');
+    expect(html).toContain('<script src="/kr-topik-220.js?v=2"></script>');
     expect(html).toContain("if(window.KR_TOPIK_220)");
   });
 });

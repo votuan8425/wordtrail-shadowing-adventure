@@ -19,16 +19,16 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Không tìm thấy trang</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          Trang bạn tìm không tồn tại hoặc đã được chuyển đi.
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-soft transition hover:brightness-[1.04] active:scale-[0.98] motion-reduce:transition-none"
           >
-            Go home
+            Về trang chủ
           </Link>
         </div>
       </div>
@@ -47,10 +47,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          Trang chưa tải được
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Đã có lỗi xảy ra. Bạn thử tải lại trang hoặc quay về trang chủ.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -60,13 +60,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-soft transition hover:brightness-[1.04] active:scale-[0.98] motion-reduce:transition-none"
           >
-            Try again
+            Thử lại
           </button>
           <a
             href="/"
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-input bg-card px-5 py-2 text-sm font-semibold text-foreground shadow-soft transition hover:bg-accent active:scale-[0.98] motion-reduce:transition-none"
           >
-            Go home
+            Về trang chủ
           </a>
         </div>
       </div>
@@ -183,7 +183,7 @@ function LearningShell() {
         </div>
       )}
       <iframe
-        src="/hoc-tieng-han.html?v=32"
+        src="/hoc-tieng-han.html?v=33"
         title="Học Từ Vựng Tiếng Hàn"
         className="fixed inset-0 h-full w-full border-0"
         style={{ visibility: onHome ? "visible" : "hidden", zIndex: onHome ? 0 : -1 }}
