@@ -10,6 +10,7 @@ import {
 import { speak } from "@/lib/speak";
 
 import type { ShadowingLesson } from "@/data/shadowing-lessons";
+import { KR_GUIDE_FORM_MAP } from "@/data/kr-guide-form-map";
 import { getLessonGuide } from "@/data/shadowing-lesson-guides";
 import { formatTime, lessonDuration, SHADOWING_TOPICS, splitTitle } from "@/lib/shadowing";
 
@@ -110,7 +111,7 @@ export function LessonGuideView({ lesson }: { lesson: ShadowingLesson }) {
                             className="rounded-full border border-border bg-card px-2.5 py-1 text-[13px] shadow-soft"
                           >
                             <span className="font-bold" lang="ko">
-                              {v.word}
+                              {KR_GUIDE_FORM_MAP[v.word] ?? v.word}
                             </span>{" "}
                             <span className="text-muted-foreground">— {v.meaning}</span>
                           </li>
