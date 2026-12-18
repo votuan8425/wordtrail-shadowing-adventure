@@ -191,7 +191,7 @@ function loadVocabKho(): KhoTopic[] {
   if (!topicsSource) throw new Error("Không đọc được danh sách chủ đề");
   const topics = vm.runInNewContext(`(${topicsSource})`) as KhoTopic[];
   const sandbox = vm.createContext({ window: {} });
-  for (const file of ["kr-adjectives.js", "kr-topik-2.js", "kr-topik-500.js", "kr-topik-220.js", "kr-foundation-words.js"]) {
+  for (const file of ["kr-adjectives.js", "kr-topik-2.js", "kr-topik-500.js", "kr-topik-220.js", "kr-foundation-words.js", "kr-topik1-extra.js"]) {
     vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, { filename: file });
   }
   const g = sandbox["window"] as {
@@ -200,6 +200,7 @@ function loadVocabKho(): KhoTopic[] {
     KR_TOPIK_500: Record<string, KhoWord[]>;
     KR_TOPIK_220: Record<string, KhoWord[]>;
     KR_FOUNDATION_WORDS: Record<string, KhoWord[]>;
+    KR_TOPIK1_EXTRA: [string, string][];
   };
   topics.push(...g.KR_ADJ_TOPICS);
   topics.find((t) => t.id === "topik1")?.words?.push(...g.KR_TOPIK_I_2_WORDS);
@@ -207,6 +208,12 @@ function loadVocabKho(): KhoTopic[] {
     for (const [topicId, words] of Object.entries(extra)) {
       topics.find((t) => t.id === topicId)?.words?.push(...words);
     }
+  }
+  // Tham chiếu bổ sung TOPIK I: đẩy chính object từ gốc vào topik1.
+  const topik1 = topics.find((t) => t.id === "topik1");
+  for (const [topicId, kr] of g.KR_TOPIK1_EXTRA) {
+    const word = topics.find((t) => t.id === topicId)?.words?.find((w) => w.kr === kr);
+    if (word && topik1?.words) topik1.words.push(word);
   }
   return topics;
 }
@@ -217,9 +224,10 @@ const khoByTopic = new Map(
 );
 
 describe("Kiến thức nền tảng TOPIK I — từ vựng nền tảng (đợt 2)", () => {
-  it("kho từ vựng gồm 1.701 mục cũ + 21 từ nền tảng bổ sung / 25 topic", () => {
+  it("kho từ vựng: 1.722 mục gốc + 540 tham chiếu bổ sung TOPIK I / 25 topic", () => {
     expect(kho).toHaveLength(25);
-    expect(kho.reduce((n, t) => n + (t.words ?? []).length, 0)).toBe(1722);
+    expect(kho.reduce((n, t) => n + (t.words ?? []).length, 0)).toBe(2262);
+    expect(kho.find((t) => t.id === "topik1")?.words).toHaveLength(805);
   });
 
   it("đủ chủ đề hay ra đề, mỗi chủ đề có đủ từ chọn lọc, không trùng trong chủ đề", () => {
@@ -259,10 +267,10 @@ describe("Kiến thức nền tảng TOPIK I — từ vựng nền tảng (đợ
     expect(html).toContain("data-fdn-vocab-theme");
     expect(html).toContain("data-fdn-add-kr");
     expect(html).toContain("addFoundationWordToLearned");
-    // Ghi theo đúng topic gốc, cùng định dạng entry + saveLearned như luyện đề;
-    // trạng thái tách theo (topic, từ) để đồng âm khác nghĩa học riêng.
+    // Ghi theo định danh từ và đồng bộ xuyên topic (TOPIK I + topic gốc);
+    // đồng âm khác nghĩa là định danh khác nhau nên học riêng.
     expect(html).toContain("if(!topicId || !kr || foundationWordIsLearned(topicId, kr)) return false;");
-    expect(html).toContain("learned[topicId][kr] = {d:today, lvl:1, next:addDays(today, LEITNER_DAYS[1])};");
+    expect(html).toContain("setLearnedEntry(identityOf(topicId, kr),");
     expect(html).toContain("✓ Đã học");
   });
 });

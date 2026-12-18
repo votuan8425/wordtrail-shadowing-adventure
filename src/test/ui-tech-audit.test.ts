@@ -209,6 +209,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-topik-exam-y-chinh.js": "2e6b549beac1f553",
     "kr-topik-foundation.js": "5b396eeed66a3f45",
     "kr-foundation-words.js": "6ae9b20966f21144",
+    "kr-topik1-extra.js": "880bd79212c16739",
   };
   it("mọi file dữ liệu đều được tham chiếu kèm ?v= và hash khớp", () => {
     for (const [file, hash] of Object.entries(RECORDED)) {
@@ -220,7 +221,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
       expect(html).toMatch(new RegExp(`/${file.replaceAll(".", "\\.")}\\?v=\\d+`));
     }
     const version = Number(root.match(/hoc-tieng-han\.html\?v=(\d+)/)?.[1] ?? 0);
-    expect(version).toBeGreaterThanOrEqual(42);
+    expect(version).toBeGreaterThanOrEqual(46);
   });
 });
 
