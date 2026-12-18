@@ -321,9 +321,9 @@ function ShadowingPage() {
   };
 
   return (
-    <div className="dark shadowing-theme relative z-10 min-h-screen bg-background text-foreground">
+    <div className="shadowing-theme relative z-10 min-h-screen bg-background text-foreground">
       <div
-        className={`mx-auto max-w-2xl px-4 pt-4 ${lesson && lessonMode === "play" ? "pb-56" : "pb-10"}`}
+        className={`screen-in mx-auto max-w-2xl px-4 pt-5 ${lesson && lessonMode === "play" ? "pb-56" : "pb-12"}`}
       >
         {lesson ? (
           <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
@@ -398,7 +398,7 @@ function ShadowingPage() {
           )
         ) : (
           <>
-            <h1 className="text-2xl font-extrabold">🎧 Shadowing</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight">🎧 Shadowing</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {tab === "listen"
                 ? `${SHADOWING_LESSONS.length} bài nghe · chạm vào bài để bắt đầu`
@@ -427,7 +427,7 @@ function ShadowingPage() {
             {tab === "listen" && (
             <>
             {/* Filter + sort stay visible while scrolling the lesson list. */}
-            <div className="sticky top-0 z-10 -mx-4 bg-background px-4 pb-2 pt-3">
+            <div className="sticky top-0 z-10 -mx-4 bg-background/90 px-4 pb-2 pt-3 backdrop-blur-md">
             <div
               className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_90%,transparent)]"
               role="group"
@@ -489,7 +489,7 @@ function ShadowingPage() {
             )}
             </div>
             {/* Playlist: pick several topics, then play them in a row. */}
-            <div className="mt-3 rounded-lg border border-border bg-card">
+            <div className="mt-3 overflow-hidden rounded-[1.25rem] border border-border bg-card shadow-soft">
               <button
                 type="button"
                 className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left outline-none"
@@ -555,7 +555,7 @@ function ShadowingPage() {
                 return (
                   <li
                     key={l.id}
-                    className={`relative flex min-w-0 flex-col rounded-lg border bg-card transition-colors hover:border-primary/60 focus-within:border-primary motion-reduce:transition-none ${
+                    className={`relative flex min-w-0 flex-col rounded-[1.25rem] border bg-card shadow-soft transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-pop focus-within:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
                       fav ? "border-primary/50" : "border-border"
                     }`}
                   >
@@ -572,7 +572,7 @@ function ShadowingPage() {
                         setQueueMode("single");
                         goToLesson(l.id, false);
                       }}
-                      className="flex h-full min-w-0 flex-1 flex-col rounded-lg p-2 pt-2.5 text-left outline-none sm:p-3"
+                      className="flex h-full min-w-0 flex-1 flex-col rounded-[1.25rem] p-3 pt-3.5 text-left outline-none sm:p-3.5"
                     >
                       <span className="text-2xl leading-none" aria-hidden>
                         {icon}
@@ -655,7 +655,7 @@ function ShadowingPage() {
                     return (
                       <li
                         key={l.id}
-                        className={`relative min-w-0 overflow-hidden rounded-lg border bg-card transition-colors hover:border-primary/60 focus-within:border-primary motion-reduce:transition-none ${fav ? "border-primary/50" : "border-border"}`}
+                        className={`relative min-w-0 overflow-hidden rounded-[1.25rem] border bg-card shadow-soft transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-pop focus-within:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${fav ? "border-primary/50" : "border-border"}`}
                       >
                         <Button
                           variant="ghost"
@@ -691,7 +691,7 @@ function ShadowingPage() {
                             {offlineSupported && (
                               <span
                                 className={`mt-0.5 block text-[10px] ${
-                                  isCached ? "text-green-600" : "text-muted-foreground"
+                                  isCached ? "font-semibold text-emerald-700 [@media(prefers-color-scheme:dark)]:text-emerald-400" : "text-muted-foreground"
                                 }`}
                               >
                                 {isCached ? "✓ Đã lưu" : "Chưa lưu"}
@@ -859,7 +859,7 @@ function VideoPlayer({
       {/* The whole player goes fullscreen so the custom controls stay visible. */}
       <div
         ref={containerRef}
-        className={`mt-3 overflow-hidden rounded-lg bg-black ${isFullscreen ? "flex h-full flex-col rounded-none" : ""}`}
+        className={`mt-3 overflow-hidden rounded-[1.25rem] bg-neutral-900 shadow-pop ${isFullscreen ? "flex h-full flex-col rounded-none" : ""}`}
       >
         <video
           ref={videoRef}
@@ -1249,7 +1249,7 @@ function LessonPlayer({
       </div>
 
       {selecting && (
-        <div className="sticky top-0 z-10 mt-3 flex items-center gap-2 border-y border-border bg-background py-3">
+        <div className="sticky top-0 z-10 mt-3 flex items-center gap-2 border-y border-border bg-background/90 py-3 backdrop-blur-md">
           <span className="flex-1 text-sm text-muted-foreground">Đã chọn {selected.length} câu</span>
           <Button
             variant="ghost"
@@ -1330,7 +1330,7 @@ function LessonPlayer({
         ))}
       </ol>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 px-4 pb-6 pt-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/90 px-4 pb-6 pt-3 shadow-pop backdrop-blur-md">
         <div className="mx-auto max-w-2xl">
           {error && (
             <p role="alert" className="mb-2 text-sm text-destructive">
@@ -1535,11 +1535,11 @@ const LessonLine = memo(function LessonLine({
   return (
     <li
       ref={(el) => itemRef(index, el)}
-      className={`flex items-start gap-2 rounded-lg border p-3 transition-colors motion-reduce:transition-none ${
+      className={`flex items-start gap-2 rounded-2xl border p-3.5 transition-[background-color,border-color] duration-200 motion-reduce:transition-none ${
         state === "active"
-          ? "border-primary bg-card"
+          ? "border-primary/70 bg-card shadow-soft"
           : selected
-            ? "border-primary/50 bg-primary/5"
+            ? "border-primary/40 bg-primary/10"
             : "border-transparent"
       }`}
     >

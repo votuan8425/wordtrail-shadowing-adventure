@@ -14,7 +14,7 @@ export function LessonGuideView({ lesson }: { lesson: ShadowingLesson }) {
 
   return (
     <div>
-      <h1 className="text-xl font-extrabold">
+      <h1 className="text-xl font-extrabold tracking-tight">
         <span aria-hidden>{title.icon} </span>
         {title.name}
         {title.kr && (
@@ -32,17 +32,17 @@ export function LessonGuideView({ lesson }: { lesson: ShadowingLesson }) {
       <h2 className="mt-5 text-base font-extrabold">📖 Câu thường dùng trong bài</h2>
 
       {!guide || guide.sentences.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+        <p className="mt-3 rounded-[1.25rem] border border-border bg-card p-4 text-sm leading-relaxed text-muted-foreground shadow-soft">
           📖 Bài này chưa có phần học kiến thức. Nội dung đang được soạn, quay lại sau nhé.
         </p>
       ) : (
         <ol className="mt-3 space-y-3">
           {guide.sentences.map((s, i) => (
-            <li key={i} className="rounded-lg border border-border bg-card p-3">
+            <li key={i} className="rounded-[1.25rem] border border-border bg-card p-4 shadow-soft">
               <p className="text-lg font-bold leading-relaxed" lang="ko">
                 {s.kr}
               </p>
-              <p className="mt-0.5 text-sm text-muted-foreground">{s.vi}</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{s.vi}</p>
 
               {s.vocab.length > 0 && (
                 <div className="mt-2">

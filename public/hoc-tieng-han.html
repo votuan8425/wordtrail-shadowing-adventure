@@ -16,7 +16,7 @@ button,[onclick],.flashcard,.card,[role=button],label,a{-webkit-user-select:none
   --bg:#f5f1e8; --card:#fffdf7; --card-2:#faf5ea; --ink:#2e3238; --sub:#6e747d; --faint:#9aa0a8;
   --accent:#dfa32a; --accent2:#96690e; --accent-ink:#8a5f08; --on-accent:#33270a;
   --accent-soft:#f6e8c8; --accent-softer:#fbf3df;
-  --good:#3d8f62; --good-soft:#e0efe4; --bad:#c9555c; --bad-soft:#f7e2e2;
+  --good:#2f7a4e; --good-soft:#e0efe4; --bad:#b8434b; --bad-soft:#f7e2e2;
   --info:#4a7fb5; --info-soft:#e2ecf5;
   --ev0:#c14a63; --ev1:#2f7d4f; --ev2:#3f6fb4; --ev3:#9a6a10;
   --border:#e6ddcb; --border-strong:#d6c9ab;
@@ -33,7 +33,7 @@ button,[onclick],.flashcard,.card,[role=button],label,a{-webkit-user-select:none
     --bg:#1e2026; --card:#282b33; --card-2:#23262e; --ink:#eae7de; --sub:#a9aeb9; --faint:#7d838f;
     --accent:#e3ae45; --accent2:#a9761c; --accent-ink:#eec27a; --on-accent:#2e2308;
     --accent-soft:#3d3520; --accent-softer:#332d1e;
-    --good:#4a9e6e; --good-soft:#26382d; --bad:#d96a70; --bad-soft:#3e2a2d;
+    --good:#63b585; --good-soft:#26382d; --bad:#e07f85; --bad-soft:#3e2a2d;
     --info:#7aa7d4; --info-soft:#29364a;
     --ev0:#e58a9d; --ev1:#6fbf8f; --ev2:#8ab4e0; --ev3:#e0b45e;
     --border:#3a3e49; --border-strong:#4a4f5e;
@@ -46,7 +46,7 @@ button,[onclick],.flashcard,.card,[role=button],label,a{-webkit-user-select:none
   --bg:#1e2026; --card:#282b33; --card-2:#23262e; --ink:#eae7de; --sub:#a9aeb9; --faint:#7d838f;
   --accent:#e3ae45; --accent2:#a9761c; --accent-ink:#eec27a; --on-accent:#2e2308;
   --accent-soft:#3d3520; --accent-softer:#332d1e;
-  --good:#4a9e6e; --good-soft:#26382d; --bad:#d96a70; --bad-soft:#3e2a2d;
+  --good:#63b585; --good-soft:#26382d; --bad:#e07f85; --bad-soft:#3e2a2d;
   --info:#7aa7d4; --info-soft:#29364a;
   --ev0:#e58a9d; --ev1:#6fbf8f; --ev2:#8ab4e0; --ev3:#e0b45e;
   --border:#3a3e49; --border-strong:#4a4f5e;
@@ -128,66 +128,67 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
 @keyframes answer-pop{0%{transform:scale(1);} 40%{transform:scale(1.015);} 100%{transform:scale(1);}}
 .option-btn.correct{animation:answer-pop .32s var(--ease);}
 /* ===== Luyện đề TOPIK I ===== */
-.exam-section-title{font-size:1rem; font-weight:700; margin:18px 0 10px;}
+.exam-section-title{font-size:1.02rem; font-weight:800; letter-spacing:-.01em; margin:20px 0 10px;}
 .exam-section-title:first-of-type{margin-top:4px;}
-.exam-type-btn{min-height:64px;}
-.exam-type-btn .emoji{flex-shrink:0; width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:var(--accent-soft); border-radius:12px;}
+.exam-type-btn{min-height:68px;}
+.exam-type-btn .emoji{flex-shrink:0; width:48px; height:48px; display:flex; align-items:center; justify-content:center; background:var(--accent-softer); border:1px solid var(--border); border-radius:14px;}
 .exam-type-btn b{line-height:1.35;}
 .exam-type-btn small{line-height:1.45; margin-top:2px;}
 .exam-meta{color:var(--sub); font-size:.88rem; margin-bottom:10px;}
-.exam-count{color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:4px 12px; font-size:.85rem; font-weight:700; white-space:nowrap;}
-.exam-card{background:var(--card); background-image:linear-gradient(color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),linear-gradient(90deg, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px); background-size:22px 22px; padding:18px 16px;}
-.exam-q{font-size:1.13rem; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere;}
-.exam-blank{background:var(--accent-soft); color:var(--accent-ink); font-weight:700; border-radius:6px; padding:0 6px; white-space:nowrap;}
-.exam-listen-btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:54px; margin-top:16px; background:var(--accent); color:var(--on-accent); border:none; border-radius:14px; padding:14px 20px; font-size:1.08rem; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12);}
-.exam-listen-btn:active{transform:scale(.99);}
+.exam-count{color:var(--accent-ink); background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius:999px; padding:5px 13px; font-size:.85rem; font-weight:750; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.exam-card{background:linear-gradient(180deg, var(--card), var(--card-2)); padding:20px 18px; box-shadow:var(--shadow-pop);}
+.exam-q{font-size:1.16rem; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere;}
+.exam-blank{background:var(--accent-soft); color:var(--accent-ink); font-weight:750; border-radius:7px; padding:1px 7px; white-space:nowrap;}
+.exam-listen-btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:56px; margin-top:16px; background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent)); color:var(--on-accent); border:none; border-radius:16px; padding:14px 20px; font-size:1.08rem; font-weight:750; font-family:inherit; cursor:pointer; box-shadow:0 8px 20px -10px color-mix(in srgb, var(--accent) 80%, transparent); transition:transform var(--dur) var(--ease), filter var(--dur) var(--ease);}
+.exam-listen-btn:active{transform:scale(.98);}
+@media (hover:hover){.exam-listen-btn:hover{filter:brightness(1.04);}}
 .exam-listen-note{color:var(--sub); font-size:.85rem; line-height:1.55; text-align:center; margin-top:10px;}
-.exam-voice-warn{background:rgba(224,87,91,.12); border:1px solid var(--bad); border-radius:12px; padding:11px 13px; margin-top:12px; font-size:.9rem; line-height:1.6;}
-#examOpts .option-btn{min-height:52px; display:flex; align-items:center; gap:10px; line-height:1.55; overflow-wrap:anywhere;}
-#examOpts .option-btn.correct{background:rgba(76,175,114,.16); color:var(--ink); border-color:var(--good); box-shadow:inset 0 0 0 1px var(--good); font-weight:600;}
-#examOpts .option-btn.wrong{background:rgba(224,87,91,.14); color:var(--ink); border-color:var(--bad); box-shadow:inset 0 0 0 1px var(--bad);}
-.exam-mark{flex-shrink:0; font-size:1.05rem; color:var(--accent-ink); font-weight:700;}
-#examOpts .option-btn.correct .exam-mark{color:var(--good);}
-#examOpts .option-btn.wrong .exam-mark{color:var(--bad);}
+.exam-voice-warn{background:var(--bad-soft); border:1px solid color-mix(in srgb, var(--bad) 45%, transparent); border-radius:14px; padding:12px 14px; margin-top:12px; font-size:.9rem; line-height:1.65;}
+#examOpts .option-btn{min-height:56px; display:flex; align-items:center; gap:11px; line-height:1.6; overflow-wrap:anywhere;}
+#examOpts .option-btn.correct{background:var(--good-soft); color:var(--ink); border-color:var(--good); box-shadow:inset 0 0 0 1px var(--good); font-weight:650;}
+#examOpts .option-btn.wrong{background:var(--bad-soft); color:var(--ink); border-color:var(--bad); box-shadow:inset 0 0 0 1px var(--bad);}
+.exam-mark{flex-shrink:0; width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:var(--accent-softer); border:1px solid var(--border); font-size:.92rem; color:var(--accent-ink); font-weight:800;}
+#examOpts .option-btn.correct .exam-mark{color:var(--good); background:var(--card); border-color:color-mix(in srgb, var(--good) 45%, transparent);}
+#examOpts .option-btn.wrong .exam-mark{color:var(--bad); background:var(--card); border-color:color-mix(in srgb, var(--bad) 45%, transparent);}
 .exam-opt-text{flex:1; min-width:0;}
 .exam-check{flex-shrink:0; color:var(--good); font-weight:800; font-size:1.15rem;}
-.exam-opts-emoji{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;}
+.exam-opts-emoji{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:10px;}
 #examOpts.exam-opts-emoji .option-btn{flex-direction:column; justify-content:center; gap:4px; min-height:96px; margin-bottom:0; text-align:center; padding:12px 8px;}
 .exam-opt-emoji{font-size:2.6rem; line-height:1.2;}
-.exam-script{background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin:4px 0 10px;}
+.exam-script{background:var(--card-2); border:1px solid var(--border); border-radius:14px; padding:13px 15px; margin:4px 0 12px; animation:screen-in .3s var(--ease) both;}
 .exam-script-title{font-weight:700; margin-bottom:8px;}
 .exam-script-line{display:flex; gap:9px; align-items:flex-start; line-height:1.65; margin-top:6px; overflow-wrap:anywhere;}
 .exam-speaker{flex-shrink:0; width:24px; height:24px; margin-top:1px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:800; color:#fff;}
-.exam-speaker-a{background:#3b82f6;}
-.exam-speaker-b{background:#ec4899;}
-.exam-explain{background:rgba(59,130,246,.10); border-left:4px solid #3b82f6; border-radius:12px; padding:13px 15px; margin:4px 0 14px; font-size:.95rem; line-height:1.65; overflow-wrap:anywhere; white-space:pre-wrap;}
+.exam-speaker-a{background:var(--info);}
+.exam-speaker-b{background:#b45f7d;}
+.exam-explain{background:var(--info-soft); border-left:4px solid var(--info); border-radius:14px; padding:14px 16px; margin:4px 0 14px; font-size:.96rem; line-height:1.7; overflow-wrap:anywhere; white-space:pre-wrap; animation:screen-in .3s var(--ease) both;}
 /* Từ vựng then chốt trong giải thích: mỗi từ một màu, Hàn + nghĩa Việt cùng màu */
 .ev-c0{color:var(--ev0);} .ev-c1{color:var(--ev1);} .ev-c2{color:var(--ev2);} .ev-c3{color:var(--ev3);}
 .ev-hl{font-weight:700;}
-.exam-vocab{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px 6px; margin:0 0 14px;}
+.exam-vocab{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px 8px; margin:0 0 14px; box-shadow:var(--shadow-card); animation:screen-in .3s var(--ease) both;}
 .exam-vocab-title{font-weight:800; font-size:1rem; margin-bottom:2px;}
 .exam-vocab-hint{color:var(--sub); font-size:.82rem; line-height:1.5; margin-bottom:6px;}
-.exam-vocab-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px dashed var(--border);}
+.exam-vocab-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px dashed var(--border);}
 .exam-vocab-main{flex:1; min-width:0; line-height:1.55; overflow-wrap:anywhere;}
 .exam-vocab-kr{font-weight:800; font-size:1.05rem;}
 .exam-vocab-pron{color:var(--sub); font-size:.85rem;}
 .exam-vocab-roman{color:var(--sub); font-size:.82rem;}
 .exam-vocab-vi{font-weight:600;}
-.exam-vocab-add{flex-shrink:0; min-height:38px; padding:7px 13px; border-radius:999px; border:1.5px solid currentColor; background:transparent; font-size:.85rem; font-weight:700; cursor:pointer; white-space:nowrap;}
+.exam-vocab-add{flex-shrink:0; min-height:40px; padding:8px 14px; border-radius:999px; border:1.5px solid currentColor; background:var(--card); font-size:.85rem; font-weight:700; font-family:inherit; cursor:pointer; white-space:nowrap; transition:transform var(--dur) var(--ease), background var(--dur) var(--ease);}
 .exam-vocab-add.done{opacity:.75; cursor:default;}
 /* Dịch toàn bộ câu (phần Đọc) trong giải thích */
-.exam-translation{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin:0 0 14px; font-size:.95rem; line-height:1.65; overflow-wrap:anywhere;}
+.exam-translation{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin:0 0 14px; font-size:.96rem; line-height:1.7; overflow-wrap:anywhere; box-shadow:var(--shadow-card); animation:screen-in .3s var(--ease) both;}
 .exam-translation-title{font-weight:800; font-size:1rem; margin-bottom:6px;}
 .exam-translation-q{white-space:pre-wrap;}
 .exam-translation-opt{margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); white-space:pre-wrap;}
-.exam-tip-card{border-left:4px solid var(--accent); padding:18px 16px;}
+.exam-tip-card{border-left:4px solid var(--accent); background:linear-gradient(180deg, var(--card), var(--accent-softer)); padding:18px;}
 .exam-tip-title{font-size:1.08rem; font-weight:800; margin-bottom:10px;}
-.exam-tip-list{margin:0; padding-left:20px; line-height:1.75;}
+.exam-tip-list{margin:0; padding-left:20px; line-height:1.8;}
 .exam-tip-list li{margin-bottom:6px;}
 .exam-tip-list li:last-child{margin-bottom:0;}
-.exam-result-card{padding:24px 18px;}
-.exam-result-pct{font-size:2.2rem; font-weight:800; line-height:1.15; margin:6px 0 2px;}
-@media (prefers-reduced-motion:reduce){.exam-listen-btn:active{transform:none;}}
+.exam-result-card{padding:26px 18px; box-shadow:var(--shadow-pop);}
+.exam-result-pct{font-size:2.4rem; font-weight:800; letter-spacing:-.02em; line-height:1.15; margin:6px 0 2px; font-variant-numeric:tabular-nums;}
+@media (prefers-reduced-motion:reduce){.exam-listen-btn:active{transform:none;} .exam-listen-btn,.exam-vocab-add{transition:none;} .exam-script,.exam-explain,.exam-vocab,.exam-translation{animation:none;}}
 .mc-question{font-size:2.1rem; font-weight:800; letter-spacing:-.01em; line-height:1.3; text-align:center; margin:14px 0 6px; overflow-wrap:anywhere;}
 .mc-sub{text-align:center; color:var(--sub); margin-bottom:8px;}
 .review-item{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px solid var(--border); min-width:0;}
@@ -3224,7 +3225,7 @@ function renderTopicStats(){
   <h1>📊 Thống kê theo chủ đề</h1>
   <div class="sub">Xem bạn học mạnh ở chủ đề nào và còn “lỗ hổng” ở đâu</div>
   ${best ? `<div class="card" style="border-left:4px solid var(--accent);">💪 Chủ đề mạnh nhất: <b>${best.t.emoji} ${best.t.name}</b> — đã học ${best.cnt}/${best.total} từ (${best.pct}%)</div>` : ''}
-  ${gaps.length ? `<div class="card" style="border-left:4px solid #e05a5a;">🕳️ Chủ đề còn trống (${gaps.length}): ${gaps.map(g=>`${g.t.emoji} ${g.t.name}`).join(' · ')}</div>` : ''}
+  ${gaps.length ? `<div class="card" style="border-left:4px solid var(--bad);">🕳️ Chủ đề còn trống (${gaps.length}): ${gaps.map(g=>`${g.t.emoji} ${g.t.name}`).join(' · ')}</div>` : ''}
   <div class="card" style="background:var(--accent-soft, var(--card));">💡 <b>Gợi ý:</b> ${tip}</div>
   ${rows.map(r=>`
     <div class="card stat-topic" data-id="${r.t.id}" style="cursor:pointer; margin-bottom:10px;">
@@ -4262,7 +4263,7 @@ function renderReviewType(){
     <div class="card">
       <input type="text" id="typeInput" placeholder="타이핑..." autocomplete="off" autocapitalize="off" spellcheck="false"
         style="width:100%; padding:14px; font-size:1.4rem; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--ink); text-align:center; box-sizing:border-box;">
-      ${st.feedback ? `<div style="margin-top:10px; padding:10px 12px; border-radius:10px; font-size:.9rem; background:${st.feedbackType==='close'?'rgba(245,185,66,.15)':'rgba(224,87,91,.12)'}; color:${st.feedbackType==='close'?'#b8860b':'var(--bad)'};">${st.feedback}</div>` : ''}
+      ${st.feedback ? `<div style="margin-top:10px; padding:10px 12px; border-radius:10px; font-size:.9rem; background:${st.feedbackType==='close'?'var(--accent-soft)':'var(--bad-soft)'}; color:${st.feedbackType==='close'?'var(--accent-ink)':'var(--bad)'};">${st.feedback}</div>` : ''}
       <div class="row" style="margin-top:12px;">
         <button class="primary" id="checkBtn" style="flex:2;">Kiểm tra</button>
         <button class="secondary" id="dontknowBtn" style="flex:1;">Không nhớ</button>
