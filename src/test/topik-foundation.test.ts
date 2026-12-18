@@ -153,9 +153,9 @@ describe("Kiến thức nền tảng TOPIK I — ngữ pháp cốt lõi", () => 
 
 describe("Kiến thức nền tảng TOPIK I — gắn vào màn Luyện đề", () => {
   it("nạp file dữ liệu và tăng phiên bản iframe để tránh cache cũ", () => {
-    expect(html).toContain("/kr-topik-foundation.js?v=2");
+    expect(html).toContain("/kr-topik-foundation.js?v=3");
     const version = Number(root.match(/hoc-tieng-han\.html\?v=(\d+)/)?.[1] ?? 0);
-    expect(version).toBeGreaterThanOrEqual(40);
+    expect(version).toBeGreaterThanOrEqual(41);
   });
 
   it("có lối vào, mục lục, màn cấu trúc đề và màn ngữ pháp có tìm/lọc/nghe", () => {

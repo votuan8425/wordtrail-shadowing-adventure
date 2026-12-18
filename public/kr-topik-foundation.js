@@ -1457,12 +1457,12 @@
         recognize: "Phần Nghe đầu đề: nghe một câu hỏi/câu nói ngắn, chọn câu đáp lại phù hợp nhất trong 4 đáp án.",
         steps: [
           "Đọc nhanh 4 đáp án trước khi nghe để biết các tình huống có thể xảy ra.",
-          "Nghe câu hỏi và bắt từ để hỏi (어디/언제/얼마/왜/누구) hoặc dạng câu 네/아니요.",
+          "Nghe câu hỏi và bắt từ để hỏi (어디/언제/얼마/왜/누구) hoặc dạng câu hỏi có/không.",
           "Chọn đáp án trả lời đúng đúng thông tin được hỏi; loại đáp án đúng ngữ pháp nhưng lạc đề.",
         ],
         traps: [
           "Đáp án chứa từ vừa nghe nhưng trả lời sai loại thông tin (hỏi “ở đâu” lại đáp “khi nào”).",
-          "Câu hỏi có 네/아니요 mà đáp án không bắt đầu bằng 네/아니요 thường là đáp án nhiễu.",
+          "Câu hỏi có/không: đừng chỉ nhìn 네/아니요 ở đầu đáp án — đáp án nhiễu cũng bắt đầu bằng 네 nhưng nội dung phía sau không khớp câu hỏi.",
         ],
         time: "Theo nhịp phát của đề Nghe (40 phút/30 câu): chốt đáp án ngay khi câu hỏi dứt, không đắn đo để không lỡ câu sau.",
       },
@@ -1513,7 +1513,7 @@
         recognize: "Nghe đoạn hội thoại dài hơn ở cuối phần Nghe và trả lời câu hỏi chi tiết/suy luận.",
         steps: [
           "Trước khi bấm nghe, xem qua câu hỏi cùng 4 đáp án để định trước thông tin phải bắt.",
-          "Phân biệt hai người nói (giọng thấp là người A, giọng cao là người B) và ý của từng người.",
+          "Phân biệt hai người nói (A giọng thấp hơn — giọng nam khi máy có; B giọng cao hơn — giọng nữ khi máy có) và ý của từng người.",
           "Chú ý chỗ đổi ý 처음에는... 그런데/하지만... và con số cuối cùng được chốt về giá/giờ/ngày.",
         ],
         traps: [
@@ -1611,7 +1611,7 @@
         recognize: "Phần Đọc câu 49–70: đọc đoạn văn (email, nhật ký, thông báo, bài ngắn) trả lời chi tiết, ý chính, mục đích, suy luận, điền chỗ trống.",
         steps: [
           "Xem câu hỏi trước để phân loại nhiệm vụ: tìm chi tiết, ý chính, mục đích hay suy luận.",
-          "Câu chi tiết: tìm đúng câu chứa thông tin rồi đối chiếu; câu mục đích (왜 썼습니까) nhìn câu đầu và câu cuối.",
+          "Câu chi tiết: tìm đúng câu chứa thông tin rồi đối chiếu; câu mục đích (이 글을 쓴 목적은 무엇입니까?) nhìn câu đầu và câu cuối.",
           "Câu điền ㉠: đọc câu trước và sau chỗ trống, chọn ý nối mạch văn; đoạn khó thì làm câu dễ trong đoạn trước.",
         ],
         traps: [

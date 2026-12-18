@@ -22,8 +22,9 @@ type ExamQuestion = {
   explain: string;
   // Từ vựng then chốt hiện trong hộp giải thích (mỗi từ một màu, bấm thêm vào đã học).
   vocab?: ExamVocab[];
-  // Dịch toàn bộ câu (phần Đọc): qVi dịch đề/đoạn văn, optionsVi dịch đáp án
-  // là câu hoàn chỉnh (đáp án từ/tiểu từ để ""). Phần Nghe không có.
+  // Dịch toàn bộ câu (phần Đọc): qVi dịch đề/đoạn văn, optionsVi dịch từng
+  // đáp án (câu/cụm/từ/dạng chia; chỉ tiểu từ thuần và sắp xếp thứ tự để "").
+  // Phần Nghe không có.
   qVi?: string;
   optionsVi?: string[];
 };
@@ -150,24 +151,29 @@ describe("Luyện đề TOPIK I", () => {
     expect(html).toContain("getElementById('examReadListen').onclick=()=>playExamQuestion(q)");
   });
 
-  it("nội dung đọc câu hỏi Đọc: đề trước, 4 đáp án sau, chỗ trống thành khoảng dừng", () => {
-    // Trích hàm thuần examQuestionSpeechParts từ HTML và chạy trên dữ liệu thật.
-    const start = html.indexOf("function examQuestionSpeechParts");
-    expect(start, "hàm examQuestionSpeechParts tồn tại").toBeGreaterThanOrEqual(0);
-    let i = html.indexOf("{", start);
-    let depth = 0;
-    for (; i < html.length; i++) {
-      if (html[i] === "{") depth++;
-      else if (html[i] === "}") {
-        depth--;
-        if (depth === 0) {
-          i++;
-          break;
+  it("nội dung đọc câu hỏi Đọc: đề trước (tách từng câu), 4 đáp án sau, chỗ trống thành khoảng dừng", () => {
+    // Trích hàm thuần examSplitSpeechText + examQuestionSpeechParts từ HTML
+    // và chạy trên dữ liệu thật.
+    const extractFn = (name: string) => {
+      const start = html.indexOf(`function ${name}`);
+      expect(start, `hàm ${name} tồn tại`).toBeGreaterThanOrEqual(0);
+      let i = html.indexOf("{", start);
+      let depth = 0;
+      for (; i < html.length; i++) {
+        if (html[i] === "{") depth++;
+        else if (html[i] === "}") {
+          depth--;
+          if (depth === 0) {
+            i++;
+            break;
+          }
         }
       }
-    }
+      return html.slice(start, i);
+    };
     const sandbox = vm.createContext({});
-    vm.runInContext(html.slice(start, i), sandbox);
+    vm.runInContext(extractFn("examSplitSpeechText"), sandbox);
+    vm.runInContext(extractFn("examQuestionSpeechParts"), sandbox);
     const partsOf = sandbox["examQuestionSpeechParts"] as (
       q: ExamQuestion,
     ) => string[];
@@ -179,7 +185,12 @@ describe("Luyện đề TOPIK I", () => {
         const label = `${id} câu ${index + 1}`;
         const parts = partsOf(question);
         const lines = question.q.split(/\n+/).filter((s) => s.trim()).length;
-        expect(parts.length, `${label}: số đoạn đọc = dòng đề + 4 đáp án`).toBe(lines + 4);
+        // Đề tách theo từng câu nên số đoạn >= dòng đề + 4 đáp án; mỗi đoạn
+        // đề tối đa 80 ký tự để Chrome không cắt utterance dài giữa chừng.
+        expect(parts.length, `${label}: số đoạn đọc >= dòng đề + 4 đáp án`).toBeGreaterThanOrEqual(lines + 4);
+        for (const part of parts.slice(0, -4)) {
+          expect(part.length, `${label}: đoạn đề đủ ngắn`).toBeLessThanOrEqual(80);
+        }
         for (const part of parts) {
           expect(part.trim(), `${label}: đoạn đọc không rỗng`).toBeTruthy();
           expect(part, `${label}: không đọc ký tự chỗ trống`).not.toContain("㉠");
@@ -196,7 +207,8 @@ describe("Luyện đề TOPIK I", () => {
     // Mẫu cụ thể: chỗ trống ( ) thành dấu phẩy (khoảng dừng), đáp án theo thứ tự.
     const fill = loadExamType("dien-cho-trong").questions[0]!;
     expect(partsOf(fill)).toEqual([
-      "목이 마릅니다. 시원한, 을 마시고 싶습니다.",
+      "목이 마릅니다.",
+      "시원한, 을 마시고 싶습니다.",
       "1번. 밥",
       "2번. 빵",
       "3번. 물",
@@ -277,15 +289,16 @@ describe("Luyện đề TOPIK I", () => {
             });
           }
 
-          // Từ vựng then chốt: dạng đã bổ sung thì mọi câu phải có 3–7 mục
+          // Từ vựng then chốt: dạng đã bổ sung thì mọi câu phải có 3–8 mục
+          // (dạng Ngữ pháp thêm 1 mục điểm ngữ pháp vào cuối vocab)
           // hợp lệ; dạng chưa bổ sung thì nếu có vocab cũng phải hợp lệ.
           if (VOCAB_READY.includes(id)) {
             expect(question.vocab, `${label}: phải có từ vựng then chốt`).toBeTruthy();
           }
           if (question.vocab !== undefined) {
             expect(Array.isArray(question.vocab), `${label}: vocab là mảng`).toBe(true);
-            expect(question.vocab.length, `${label}: vocab có 3–7 mục`).toBeGreaterThanOrEqual(3);
-            expect(question.vocab.length, `${label}: vocab có 3–7 mục`).toBeLessThanOrEqual(7);
+            expect(question.vocab.length, `${label}: vocab có 3–8 mục`).toBeGreaterThanOrEqual(3);
+            expect(question.vocab.length, `${label}: vocab có 3–8 mục`).toBeLessThanOrEqual(8);
             const vocabSeen = new Set<string>();
             question.vocab.forEach((word, wordIndex) => {
               const wordLabel = `${label} từ vựng ${wordIndex + 1}`;
@@ -303,4 +316,133 @@ describe("Luyện đề TOPIK I", () => {
       });
     });
   }
+});
+
+describe("Sửa lỗi kiểm toán Luyện đề 18/12/2026", () => {
+  const extractFn = (name: string) => {
+    const start = html.indexOf(`function ${name}`);
+    expect(start, `hàm ${name} tồn tại`).toBeGreaterThanOrEqual(0);
+    let i = html.indexOf("{", start);
+    let depth = 0;
+    for (; i < html.length; i++) {
+      if (html[i] === "{") depth++;
+      else if (html[i] === "}") {
+        depth--;
+        if (depth === 0) {
+          i++;
+          break;
+        }
+      }
+    }
+    return html.slice(start, i);
+  };
+  const extractConst = (name: string, end: string) => {
+    const start = html.indexOf(`const ${name}`);
+    expect(start, `const ${name} tồn tại`).toBeGreaterThanOrEqual(0);
+    const stop = html.indexOf(end, start);
+    expect(stop).toBeGreaterThan(start);
+    return html.slice(start, stop + end.length);
+  };
+
+  it("giọng A/B: có giọng nam/nữ thật thì dùng đúng giới tính, một giọng thì lệch cao độ rõ", () => {
+    const voice = (name: string) => ({ name, lang: "ko-KR", localService: true });
+    let voices: ReturnType<typeof voice>[] = [];
+    const ctx: Record<string, unknown> = {
+      speechSynthesis: { getVoices: () => voices },
+    };
+    ctx["window"] = ctx;
+    const sandbox = vm.createContext(ctx);
+    vm.runInContext(extractFn("examKoVoices"), sandbox);
+    vm.runInContext(extractFn("examVoiceGender"), sandbox);
+    vm.runInContext(extractFn("examPickVoices"), sandbox);
+    const pick = sandbox["examPickVoices"] as () => {
+      a: { voice: { name: string } | null; pitch: number };
+      b: { voice: { name: string } | null; pitch: number };
+    };
+    // Máy có cả giọng nam (InJoon) và nữ (SunHi): A nam, B nữ, cao độ tự nhiên.
+    voices = [voice("Microsoft SunHi Online (Natural) - Korean"), voice("Microsoft InJoon Online (Natural) - Korean")];
+    let got = pick();
+    expect(got.a.voice?.name).toContain("InJoon");
+    expect(got.b.voice?.name).toContain("SunHi");
+    expect(got.a.pitch).toBe(1.0);
+    expect(got.b.pitch).toBe(1.0);
+    // Chỉ một giọng nữ (iPhone phổ biến): cùng giọng, A thấp rõ, B cao rõ.
+    voices = [voice("Yuna")];
+    got = pick();
+    expect(got.a.voice?.name).toBe("Yuna");
+    expect(got.b.voice?.name).toBe("Yuna");
+    expect(got.a.pitch).toBeLessThanOrEqual(0.8);
+    expect(got.b.pitch).toBeGreaterThanOrEqual(1.25);
+    // Giọng nữ + giọng không rõ giới tính: A lấy giọng còn lại hạ cao độ.
+    voices = [voice("Yuna"), voice("Google 한국의")];
+    got = pick();
+    expect(got.a.voice?.name).toBe("Google 한국의");
+    expect(got.b.voice?.name).toBe("Yuna");
+    expect(got.a.pitch).toBeLessThan(got.b.pitch);
+    // Mẹo làm bài không hứa giới tính tuyệt đối nữa.
+    const tip = loadExamType("nghe-tra-loi-cau-hoi").tip.join(" ");
+    expect(tip).not.toContain("là nam, giọng cao (người B) là nữ");
+    expect(tip).toContain("cao độ");
+  });
+
+  it("trả lời xong thì dừng âm thanh đang phát", () => {
+    const start = html.indexOf("function renderExamQuestion");
+    const end = html.indexOf("function renderExamResult", start);
+    const body = html.slice(start, end);
+    const handler = body.indexOf("app.querySelectorAll('#examOpts .option-btn')");
+    expect(handler).toBeGreaterThanOrEqual(0);
+    const stopAt = body.indexOf("stopExamSpeech()", handler);
+    const pickedAt = body.indexOf("s.picked = Number(btn.dataset.i)", handler);
+    expect(stopAt).toBeGreaterThan(handler);
+    expect(stopAt).toBeLessThan(pickedAt);
+  });
+
+  it("tô màu vocab khớp dạng -하다 đã chia và bất quy tắc ㅂ", () => {
+    const sandbox = vm.createContext({});
+    vm.runInContext(extractConst("EXAM_PARTICLES", "];"), sandbox);
+    vm.runInContext(extractConst("EXAM_IRREGULAR_FORMS", "};"), sandbox);
+    vm.runInContext(extractFn("escHtml"), sandbox);
+    vm.runInContext(extractFn("highlightExamVocab"), sandbox);
+    const hl = sandbox["highlightExamVocab"] as (
+      text: string,
+      vocab: { kr: string; vi: string; roman: string }[],
+    ) => string;
+    const w = (kr: string) => ({ kr, vi: "x", roman: "x" });
+    expect(hl("어제 공부했어요.", [w("공부하다")])).toContain(">공부</span>했어요");
+    expect(hl("자료를 준비했습니다.", [w("준비하다")])).toContain(">준비</span>했습니다");
+    expect(hl("오늘은 추워요.", [w("춥다")])).toContain(">추워</span>요");
+    expect(hl("따뜻한 커피", [w("따뜻하다")])).toContain(">따뜻</span>한");
+  });
+
+  it("dịch đáp án đầy đủ ở Điền từ, Chủ đề, Đọc hiểu; Ngữ pháp có mục điểm ngữ pháp", () => {
+    for (const id of ["dien-cho-trong", "chon-chu-de", "doc-hieu-doan-van"]) {
+      loadExamType(id).questions.forEach((q, i) => {
+        q.optionsVi?.forEach((vi, k) => {
+          expect(vi.trim(), `${id} câu ${i + 1} đáp án ${k + 1} có dịch`).toBeTruthy();
+        });
+      });
+    }
+    const grammar = loadExamType("chon-ngu-phap-dung").questions;
+    expect(grammar[9]!.vocab!.at(-1)!.kr).toBe("-지만");
+    expect(grammar[14]!.vocab!.at(-1)!.kr).toBe("-(으)ㄹ 수 있다");
+    expect(grammar[34]!.vocab!.at(-1)!.kr).toBe("-기 전에");
+    expect(new Set(grammar.map((q) => q.vocab!.at(-1)!.kr)).size).toBeGreaterThan(20);
+  });
+
+  it("nội dung đã sửa: câu sai ngữ pháp, 자릿값, 낮 12시, kịch bản, mẹo, nhãn khoảng câu", () => {
+    expect(loadExamType("dien-cho-trong").questions[46]!.q).toContain("여행을 가려고");
+    const ds = loadExamType("dung-sai-noi-dung").questions;
+    expect(ds[15]!.q).toContain("도착: 낮 12시");
+    expect(ds[15]!.options[3]).toContain("낮 12시에");
+    expect(ds[49]!.options[3]).toContain("텐트 자리 값이");
+    expect(loadExamType("xac-dinh-dia-diem").questions[38]!.script![1]!.t).toBe("어디에서 수리해요?");
+    expect(loadExamType("chon-ngu-phap-dung").questions[18]!.explain).toContain("chưa đủ kính ngữ");
+    expect(loadExamType("chon-cau-tra-loi").tip.join(" ")).not.toContain("Câu hỏi có 네/아니요 thì");
+    expect(loadExamType("doc-hieu-doan-van").tip.join(" ")).toContain("이 글을 쓴 목적은 무엇입니까?");
+    for (const id of LISTENING) {
+      expect(loadExamType(id).range.toLowerCase(), `${id} range`).toContain("luyện theo dạng");
+    }
+    expect(loadExamType("dien-cho-trong").range).toContain("luyện theo dạng");
+    expect(loadExamType("chon-ngu-phap-dung").range).toContain("luyện theo dạng");
+  });
 });

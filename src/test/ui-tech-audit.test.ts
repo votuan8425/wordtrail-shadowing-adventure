@@ -195,19 +195,19 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-topik-2.js": "46f435a30f30cebb",
     "kr-topik-220.js": "62d0f47897819c0f",
     "kr-topik-500.js": "b283e97abf76e516",
-    "kr-topik-exam-chon-cau-tra-loi.js": "f242edd2fe7c2503",
-    "kr-topik-exam-chon-chu-de.js": "6e7a1c88a70a4067",
-    "kr-topik-exam-chon-hinh-anh.js": "f69f876bddaac497",
-    "kr-topik-exam-chon-ngu-phap-dung.js": "2c5bc89f2cbd3402",
-    "kr-topik-exam-dien-cho-trong.js": "50e91447921d6d25",
-    "kr-topik-exam-doc-hieu-doan-van.js": "a570c00efacea741",
-    "kr-topik-exam-dung-sai-noi-dung.js": "281601bf8d32d1c8",
-    "kr-topik-exam-nghe-hoi-thoai-ngan.js": "4707542fdd359013",
-    "kr-topik-exam-nghe-tra-loi-cau-hoi.js": "8d487f1d506250be",
+    "kr-topik-exam-chon-cau-tra-loi.js": "772534cb9ae4f6dd",
+    "kr-topik-exam-chon-chu-de.js": "d1b88a15bf3803c2",
+    "kr-topik-exam-chon-hinh-anh.js": "b804f363a192a31b",
+    "kr-topik-exam-chon-ngu-phap-dung.js": "a8931b1cd871be6d",
+    "kr-topik-exam-dien-cho-trong.js": "d23c7a80c624a774",
+    "kr-topik-exam-doc-hieu-doan-van.js": "6800c0f21b939ec4",
+    "kr-topik-exam-dung-sai-noi-dung.js": "dbd9c133083e2c87",
+    "kr-topik-exam-nghe-hoi-thoai-ngan.js": "f8e3e43f928ea32d",
+    "kr-topik-exam-nghe-tra-loi-cau-hoi.js": "3a6a3ed57430785d",
     "kr-topik-exam-sap-xep-thu-tu.js": "d200d359b46d3702",
-    "kr-topik-exam-xac-dinh-dia-diem.js": "30acc0d63695a1b8",
+    "kr-topik-exam-xac-dinh-dia-diem.js": "7b8a2273c3889227",
     "kr-topik-exam-y-chinh.js": "2e6b549beac1f553",
-    "kr-topik-foundation.js": "cc54940d255e4ab7",
+    "kr-topik-foundation.js": "4fce25f92e510dcc",
   };
   it("mọi file dữ liệu đều được tham chiếu kèm ?v= và hash khớp", () => {
     for (const [file, hash] of Object.entries(RECORDED)) {
@@ -219,7 +219,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
       expect(html).toMatch(new RegExp(`/${file.replaceAll(".", "\\.")}\\?v=\\d+`));
     }
     const version = Number(root.match(/hoc-tieng-han\.html\?v=(\d+)/)?.[1] ?? 0);
-    expect(version).toBeGreaterThanOrEqual(40);
+    expect(version).toBeGreaterThanOrEqual(41);
   });
 });
 

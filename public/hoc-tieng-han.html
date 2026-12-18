@@ -4177,7 +4177,7 @@ function levenshtein(a,b){
 // F-29: dữ liệu nặng nạp lười theo màn (luyện đề/nền tảng ~880KB, đồng nghĩa/
 // phiên âm ví dụ ~540KB) thay vì chặn màn đầu. Giữ nguyên ?v= từng file.
 const LAZY_DATA_SCRIPTS = {
-  exam: ['/kr-topik-exam-dien-cho-trong.js?v=5', '/kr-topik-exam-chon-ngu-phap-dung.js?v=4', '/kr-topik-exam-chon-chu-de.js?v=4', '/kr-topik-exam-chon-cau-tra-loi.js?v=3', '/kr-topik-exam-dung-sai-noi-dung.js?v=4', '/kr-topik-exam-y-chinh.js?v=4', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=4', '/kr-topik-exam-chon-hinh-anh.js?v=3', '/kr-topik-exam-xac-dinh-dia-diem.js?v=3', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=3', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=3', '/kr-topik-foundation.js?v=2'],
+  exam: ['/kr-topik-exam-dien-cho-trong.js?v=6', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=5', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=5', '/kr-topik-exam-y-chinh.js?v=4', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=5', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-foundation.js?v=3'],
   study: ['/example-romanization.js?v=7', '/kr-related-examples.js?v=4', '/kr-synonyms.js?v=3', '/kr-homonyms.js?v=2'],
 };
 const _lazyDataState = {};
@@ -4580,7 +4580,8 @@ function renderTopicStats(){
 }
 // ===== Luyện đề TOPIK I (dữ liệu: window.KR_TOPIK_EXAM từ các file kr-topik-exam-<id>.js) =====
 // Câu Nghe có thêm script:[{s:"A"|"B", t:"..."}] — kịch bản ẩn đến khi trả lời xong,
-// đọc bằng speechSynthesis giọng ko-KR (A/B khác cao độ, hoặc 2 giọng Hàn nếu máy có).
+// đọc bằng speechSynthesis giọng ko-KR: A là nam, B là nữ — ưu tiên giọng nam/nữ
+// thật khi máy có, không có thì phân biệt bằng cao độ (A thấp hơn, B cao hơn).
 const EXAM_LISTEN_ORDER = ['chon-cau-tra-loi','nghe-hoi-thoai-ngan','chon-hinh-anh','xac-dinh-dia-diem','nghe-tra-loi-cau-hoi'];
 const EXAM_READ_ORDER = ['dien-cho-trong','chon-ngu-phap-dung','chon-chu-de','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van'];
 const EXAM_TYPE_ORDER = [...EXAM_LISTEN_ORDER, ...EXAM_READ_ORDER];
@@ -4638,10 +4639,24 @@ function examVocabOf(q){
     : [];
 }
 const EXAM_PARTICLES = ['에서는','에서','으로','에게','한테','부터','까지','보다','처럼','이랑','하고','을','를','이','가','은','는','에','로','와','과','도','만','의','랑'];
+// Dạng chia bất quy tắc phổ biến để tô màu cả khi từ đã chia trong đề/kịch bản
+// (춥다 → 추워요, 듣다 → 들어요, 모르다 → 몰라요, 쓰다 → 써요).
+const EXAM_IRREGULAR_FORMS = {
+  '춥다':'추워','덥다':'더워','맵다':'매워','쉽다':'쉬워','어렵다':'어려워','가깝다':'가까워',
+  '무겁다':'무거워','가볍다':'가벼워','고맙다':'고마워','반갑다':'반가워','즐겁다':'즐거워',
+  '부럽다':'부러워','그립다':'그리워','차갑다':'차가워','뜨겁다':'뜨거워','아름답다':'아름다워',
+  '귀엽다':'귀여워','눕다':'누워','돕다':'도와','곱다':'고와',
+  '듣다':'들어','걷다':'걸어','묻다':'물어','낫다':'나아','짓다':'지어','붓다':'부어',
+  '모르다':'몰라','부르다':'불러','다르다':'달라','빠르다':'빨라','고르다':'골라',
+  '쓰다':'써','크다':'커','바쁘다':'바빠','아프다':'아파','슬프다':'슬퍼','기쁘다':'기뻐',
+  '예쁘다':'예뻐','배고프다':'배고파'
+};
 function highlightExamVocab(html, vocab){
   if(!vocab.length) return html;
-  // Dạng khớp: từ đầy đủ, cộng gốc từ của động/tính từ nguyên thể
-  // (모르다 khớp 모르겠습니다, 물어보다 khớp 물어보겠습니다).
+  // Dạng khớp: từ đầy đủ, gốc từ của động/tính từ nguyên thể
+  // (모르다 khớp 모르겠습니다), gốc danh từ của động/tính từ -하다
+  // (공부하다 khớp 공부했어요, 준비하다 khớp 준비했습니다, 따뜻하다 khớp 따뜻한),
+  // và dạng chia bất quy tắc phổ biến (춥다 khớp 추워요).
   const forms = new Map(); // dạng khớp -> {color, full}
   vocab.forEach((w,i)=>{
     forms.set(w.kr, {color:i%4, full:true});
@@ -4649,6 +4664,12 @@ function highlightExamVocab(html, vocab){
       const stem = w.kr.slice(0,-1);
       if(!forms.has(stem)) forms.set(stem, {color:i%4, full:false});
     }
+    if(w.kr.length>=4 && w.kr.endsWith('하다')){
+      const noun = w.kr.slice(0,-2);
+      if(noun.length>=2 && !forms.has(noun)) forms.set(noun, {color:i%4, full:false});
+    }
+    const irr = EXAM_IRREGULAR_FORMS[w.kr];
+    if(irr && !forms.has(irr)) forms.set(irr, {color:i%4, full:false});
   });
   const alts = [...forms.keys()].sort((a,b)=>b.length-a.length)
     .map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
@@ -4699,7 +4720,7 @@ function examVocabHTML(q){
     <div class="exam-card-head">
       <span class="tile-ico" style="--tile-c:#47806f">${icon('bookOpen')}</span>
       <div><b>Từ vựng then chốt</b><small>Mỗi từ một màu — từ Hàn và nghĩa Việt cùng màu</small></div>
-      <span class="exam-sec-count">${vocab.length} từ</span>
+      <span class="exam-sec-count">${vocab.length} mục</span>
     </div>
     <div class="exam-vocab-hint">Bấm <b>+ Đã học</b> để thêm từ vào mục Ôn tập từ đã học.</div>
     <div class="exam-vocab-list">
@@ -4715,7 +4736,8 @@ function examVocabHTML(q){
   </div>`;
 }
 // Dịch toàn bộ câu (phần Đọc): qVi dịch đề bài/đoạn văn nguyên vẹn,
-// optionsVi dịch đáp án là câu hoàn chỉnh (đáp án từ/tiểu từ để trống).
+// optionsVi dịch từng đáp án (câu, cụm từ, từ và dạng chia đều có dịch;
+// chỉ đáp án tiểu từ/ngữ pháp thuần và đáp án sắp xếp thứ tự để trống).
 // Phần Nghe đã có kịch bản + bản dịch trong giải thích nên không có qVi.
 function examTranslationHTML(q){
   const qVi = q && String(q.qVi||'').trim();
@@ -4747,16 +4769,58 @@ function examKoVoices(){
     return speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().replace('_','-').startsWith('ko'));
   }catch(e){ return []; }
 }
+// Nhận diện giới tính giọng Hàn theo tên giọng đã biết (Apple/Microsoft/Azure/Samsung).
+// Tên không rõ giới tính trả '' — không đoán.
+function examVoiceGender(v){
+  const n = (v && v.name || '').toLowerCase();
+  if(/female|여성|yuna|sora|heami|sunhi|jimin|ji-min|seohyeon|seo-hyeon|soonbok|soon-bok|yujin|yu-jin/.test(n)) return 'f';
+  if(/male|남성|injoon|in-joon|bongjin|bong-jin|gookmin|gook-min|hyunsu|hyun-su/.test(n)) return 'm';
+  return '';
+}
+// Chọn giọng cho hai người nói: A là nam, B là nữ (câu hỏi dạng Hội thoại & trả lời
+// hỏi 여자는…/남자는…). Máy có giọng nam + giọng nữ thật thì dùng đúng giới tính,
+// cao độ tự nhiên 1.0. Thiếu một phía thì phía còn lại lấy giọng khác (nếu có) và
+// lệch cao độ rõ; chỉ một giọng duy nhất thì A hạ xuống 0.8, B nâng lên 1.25 để
+// phân biệt bằng cao độ tương đối — mẹo làm bài nói đúng thực tế này.
+// Trả {a:{voice,pitch}, b:{voice,pitch}}.
 function examPickVoices(){
   const vs = examKoVoices();
-  if(!vs.length) return [null,null];
+  if(!vs.length) return {a:{voice:null,pitch:0.8}, b:{voice:null,pitch:1.25}};
   const score = v=>{ const n=(v.name||'').toLowerCase(); let s=0;
     if(/natural|neural|online|premium|enhanced/.test(n)) s+=5;
-    if(/google/.test(n)) s+=4; if(/samsung/.test(n)) s+=3; if(/yuna|sora|heami|sunhi/.test(n)) s+=2;
+    if(/google/.test(n)) s+=4; if(/samsung/.test(n)) s+=3;
     if(v.localService) s+=1; return s; };
   const sorted = [...vs].sort((a,b)=>score(b)-score(a));
+  const male = sorted.find(v=>examVoiceGender(v)==='m') || null;
+  const female = sorted.find(v=>examVoiceGender(v)==='f') || null;
+  const other = sorted.find(v=>v!==male && v!==female) || null;
+  if(male && female) return {a:{voice:male,pitch:1.0}, b:{voice:female,pitch:1.0}};
+  if(female && other) return {a:{voice:other,pitch:0.85}, b:{voice:female,pitch:1.1}};
+  if(male && other) return {a:{voice:male,pitch:1.0}, b:{voice:other,pitch:1.25}};
+  if(female) return {a:{voice:female,pitch:0.8}, b:{voice:female,pitch:1.25}};
+  if(male) return {a:{voice:male,pitch:0.9}, b:{voice:male,pitch:1.3}};
   const second = sorted.find(v=>v!==sorted[0] && v.name!==sorted[0].name) || null;
-  return [sorted[0], second];
+  if(second) return {a:{voice:sorted[0],pitch:0.85}, b:{voice:second,pitch:1.2}};
+  return {a:{voice:sorted[0],pitch:0.8}, b:{voice:sorted[0],pitch:1.25}};
+}
+// Tách text thành từng câu để mỗi utterance đủ ngắn (Chrome cắt utterance dài
+// khoảng trên 15 giây); câu quá dài tách tiếp ở khoảng trắng gần mốc 80 ký tự.
+function examSplitSpeechText(text){
+  const clean = String(text==null?'':text).replace(/\s+/g,' ').trim();
+  if(!clean) return [];
+  const sentences = clean.match(/[^.?!…]+(?:[.?!…]+["'”’)]*)?/g) || [clean];
+  const parts = [];
+  sentences.forEach(s=>{
+    let rest = s.trim();
+    while(rest.length>80){
+      let cut = rest.lastIndexOf(' ', 80);
+      if(cut<40) cut = 80;
+      parts.push(rest.slice(0,cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    if(rest) parts.push(rest);
+  });
+  return parts.filter(Boolean);
 }
 let _examUtterances = []; // giữ tham chiếu, tránh bị cắt giữa chừng ở một số trình duyệt
 let _examReadSpeaking = false; // đang đọc câu hỏi phần Đọc bằng giọng Hàn
@@ -4803,20 +4867,24 @@ function playExamScript(q){
   try{
     speechSynthesis.cancel();
     if(speechSynthesis.paused) speechSynthesis.resume();
-    const [voiceA, voiceB] = examPickVoices();
+    const voices = examPickVoices(); // A nam / B nữ: giọng thật nếu máy có, không thì lệch cao độ
     const token = ++_examScriptToken;
     const lines = q.script.filter(line=>line && String(line.t||'').trim());
-    _examUtterances = lines
-      .map((line,idx)=>{
-        const u = new SpeechSynthesisUtterance(String(line.t).trim());
-        const isB = line.s==='B';
+    // Mỗi câu một utterance (lượt thoại nhiều câu tách ra) tránh bị cắt giữa chừng.
+    const chunks = [];
+    lines.forEach(line=>{
+      examSplitSpeechText(line.t).forEach(t=>chunks.push({t, isB:line.s==='B'}));
+    });
+    _examUtterances = chunks
+      .map((chunk,idx)=>{
+        const u = new SpeechSynthesisUtterance(chunk.t);
+        const speaker = chunk.isB ? voices.b : voices.a;
         u.lang = 'ko-KR';
         u.rate = 0.9; // vừa phải cho học sinh cấp 2
         u.volume = 1;
-        u.pitch = isB ? 1.3 : 1.0; // phân biệt người A/B kể cả khi chỉ có 1 giọng Hàn
-        const voice = (isB && voiceB) ? voiceB : voiceA;
-        if(voice) u.voice = voice;
-        if(idx===lines.length-1){
+        u.pitch = speaker.pitch;
+        if(speaker.voice) u.voice = speaker.voice;
+        if(idx===chunks.length-1){
           const done = ()=>{ if(token===_examScriptToken){ _examScriptSpeaking=false; updateExamListenBtn(); } };
           u.onend = done;
           u.onerror = done;
@@ -4832,8 +4900,9 @@ function playExamScript(q){
   }catch(e){ console.warn('playExamScript failed', e); _examScriptSpeaking=false; updateExamListenBtn(); return false; }
 }
 // --- Đọc câu hỏi phần Đọc bằng giọng tiếng Hàn (bấm mới đọc, không tự phát) ---
-// Trả về các đoạn text đọc lần lượt: đề bài/đoạn văn (mỗi dòng một đoạn,
-// dạng Sắp xếp đọc (가)(나)(다)(라) theo thứ tự hiển thị) rồi 4 đáp án ①②③④.
+// Trả về các đoạn text đọc lần lượt: đề bài/đoạn văn tách theo từng câu
+// (mỗi câu một utterance, tránh Chrome cắt đoạn dài; dạng Sắp xếp đọc
+// (가)(나)(다)(라) theo thứ tự hiển thị) rồi 4 đáp án ①②③④.
 // Chỗ trống ( )/㉠ thành khoảng dừng ngắn (dấu phẩy), không đọc ký tự.
 function examQuestionSpeechParts(q){
   if(!q) return [];
@@ -4848,8 +4917,7 @@ function examQuestionSpeechParts(q){
     .trim();
   const parts = [];
   String(q.q||'').split(/\n+/).forEach(line=>{
-    const t = clean(line);
-    if(t) parts.push(t);
+    examSplitSpeechText(clean(line)).forEach(t=>parts.push(t));
   });
   (Array.isArray(q.options)?q.options:[]).forEach((o,i)=>{
     // Đáp án sắp xếp "(나)-(라)-(다)-(가)" đọc thành "나, 라, 다, 가"
@@ -4874,7 +4942,8 @@ function playExamQuestion(q){
   try{
     speechSynthesis.cancel();
     if(speechSynthesis.paused) speechSynthesis.resume();
-    const voice = examPickVoices()[0];
+    const picked = examPickVoices();
+    const voice = picked.b.voice || picked.a.voice;
     const token = ++_examReadToken;
     _examUtterances = parts.map((t,i)=>{
       const u = new SpeechSynthesisUtterance(t);
@@ -5801,6 +5870,7 @@ function renderExamQuestion(type){
   app.querySelectorAll('#examOpts .option-btn').forEach(btn=>{
     btn.onclick=()=>{
       if(s.picked!==null) return;
+      stopExamSpeech(); // trả lời xong thì dừng hội thoại/đọc câu hỏi đang phát
       s.picked = Number(btn.dataset.i);
       s.answers[s.idx] = s.picked;
       if(s.picked===q.answer) s.correct++;
