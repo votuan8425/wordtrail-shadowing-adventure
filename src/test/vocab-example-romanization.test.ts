@@ -20,6 +20,7 @@ for (const file of [
   "kr-adjectives.js",
   "kr-topik-2.js",
   "kr-topik-500.js",
+  "kr-topik-220.js",
 ]) {
   vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, {
     filename: file,
@@ -33,6 +34,7 @@ const globals = sandbox["window"] as {
   KR_ADJ_TOPICS: Topic[];
   KR_TOPIK_I_2_WORDS: Word[];
   KR_TOPIK_500: Record<string, Word[]>;
+  KR_TOPIK_220: Record<string, Word[]>;
 };
 
 const allWords: { topicId: string; word: Word }[] = [
@@ -46,6 +48,9 @@ const allWords: { topicId: string; word: Word }[] = [
   ),
   ...globals.KR_TOPIK_I_2_WORDS.map((word) => ({ topicId: "topik1", word })),
   ...Object.entries(globals.KR_TOPIK_500).flatMap(([topicId, words]) =>
+    words.map((word) => ({ topicId, word })),
+  ),
+  ...Object.entries(globals.KR_TOPIK_220).flatMap(([topicId, words]) =>
     words.map((word) => ({ topicId, word })),
   ),
 ];
@@ -217,12 +222,13 @@ describe("Phiên âm ví dụ từ vựng", () => {
     const root = readFileSync(resolve("src/routes/__root.tsx"), "utf8");
     const version = (source: string, pattern: RegExp) =>
       Number(pattern.exec(source)?.[1] ?? 0);
-    expect(version(root, /hoc-tieng-han\.html\?v=(\d+)/)).toBeGreaterThanOrEqual(28);
-    expect(version(html, /example-romanization\.js\?v=(\d+)/)).toBeGreaterThanOrEqual(5);
+    expect(version(root, /hoc-tieng-han\.html\?v=(\d+)/)).toBeGreaterThanOrEqual(29);
+    expect(version(html, /example-romanization\.js\?v=(\d+)/)).toBeGreaterThanOrEqual(6);
     expect(version(html, /kr-related-examples\.js\?v=(\d+)/)).toBeGreaterThanOrEqual(3);
     expect(version(html, /kr-adjectives\.js\?v=(\d+)/)).toBeGreaterThanOrEqual(2);
     expect(version(html, /kr-topik-2\.js\?v=(\d+)/)).toBeGreaterThanOrEqual(2);
     expect(version(html, /kr-topik-500\.js\?v=(\d+)/)).toBeGreaterThanOrEqual(2);
+    expect(version(html, /kr-topik-220\.js\?v=(\d+)/)).toBeGreaterThanOrEqual(1);
   });
 
   it("mọi cụm từ nội dung trong ví dụ đều có gloss hoặc là headword", () => {

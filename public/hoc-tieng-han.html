@@ -226,11 +226,12 @@ input[type=number]{width:80px; padding:10px; border-radius:10px; border:1px soli
 <body>
 <div id="app"></div>
 
-<script src="/example-romanization.js?v=5"></script>
+<script src="/example-romanization.js?v=6"></script>
 <script src="/kr-related-examples.js?v=3"></script>
 <script src="/kr-adjectives.js?v=2"></script>
 <script src="/kr-topik-2.js?v=2"></script>
 <script src="/kr-topik-500.js?v=2"></script>
+<script src="/kr-topik-220.js?v=1"></script>
 <script src="/kr-topik-exam-dien-cho-trong.js?v=5"></script>
 <script src="/kr-topik-exam-chon-ngu-phap-dung.js?v=4"></script>
 <script src="/kr-topik-exam-chon-chu-de.js?v=4"></script>
@@ -2696,6 +2697,10 @@ if(window.KR_ADJ_TOPICS) TOPICS.push(...window.KR_ADJ_TOPICS);
 const topikI = TOPICS.find(topic=>topic.id==="topik1");
 if(topikI && window.KR_TOPIK_I_2_WORDS) topikI.words.push(...window.KR_TOPIK_I_2_WORDS);
 if(window.KR_TOPIK_500) for(const [topicId, words] of Object.entries(window.KR_TOPIK_500)){
+  const t = TOPICS.find(topic=>topic.id===topicId);
+  if(t) t.words.push(...words);
+}
+if(window.KR_TOPIK_220) for(const [topicId, words] of Object.entries(window.KR_TOPIK_220)){
   const t = TOPICS.find(topic=>topic.id===topicId);
   if(t) t.words.push(...words);
 }
