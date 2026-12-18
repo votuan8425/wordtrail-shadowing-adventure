@@ -1,4 +1,5 @@
-// Kiến thức nền tảng TOPIK I (đợt 1) — Cấu trúc đề + Ngữ pháp cốt lõi cấp 1–2.
+// Kiến thức nền tảng TOPIK I — Cấu trúc đề + Ngữ pháp cốt lõi cấp 1–2 (đợt 1),
+// Từ vựng nền tảng + Mẫu câu giao tiếp + Chiến lược từng dạng (đợt 2).
 // Dữ liệu thuần, không phụ thuộc DOM: hoc-tieng-han.html đọc window.KR_TOPIK_FOUNDATION.
 // 8 điểm đầu tiên (은/는, 이/가, 을/를, 와/과·하고·(이)랑, 고, từ để hỏi,
 // 이/그/저, 있다/없다) đồng nhất nội dung + phiên âm với trang Ngữ pháp cơ bản
@@ -1113,28 +1114,511 @@
       },
     ],
 
-    // Các phần sẽ triển khai ở đợt 2 — UI hiển thị “Sắp có”, không phải nút chết.
-    comingSoon: [
+    // ===== Từ vựng nền tảng theo chủ đề hay ra đề (đợt 2) =====
+    // CHỈ tham chiếu [topicId, kr] vào kho 1.701 từ hiện có (TOPICS trong
+    // hoc-tieng-han.html, gồm các file kr-topik-*.js nạp thêm): phiên âm và
+    // nghĩa hiển thị lấy trực tiếp từ kho nên không chép/mâu thuẫn dữ liệu.
+    // Test topik-foundation kiểm chứng mọi tham chiếu tồn tại thật trong kho.
+    vocabThemes: [
       {
-        id: "tu-vung",
-        name: "Từ vựng nền tảng",
-        desc: "Từ vựng cốt lõi cấp 1–2 theo chủ đề hay ra đề",
-        icon: "bookOpen",
-        color: "#47806f",
+        id: "thoi-gian", name: "Thời gian", desc: "Ngày, giờ, thứ, tần suất — hay hỏi trong phần Nghe",
+        icon: "clock", color: "#6478ad",
+        words: [
+          ["thoigian", "오늘"], ["thoigian", "내일"], ["thoigian", "어제"], ["thoigian", "모레"],
+          ["thoigian", "지금"], ["thoigian", "아침"], ["thoigian", "점심"], ["thoigian", "저녁"],
+          ["thoigian", "밤"], ["thoigian", "오전"], ["thoigian", "오후"], ["thoigian", "주말"],
+          ["thoigian", "휴일"], ["thoigian", "시간"], ["thoigian", "매일"], ["thoigian", "자주"],
+          ["thoigian", "가끔"], ["thoigian", "항상"], ["thoigian", "먼저"], ["thoigian", "나중에"],
+          ["thoigian", "일찍"], ["thoigian", "늦다"], ["thoigian", "걸리다"], ["thoigian", "월요일"],
+          ["thoigian", "금요일"], ["thoigian", "토요일"], ["thoigian", "일요일"], ["thoigian", "작년"],
+          ["thoigian", "올해"], ["thoigian", "내년"], ["thoigian", "지난주"], ["thoigian", "이번 주"],
+        ],
       },
       {
-        id: "mau-cau",
-        name: "Mẫu câu giao tiếp",
-        desc: "Mẫu câu chào hỏi, mua sắm, hỏi đường, bệnh viện…",
-        icon: "message",
-        color: "#4587ad",
+        id: "dia-diem", name: "Địa điểm & vị trí", desc: "Nơi chốn quen thuộc của dạng xác định địa điểm",
+        icon: "pin", color: "#4587ad",
+        words: [
+          ["truonghoc", "학교"], ["sukhoe", "병원"], ["sukhoe", "약국"], ["muasam", "시장"],
+          ["muasam", "백화점"], ["quanan", "식당"], ["quanan", "카페"], ["truonghoc", "도서관"],
+          ["topik1", "은행"], ["topik1", "우체국"], ["dulich", "공항"], ["dulich", "호텔"],
+          ["topik1", "공원"], ["topik1", "영화관"], ["topik1", "편의점"], ["topik1", "서점"],
+          ["dilam", "회사"], ["giaothong", "역"], ["giaothong", "지하철역"], ["giaothong", "정류장"],
+          ["topik1", "화장실"], ["topik1", "부엌"], ["topik1", "거실"], ["topik1", "침실"],
+          ["truonghoc", "교실"], ["truonghoc", "기숙사"], ["topik1", "장소"], ["topik1", "위치"],
+          ["topik1", "근처"], ["topik1", "맞은편"],
+        ],
       },
       {
-        id: "chien-luoc",
-        name: "Chiến lược từng dạng",
-        desc: "Cách làm và bẫy thường gặp của 12 dạng Nghe + Đọc",
-        icon: "target",
-        color: "#b04e43",
+        id: "mua-sam-gia-ca", name: "Mua sắm & giá cả", desc: "Hỏi giá, thanh toán, đổi/trả hàng",
+        icon: "bag", color: "#9468ad",
+        words: [
+          ["muasam", "가게"], ["muasam", "시장"], ["muasam", "백화점"], ["muasam", "옷"],
+          ["muasam", "가격"], ["muasam", "싸다"], ["muasam", "비싸다"], ["muasam", "할인"],
+          ["muasam", "계산대"], ["muasam", "신용카드"], ["muasam", "현금"], ["muasam", "크기"],
+          ["muasam", "쇼핑하다"], ["muasam", "환불하다"], ["muasam", "교환하다"], ["muasam", "품절"],
+          ["muasam", "신발"], ["muasam", "모자"], ["muasam", "바지"], ["muasam", "치마"],
+          ["muasam", "화장품"], ["muasam", "운동화"], ["muasam", "값"], ["muasam", "물건"],
+          ["tien", "무료"], ["muasam", "입어 보다"], ["tien", "돈"], ["tien", "원"],
+          ["tien", "거스름돈"], ["tien", "세일"], ["quanan", "영수증"],
+        ],
+      },
+      {
+        id: "an-uong", name: "Ăn uống & nhà hàng", desc: "Gọi món, vị, món ăn thường gặp trong đề",
+        icon: "utensils", color: "#b5546d",
+        words: [
+          ["quanan", "식당"], ["quanan", "메뉴"], ["quanan", "주문하다"], ["quanan", "종업원"],
+          ["quanan", "맛있다"], ["quanan", "계산하다"], ["quanan", "예약하다"], ["quanan", "포장하다"],
+          ["quanan", "자리"], ["quanan", "손님"], ["quanan", "배고프다"], ["quanan", "배부르다"],
+          ["quanan", "목마르다"], ["quanan", "반찬"], ["quanan", "음료수"], ["quanan", "추천하다"],
+          ["doan", "맵다"], ["doan", "달다"], ["doan", "짜다"], ["doan", "밥"],
+          ["doan", "김치"], ["doan", "고기"], ["doan", "채소"], ["doan", "과일"],
+          ["doan", "생선"], ["doan", "빵"], ["doan", "우유"], ["doan", "커피"],
+          ["quanan", "비빔밥"], ["quanan", "김밥"], ["quanan", "떡볶이"],
+        ],
+      },
+      {
+        id: "giao-thong", name: "Giao thông & đường đi", desc: "Phương tiện, vé, hướng đi",
+        icon: "bus", color: "#47806f",
+        words: [
+          ["giaothong", "버스"], ["giaothong", "지하철"], ["giaothong", "택시"], ["giaothong", "기차"],
+          ["giaothong", "비행기"], ["giaothong", "정류장"], ["giaothong", "길"], ["giaothong", "신호등"],
+          ["giaothong", "표"], ["giaothong", "운전하다"], ["giaothong", "교통카드"], ["giaothong", "갈아타다"],
+          ["giaothong", "자전거"], ["giaothong", "횡단보도"], ["giaothong", "내리다"], ["giaothong", "주차장"],
+          ["giaothong", "자동차"], ["giaothong", "역"], ["giaothong", "터미널"], ["giaothong", "승객"],
+          ["giaothong", "출발"], ["giaothong", "도착"], ["giaothong", "왼쪽"], ["giaothong", "오른쪽"],
+          ["giaothong", "방향"], ["giaothong", "거리"], ["giaothong", "길이 막히다"],
+        ],
+      },
+      {
+        id: "truong-hoc", name: "Trường học & học tập", desc: "Lớp học, thi cử, bài tập",
+        icon: "grad", color: "#4a7fb5",
+        words: [
+          ["truonghoc", "학교"], ["truonghoc", "선생님"], ["truonghoc", "학생"], ["truonghoc", "교실"],
+          ["truonghoc", "책"], ["truonghoc", "공책"], ["truonghoc", "숙제"], ["truonghoc", "시험"],
+          ["truonghoc", "공부하다"], ["truonghoc", "질문"], ["truonghoc", "친구"], ["truonghoc", "대학교"],
+          ["truonghoc", "수업"], ["truonghoc", "방학"], ["truonghoc", "성적"], ["truonghoc", "합격하다"],
+          ["truonghoc", "복습하다"], ["truonghoc", "예습하다"], ["truonghoc", "이해하다"], ["truonghoc", "과제"],
+          ["truonghoc", "도서관"], ["truonghoc", "가방"], ["truonghoc", "학년"], ["truonghoc", "시간표"],
+          ["truonghoc", "배우다"], ["truonghoc", "학원"], ["truonghoc", "단어"], ["truonghoc", "문법"],
+          ["truonghoc", "발음"], ["truonghoc", "문제"], ["truonghoc", "대답"],
+        ],
+      },
+      {
+        id: "cong-viec", name: "Công việc & nghề nghiệp", desc: "Đi làm, họp, nghề thường gặp",
+        icon: "briefcase", color: "#5b7a99",
+        words: [
+          ["dilam", "회사"], ["dilam", "회사원"], ["dilam", "일하다"], ["dilam", "출근하다"],
+          ["dilam", "퇴근하다"], ["dilam", "회의"], ["dilam", "동료"], ["dilam", "사장님"],
+          ["dilam", "월급"], ["dilam", "바쁘다"], ["dilam", "휴가"], ["dilam", "이메일"],
+          ["dilam", "사무실"], ["dilam", "직업"], ["dilam", "면접"], ["dilam", "아르바이트"],
+          ["dilam", "상사"], ["dilam", "업무"], ["dilam", "직원"], ["dilam", "전화기"],
+          ["dilam", "컴퓨터"], ["dilam", "경찰"], ["dilam", "소방관"], ["dilam", "공무원"],
+          ["dilam", "기자"], ["dilam", "가수"], ["dilam", "배우"], ["dilam", "점원"],
+        ],
+      },
+      {
+        id: "suc-khoe", name: "Sức khỏe & cơ thể", desc: "Bệnh, triệu chứng, bệnh viện",
+        icon: "heart", color: "#bb5566",
+        words: [
+          ["sukhoe", "병원"], ["sukhoe", "의사"], ["sukhoe", "아프다"], ["sukhoe", "감기"],
+          ["sukhoe", "약"], ["sukhoe", "약국"], ["sukhoe", "열"], ["sukhoe", "건강하다"],
+          ["sukhoe", "쉬다"], ["sukhoe", "운동하다"], ["sukhoe", "두통"], ["sukhoe", "복통"],
+          ["sukhoe", "치통"], ["sukhoe", "어지럽다"], ["sukhoe", "주사"], ["sukhoe", "수술"],
+          ["sukhoe", "입원"], ["sukhoe", "퇴원"], ["sukhoe", "응급실"], ["sukhoe", "간호사"],
+          ["sukhoe", "치과"], ["sukhoe", "환자"], ["cothe", "머리"], ["cothe", "눈"],
+          ["cothe", "코"], ["cothe", "입"], ["cothe", "귀"], ["cothe", "목"],
+          ["cothe", "배"], ["cothe", "다리"], ["cothe", "팔"], ["cothe", "손"],
+        ],
+      },
+      {
+        id: "thoi-tiet", name: "Thời tiết & mùa", desc: "Chủ đề kinh điển của câu 31–33",
+        icon: "cloudSun", color: "#4587ad",
+        words: [
+          ["thoitiet", "날씨"], ["thoitiet", "덥다"], ["thoitiet", "춥다"], ["thoitiet", "비"],
+          ["thoitiet", "눈"], ["thoitiet", "바람"], ["thoitiet", "맑다"], ["thoitiet", "흐리다"],
+          ["thoitiet", "봄"], ["thoitiet", "여름"], ["thoitiet", "가을"], ["thoitiet", "겨울"],
+          ["thoitiet", "태풍"], ["thoitiet", "안개"], ["thoitiet", "습하다"], ["thoitiet", "건조하다"],
+          ["thoitiet", "시원하다"], ["thoitiet", "따뜻하다"], ["thoitiet", "일기예보"], ["thoitiet", "기온"],
+          ["thoitiet", "우산"], ["thoitiet", "구름"], ["thoitiet", "소나기"], ["thoitiet", "온도"],
+        ],
+      },
+      {
+        id: "cam-xuc", name: "Cảm xúc & trạng thái", desc: "Tâm trạng nhân vật trong hội thoại",
+        icon: "smile", color: "#c99322",
+        words: [
+          ["camxuc", "기쁘다"], ["camxuc", "행복하다"], ["camxuc", "슬프다"], ["camxuc", "화나다"],
+          ["camxuc", "무섭다"], ["camxuc", "놀라다"], ["camxuc", "걱정되다"], ["camxuc", "긴장되다"],
+          ["camxuc", "지루하다"], ["camxuc", "피곤하다"], ["camxuc", "심심하다"], ["camxuc", "부끄럽다"],
+          ["camxuc", "외롭다"], ["camxuc", "편안하다"], ["camxuc", "불안하다"], ["camxuc", "우울하다"],
+          ["camxuc", "짜증나다"], ["camxuc", "기쁨"], ["camxuc", "슬픔"], ["camxuc", "사랑"],
+          ["camxuc", "희망"], ["camxuc", "감사"], ["camxuc", "미안하다"], ["camxuc", "고맙다"],
+          ["camxuc", "반갑다"], ["camxuc", "궁금하다"],
+        ],
+      },
+      {
+        id: "gia-dinh", name: "Gia đình & quan hệ", desc: "Thành viên gia đình, cách gọi người thân",
+        icon: "users", color: "#c26a45",
+        words: [
+          ["giadinh", "가족"], ["giadinh", "아버지"], ["giadinh", "어머니"], ["giadinh", "아빠"],
+          ["giadinh", "엄마"], ["giadinh", "형"], ["giadinh", "누나"], ["giadinh", "오빠"],
+          ["giadinh", "언니"], ["giadinh", "동생"], ["giadinh", "할아버지"], ["giadinh", "할머니"],
+          ["giadinh", "아들"], ["giadinh", "딸"], ["giadinh", "남편"], ["giadinh", "아내"],
+          ["giadinh", "부모님"], ["giadinh", "삼촌"], ["giadinh", "이모"], ["giadinh", "사촌"],
+          ["giadinh", "아기"], ["giadinh", "어른"], ["giadinh", "어린이"], ["giadinh", "나이"],
+          ["giadinh", "생일"], ["giadinh", "결혼하다"],
+        ],
+      },
+      {
+        id: "du-lich-doi-song", name: "Du lịch & đời sống", desc: "Đi lại, sở thích, hẹn hò, sinh hoạt",
+        icon: "send", color: "#47806f",
+        words: [
+          ["dulich", "여행"], ["dulich", "여권"], ["dulich", "호텔"], ["dulich", "공항"],
+          ["dulich", "지도"], ["dulich", "짐"], ["dulich", "기념품"], ["dulich", "숙소"],
+          ["dulich", "관광객"], ["dulich", "박물관"], ["dulich", "바다"], ["dulich", "산"],
+          ["dulich", "강"], ["dulich", "섬"], ["dulich", "축제"], ["topik1", "사진"],
+          ["topik1", "전화"], ["topik1", "인터넷"], ["topik1", "휴대폰"], ["topik1", "영화"],
+          ["topik1", "노래"], ["topik1", "음식"], ["topik1", "사람"], ["topik1", "남자"],
+          ["topik1", "여자"], ["topik1", "이웃"], ["topik1", "모임"], ["topik1", "선물"],
+          ["topik1", "약속"], ["topik1", "취미"], ["topik1", "계획"],
+        ],
+      },
+      {
+        id: "dong-tu", name: "Động từ thường gặp", desc: "Động từ cốt lõi xuất hiện trong mọi dạng bài",
+        icon: "activity", color: "#b04e43",
+        words: [
+          ["dongtu", "가다"], ["dongtu", "오다"], ["dongtu", "보다"], ["dongtu", "듣다"],
+          ["dongtu", "말하다"], ["dongtu", "읽다"], ["dongtu", "쓰다"], ["dongtu", "먹다"],
+          ["dongtu", "마시다"], ["dongtu", "자다"], ["dongtu", "일어나다"], ["dongtu", "만들다"],
+          ["dongtu", "사다"], ["dongtu", "주다"], ["dongtu", "받다"], ["dongtu", "배우다"],
+          ["dongtu", "가르치다"], ["dongtu", "만나다"], ["dongtu", "기다리다"], ["dongtu", "타다"],
+          ["dongtu", "알다"], ["dongtu", "모르다"], ["dongtu", "걷다"], ["dongtu", "뛰다"],
+          ["dongtu", "앉다"], ["dongtu", "서다"], ["dongtu", "열다"], ["dongtu", "닫다"],
+          ["dongtu", "입다"], ["dongtu", "찾다"],
+        ],
+      },
+      {
+        id: "nha-o-do-vat", name: "Nhà ở & đồ vật", desc: "Phòng, đồ dùng trong nhà hay ra ở dạng hình ảnh",
+        icon: "home", color: "#ad7440",
+        words: [
+          ["topik1", "가구"], ["topik1", "거실"], ["topik1", "침실"], ["topik1", "부엌"],
+          ["topik1", "화장실"], ["topik1", "현관"], ["topik1", "침대"], ["topik1", "소파"],
+          ["topik1", "식탁"], ["topik1", "옷장"], ["topik1", "냉장고"], ["topik1", "세탁기"],
+          ["topik1", "에어컨"], ["topik1", "선풍기"], ["topik1", "텔레비전"], ["topik1", "거울"],
+          ["topik1", "수건"], ["topik1", "칫솔"], ["topik1", "치약"], ["topik1", "비누"],
+          ["topik1", "이불"], ["topik1", "베개"], ["topik1", "창문"], ["topik1", "아파트"],
+          ["topik1", "열쇠"], ["topik1", "지갑"], ["topik1", "신분증"],
+        ],
+      },
+    ],
+
+    // ===== Mẫu câu giao tiếp thường gặp (đợt 2) =====
+    // Phạm vi cấp 1–2, đuôi lịch sự -아/어요 (trang trọng -ㅂ니다 khi ghi chú).
+    // Phiên âm cùng hệ với ví dụ ngữ pháp đợt 1. Mỗi mẫu: { kr, ro, vi, note? }.
+    phraseGroups: [
+      {
+        id: "chao-hoi", name: "Chào hỏi", desc: "Gặp mặt, hỏi thăm, tạm biệt",
+        icon: "smile", color: "#c99322",
+        phrases: [
+          { kr: "안녕하세요?", ro: "an-nyơng-ha-xê-yo?", vi: "Xin chào.", note: "Câu chào lịch sự dùng mọi lúc trong ngày; gặp người lớn nên cúi đầu nhẹ." },
+          { kr: "처음 뵙겠습니다.", ro: "chơ-ưm buêp-gét-xưm-ni-đa", vi: "Rất vui được gặp bạn lần đầu.", note: "Dạng trang trọng khi giới thiệu lần đầu." },
+          { kr: "만나서 반갑습니다.", ro: "man-na-xơ pan-gap-xưm-ni-đa", vi: "Rất vui được gặp bạn." },
+          { kr: "잘 지내세요?", ro: "chal chi-ne-xê-yo?", vi: "Dạo này bạn có khỏe không?" },
+          { kr: "네, 잘 지내요. 감사합니다.", ro: "nê, chal chi-ne-yo. kam-xa-ham-ni-đa", vi: "Vâng, tôi khỏe. Cảm ơn bạn." },
+          { kr: "안녕히 가세요.", ro: "an-nyơng-hi ka-xê-yo", vi: "Tạm biệt (nói với người ra về).", note: "Người ở lại được chào là 안녕히 계세요 (an-nyơng-hi kyê-xê-yo)." },
+          { kr: "또 만나요.", ro: "ttô man-na-yo", vi: "Hẹn gặp lại nhé." },
+        ],
+      },
+      {
+        id: "gioi-thieu", name: "Giới thiệu bản thân", desc: "Tên, quê quán, nghề nghiệp, sở thích",
+        icon: "person", color: "#4a7fb5",
+        phrases: [
+          { kr: "저는 ___입니다.", ro: "chơ-nưn ___ im-ni-đa", vi: "Tôi là ___.", note: "입니다 trang trọng; thân mật hơn dùng ___이에요/예요 (i-e-yo/yê-yo)." },
+          { kr: "저는 베트남에서 왔어요.", ro: "chơ-nưn bê-thư-nam-ê-xơ oát-xơ-yo", vi: "Tôi đến từ Việt Nam." },
+          { kr: "저는 학생이에요.", ro: "chơ-nưn hac-xeng-i-e-yo", vi: "Tôi là học sinh/sinh viên.", note: "Đi làm thì thay bằng 회사원이에요 (hôi-xa-uơn-i-e-yo): tôi là nhân viên công ty." },
+          { kr: "한국어를 공부하고 있어요.", ro: "han-gu-gơ-rưl kông-bu-ha-gô ít-xơ-yo", vi: "Tôi đang học tiếng Hàn." },
+          { kr: "취미는 음악 듣기예요.", ro: "chuy-mi-nưn ư-mac đưt-ki-yê-yo", vi: "Sở thích của tôi là nghe nhạc." },
+          { kr: "이름이 뭐예요?", ro: "i-rư-mi muơ-yê-yo?", vi: "Tên bạn là gì?", note: "Hỏi người lớn lịch sự hơn: 성함이 어떻게 되세요? (xơng-ha-mi ơ-ttơ-kê toe-xê-yo?)" },
+          { kr: "잘 부탁드립니다.", ro: "chal bu-thac-đư-rim-ni-đa", vi: "Mong được bạn giúp đỡ/chiếu cố.", note: "Câu kết giới thiệu rất thường gặp trong hội thoại Nghe." },
+        ],
+      },
+      {
+        id: "hoi-duong", name: "Hỏi đường", desc: "Hỏi địa điểm, khoảng cách, hướng đi",
+        icon: "pin", color: "#4587ad",
+        phrases: [
+          { kr: "실례합니다. ___이 어디예요?", ro: "xil-lyê-ham-ni-đa. ___i ơ-đi-yê-yo?", vi: "Xin lỗi, ___ ở đâu ạ?", note: "Danh từ không có patchim thì dùng 가 thay 이: 학교가 어디예요?" },
+          { kr: "지하철역이 어디에 있어요?", ro: "chi-ha-chơl-lyơ-gi ơ-đi-ê ít-xơ-yo?", vi: "Ga tàu điện ngầm ở đâu?" },
+          { kr: "여기서 멀어요?", ro: "yơ-gi-xơ mơ-rơ-yo?", vi: "Từ đây có xa không?" },
+          { kr: "걸어서 몇 분 걸려요?", ro: "kơ-rơ-xơ myơt bun kơl-lyơ-yo?", vi: "Đi bộ mất mấy phút?" },
+          { kr: "오른쪽으로 가세요.", ro: "ô-rưn-chô-gư-rô ka-xê-yo", vi: "Hãy đi về phía bên phải.", note: "왼쪽으로 (oen-chô-gư-rô) là phía bên trái; 똑바로 (ttôc-ba-rô) là đi thẳng." },
+          { kr: "이쪽으로 쭉 가세요.", ro: "i-chô-gư-rô chuc ka-xê-yo", vi: "Cứ đi thẳng về phía này." },
+          { kr: "길을 잃어버렸어요.", ro: "ki-rưl i-rơ-bơ-ryơt-xơ-yo", vi: "Tôi bị lạc đường." },
+        ],
+      },
+      {
+        id: "mua-hang", name: "Mua hàng & hỏi giá", desc: "Hỏi giá, mặc cả, thanh toán",
+        icon: "bag", color: "#9468ad",
+        phrases: [
+          { kr: "이거 얼마예요?", ro: "i-gơ ơl-ma-yê-yo?", vi: "Cái này bao nhiêu tiền?" },
+          { kr: "너무 비싸요. 좀 깎아 주세요.", ro: "nơ-mu pi-xa-yo. chôm kka-kka chu-xê-yo", vi: "Đắt quá. Giảm giá một chút được không?", note: "Mặc cả hợp ở chợ truyền thống; siêu thị/cửa hàng giá cố định thì không." },
+          { kr: "다른 색깔 있어요?", ro: "đa-rưn xéc-kkal ít-xơ-yo?", vi: "Có màu khác không?" },
+          { kr: "입어 봐도 돼요?", ro: "i-bơ poa-đô toe-yo?", vi: "Tôi mặc thử được không?" },
+          { kr: "이걸로 주세요.", ro: "i-gơl-lô chu-xê-yo", vi: "Cho tôi cái này." },
+          { kr: "카드로 계산할 수 있어요?", ro: "kha-đư-rô kyê-xan-hal xu ít-xơ-yo?", vi: "Tôi thanh toán bằng thẻ được không?" },
+          { kr: "영수증 주세요.", ro: "yơng-xu-chưng chu-xê-yo", vi: "Cho tôi hóa đơn." },
+        ],
+      },
+      {
+        id: "goi-mon", name: "Gọi món & nhà hàng", desc: "Xem thực đơn, gọi món, tính tiền",
+        icon: "utensils", color: "#b5546d",
+        phrases: [
+          { kr: "메뉴판 좀 주세요.", ro: "mê-nyu-phan chôm chu-xê-yo", vi: "Cho tôi xem thực đơn.", note: "Gọi nhân viên: 저기요! (chơ-gi-yo!) — bạn ơi!" },
+          { kr: "이거 하나 주세요.", ro: "i-gơ ha-na chu-xê-yo", vi: "Cho tôi một phần/cái này." },
+          { kr: "맵지 않게 해 주세요.", ro: "mep-chi an-kê he chu-xê-yo", vi: "Làm không cay giúp tôi." },
+          { kr: "물 좀 주세요.", ro: "mul chôm chu-xê-yo", vi: "Cho tôi ít nước." },
+          { kr: "맛있어요!", ro: "ma-xít-xơ-yo!", vi: "Ngon quá!" },
+          { kr: "포장해 주세요.", ro: "phô-chang-he chu-xê-yo", vi: "Gói mang về giúp tôi." },
+          { kr: "계산해 주세요.", ro: "kyê-xan-he chu-xê-yo", vi: "Tính tiền giúp tôi." },
+        ],
+      },
+      {
+        id: "dat-hen", name: "Đặt hẹn & rủ rê", desc: "Hẹn thời gian, địa điểm, từ chối khéo",
+        icon: "clock", color: "#6478ad",
+        phrases: [
+          { kr: "내일 시간 있어요?", ro: "ne-il xi-ga-ni ít-xơ-yo?", vi: "Ngày mai bạn có thời gian không?" },
+          { kr: "같이 점심 먹을까요?", ro: "ka-chi chơm-xim mơ-gưl-ca-yo?", vi: "Mình ăn trưa cùng nhau nhé?" },
+          { kr: "몇 시에 만날까요?", ro: "myơt xi-ê man-nal-ca-yo?", vi: "Mấy giờ mình gặp nhau?" },
+          { kr: "어디에서 만날까요?", ro: "ơ-đi-ê-xơ man-nal-ca-yo?", vi: "Gặp nhau ở đâu?" },
+          { kr: "토요일 어때요?", ro: "thô-yô-il ơ-tte-yo?", vi: "Thứ bảy có được không?" },
+          { kr: "좋아요. 그때 만나요.", ro: "chô-a-yo. kư-tte man-na-yo", vi: "Được đấy. Hẹn gặp lúc đó nhé." },
+          { kr: "죄송해요. 그날은 약속이 있어요.", ro: "chuê-xông-he-yo. kư-na-rưn yac-xô-gi ít-xơ-yo", vi: "Xin lỗi, hôm đó tôi có hẹn rồi." },
+        ],
+      },
+      {
+        id: "dien-thoai", name: "Điện thoại", desc: "Nghe máy, xin gặp người, gọi lại",
+        icon: "message", color: "#47806f",
+        phrases: [
+          { kr: "여보세요?", ro: "yơ-bô-xê-yo?", vi: "A lô?", note: "Chỉ dùng khi nghe điện thoại, không dùng để chào trực tiếp." },
+          { kr: "___ 씨 계세요?", ro: "___ xi kyê-xê-yo?", vi: "Cho tôi gặp ___ ạ? (___ có ở đó không?)" },
+          { kr: "지금 통화할 수 있어요?", ro: "chi-gưm thông-hoa-hal xu ít-xơ-yo?", vi: "Bây giờ nói chuyện điện thoại được không?" },
+          { kr: "나중에 다시 전화할게요.", ro: "na-chung-ê đa-xi chơn-hoa-hal-kê-yo", vi: "Lát nữa tôi sẽ gọi lại." },
+          { kr: "천천히 말해 주세요.", ro: "chơn-chơn-hi mal-he chu-xê-yo", vi: "Hãy nói chậm giúp tôi." },
+          { kr: "잘 안 들려요.", ro: "chal an đưl-lyơ-yo", vi: "Tôi nghe không rõ." },
+          { kr: "전화번호가 뭐예요?", ro: "chơn-hoa-bơn-hô-ga muơ-yê-yo?", vi: "Số điện thoại của bạn là gì?" },
+        ],
+      },
+      {
+        id: "hoi-thoi-gian", name: "Hỏi thời gian", desc: "Giờ, ngày, thời lượng",
+        icon: "clock", color: "#5b7a99",
+        phrases: [
+          { kr: "지금 몇 시예요?", ro: "chi-gưm myơt xi-yê-yo?", vi: "Bây giờ là mấy giờ?" },
+          { kr: "세 시 반이에요.", ro: "xê xi ba-ni-e-yo", vi: "Ba giờ rưỡi.", note: "반 là “rưỡi”: 세 시 반 = 3 giờ 30 phút." },
+          { kr: "오늘이 몇 월 며칠이에요?", ro: "ô-nư-ri myơt uơl myơ-chi-ri-e-yo?", vi: "Hôm nay là ngày mấy tháng mấy?" },
+          { kr: "수업이 몇 시에 시작해요?", ro: "xu-ơ-bi myơt xi-ê xi-cha-khe-yo?", vi: "Buổi học bắt đầu lúc mấy giờ?" },
+          { kr: "몇 시까지 해요?", ro: "myơt xi-ca-chi he-yo?", vi: "Làm/mở cửa đến mấy giờ?" },
+          { kr: "시간이 얼마나 걸려요?", ro: "xi-ga-ni ơl-ma-na kơl-lyơ-yo?", vi: "Mất bao nhiêu thời gian?" },
+          { kr: "조금 늦을 것 같아요.", ro: "chô-gưm nư-jưl gơt ka-tha-yo", vi: "Có vẻ tôi sẽ đến muộn một chút." },
+        ],
+      },
+      {
+        id: "truong-hoc", name: "Trường học & lớp học", desc: "Hỏi bài, xin phép, lịch thi",
+        icon: "grad", color: "#7463ad",
+        phrases: [
+          { kr: "질문이 있어요.", ro: "chil-mu-ni ít-xơ-yo", vi: "Em/tôi có câu hỏi." },
+          { kr: "다시 한번 말해 주세요.", ro: "đa-xi han-bơn mal-he chu-xê-yo", vi: "Thầy/cô nói lại một lần nữa giúp em." },
+          { kr: "이 단어는 무슨 뜻이에요?", ro: "i đa-nơ-nưn mu-xưn ttư-xi-e-yo?", vi: "Từ này nghĩa là gì?" },
+          { kr: "숙제를 안 했어요.", ro: "xuc-che-rưl an hét-xơ-yo", vi: "Em chưa làm bài tập." },
+          { kr: "화장실에 가도 돼요?", ro: "hoa-chang-xi-rê ka-đô toe-yo?", vi: "Em đi vệ sinh được không ạ?" },
+          { kr: "시험이 언제예요?", ro: "xi-hơ-mi ơn-chê-yê-yo?", vi: "Khi nào thi ạ?" },
+          { kr: "열심히 공부하겠습니다.", ro: "yơl-xim-hi kông-bu-ha-gét-xưm-ni-đa", vi: "Em sẽ học chăm chỉ." },
+        ],
+      },
+      {
+        id: "suc-khoe", name: "Sức khỏe & bệnh viện", desc: "Mô tả triệu chứng, lời dặn, chúc mau khỏe",
+        icon: "heart", color: "#bb5566",
+        phrases: [
+          { kr: "어디가 아프세요?", ro: "ơ-đi-ga a-phư-xê-yo?", vi: "Bạn đau ở đâu?", note: "Câu bác sĩ hỏi bệnh nhân, dùng kính ngữ 아프세요." },
+          { kr: "머리가 아파요.", ro: "mơ-ri-ga a-pha-yo", vi: "Tôi đau đầu.", note: "배가 아파요 (pe-ga a-pha-yo): đau bụng. 목이 아파요 (mô-gi a-pha-yo): đau họng." },
+          { kr: "열이 나요.", ro: "yơ-ri na-yo", vi: "Tôi bị sốt." },
+          { kr: "감기에 걸렸어요.", ro: "kam-gi-ê kơl-lyơt-xơ-yo", vi: "Tôi bị cảm." },
+          { kr: "약을 먹어야 해요.", ro: "ya-gưl mơ-gơ-ya he-yo", vi: "Bạn phải uống thuốc." },
+          { kr: "푹 쉬세요.", ro: "phuc xuy-xê-yo", vi: "Hãy nghỉ ngơi thật nhiều." },
+          { kr: "빨리 나으세요.", ro: "ppal-li na-ư-xê-yo", vi: "Chúc bạn mau khỏe." },
+        ],
+      },
+    ],
+
+    // ===== Chiến lược từng dạng câu hỏi (đợt 2) =====
+    // Chỉ bổ sung nhận diện / trình tự / bẫy / thời gian. Tên dạng, mô tả,
+    // khoảng câu và “Mẹo làm nhanh” hiển thị lấy trực tiếp từ dữ liệu gốc
+    // window.KR_TOPIK_EXAM của 12 dạng nên không chép/mâu thuẫn với mẹo gốc.
+    strategies: [
+      {
+        examId: "chon-cau-tra-loi",
+        recognize: "Phần Nghe đầu đề: nghe một câu hỏi/câu nói ngắn, chọn câu đáp lại phù hợp nhất trong 4 đáp án.",
+        steps: [
+          "Đọc nhanh 4 đáp án trước khi nghe để biết các tình huống có thể xảy ra.",
+          "Nghe câu hỏi và bắt từ để hỏi (어디/언제/얼마/왜/누구) hoặc dạng câu 네/아니요.",
+          "Chọn đáp án trả lời đúng đúng thông tin được hỏi; loại đáp án đúng ngữ pháp nhưng lạc đề.",
+        ],
+        traps: [
+          "Đáp án chứa từ vừa nghe nhưng trả lời sai loại thông tin (hỏi “ở đâu” lại đáp “khi nào”).",
+          "Câu hỏi có 네/아니요 mà đáp án không bắt đầu bằng 네/아니요 thường là đáp án nhiễu.",
+        ],
+        time: "Theo nhịp phát của đề Nghe (40 phút/30 câu): chốt đáp án ngay khi câu hỏi dứt, không đắn đo để không lỡ câu sau.",
+      },
+      {
+        examId: "nghe-hoi-thoai-ngan",
+        recognize: "Nghe hội thoại ngắn hai người rồi trả lời câu hỏi về nội dung (ai, ở đâu, khi nào, bao nhiêu).",
+        steps: [
+          "Đọc câu hỏi trước khi nghe để biết cần bắt thông tin gì.",
+          "Nghe và ghi nhớ con số, ngày giờ, địa điểm cùng các từ phủ định 안/못/-지 않다.",
+          "Nghe kỹ lượt thoại cuối: quyết định/kết luận thường chốt ở cuối, rồi mới chọn đáp án.",
+        ],
+        traps: [
+          "Đáp án nhiễu đổi một chi tiết nhỏ: số, ngày giờ hoặc biến câu phủ định thành khẳng định.",
+          "Chọn ý ở lượt thoại đầu trong khi nhân vật đã đổi ý ở lượt cuối.",
+        ],
+        time: "Theo nhịp phát của đề: đọc câu hỏi trong lúc đề đọc hướng dẫn, nghe xong chọn ngay.",
+      },
+      {
+        examId: "chon-hinh-anh",
+        recognize: "Nghe hội thoại/mô tả ngắn và chọn hình ảnh đúng với nội dung nghe được.",
+        steps: [
+          "Quét 4 hình trước khi nghe, gọi tên nhanh đồ vật/hành động/thời tiết trong từng hình.",
+          "Nghe từ khóa chính: đồ vật, hành động, thời tiết, địa điểm.",
+          "Chú ý phủ định và chỗ đổi ý (안/못/그런데): hình đúng là tình huống cuối cùng được chốt.",
+        ],
+        traps: [
+          "Hình chứa đồ vật được nhắc tới nhưng đã bị phủ định hoặc chỉ là ví dụ phụ.",
+          "Hai hình gần giống nhau, khác nhau ở một chi tiết bị đổi ý trong hội thoại.",
+        ],
+        time: "Theo nhịp phát của đề: tận dụng khoảng lặng giữa các câu để quét hình của câu tiếp theo.",
+      },
+      {
+        examId: "xac-dinh-dia-diem",
+        recognize: "Nghe hội thoại ngắn và xác định địa điểm, thời gian hoặc chủ đề của cuộc nói chuyện.",
+        steps: [
+          "Xác định câu hỏi thuộc loại nào: địa điểm, thời gian hay chủ đề.",
+          "Nếu hỏi địa điểm: suy ra nơi chốn từ hành động đặc trưng, ví dụ 주문하다 gợi nhà hàng, 책을 빌리다 gợi thư viện.",
+          "Thời gian: nghe kỹ số giờ/ngày và từ chỉ thời gian (내일/어제/주말). Chủ đề: tìm ý chung cả hội thoại.",
+        ],
+        traps: [
+          "Đáp án nhiễu đổi con số giờ/ngày so với điều vừa nghe.",
+          "Chọn chi tiết chỉ xuất hiện một lần làm chủ đề thay vì ý chung của cả hội thoại.",
+        ],
+        time: "Theo nhịp phát của đề: nghe xong chốt ngay, dành khoảng lặng để chuẩn bị câu kế tiếp.",
+      },
+      {
+        examId: "nghe-tra-loi-cau-hoi",
+        recognize: "Nghe đoạn hội thoại dài hơn ở cuối phần Nghe và trả lời câu hỏi chi tiết/suy luận.",
+        steps: [
+          "Trước khi bấm nghe, xem qua câu hỏi cùng 4 đáp án để định trước thông tin phải bắt.",
+          "Phân biệt hai người nói (giọng thấp là người A, giọng cao là người B) và ý của từng người.",
+          "Chú ý chỗ đổi ý 처음에는... 그런데/하지만... và con số cuối cùng được chốt về giá/giờ/ngày.",
+        ],
+        traps: [
+          "Đáp án đúng với ý ban đầu nhưng nhân vật đã đổi ý ở cuối hội thoại.",
+          "Số liệu trong đáp án nhiễu bị đổi so với con số chốt cuối cùng; nhầm ý của người A với người B.",
+        ],
+        time: "Theo nhịp phát của đề: đây là dạng khó nhất phần Nghe, nghe không ra thì đoán đáp án hợp lý nhất rồi bỏ qua ngay.",
+      },
+      {
+        examId: "dien-cho-trong",
+        recognize: "Phần Đọc câu 34–39: chọn từ vựng đúng điền vào chỗ trống trong câu.",
+        steps: [
+          "Đọc cả câu trước và sau chỗ trống rồi mới nhìn đáp án; từ khóa bên cạnh quyết định đáp án.",
+          "Xét ngữ cảnh: câu trước nói đói bụng thì chỗ trống là đồ ăn, nói khát nước thì là đồ uống.",
+          "Nhìn động từ đi kèm (마시다–đồ uống, 입다–quần áo, 신다–giày) và loại đáp án sai loại từ trước, rồi mới xét nghĩa.",
+        ],
+        traps: [
+          "Từ đúng chủ đề nhưng sai cặp đi kèm với động từ trong câu.",
+          "Đáp án sai loại từ (danh từ/động từ/tính từ) dù nghĩa nghe có vẻ liên quan.",
+        ],
+        time: "Dạng gỡ điểm nhanh: khoảng 1–1,5 phút/câu; cả cụm câu 31–39 nên xong trong khoảng 12–15 phút.",
+      },
+      {
+        examId: "chon-ngu-phap-dung",
+        recognize: "Phần Đọc câu 34–39: chọn tiểu từ/ngữ pháp đúng điền vào chỗ trống.",
+        steps: [
+          "Nhìn chữ cuối trước chỗ trống: có patchim thì 이/을/은, không patchim thì 가/를/는.",
+          "Xác định vai trò trong câu: chủ ngữ 이/가, chủ đề 은/는, tân ngữ 을/를, người nhận 에게; nơi diễn ra hành động 에서, đích đến/mốc thời gian 에.",
+          "Nhìn thì và cấu trúc đi kèm: 어제–quá khứ, 내일–tương lai, -고 싶다/-지 마세요/-(으)ㄹ 수 있다.",
+        ],
+        traps: [
+          "Nhầm 에 (đích đến, ở) với 에서 (nơi diễn ra hành động) — nhìn động từ phía sau để phân biệt.",
+          "Chọn tiểu từ theo nghĩa mà quên kiểm tra patchim của chữ đứng trước chỗ trống.",
+        ],
+        time: "Khoảng 1–1,5 phút/câu cùng cụm 31–39; bí thì loại trừ theo patchim/vai trò rồi chọn, không sa đà.",
+      },
+      {
+        examId: "chon-chu-de",
+        recognize: "Phần Đọc câu 31–33: đọc 2–3 câu ngắn và chọn chủ đề chung của đoạn.",
+        steps: [
+          "Đọc cả 2–3 câu, tìm ý chung nối các câu lại với nhau.",
+          "Đáp án hay là một từ khái quát như 날씨, 가족, 음식, 취미, 학교, 운동, 계절, 교통...",
+          "Gạt đáp án chỉ khớp một chi tiết lẻ trong đoạn.",
+        ],
+        traps: [
+          "Chọn từ chỉ xuất hiện trong một câu thay vì chủ đề bao quát cả đoạn.",
+          "Đáp án quá rộng, bao gồm cả những điều đoạn văn không nhắc tới.",
+        ],
+        time: "Câu mở đầu phần Đọc, làm nhanh khoảng 1 phút/câu để dành thời gian cho đoạn văn dài phía sau.",
+      },
+      {
+        examId: "dung-sai-noi-dung",
+        recognize: "Phần Đọc câu 40–45: đọc thông báo/tin nhắn/quảng cáo ngắn, chọn câu đúng hoặc sai với nội dung.",
+        steps: [
+          "Đọc kỹ yêu cầu trước: 맞는 것 (câu đúng) hay 맞지 않는 것 (câu sai).",
+          "Gạch chân thông tin chính trong bài đọc: số, ngày, giờ, giá tiền, địa điểm.",
+          "Đối chiếu từng đáp án với bài đọc và loại đáp án bị đổi một chi tiết.",
+        ],
+        traps: [
+          "Nhầm yêu cầu đúng/sai là sai cả câu dù đã hiểu bài đọc.",
+          "Đáp án nhiễu chỉ đổi một con số, ngày giờ hoặc địa điểm so với bài đọc.",
+        ],
+        time: "Khoảng 1,5 phút/câu; cụm câu 40–48 nên gói trong khoảng 15 phút theo phân bổ ở phần Cấu trúc đề.",
+      },
+      {
+        examId: "y-chinh",
+        recognize: "Phần Đọc câu 46–48: đọc đoạn văn ngắn và chọn ý chính tác giả muốn nói.",
+        steps: [
+          "Đọc câu cuối trước: ý chính thường nằm ở câu kết luận.",
+          "Kiểm tra đáp án có bao quát cả đoạn không, không chỉ một câu.",
+          "Loại đáp án là chi tiết nhỏ, đáp án ngược ý bài và đáp án quá rộng không có trong bài.",
+        ],
+        traps: [
+          "Đáp án đúng với một chi tiết thật trong bài nhưng không phải ý chính.",
+          "Đáp án nghe hay nhưng bài đọc không hề nói tới.",
+        ],
+        time: "Khoảng 1,5–2 phút/câu, vẫn nằm trong cụm 40–48 khoảng 15 phút.",
+      },
+      {
+        examId: "sap-xep-thu-tu",
+        recognize: "Phần Đọc câu 57–58: sắp xếp 4 câu (가)(나)(다)(라) thành đoạn văn đúng thứ tự.",
+        steps: [
+          "Ưu tiên xác định câu mở đầu: câu giới thiệu chung, không mở bằng 그래서/그러나/이·그.",
+          "Xếp 그래서 sau vế nguyên nhân; 그러나/그런데 xếp sau ý mà nó đối lập.",
+          "Chú ý đại từ 이/그 và từ đã nhắc ở câu trước: câu nhắc lại đứng sau câu giới thiệu, rồi đọc lại cả đoạn để kiểm tra mạch văn.",
+        ],
+        traps: [
+          "Đặt câu bắt đầu bằng 그래서/그러나 lên đầu đoạn.",
+          "Câu chứa 이/그 chỉ vật chưa được giới thiệu ở câu nào trước đó.",
+        ],
+        time: "Khoảng 2 phút/câu trong phần đoạn văn dài 49–70; tìm được câu đầu và cặp nguyên nhân–kết quả là gần xong.",
+      },
+      {
+        examId: "doc-hieu-doan-van",
+        recognize: "Phần Đọc câu 49–70: đọc đoạn văn (email, nhật ký, thông báo, bài ngắn) trả lời chi tiết, ý chính, mục đích, suy luận, điền chỗ trống.",
+        steps: [
+          "Xem câu hỏi trước để phân loại nhiệm vụ: tìm chi tiết, ý chính, mục đích hay suy luận.",
+          "Câu chi tiết: tìm đúng câu chứa thông tin rồi đối chiếu; câu mục đích (왜 썼습니까) nhìn câu đầu và câu cuối.",
+          "Câu điền ㉠: đọc câu trước và sau chỗ trống, chọn ý nối mạch văn; đoạn khó thì làm câu dễ trong đoạn trước.",
+        ],
+        traps: [
+          "Đáp án nhiễu đổi số/ngày/người so với đoạn văn.",
+          "Sa đà vào một đoạn khó và hết giờ cho các câu dễ phía sau.",
+        ],
+        time: "Dành khoảng 25–28 phút cho cụm 49–70 và giữ 2–3 phút cuối kiểm tra đáp án, không để trống câu nào.",
       },
     ],
   };

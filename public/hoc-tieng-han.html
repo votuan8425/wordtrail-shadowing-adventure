@@ -1111,6 +1111,36 @@ button.fdn-speak .ic{width:21px;height:21px;}
 .fdn-note .ic{flex-shrink:0;width:20px;height:20px;color:var(--info);margin-top:2px;}
 .fdn-empty{background:var(--card);border:1px dashed var(--border-strong);border-radius:20px;padding:22px 16px;
   text-align:center;color:var(--sub);line-height:1.65;}
+/* ===== Kiến thức nền tảng đợt 2: từ vựng / mẫu câu / chiến lược ===== */
+.fdn-word{display:flex;gap:10px;align-items:stretch;background:var(--card-2);border:1px solid var(--border);
+  border-radius:15px;padding:12px 13px;margin-bottom:8px;}
+.fdn-word-main{flex:1;min-width:0;}
+.fdn-word-kr{font-size:1.13rem;font-weight:800;line-height:1.45;overflow-wrap:anywhere;}
+.fdn-word-ro{color:var(--sub);font-size:.88rem;line-height:1.5;overflow-wrap:anywhere;}
+.fdn-word-vi{line-height:1.55;overflow-wrap:anywhere;}
+.fdn-word-topic{color:var(--faint);font-size:.78rem;font-weight:700;margin-top:3px;overflow-wrap:anywhere;}
+.fdn-word-actions{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0;}
+button.fdn-add{min-height:44px;padding:9px 13px;border-radius:999px;border:1.5px solid var(--accent);
+  background:var(--card);color:var(--accent-ink);font-family:inherit;font-size:.86rem;font-weight:800;
+  cursor:pointer;white-space:nowrap;
+  transition:transform var(--dur) var(--ease),background var(--dur) var(--ease);}
+button.fdn-add:active{transform:scale(.96);}
+button.fdn-add.done{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 50%,transparent);
+  color:var(--good);cursor:default;}
+.fdn-phrase-note{color:var(--sub);font-size:.87rem;line-height:1.6;margin-top:5px;overflow-wrap:anywhere;}
+.fdn-strat-h{display:flex;align-items:center;gap:7px;font-weight:800;margin:14px 0 8px;}
+.fdn-strat-h .ic{width:19px;height:19px;color:var(--accent-ink);flex-shrink:0;}
+.fdn-strat-time{display:flex;gap:10px;align-items:flex-start;background:var(--info-soft);
+  border:1px solid color-mix(in srgb,var(--info) 35%,var(--border));border-radius:15px;
+  padding:12px 13px;font-size:.92rem;line-height:1.65;overflow-wrap:anywhere;margin-bottom:12px;}
+.fdn-strat-time .ic{flex-shrink:0;width:20px;height:20px;color:var(--info);margin-top:2px;}
+button.fdn-practice{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:52px;margin-top:12px;}
+button.fdn-practice .ic{width:20px;height:20px;}
+@media (prefers-reduced-motion:reduce){
+  button.fdn-add{transition:none;}
+  button.fdn-add:active{transform:none;}
+}
 @media (max-width:380px){
   .fdn-score-card b{font-size:1.45rem;}
   .fdn-sec-card{padding:15px 13px;}
@@ -1146,7 +1176,7 @@ button.fdn-speak .ic{width:21px;height:21px;}
 <script src="/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=3"></script>
 <script src="/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=3"></script>
 <script src="/kr-synonyms.js?v=3"></script><script src="/kr-homonyms.js?v=2"></script>
-<script src="/kr-topik-foundation.js?v=1"></script>
+<script src="/kr-topik-foundation.js?v=2"></script>
 <script>
 const TOPICS = [
   {id:"giadinh", name:"Gia đình", emoji:"👨‍👩‍👧", words:[
@@ -3924,10 +3954,18 @@ let inStatsTab = false;
 let inExamTab = false;
 let examTypeId = null; // id dạng câu hỏi TOPIK đang chọn
 let examSession = null; // {questions (đã xáo trộn), idx, correct, picked, done}
-let foundationView = null; // null | 'menu' | 'exam' | 'grammar' — Kiến thức nền tảng trong màn Luyện đề
+let foundationView = null; // null | 'menu' | 'exam' | 'grammar' | 'vocab' | 'phrases' | 'strategy'
 let foundationGroupId = 'all'; // nhóm ngữ pháp đang lọc
 let foundationQuery = ''; // từ khóa tìm ngữ pháp
 let foundationOpen = new Set(); // id điểm ngữ pháp đang mở
+let foundationVocabThemeId = 'all'; // chủ đề từ vựng nền tảng đang lọc
+let foundationVocabQuery = ''; // từ khóa tìm từ vựng nền tảng
+let foundationVocabOpen = new Set(['thoi-gian']); // chủ đề từ vựng đang mở
+let foundationPhraseGroupId = 'all'; // tình huống mẫu câu đang lọc
+let foundationPhraseQuery = ''; // từ khóa tìm mẫu câu
+let foundationPhraseOpen = new Set(['chao-hoi']); // nhóm mẫu câu đang mở
+let foundationStrategySection = 'all'; // all | listen | read — lọc chiến lược theo phần thi
+let foundationStrategyOpen = new Set(['chon-cau-tra-loi']); // dạng chiến lược đang mở
 let reviewRange = 'today'; // today | today_yesterday | week | 2weeks | all | difficult
 let reviewMode = null; // null | 'flash' | 'mc' | 'match' | 'type'
 let reviewSession = null;
@@ -4609,6 +4647,9 @@ function renderExam(){
   if(foundationView==='menu') return renderFoundationMenu();
   if(foundationView==='exam') return renderFoundationExam();
   if(foundationView==='grammar') return renderFoundationGrammar();
+  if(foundationView==='vocab') return renderFoundationVocab();
+  if(foundationView==='phrases') return renderFoundationPhrases();
+  if(foundationView==='strategy') return renderFoundationStrategy();
   const type = examTypeId ? (window.KR_TOPIK_EXAM || {})[examTypeId] : null;
   if(!type){ examTypeId=null; examSession=null; return renderExamTypeList(); }
   if(!examSession) return renderExamTip(type);
@@ -4630,18 +4671,14 @@ function foundationBackHTML(label){
   return `<div class="topbar"><button type="button" class="ghost back-pill" id="fdnBack">${icon('arrowLeft')} ${label}</button></div>`;
 }
 function renderFoundationMenu(){
-  const F = foundationData();
   const st = foundationGrammarStats();
-  const soon = ((F && F.comingSoon) || []).map(s=>`
-    <button type="button" class="fdn-menu-card" disabled aria-disabled="true" data-fdn-soon="${escHtml(s.id)}">
-      <span class="tile-ico" style="--tile-c:${escHtml(s.color)}">${icon(s.icon)}</span>
-      <span class="fdn-menu-main"><b>${escHtml(s.name)}</b><small>${escHtml(s.desc)}</small></span>
-      <span class="fdn-soon">Sắp có</span>
-    </button>`).join('');
+  const vocab = foundationVocabStats();
+  const phrases = foundationPhraseStats();
+  const strategies = ((foundationData() && foundationData().strategies) || []).length;
   app.innerHTML = `
   <div class="page-wrap exam-wrap">
   ${foundationBackHTML('Quay lại luyện đề')}
-  ${pageHeadHTML('grad','#96690e','TOPIK I · Mục tiêu cấp 2','Kiến thức nền tảng','Nắm chắc cấu trúc đề và ngữ pháp cốt lõi trước khi luyện từng dạng')}
+  ${pageHeadHTML('grad','#96690e','TOPIK I · Mục tiêu cấp 2','Kiến thức nền tảng','Cấu trúc đề, ngữ pháp, từ vựng, mẫu câu và chiến lược — ôn nhanh trước khi luyện từng dạng')}
   <div class="fdn-menu">
     <button type="button" class="fdn-menu-card" id="fdnGoExam">
       <span class="tile-ico" style="--tile-c:#b04e43">${icon('clipboard')}</span>
@@ -4653,12 +4690,29 @@ function renderFoundationMenu(){
       <span class="fdn-menu-main"><b>Ngữ pháp cốt lõi cấp 1–2</b><small>${st.groups} nhóm · ${st.points} điểm ngữ pháp · ${st.examples} ví dụ có phiên âm, dịch và nút nghe</small></span>
       <span class="fdn-entry-go">${icon('chevronRight')}</span>
     </button>
-    ${soon}
+    <button type="button" class="fdn-menu-card" id="fdnGoVocab">
+      <span class="tile-ico" style="--tile-c:#47806f">${icon('layers')}</span>
+      <span class="fdn-menu-main"><b>Từ vựng nền tảng</b><small>${vocab.themes} chủ đề hay ra đề · ${vocab.unique} từ chọn lọc · đã học ${vocab.learned}/${vocab.unique} từ</small></span>
+      <span class="fdn-entry-go">${icon('chevronRight')}</span>
+    </button>
+    <button type="button" class="fdn-menu-card" id="fdnGoPhrases">
+      <span class="tile-ico" style="--tile-c:#4587ad">${icon('message')}</span>
+      <span class="fdn-menu-main"><b>Mẫu câu giao tiếp</b><small>${phrases.groups} tình huống · ${phrases.phrases} mẫu câu chào hỏi, mua sắm, hỏi đường, bệnh viện…</small></span>
+      <span class="fdn-entry-go">${icon('chevronRight')}</span>
+    </button>
+    <button type="button" class="fdn-menu-card" id="fdnGoStrategy">
+      <span class="tile-ico" style="--tile-c:#b04e43">${icon('target')}</span>
+      <span class="fdn-menu-main"><b>Chiến lược từng dạng</b><small>${strategies} dạng Nghe + Đọc · nhận diện, trình tự làm, bẫy thường gặp, phân bổ thời gian</small></span>
+      <span class="fdn-entry-go">${icon('chevronRight')}</span>
+    </button>
   </div>
   </div>`;
   document.getElementById('fdnBack').onclick=()=>{ stopExamSpeech(); foundationView=null; render(); };
   document.getElementById('fdnGoExam').onclick=()=>{ foundationView='exam'; render(); window.scrollTo(0,0); };
   document.getElementById('fdnGoGrammar').onclick=()=>{ foundationView='grammar'; render(); window.scrollTo(0,0); };
+  document.getElementById('fdnGoVocab').onclick=()=>{ foundationView='vocab'; render(); window.scrollTo(0,0); };
+  document.getElementById('fdnGoPhrases').onclick=()=>{ foundationView='phrases'; render(); window.scrollTo(0,0); };
+  document.getElementById('fdnGoStrategy').onclick=()=>{ foundationView='strategy'; render(); window.scrollTo(0,0); };
 }
 function renderFoundationExam(){
   const F = foundationData();
@@ -4818,6 +4872,313 @@ function renderFoundationGrammar(){
     };
   });
 }
+// ===== Kiến thức nền tảng đợt 2: Từ vựng / Mẫu câu / Chiến lược =====
+function foundationVoiceWarnHTML(){
+  const noVoice = !('speechSynthesis' in window) || examKoVoices().length===0;
+  return `<div class="exam-voice-warn" id="examVoiceWarn" style="${noVoice?'':'display:none;'}">Máy này chưa có giọng đọc tiếng Hàn nên nút nghe có thể đọc sai hoặc không phát tiếng. Hãy thử mở bằng Chrome/Safari, hoặc cài thêm giọng tiếng Hàn trong cài đặt máy.</div>`;
+}
+// Tham chiếu [topicId, kr] -> từ thật trong kho 1.701 từ (phiên âm/nghĩa lấy từ kho).
+function foundationWordOf(ref){
+  const topic = TOPICS.find(t=>t.id===ref[0]);
+  const word = topic && (topic.words||[]).find(w=>w.kr===ref[1]);
+  return word ? {topic, word} : null;
+}
+// Thêm từ nền tảng vào mục đã học, dùng chung kr_learned như luyện đề:
+// ghi theo đúng topic gốc của từ; đã học ở bất kỳ topic nào thì không ghi trùng.
+function addFoundationWordToLearned(topicId, kr){
+  if(!topicId || !kr || examWordIsLearned(kr)) return false;
+  const today = todayStr();
+  if(!learned[topicId]) learned[topicId] = {};
+  learned[topicId][kr] = {d:today, lvl:1, next:addDays(today, LEITNER_DAYS[1])};
+  saveLearned();
+  return true;
+}
+function foundationVocabStats(){
+  const themes = (foundationData() && foundationData().vocabThemes) || [];
+  const refs = themes.flatMap(t=>t.words||[]);
+  return {
+    themes: themes.length,
+    refs: refs.length,
+    unique: new Set(refs.map(r=>r[1])).size,
+    learned: new Set(refs.map(r=>r[1]).filter(kr=>examWordIsLearned(kr))).size,
+  };
+}
+function foundationWordMatches(item, theme, q){
+  if(!q) return true;
+  const hay = foundationNorm([item.word.kr, item.word.roman||'', item.word.vi||'',
+    item.topic.name, theme.name].join(' '));
+  return q.split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
+}
+function foundationVocabListHTML(){
+  const themes = (foundationData() && foundationData().vocabThemes) || [];
+  const q = foundationNorm(foundationVocabQuery.trim());
+  let shown = 0;
+  const html = themes
+    .filter(t=>foundationVocabThemeId==='all' || t.id===foundationVocabThemeId)
+    .map(theme=>{
+      const items = (theme.words||[]).map(foundationWordOf).filter(Boolean)
+        .filter(item=>foundationWordMatches(item, theme, q));
+      if(!items.length) return '';
+      shown += items.length;
+      const learnedN = items.filter(item=>examWordIsLearned(item.word.kr)).length;
+      const open = foundationVocabOpen.has(theme.id) || !!q;
+      return `<div class="fdn-point${open?' open':''}" data-fdn-vocab-theme-card="${escHtml(theme.id)}">
+        <button type="button" class="fdn-point-head" data-fdn-vocab-toggle="${escHtml(theme.id)}" aria-expanded="${open?'true':'false'}">
+          <span class="tile-ico" style="--tile-c:${escHtml(theme.color)}">${icon(theme.icon)}</span>
+          <span class="fdn-point-title"><b>${escHtml(theme.name)}</b><small>${escHtml(theme.desc)} · đã học ${learnedN}/${items.length} từ</small></span>
+          ${icon('chevronRight')}
+        </button>
+        <div class="fdn-point-body">
+          ${items.map(item=>{
+            const w = item.word;
+            const done = examWordIsLearned(w.kr);
+            return `<div class="fdn-word">
+              <div class="fdn-word-main">
+                <div class="fdn-word-kr">${escHtml(w.kr)}</div>
+                <div class="fdn-word-ro">${escHtml(w.roman||'')}</div>
+                <div class="fdn-word-vi">${escHtml(w.vi||'')}</div>
+                <div class="fdn-word-topic">Chủ đề gốc: ${escHtml(item.topic.name)}</div>
+              </div>
+              <div class="fdn-word-actions">
+                <button type="button" class="fdn-speak" data-fdn-speak="${escHtml(w.kr)}" aria-label="Nghe đọc từ: ${escHtml(w.kr)}">${icon('volume')}</button>
+                <button type="button" class="fdn-add${done?' done':''}" data-fdn-add-topic="${escHtml(item.topic.id)}" data-fdn-add-kr="${escHtml(w.kr)}"${done?' disabled':''}>${done?'✓ Đã học':'+ Đã học'}</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  return {html, shown};
+}
+function bindFoundationVocabList(refreshList){
+  const list = document.getElementById('fdnVocabList');
+  if(!list) return;
+  list.querySelectorAll('[data-fdn-vocab-toggle]').forEach(b=>{
+    b.onclick=()=>{
+      const id = b.dataset.fdnVocabToggle;
+      if(foundationVocabOpen.has(id)) foundationVocabOpen.delete(id); else foundationVocabOpen.add(id);
+      const card = list.querySelector(`[data-fdn-vocab-theme-card="${id}"]`);
+      if(card){ card.classList.toggle('open', foundationVocabOpen.has(id)); b.setAttribute('aria-expanded', foundationVocabOpen.has(id)?'true':'false'); }
+    };
+  });
+  list.querySelectorAll('[data-fdn-speak]').forEach(b=>{
+    b.onclick=()=>{ speak(b.dataset.fdnSpeak); };
+  });
+  list.querySelectorAll('[data-fdn-add-kr]').forEach(b=>{
+    b.onclick=()=>{
+      addFoundationWordToLearned(b.dataset.fdnAddTopic, b.dataset.fdnAddKr);
+      refreshList();
+    };
+  });
+}
+function renderFoundationVocab(){
+  const themes = (foundationData() && foundationData().vocabThemes) || [];
+  const st = foundationVocabStats();
+  app.innerHTML = `
+  <div class="page-wrap exam-wrap">
+  ${foundationBackHTML('Kiến thức nền tảng')}
+  ${pageHeadHTML('bookOpen','#47806f','Kiến thức nền tảng','Từ vựng nền tảng',`${st.themes} chủ đề hay ra đề · ${st.unique} từ chọn lọc từ kho 1.701 từ · đã học ${st.learned}/${st.unique} từ`)}
+  <input type="search" class="fdn-search" id="fdnVocabSearch" placeholder="Tìm từ: 병원, bệnh viện, byeong-won…" value="${escHtml(foundationVocabQuery)}" aria-label="Tìm từ vựng nền tảng">
+  <div class="fdn-chips" role="tablist" aria-label="Lọc theo chủ đề từ vựng">
+    <button type="button" class="fdn-chip${foundationVocabThemeId==='all'?' on':''}" data-fdn-vocab-theme="all">Tất cả</button>
+    ${themes.map(t=>`<button type="button" class="fdn-chip${foundationVocabThemeId===t.id?' on':''}" data-fdn-vocab-theme="${escHtml(t.id)}">${escHtml(t.name)}</button>`).join('')}
+  </div>
+  ${foundationVoiceWarnHTML()}
+  <div class="fdn-count" id="fdnVocabCount"></div>
+  <div id="fdnVocabList"></div>
+  </div>`;
+  const refreshList = ()=>{
+    const {html, shown} = foundationVocabListHTML();
+    document.getElementById('fdnVocabList').innerHTML = html ||
+      '<div class="fdn-empty">Không tìm thấy từ nào khớp.<br>Hãy thử từ khóa ngắn hơn, ví dụ “bệnh viện” hoặc “병원”.</div>';
+    const now = foundationVocabStats();
+    document.getElementById('fdnVocabCount').textContent =
+      `Đang hiển thị ${shown} lượt từ · đã học ${now.learned}/${now.unique} từ chọn lọc · bấm + Đã học để thêm vào Ôn tập`;
+    bindFoundationVocabList(refreshList);
+  };
+  refreshList();
+  hookExamVoicesChanged();
+  document.getElementById('fdnBack').onclick=()=>{ stopExamSpeech(); foundationView='menu'; render(); };
+  document.getElementById('fdnVocabSearch').addEventListener('input', e=>{ foundationVocabQuery = e.target.value; refreshList(); });
+  app.querySelectorAll('[data-fdn-vocab-theme]').forEach(b=>{
+    b.onclick=()=>{
+      foundationVocabThemeId = b.dataset.fdnVocabTheme;
+      if(foundationVocabThemeId!=='all') foundationVocabOpen.add(foundationVocabThemeId);
+      app.querySelectorAll('[data-fdn-vocab-theme]').forEach(x=>x.classList.toggle('on', x===b));
+      refreshList();
+    };
+  });
+}
+function foundationPhraseStats(){
+  const groups = (foundationData() && foundationData().phraseGroups) || [];
+  return {groups: groups.length, phrases: groups.reduce((n,g)=>n+(g.phrases||[]).length,0)};
+}
+function foundationPhraseMatches(p, group, q){
+  if(!q) return true;
+  const hay = foundationNorm([p.kr, p.ro, p.vi, p.note||'', group.name].join(' '));
+  return q.split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
+}
+function foundationPhraseListHTML(){
+  const groups = (foundationData() && foundationData().phraseGroups) || [];
+  const q = foundationNorm(foundationPhraseQuery.trim());
+  let shown = 0;
+  const html = groups
+    .filter(g=>foundationPhraseGroupId==='all' || g.id===foundationPhraseGroupId)
+    .map(group=>{
+      const phrases = (group.phrases||[]).filter(p=>foundationPhraseMatches(p, group, q));
+      if(!phrases.length) return '';
+      shown += phrases.length;
+      const open = foundationPhraseOpen.has(group.id) || !!q;
+      return `<div class="fdn-point${open?' open':''}" data-fdn-phrase-group-card="${escHtml(group.id)}">
+        <button type="button" class="fdn-point-head" data-fdn-phrase-toggle="${escHtml(group.id)}" aria-expanded="${open?'true':'false'}">
+          <span class="tile-ico" style="--tile-c:${escHtml(group.color)}">${icon(group.icon)}</span>
+          <span class="fdn-point-title"><b>${escHtml(group.name)}</b><small>${escHtml(group.desc)} · ${phrases.length} mẫu câu</small></span>
+          ${icon('chevronRight')}
+        </button>
+        <div class="fdn-point-body">
+          ${phrases.map(p=>`<div class="fdn-ex">
+            <div class="fdn-ex-main">
+              <div class="fdn-ex-kr">${escHtml(p.kr)}</div>
+              <div class="fdn-ex-ro">${escHtml(p.ro)}</div>
+              <div class="fdn-ex-vi">${escHtml(p.vi)}</div>
+              ${p.note?`<div class="fdn-phrase-note"><b>Lưu ý:</b> ${escHtml(p.note)}</div>`:''}
+            </div>
+            <button type="button" class="fdn-speak" data-fdn-speak="${escHtml(p.kr)}" aria-label="Nghe đọc mẫu câu: ${escHtml(p.kr)}">${icon('volume')}</button>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  return {html, shown};
+}
+function bindFoundationPhraseList(){
+  const list = document.getElementById('fdnPhraseList');
+  if(!list) return;
+  list.querySelectorAll('[data-fdn-phrase-toggle]').forEach(b=>{
+    b.onclick=()=>{
+      const id = b.dataset.fdnPhraseToggle;
+      if(foundationPhraseOpen.has(id)) foundationPhraseOpen.delete(id); else foundationPhraseOpen.add(id);
+      const card = list.querySelector(`[data-fdn-phrase-group-card="${id}"]`);
+      if(card){ card.classList.toggle('open', foundationPhraseOpen.has(id)); b.setAttribute('aria-expanded', foundationPhraseOpen.has(id)?'true':'false'); }
+    };
+  });
+  list.querySelectorAll('[data-fdn-speak]').forEach(b=>{
+    b.onclick=()=>{ speak(b.dataset.fdnSpeak); };
+  });
+}
+function renderFoundationPhrases(){
+  const groups = (foundationData() && foundationData().phraseGroups) || [];
+  const st = foundationPhraseStats();
+  app.innerHTML = `
+  <div class="page-wrap exam-wrap">
+  ${foundationBackHTML('Kiến thức nền tảng')}
+  ${pageHeadHTML('message','#4587ad','Kiến thức nền tảng','Mẫu câu giao tiếp',`${st.groups} tình huống · ${st.phrases} mẫu câu cấp 1–2 có phiên âm, dịch và nút nghe`)}
+  <input type="search" class="fdn-search" id="fdnPhraseSearch" placeholder="Tìm mẫu câu: 얼마예요, bao nhiêu tiền, bệnh viện…" value="${escHtml(foundationPhraseQuery)}" aria-label="Tìm mẫu câu giao tiếp">
+  <div class="fdn-chips" role="tablist" aria-label="Lọc theo tình huống giao tiếp">
+    <button type="button" class="fdn-chip${foundationPhraseGroupId==='all'?' on':''}" data-fdn-phrase-group="all">Tất cả</button>
+    ${groups.map(g=>`<button type="button" class="fdn-chip${foundationPhraseGroupId===g.id?' on':''}" data-fdn-phrase-group="${escHtml(g.id)}">${escHtml(g.name)}</button>`).join('')}
+  </div>
+  ${foundationVoiceWarnHTML()}
+  <div class="fdn-count" id="fdnPhraseCount"></div>
+  <div id="fdnPhraseList"></div>
+  </div>`;
+  const refreshList = ()=>{
+    const {html, shown} = foundationPhraseListHTML();
+    document.getElementById('fdnPhraseList').innerHTML = html ||
+      '<div class="fdn-empty">Không tìm thấy mẫu câu nào khớp.<br>Hãy thử từ khóa ngắn hơn, ví dụ “bao nhiêu” hoặc “얼마”.</div>';
+    document.getElementById('fdnPhraseCount').textContent =
+      `Đang hiển thị ${shown}/${st.phrases} mẫu câu · bấm nút loa để nghe đọc tiếng Hàn`;
+    bindFoundationPhraseList();
+  };
+  refreshList();
+  hookExamVoicesChanged();
+  document.getElementById('fdnBack').onclick=()=>{ stopExamSpeech(); foundationView='menu'; render(); };
+  document.getElementById('fdnPhraseSearch').addEventListener('input', e=>{ foundationPhraseQuery = e.target.value; refreshList(); });
+  app.querySelectorAll('[data-fdn-phrase-group]').forEach(b=>{
+    b.onclick=()=>{
+      foundationPhraseGroupId = b.dataset.fdnPhraseGroup;
+      if(foundationPhraseGroupId!=='all') foundationPhraseOpen.add(foundationPhraseGroupId);
+      app.querySelectorAll('[data-fdn-phrase-group]').forEach(x=>x.classList.toggle('on', x===b));
+      refreshList();
+    };
+  });
+}
+function foundationStrategyCardHTML(strategy, type, sectionName){
+  const m = examTypeMeta(type);
+  const open = foundationStrategyOpen.has(type.id);
+  const tips = Array.isArray(type.tip) ? type.tip : [];
+  return `<div class="fdn-point${open?' open':''}" data-fdn-strategy-card="${escHtml(type.id)}">
+    <button type="button" class="fdn-point-head" data-fdn-strategy-toggle="${escHtml(type.id)}" aria-expanded="${open?'true':'false'}">
+      <span class="tile-ico" style="--tile-c:${m.color}">${icon(m.icon)}</span>
+      <span class="fdn-point-title"><b>${escHtml(m.short)}</b><small>${escHtml(sectionName)} · ${escHtml(type.range)} · ${type.questions.length} câu luyện trong app</small></span>
+      ${icon('chevronRight')}
+    </button>
+    <div class="fdn-point-body">
+      <p class="fdn-desc">${escHtml(type.desc)}</p>
+      <div class="fdn-strat-h">${icon('eye')} Nhận diện dạng</div>
+      <p class="fdn-desc">${escHtml(strategy.recognize)}</p>
+      <div class="fdn-strat-h">${icon('listChecks')} Trình tự làm</div>
+      <ol class="exam-tip-list">${(strategy.steps||[]).map(s=>`<li>${escHtml(s)}</li>`).join('')}</ol>
+      <div class="fdn-strat-h">${icon('bulb')} Bẫy thường gặp</div>
+      <ul class="fdn-list">${(strategy.traps||[]).map(s=>`<li>${escHtml(s)}</li>`).join('')}</ul>
+      <div class="fdn-strat-h">${icon('clock')} Phân bổ thời gian</div>
+      <div class="fdn-strat-time">${icon('clock')}<div>${escHtml(strategy.time)}</div></div>
+      <div class="fdn-strat-h">${icon('sparkles')} Mẹo làm nhanh của dạng này</div>
+      <ol class="exam-tip-list">${tips.map(s=>`<li>${escHtml(s)}</li>`).join('')}</ol>
+      <button type="button" class="primary fdn-practice" data-fdn-practice="${escHtml(type.id)}">${icon('play')} Luyện dạng này ngay</button>
+    </div>
+  </div>`;
+}
+function renderFoundationStrategy(){
+  const strategies = (foundationData() && foundationData().strategies) || [];
+  const byId = new Map(strategies.map(s=>[s.examId, s]));
+  const sections = [
+    {key:'listen', title:'Phần Nghe', sub:'5 dạng nghe · chốt đáp án theo nhịp phát của đề', icon:'headphones', color:'#b5546d', types:examTypesByIds(EXAM_LISTEN_ORDER)},
+    {key:'read', title:'Phần Đọc', sub:'7 dạng đọc · đi từ câu nhanh đến đoạn văn dài', icon:'bookOpen', color:'#47806f', types:examTypesByIds(EXAM_READ_ORDER)},
+  ].filter(sec=>foundationStrategySection==='all' || sec.key===foundationStrategySection);
+  app.innerHTML = `
+  <div class="page-wrap exam-wrap">
+  ${foundationBackHTML('Kiến thức nền tảng')}
+  ${pageHeadHTML('target','#b04e43','Kiến thức nền tảng','Chiến lược từng dạng','Nhận diện, trình tự làm, bẫy thường gặp và phân bổ thời gian của đủ 12 dạng Nghe + Đọc')}
+  <div class="fdn-chips" role="tablist" aria-label="Lọc chiến lược theo phần thi">
+    <button type="button" class="fdn-chip${foundationStrategySection==='all'?' on':''}" data-fdn-strat-sec="all">Tất cả 12 dạng</button>
+    <button type="button" class="fdn-chip${foundationStrategySection==='listen'?' on':''}" data-fdn-strat-sec="listen">Phần Nghe</button>
+    <button type="button" class="fdn-chip${foundationStrategySection==='read'?' on':''}" data-fdn-strat-sec="read">Phần Đọc</button>
+  </div>
+  ${sections.map(sec=>`
+    <div class="exam-sec-head">
+      <span class="tile-ico" style="--tile-c:${sec.color}">${icon(sec.icon)}</span>
+      <div><h2>${sec.title}</h2><p>${sec.sub}</p></div>
+      <span class="exam-sec-count">${sec.types.length} dạng</span>
+    </div>
+    ${sec.types.map(type=>{
+      const strategy = byId.get(type.id);
+      return strategy ? foundationStrategyCardHTML(strategy, type, sec.title) : '';
+    }).join('')}
+  `).join('')}
+  </div>`;
+  document.getElementById('fdnBack').onclick=()=>{ stopExamSpeech(); foundationView='menu'; render(); };
+  app.querySelectorAll('[data-fdn-strat-sec]').forEach(b=>{
+    b.onclick=()=>{ foundationStrategySection = b.dataset.fdnStratSec; render(); };
+  });
+  app.querySelectorAll('[data-fdn-strategy-toggle]').forEach(b=>{
+    b.onclick=()=>{
+      const id = b.dataset.fdnStrategyToggle;
+      if(foundationStrategyOpen.has(id)) foundationStrategyOpen.delete(id); else foundationStrategyOpen.add(id);
+      const card = app.querySelector(`[data-fdn-strategy-card="${id}"]`);
+      if(card){ card.classList.toggle('open', foundationStrategyOpen.has(id)); b.setAttribute('aria-expanded', foundationStrategyOpen.has(id)?'true':'false'); }
+    };
+  });
+  app.querySelectorAll('[data-fdn-practice]').forEach(b=>{
+    b.onclick=()=>{
+      stopExamSpeech();
+      foundationView = null;
+      examTypeId = b.dataset.fdnPractice;
+      examSession = null;
+      render();
+      window.scrollTo(0,0);
+    };
+  });
+}
 function renderExamTypeList(){
   const listenTypes = examTypesByIds(EXAM_LISTEN_ORDER);
   const readTypes = examTypesByIds(EXAM_READ_ORDER);
@@ -4863,7 +5224,7 @@ function renderExamTypeList(){
   </div>
   <button type="button" class="fdn-entry" id="foundationEntry" aria-label="Mở Kiến thức nền tảng TOPIK I">
     <span class="tile-ico" style="--tile-c:#96690e">${icon('grad')}</span>
-    <span class="fdn-entry-main"><b>Kiến thức nền tảng</b><small>Cấu trúc đề · Ngữ pháp cốt lõi cấp 1–2 · ôn nhanh trước khi luyện dạng</small></span>
+    <span class="fdn-entry-main"><b>Kiến thức nền tảng</b><small>Cấu trúc đề · Ngữ pháp · Từ vựng · Mẫu câu · Chiến lược 12 dạng</small></span>
     <span class="fdn-entry-go">Mở ${icon('arrowRight')}</span>
   </button>
   ${sections.map(sec=>`
