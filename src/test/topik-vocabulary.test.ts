@@ -62,6 +62,6 @@ describe("Từ vựng bổ sung TOPIK I cấp 2", () => {
     expect(html).toContain(
       'if(topikI && window.KR_TOPIK_I_2_WORDS) topikI.words.push(...window.KR_TOPIK_I_2_WORDS);',
     );
-    expect(html).toContain('<script src="/kr-topik-2.js?v=3"></script>');
+    expect(html).toContain('<script src="/kr-topik-2.js?v=4"></script>');
   });
 });
