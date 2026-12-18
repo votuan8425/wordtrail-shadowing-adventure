@@ -68,7 +68,7 @@ describe("Từ vựng bổ sung TOPIK cấp 1–2 (500 từ)", () => {
   });
 
   it("được gắn vào các topic tương ứng trong app", () => {
-    expect(html).toContain('<script src="/kr-topik-500.js?v=3"></script>');
+    expect(html).toContain('<script src="/kr-topik-500.js?v=4"></script>');
     expect(html).toContain("if(window.KR_TOPIK_500)");
   });
 });

@@ -21,6 +21,7 @@ for (const file of [
   "kr-topik-2.js",
   "kr-topik-500.js",
   "kr-topik-220.js",
+  "kr-foundation-words.js",
 ]) {
   vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, {
     filename: file,
@@ -35,6 +36,7 @@ const globals = sandbox["window"] as {
   KR_TOPIK_I_2_WORDS: Word[];
   KR_TOPIK_500: Record<string, Word[]>;
   KR_TOPIK_220: Record<string, Word[]>;
+  KR_FOUNDATION_WORDS: Record<string, Word[]>;
 };
 
 const allWords: { topicId: string; word: Word }[] = [
@@ -51,6 +53,9 @@ const allWords: { topicId: string; word: Word }[] = [
     words.map((word) => ({ topicId, word })),
   ),
   ...Object.entries(globals.KR_TOPIK_220).flatMap(([topicId, words]) =>
+    words.map((word) => ({ topicId, word })),
+  ),
+  ...Object.entries(globals.KR_FOUNDATION_WORDS).flatMap(([topicId, words]) =>
     words.map((word) => ({ topicId, word })),
   ),
 ];

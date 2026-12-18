@@ -31,7 +31,7 @@ export const Route = createFileRoute("/ngu-phap")({
       {
         name: "description",
         content:
-          "Ngữ pháp tiếng Hàn sơ cấp: tiểu từ chủ đề, chủ ngữ, tân ngữ, từ để hỏi, này/kia/đó, có/không, và/với, 고 — kèm ví dụ.",
+          "Ngữ pháp tiếng Hàn sơ cấp: tiểu từ chủ đề, là 이에요/입니다, chủ ngữ, tân ngữ, và/với, 고, này/kia/đó, có/không, từ để hỏi — kèm ví dụ.",
       },
       { property: "og:title", content: "Ngữ pháp tiếng Hàn cơ bản" },
       {
@@ -48,6 +48,7 @@ export const Route = createFileRoute("/ngu-phap")({
 // Icon + màu mềm riêng cho từng điểm ngữ pháp (đồng bộ hệ icon của app học từ).
 const POINT_META: Record<string, { icon: LucideIcon; color: string }> = {
   "eun-neun": { icon: Tag, color: "#b5546d" },
+  ieyo: { icon: BookOpen, color: "#47806f" },
   "i-ga": { icon: User, color: "#4a7fb5" },
   question: { icon: CircleHelp, color: "#c99322" },
   "this-that": { icon: MapPin, color: "#47806f" },
@@ -103,8 +104,9 @@ function GrammarPage() {
               </div>
               <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">Ngữ pháp cơ bản</h1>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                {GRAMMAR_POINTS.length} điểm ngữ pháp đầu tiên, có cách dùng và ví dụ kèm phiên âm.
-                Chạm nút nghe để nghe phát âm.
+                {GRAMMAR_POINTS.length} điểm ngữ pháp đầu tiên, có cách dùng và ví dụ kèm phiên âm
+                Việt gần đúng theo phát âm thật (lược dấu chấm cuối câu). Patchim là phụ âm cuối
+                của âm tiết. Chạm nút nghe để nghe phát âm.
               </p>
             </div>
           </div>

@@ -24,7 +24,7 @@
     ["고장나다", "go-jang-na-da", "bị hỏng", "휴대폰이 고장 나서 전화를 못 해요.", "Điện thoại bị hỏng nên tôi không thể gọi điện.", "고장 나서: vì bị hỏng. 못 해요: không thể làm (못 + động từ). 휴대폰: điện thoại di động. 전화: cuộc gọi điện thoại."],
     ["열쇠", "yeol-soe", "chìa khóa", "열쇠를 책상 위에 놓았어요.", "Tôi đã đặt chìa khóa lên bàn.", "책상 위에: ở trên bàn. 놓았어요: đã đặt (놓다 + 았어요)."],
     ["지갑", "ji-gap", "ví tiền", "지갑에 돈과 카드가 있어요.", "Trong ví có tiền và thẻ.", "지갑에: trong ví. 돈과 카드: tiền và thẻ (-과: và). 있어요: có."],
-    ["신분증", "sin-bun-jeung", "giấy tờ tùy thân", "은행에서 신분증을 보여 주세요.", "Hãy xuất trình giấy tờ tùy thân ở ngân hàng.", "신분증을 보여 주세요: hãy cho xem giấy tờ tùy thân (lời nhờ lịch sự). 은행: ngân hàng."],
+    ["신분증", "sin-bun-jjeung", "giấy tờ tùy thân", "은행에서 신분증을 보여 주세요.", "Hãy xuất trình giấy tờ tùy thân ở ngân hàng.", "신분증을 보여 주세요: hãy cho xem giấy tờ tùy thân (lời nhờ lịch sự). 은행: ngân hàng."],
     ["잃어버리다", "i-reo-beo-ri-da", "làm mất, đánh mất", "버스에서 지갑을 잃어버렸어요.", "Tôi đã làm mất ví trên xe buýt.", "잃어버렸어요: đã làm mất (quá khứ). 버스에서: trên/tại xe buýt. 지갑: ví tiền."],
     ["빌려주다", "bil-lyeo-ju-da", "cho mượn", "친구에게 우산을 빌려줬어요.", "Tôi đã cho bạn mượn ô.", "친구에게: cho bạn. 빌려주다: cho người khác mượn; -아/어 주다 diễn tả làm giúp. 우산: ô/dù."],
     ["여행사", "yeo-haeng-sa", "công ty du lịch", "여행사에서 제주도 여행을 예약했어요.", "Tôi đã đặt chuyến đi đảo Jeju tại công ty du lịch.", "여행사에서: tại công ty du lịch. 예약했어요: đã đặt trước. 제주도: đảo Jeju. 여행: chuyến du lịch."],

@@ -192,9 +192,9 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-homonyms.js": "ae551bca2f8c16f7",
     "kr-related-examples.js": "ebed31ca7c3fdf5b",
     "kr-synonyms.js": "dbaea2768f1968af",
-    "kr-topik-2.js": "46f435a30f30cebb",
+    "kr-topik-2.js": "ad8acffd877813dc",
     "kr-topik-220.js": "62d0f47897819c0f",
-    "kr-topik-500.js": "b283e97abf76e516",
+    "kr-topik-500.js": "e9e7a9724433a29a",
     "kr-topik-exam-chon-cau-tra-loi.js": "772534cb9ae4f6dd",
     "kr-topik-exam-chon-chu-de.js": "d1b88a15bf3803c2",
     "kr-topik-exam-chon-hinh-anh.js": "b804f363a192a31b",
@@ -207,7 +207,8 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-topik-exam-sap-xep-thu-tu.js": "d200d359b46d3702",
     "kr-topik-exam-xac-dinh-dia-diem.js": "7b8a2273c3889227",
     "kr-topik-exam-y-chinh.js": "2e6b549beac1f553",
-    "kr-topik-foundation.js": "4fce25f92e510dcc",
+    "kr-topik-foundation.js": "5b396eeed66a3f45",
+    "kr-foundation-words.js": "ab6933ecc775697d",
   };
   it("mọi file dữ liệu đều được tham chiếu kèm ?v= và hash khớp", () => {
     for (const [file, hash] of Object.entries(RECORDED)) {
@@ -219,7 +220,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
       expect(html).toMatch(new RegExp(`/${file.replaceAll(".", "\\.")}\\?v=\\d+`));
     }
     const version = Number(root.match(/hoc-tieng-han\.html\?v=(\d+)/)?.[1] ?? 0);
-    expect(version).toBeGreaterThanOrEqual(41);
+    expect(version).toBeGreaterThanOrEqual(42);
   });
 });
 

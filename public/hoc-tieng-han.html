@@ -1230,9 +1230,10 @@ button.ghost{min-height:44px;}
 <div id="app"></div>
 
 <script src="/kr-adjectives.js?v=3"></script>
-<script src="/kr-topik-2.js?v=2"></script>
-<script src="/kr-topik-500.js?v=3"></script>
+<script src="/kr-topik-2.js?v=3"></script>
+<script src="/kr-topik-500.js?v=4"></script>
 <script src="/kr-topik-220.js?v=2"></script>
+<script src="/kr-foundation-words.js?v=1"></script>
 <script>
 const TOPICS = [
   {id:"giadinh", name:"Gia đình", words:[
@@ -1242,7 +1243,7 @@ const TOPICS = [
     ]},
     {kr:"아버지", roman:"a-beo-ji", vi:"bố (trang trọng)", ex:[
       {kr:"아버지는 회사원입니다.", vi:"Bố tôi là nhân viên công ty.", g:"아버지는: bố (chủ đề). 회사원입니다: là nhân viên công ty (N+입니다, thể trang trọng 'là N')."},
-      {kr:"아버지께 전화했어요.", vi:"Tôi đã gọi điện cho bố.", g:"아버지께: cho bố (께, trợ từ kính ngữ thay cho 에게 khi người nhận đáng kính). 전화했어요: đã gọi điện (전화하다 + 했어요)."}
+      {kr:"아버지께 전화했어요.", vi:"Tôi đã gọi điện cho bố.", g:"아버지께: cho bố (께, tiểu từ kính ngữ thay cho 에게 khi người nhận đáng kính). 전화했어요: đã gọi điện (전화하다 + 했어요)."}
     ]},
     {kr:"어머니", roman:"eo-meo-ni", vi:"mẹ (trang trọng)", ex:[
       {kr:"어머니가 요리를 합니다.", vi:"Mẹ đang nấu ăn.", g:"어머니가: mẹ (chủ ngữ). 요리를 합니다: đang nấu ăn (요리 'việc nấu ăn' + 를 + 하다 'làm' + ㅂ니다, thể trang trọng)."},
@@ -1278,7 +1279,7 @@ const TOPICS = [
     ]},
     {kr:"할아버지", roman:"ha-ra-beo-ji", vi:"ông", ex:[
       {kr:"할아버지는 건강하십니다.", vi:"Ông tôi khỏe mạnh.", g:"할아버지는: ông (chủ đề). 건강하십니다: khỏe mạnh (건강하다 + 십니다, kính ngữ trang trọng — kết hợp (으)시 kính trọng + ㅂ니다 trang trọng)."},
-      {kr:"할아버지께서 이야기를 해 주셨어요.", vi:"Ông đã kể chuyện cho tôi nghe.", g:"할아버지께서: ông (께서, trợ từ chủ ngữ kính ngữ thay cho 이/가). 이야기를 해 주셨어요: đã kể chuyện cho (이야기 'câu chuyện' + 를 + 하다 + 아/어 주다 chia kính ngữ quá khứ → 해 주셨어요)."}
+      {kr:"할아버지께서 이야기를 해 주셨어요.", vi:"Ông đã kể chuyện cho tôi nghe.", g:"할아버지께서: ông (께서, tiểu từ chủ ngữ kính ngữ thay cho 이/가). 이야기를 해 주셨어요: đã kể chuyện cho (이야기 'câu chuyện' + 를 + 하다 + 아/어 주다 chia kính ngữ quá khứ → 해 주셨어요)."}
     ]},
     {kr:"할머니", roman:"hal-meo-ni", vi:"bà", ex:[
       {kr:"할머니 댁에 갈 거예요.", vi:"Tôi sẽ đến nhà bà.", g:"할머니 댁에: đến nhà bà (댁 là kính ngữ của 집 'nhà'). 갈 거예요: sẽ đi (가다 + ㄹ 거예요, thì tương lai)."},
@@ -1286,7 +1287,7 @@ const TOPICS = [
     ]},
     {kr:"아들", roman:"a-deul", vi:"con trai", ex:[
       {kr:"아들이 학교에 갑니다.", vi:"Con trai đi học.", g:"아들이: con trai (chủ ngữ). 학교에 갑니다: đi đến trường (학교 + 에 + 가다 + ㅂ니다)."},
-      {kr:"아들의 이름은 민수예요.", vi:"Tên con trai tôi là Min-su.", g:"아들의: của con trai (의, trợ từ sở hữu, hay bị lược trong văn nói). 이름은: tên (chủ đề). 민수예요: là Min-su."}
+      {kr:"아들의 이름은 민수예요.", vi:"Tên con trai tôi là Min-su.", g:"아들의: của con trai (의, tiểu từ sở hữu, hay bị lược trong văn nói). 이름은: tên (chủ đề). 민수예요: là Min-su."}
     ]},
     {kr:"딸", roman:"ttal", vi:"con gái", ex:[
       {kr:"딸이 노래를 잘해요.", vi:"Con gái hát rất hay.", g:"딸이: con gái (chủ ngữ). 노래를 잘해요: hát giỏi (노래 'bài hát' + 를 + 잘하다 'giỏi làm gì' + 아요)."},
@@ -1403,7 +1404,7 @@ const TOPICS = [
       {kr:"화목한 가정을 만들고 싶어요.", vi:"Tôi muốn xây dựng một gia đình hòa thuận.", g:"화목한 가정을: gia đình hòa thuận (화목하다 chia định ngữ 화목한 + 가정). 만들고 싶어요: muốn xây dựng/làm ra (만들다 'làm' + 고 싶다 'muốn')."}
     ]},
     {kr:"닮다", roman:"dam-da", vi:"giống (ngoại hình)", ex:[
-      {kr:"저는 아버지를 닮았어요.", vi:"Tôi giống bố.", g:"저는: tôi. 아버지를 닮았어요: giống bố — lưu ý 닮다 'giống' đi với trợ từ 을/를 chứ không phải 와/과 như trong tiếng Việt."},
+      {kr:"저는 아버지를 닮았어요.", vi:"Tôi giống bố.", g:"저는: tôi. 아버지를 닮았어요: giống bố — lưu ý 닮다 'giống' đi với tiểu từ 을/를 chứ không phải 와/과 như trong tiếng Việt."},
       {kr:"우리는 성격도 닮았어요.", vi:"Chúng tôi cũng giống nhau về tính cách.", g:"우리는: chúng tôi. 성격도: cả tính cách cũng (성격 'tính cách' + 도 'cũng', nhấn mạnh thêm điểm giống nữa). 닮았어요: giống nhau."}
     ]},
     {kr:"키우다", roman:"ki-u-da", vi:"nuôi dưỡng", ex:[
@@ -1566,7 +1567,7 @@ const TOPICS = [
       {kr:"새로운 것을 배우는 게 좋아요.", vi:"Tôi thích học những điều mới.", g:"새로운 것을: điều mới (새롭다 'mới' chia định ngữ 새로운 + 것 'điều, việc' + 을). 배우는 게 좋아요: thích học (배우다 chia định ngữ 배우는 + 게 dạng rút gọn của 것이 + 좋다 'thích, tốt')."}
     ]},
     {kr:"필기하다", roman:"pil-gi-ha-da", vi:"ghi chép", ex:[
-      {kr:"수첩에 중요한 내용을 필기해요.", vi:"Ghi chép nội dung quan trọng vào sổ tay.", g:"수첩에: vào sổ tay (danh từ + trợ từ chỉ nơi chốn). 필기해요: ghi chép (dạng hiện tại của 필기하다). 중요하다: quan trọng. 내용: nội dung."},
+      {kr:"수첩에 중요한 내용을 필기해요.", vi:"Ghi chép nội dung quan trọng vào sổ tay.", g:"수첩에: vào sổ tay (danh từ + tiểu từ chỉ nơi chốn). 필기해요: ghi chép (dạng hiện tại của 필기하다). 중요하다: quan trọng. 내용: nội dung."},
       {kr:"필기할 펜이 없어요.", vi:"Tôi không có bút để ghi chép.", g:"필기할: sẽ ghi chép (dạng định ngữ tương lai). 펜이 없어요: không có bút."}
     ]},
     {kr:"학용품", roman:"ha-gyong-pum", vi:"dụng cụ học tập", ex:[
@@ -2107,22 +2108,22 @@ const TOPICS = [
   ]},
   {id:"thoitiet", name:"Thời tiết", words:[
     {kr:"날씨", roman:"nal-ssi", vi:"thời tiết", ex:[
-      {kr:"오늘 날씨가 좋아요.", vi:"Hôm nay thời tiết đẹp.", g:"오늘: hôm nay. 날씨가: thời tiết (날씨 + 가 — trợ từ chủ ngữ, đứng sau danh từ kết thúc nguyên âm). 좋아요: đẹp/tốt (gốc 좋다 + 아요, thể hiện tại thân mật)."},
+      {kr:"오늘 날씨가 좋아요.", vi:"Hôm nay thời tiết đẹp.", g:"오늘: hôm nay. 날씨가: thời tiết (날씨 + 가 — tiểu từ chủ ngữ, đứng sau danh từ kết thúc nguyên âm). 좋아요: đẹp/tốt (gốc 좋다 + 아요, thể hiện tại thân mật)."},
       {kr:"날씨가 점점 추워져요.", vi:"Thời tiết ngày càng lạnh hơn.", g:"날씨가: thời tiết (chủ ngữ). 점점: dần dần, ngày càng (trạng từ). 추워져요: trở nên lạnh (gốc 춥다 'lạnh' bất quy tắc ㅂ + 어지다 'trở nên...' + 어요 → 추워져요, diễn tả sự thay đổi dần theo thời gian)."}
     ]},
     {kr:"덥다", roman:"deop-da", vi:"nóng", ex:[
       {kr:"여름에는 아주 더워요.", vi:"Mùa hè rất nóng.", g:"여름에는: vào mùa hè (여름 + 에 'vào' + 는 nhấn mạnh so sánh với mùa khác). 아주: rất (trạng từ chỉ mức độ cao). 더워요: nóng (gốc 덥다, tính từ bất quy tắc ㅂ: mất ㅂ, thêm 워요 → 더워요, thể hiện tại thân mật)."},
-      {kr:"더워서 에어컨을 켰어요.", vi:"Vì nóng nên tôi đã bật điều hòa.", g:"더워서: vì nóng (gốc 덥다 + 어서 'vì...nên', nối nguyên nhân-kết quả). 에어컨을: điều hòa (từ mượn 에어컨 + 을 trợ từ tân ngữ). 켰어요: đã bật (gốc 켜다 'bật' + 았어요, thì quá khứ thân mật)."}
+      {kr:"더워서 에어컨을 켰어요.", vi:"Vì nóng nên tôi đã bật điều hòa.", g:"더워서: vì nóng (gốc 덥다 + 어서 'vì...nên', nối nguyên nhân-kết quả). 에어컨을: điều hòa (từ mượn 에어컨 + 을 tiểu từ tân ngữ). 켰어요: đã bật (gốc 켜다 'bật' + 았어요, thì quá khứ thân mật)."}
     ]},
     {kr:"춥다", roman:"chup-da", vi:"lạnh", ex:[
       {kr:"겨울에는 많이 추워요.", vi:"Mùa đông rất lạnh.", g:"겨울에는: vào mùa đông (겨울 + 에 + 는). 많이: nhiều, rất (trạng từ). 추워요: lạnh (gốc 춥다, bất quy tắc ㅂ → 추워요, thể hiện tại thân mật)."},
       {kr:"추우니까 옷을 따뜻하게 입으세요.", vi:"Vì lạnh nên hãy mặc ấm vào.", g:"추우니까: vì lạnh (gốc 춥다 bất quy tắc ㅂ + (으)니까 'vì...nên' → 추우니까, dẫn tới đề nghị/mệnh lệnh). 옷을: quần áo (옷 + 을). 따뜻하게: một cách ấm áp (gốc 따뜻하다 + 게, biến tính từ thành trạng từ). 입으세요: hãy mặc (gốc 입다 'mặc' + (으)세요, mệnh lệnh lịch sự)."}
     ]},
     {kr:"비", roman:"bi", vi:"mưa", ex:[
-      {kr:"오늘 비가 와요.", vi:"Hôm nay trời mưa.", g:"오늘: hôm nay. 비가: mưa (비 + 가, trợ từ chủ ngữ). 와요: đến/rơi (gốc 오다 'đến' + 아요; cụm 비가 오다 nghĩa 'trời mưa', cũng nói 비가 내리다)."},
+      {kr:"오늘 비가 와요.", vi:"Hôm nay trời mưa.", g:"오늘: hôm nay. 비가: mưa (비 + 가, tiểu từ chủ ngữ). 와요: đến/rơi (gốc 오다 'đến' + 아요; cụm 비가 오다 nghĩa 'trời mưa', cũng nói 비가 내리다)."},
       {kr:"비가 와서 우산을 썼어요.", vi:"Vì trời mưa nên tôi đã dùng ô.", g:"비가 와서: vì trời mưa (비가 오다 + 아서 'vì...nên'). 우산을: cái ô (우산 + 을). 썼어요: đã dùng/đội (gốc 쓰다 'dùng, đội lên đầu' + 었어요, quá khứ; cụm 우산을 쓰다 nghĩa 'che/dùng ô')."}
     ]},
-    {kr:"눈", roman:"nun", vi:"tuyết", ex:[{kr:"어제 눈이 왔어요.", vi:"Hôm qua trời có tuyết.", g:"어제: hôm qua. 눈이: tuyết (눈 + 이, trợ từ chủ ngữ đứng sau phụ âm). 왔어요: đã đến/rơi (gốc 오다 + 았어요, quá khứ; cụm 눈이 오다 nghĩa 'trời có tuyết')."}]},
+    {kr:"눈", roman:"nun", vi:"tuyết", ex:[{kr:"어제 눈이 왔어요.", vi:"Hôm qua trời có tuyết.", g:"어제: hôm qua. 눈이: tuyết (눈 + 이, tiểu từ chủ ngữ đứng sau phụ âm). 왔어요: đã đến/rơi (gốc 오다 + 았어요, quá khứ; cụm 눈이 오다 nghĩa 'trời có tuyết')."}]},
     {kr:"바람", roman:"ba-ram", vi:"gió", ex:[
       {kr:"바람이 많이 불어요.", vi:"Gió thổi mạnh.", g:"바람이: gió (바람 + 이). 많이: nhiều, mạnh (trạng từ). 불어요: thổi (gốc 불다 'thổi' + 어요; cụm 바람이 불다 nghĩa 'gió thổi')."},
       {kr:"바람이 시원하게 불어요.", vi:"Gió thổi mát mẻ.", g:"바람이: gió (chủ ngữ). 시원하게: một cách mát mẻ (gốc 시원하다 + 게, biến tính từ thành trạng từ bổ nghĩa cho động từ phía sau). 불어요: thổi."}
@@ -2141,9 +2142,9 @@ const TOPICS = [
     {kr:"습하다", roman:"seu-pa-da", vi:"ẩm ướt", ex:[{kr:"날씨가 습해요.", vi:"Thời tiết ẩm.", g:"날씨가: thời tiết. 습해요: ẩm (gốc 습하다, động từ/tính từ gốc 하다 chia thành 해요 ở thể hiện tại thân mật)."}]},
     {kr:"건조하다", roman:"geon-jo-ha-da", vi:"khô hanh", ex:[{kr:"겨울에는 건조해요.", vi:"Mùa đông thì khô hanh.", g:"겨울에는: vào mùa đông (nhấn mạnh so với mùa khác). 건조해요: khô hanh (gốc 건조하다 + 해요)."}]},
     {kr:"시원하다", roman:"si-won-ha-da", vi:"mát mẻ", ex:[{kr:"바람이 시원해요.", vi:"Gió mát.", g:"바람이: gió (chủ ngữ). 시원해요: mát mẻ (gốc 시원하다 + 해요)."}]},
-    {kr:"따뜻하다", roman:"tta-tteu-ta-da", vi:"ấm áp", ex:[{kr:"봄 날씨가 따뜻해요.", vi:"Thời tiết mùa xuân ấm áp.", g:"봄: mùa xuân (danh từ ghép trực tiếp bổ nghĩa cho 날씨, không cần trợ từ). 날씨가: thời tiết. 따뜻해요: ấm áp (gốc 따뜻하다 + 해요)."}]},
+    {kr:"따뜻하다", roman:"tta-tteu-ta-da", vi:"ấm áp", ex:[{kr:"봄 날씨가 따뜻해요.", vi:"Thời tiết mùa xuân ấm áp.", g:"봄: mùa xuân (danh từ ghép trực tiếp bổ nghĩa cho 날씨, không cần tiểu từ). 날씨가: thời tiết. 따뜻해요: ấm áp (gốc 따뜻하다 + 해요)."}]},
     {kr:"일기예보", roman:"il-gi-ye-bo", vi:"dự báo thời tiết", ex:[
-      {kr:"일기예보를 확인했어요.", vi:"Tôi đã xem dự báo thời tiết.", g:"일기예보를: dự báo thời tiết (일기예보 + 를, trợ từ tân ngữ). 확인했어요: đã kiểm tra/xem (gốc 확인하다 'kiểm tra, xác nhận' + 했어요, quá khứ của động từ gốc 하다)."},
+      {kr:"일기예보를 확인했어요.", vi:"Tôi đã xem dự báo thời tiết.", g:"일기예보를: dự báo thời tiết (일기예보 + 를, tiểu từ tân ngữ). 확인했어요: đã kiểm tra/xem (gốc 확인하다 'kiểm tra, xác nhận' + 했어요, quá khứ của động từ gốc 하다)."},
       {kr:"일기예보에 의하면 내일 비가 와요.", vi:"Theo dự báo thời tiết, ngày mai trời mưa.", g:"일기예보에 의하면: theo dự báo thời tiết (일기예보 + 에 의하면 'theo như...', dùng để dẫn nguồn thông tin). 내일: ngày mai. 비가 와요: trời mưa (xem cụm 비가 오다 ở mục 비)."}
     ]},
     {kr:"황사", roman:"hwang-sa", vi:"bụi vàng", ex:[
@@ -2189,7 +2190,7 @@ const TOPICS = [
   ]},
   {id:"giaothong", name:"Giao thông", words:[
     {kr:"버스", roman:"beo-seu", vi:"xe buýt", ex:[
-      {kr:"저는 버스를 타요.", vi:"Tôi đi xe buýt.", g:"저는: tôi (저 + 는, trợ từ chủ đề). 버스를: xe buýt (버스 + 를, trợ từ tân ngữ). 타요: đi/cưỡi (gốc 타다 + 아요; dùng với phương tiện phải 'lên/cưỡi' như xe buýt, tàu, máy bay)."},
+      {kr:"저는 버스를 타요.", vi:"Tôi đi xe buýt.", g:"저는: tôi (저 + 는, tiểu từ chủ đề). 버스를: xe buýt (버스 + 를, tiểu từ tân ngữ). 타요: đi/cưỡi (gốc 타다 + 아요; dùng với phương tiện phải 'lên/cưỡi' như xe buýt, tàu, máy bay)."},
       {kr:"버스에서 내렸어요.", vi:"Tôi đã xuống xe buýt.", g:"버스에서: từ xe buýt (버스 + 에서, đánh dấu điểm xuất phát). 내렸어요: đã xuống (gốc 내리다 'xuống' + 었어요, quá khứ)."}
     ]},
     {kr:"지하철", roman:"ji-ha-cheol", vi:"tàu điện ngầm", ex:[
@@ -2273,11 +2274,11 @@ const TOPICS = [
     {kr:"쉬다", roman:"swi-da", vi:"nghỉ ngơi", ex:[{kr:"오늘은 집에서 쉬어요.", vi:"Hôm nay tôi nghỉ ngơi ở nhà.", g:"오늘은: hôm nay (오늘 + 은). 집에서: ở nhà (집 + 에서, nơi diễn ra hành động). 쉬어요: nghỉ ngơi (gốc 쉬다 + 어요)."}]},
     {kr:"운동하다", roman:"un-dong-ha-da", vi:"tập thể dục", ex:[{kr:"저는 매일 운동합니다.", vi:"Tôi tập thể dục mỗi ngày.", g:"저는: tôi (chủ đề). 매일: mỗi ngày (trạng từ tần suất). 운동합니다: tập thể dục (gốc 운동하다 + ㅂ니다, đuôi trang trọng hiện tại)."}]},
     {kr:"혈압", roman:"hyeo-rap", vi:"huyết áp", ex:[
-      {kr:"할아버지는 혈압이 높아요.", vi:"Ông tôi bị huyết áp cao.", g:"할아버지는: ông (할아버지 + 는, trợ từ chủ đề). 혈압이: huyết áp (혈압 + 이, trợ từ chủ ngữ). 높아요: cao (높다 + 아요)."},
+      {kr:"할아버지는 혈압이 높아요.", vi:"Ông tôi bị huyết áp cao.", g:"할아버지는: ông (할아버지 + 는, tiểu từ chủ đề). 혈압이: huyết áp (혈압 + 이, tiểu từ chủ ngữ). 높아요: cao (높다 + 아요)."},
       {kr:"매일 혈압을 재요.", vi:"Tôi đo huyết áp mỗi ngày.", g:"매일: mỗi ngày (phó từ). 혈압: huyết áp. 을: tiểu từ tân ngữ. 재요: đo (động từ 재다 + đuôi 어요)."}
     ]},
     {kr:"비타민", roman:"bi-ta-min", vi:"vitamin", ex:[
-      {kr:"이 과일은 비타민이 많아요.", vi:"Trái cây này có nhiều vitamin.", g:"이 과일은: trái cây này (이 'này' + 과일 + 은, trợ từ chủ đề). 비타민이: vitamin (비타민 + 이, trợ từ chủ ngữ). 많아요: nhiều (많다 + 아요)."},
+      {kr:"이 과일은 비타민이 많아요.", vi:"Trái cây này có nhiều vitamin.", g:"이 과일은: trái cây này (이 'này' + 과일 + 은, tiểu từ chủ đề). 비타민이: vitamin (비타민 + 이, tiểu từ chủ ngữ). 많아요: nhiều (많다 + 아요)."},
       {kr:"비타민을 꼭 챙겨 드세요.", vi:"Hãy nhớ uống (bổ sung) vitamin nhé.", g:"비타민: vitamin. 을: tiểu từ tân ngữ. 꼭: nhất định/chắc chắn. 챙겨 드세요: hãy dùng/uống (cấu trúc 챙기다 + 아/어 주다 + kính ngữ)."}
     ]},
     {kr:"독감", roman:"dok-gam", vi:"cúm mùa (nặng)", ex:[
@@ -2290,10 +2291,10 @@ const TOPICS = [
     ]},
     {kr:"체중", roman:"che-jung", vi:"trọng lượng cơ thể", ex:[
       {kr:"체중이 줄었어요.", vi:"Cân nặng đã giảm.", g:"체중: cân nặng. 이: tiểu từ chủ ngữ. 줄었어요: đã giảm (động từ 줄다 + thì quá khứ 었)."},
-      {kr:"그는 체중을 관리해요.", vi:"Anh ấy quản lý cân nặng.", g:"그는: anh ấy (그 + 는, trợ từ chủ đề). 체중을: cân nặng (tân ngữ). 관리해요: quản lý (관리하다)."}
+      {kr:"그는 체중을 관리해요.", vi:"Anh ấy quản lý cân nặng.", g:"그는: anh ấy (그 + 는, tiểu từ chủ đề). 체중을: cân nặng (tân ngữ). 관리해요: quản lý (관리하다)."}
     ]},
     {kr:"면역력", roman:"myeon-yeong-nyeok", vi:"sức đề kháng (khả năng miễn dịch)", ex:[
-      {kr:"운동은 면역력을 높여요.", vi:"Vận động làm tăng sức đề kháng.", g:"운동은: vận động (운동 + 은, trợ từ chủ đề). 면역력을: sức đề kháng (tân ngữ). 높여요: làm tăng lên (높이다 + 어요)."},
+      {kr:"운동은 면역력을 높여요.", vi:"Vận động làm tăng sức đề kháng.", g:"운동은: vận động (운동 + 은, tiểu từ chủ đề). 면역력을: sức đề kháng (tân ngữ). 높여요: làm tăng lên (높이다 + 어요)."},
       {kr:"면역력이 약해요.", vi:"Sức đề kháng yếu.", g:"면역력: sức đề kháng. 이: tiểu từ chủ ngữ. 약해요: yếu (tính từ 약하다 + đuôi 여요)."}
     ]},
     {kr:"진찰", roman:"jin-chal", vi:"khám bệnh", ex:[
@@ -2448,7 +2449,7 @@ const TOPICS = [
       {kr:"편지를 받아요.", vi:"Tôi nhận thư.", g:"[Thân mật ~아/어요] 받다 + 아요 → 받아요 (động từ chia đều đặn). 편지: thư."},
       {kr:"어제 소포를 받았어요.", vi:"Hôm qua tôi đã nhận bưu kiện.", g:"[Quá khứ ~았/어요] 받다 + 았어요 → 받았어요. 어제: hôm qua. 소포: bưu kiện."}
     ]},
-    {kr:"배우다", roman:"bae-u-da", vi:"học", ex:[
+    {kr:"배우다", roman:"bae-u-da", vi:"học (kiến thức/kỹ năng mới)", ex:[
       {kr:"저는 한국어를 배웁니다.", vi:"Tôi học tiếng Hàn.", g:"[Trang trọng ~ㅂ니다] 배우다 không patchim + ㅂ니다 → 배웁니다. 저는: tôi. 한국어: tiếng Hàn."},
       {kr:"요리를 배워요.", vi:"Tôi học nấu ăn.", g:"[Thân mật ~아/어요] 배우다 + 어요, 우+어 kết hợp thành 워 → 배워요. 요리: nấu ăn, món ăn."},
       {kr:"작년에 운전을 배웠어요.", vi:"Năm ngoái tôi đã học lái xe.", g:"[Quá khứ ~았/어요] 배우다 + 었어요 → 배웠어요. 작년: năm ngoái. 운전: lái xe."}
@@ -2835,7 +2836,7 @@ const TOPICS = [
     ]},
     {kr:"모으다", roman:"mo-eu-da", vi:"thu thập, gom lại", ex:[
       {kr:"취미로 우표를 모아요.", vi:"Tôi sưu tầm tem như một sở thích.", g:"취미로: bằng sở thích. 우표를: tem. 모아요: thu thập (bất quy tắc 'eu')."},
-      {kr:"저는 우표를 많이 모았어요.", vi:"Tôi đã sưu tầm được nhiều tem.", g:"우표를: tem (우표 + 를, trợ từ tân ngữ). 많이: nhiều. 모았어요: đã sưu tầm, gom lại (모으다 + 았어요 → 모았어요, 으 rụng). 저는: tôi (chủ đề)."}
+      {kr:"저는 우표를 많이 모았어요.", vi:"Tôi đã sưu tầm được nhiều tem.", g:"우표를: tem (우표 + 를, tiểu từ tân ngữ). 많이: nhiều. 모았어요: đã sưu tầm, gom lại (모으다 + 았어요 → 모았어요, 으 rụng). 저는: tôi (chủ đề)."}
     ]},
     {kr:"밀다", roman:"mil-da", vi:"đẩy", ex:[
       {kr:"문을 힘껏 밀어요.", vi:"Đẩy cửa bằng hết sức.", g:"문을: cửa. 힘껏: hết sức. 밀어요: đẩy."},
@@ -2939,14 +2940,14 @@ const TOPICS = [
     ]},
     {kr:"세기", roman:"se-gi", vi:"thế kỷ", ex:[
       {kr:"지금은 21세기입니다.", vi:"Bây giờ là thế kỷ 21.", g:"지금: bây giờ. 21세기: thế kỷ 21. 입니다: là (kính ngữ trang trọng)."},
-      {kr:"19세기에 태어났어요.", vi:"Đã sinh ra ở thế kỷ 19.", g:"19세기: thế kỷ 19. 에: ở/vào (trợ từ thời gian). 태어났어요: đã sinh ra."}
+      {kr:"19세기에 태어났어요.", vi:"Đã sinh ra ở thế kỷ 19.", g:"19세기: thế kỷ 19. 에: ở/vào (tiểu từ thời gian). 태어났어요: đã sinh ra."}
     ]},
     {kr:"기간", roman:"gi-gan", vi:"thời hạn, khoảng thời gian", ex:[
       {kr:"방학 기간이 길어요.", vi:"Khoảng thời gian nghỉ hè dài.", g:"방학: kỳ nghỉ học. 기간: thời gian/thời hạn. 길어요: dài (từ gốc 길다)."},
       {kr:"신청 기간은 오늘까지예요.", vi:"Thời hạn đăng ký là đến hôm nay.", g:"신청: đăng ký. 기간: thời hạn. 오늘까지: đến hôm nay."}
     ]},
     {kr:"당시", roman:"dang-si", vi:"lúc đó, đương thời", ex:[
-      {kr:"그 당시에는 아주 바빴어요.", vi:"Lúc bấy giờ tôi đã rất bận.", g:"그 당시: lúc đó/thời đó. 에는: vào (trợ từ nhấn mạnh). 바빴어요: đã bận. 아주: rất."},
+      {kr:"그 당시에는 아주 바빴어요.", vi:"Lúc bấy giờ tôi đã rất bận.", g:"그 당시: lúc đó/thời đó. 에는: vào (tiểu từ nhấn mạnh). 바빴어요: đã bận. 아주: rất."},
       {kr:"사고 당시 상황을 말해요.", vi:"Nói về tình huống lúc xảy ra tai nạn.", g:"사고: tai nạn. 당시: thời điểm đó. 상황: tình huống. 말해요: nói."}
     ]},
     {kr:"영원", roman:"yeong-won", vi:"vĩnh cửu, mãi mãi", ex:[
@@ -3013,7 +3014,7 @@ const TOPICS = [
     {kr:"가격표", roman:"ga-gyeok-pyo", vi:"bảng giá", ex:[{kr:"가격표를 확인하세요.", vi:"Hãy kiểm tra bảng giá.", g:"가격표를: bảng giá (tân ngữ). 확인하세요: hãy kiểm tra (확인하다 + 세요)."}]},
     {kr:"세일", roman:"se-il", vi:"giảm giá, sale", ex:[{kr:"지금 세일 중이에요.", vi:"Đang trong đợt giảm giá.", g:"지금: bây giờ. 세일 중이에요: đang trong đợt giảm giá (세일 + 중이다 'đang trong quá trình')."}]},
     {kr:"공짜", roman:"gong-jja", vi:"miễn phí (thân mật)", ex:[{kr:"이거 공짜예요?", vi:"Cái này miễn phí à?", g:"이거: cái này (dạng nói tắt của 이것). 공짜예요?: miễn phí à? (câu hỏi thân mật)."}]},
-    {kr:"무료", roman:"mu-ryo", vi:"miễn phí (trang trọng)", ex:[
+    {kr:"무료", roman:"mu-ryo", vi:"miễn phí (thân mật hơn là 공짜)", ex:[
       {kr:"배송이 무료예요.", vi:"Giao hàng miễn phí.", g:"배송이: giao hàng (chủ ngữ). 무료예요: là miễn phí."},
       {kr:"무료로 드려요.", vi:"Chúng tôi tặng miễn phí.", g:"무료로: dưới hình thức miễn phí (무료 + 로). 드려요: tặng/biếu (드리다, kính ngữ của 주다 + 어요)."}
     ]},
@@ -3070,7 +3071,7 @@ const TOPICS = [
     ]},
     {kr:"거지", roman:"geo-ji", vi:"người ăn xin/kẻ nghèo hèn", ex:[
       {kr:"저는 지금 돈이 없어서 거지예요.", vi:"Bây giờ tôi không có tiền nên là kẻ trắng tay đây.", g:"돈이 없어서: vì không có tiền (cấu trúc -아서/어서). 거지예요: là kẻ nghèo (cách nói vui hoặc ẩn dụ). 저는: tôi (chủ đề). 지금: bây giờ."},
-      {kr:"거지에게 돈을 줬어요.", vi:"Tôi đã cho tiền người ăn xin.", g:"거지에게: cho người ăn xin (trợ từ 에게). 줬어요: đã cho (quá khứ của 주다). 돈: tiền."}
+      {kr:"거지에게 돈을 줬어요.", vi:"Tôi đã cho tiền người ăn xin.", g:"거지에게: cho người ăn xin (tiểu từ 에게). 줬어요: đã cho (quá khứ của 주다). 돈: tiền."}
     ]},
     {kr:"손해", roman:"son-hae", vi:"thua lỗ/thiệt hại", ex:[
       {kr:"장사에서 손해를 봤어요.", vi:"Tôi đã bị thua lỗ trong việc buôn bán.", g:"장사에서: trong kinh doanh. 손해를 보다: chịu lỗ (cụm từ cố định)."},
@@ -3082,7 +3083,7 @@ const TOPICS = [
       {kr:"무슨 색깔을 좋아해요?", vi:"Bạn thích màu gì?", g:"무슨 색깔: 'màu gì' — 무슨 + N nghĩa là 'N gì', dùng khi hỏi loại/chủng loại chưa biết. 좋아해요: thích (좋아하다 + 아요)."},
       {kr:"이 색깔이 예뻐요.", vi:"Màu này đẹp.", g:"이 색깔이: màu này (이 'này' + 색깔 + 이). 예뻐요: đẹp (gốc 예쁘다, bất quy tắc 으 → 예뻐요)."}
     ]},
-    {kr:"빨간색", roman:"ppal-gan-saek", vi:"màu đỏ", ex:[{kr:"빨간색 옷을 입었어요.", vi:"Tôi đã mặc áo màu đỏ.", g:"빨간색 옷을: áo màu đỏ (ghép trực tiếp màu + danh từ, không cần trợ từ ở giữa). 입었어요: đã mặc (gốc 입다 + 었어요)."}]},
+    {kr:"빨간색", roman:"ppal-gan-saek", vi:"màu đỏ", ex:[{kr:"빨간색 옷을 입었어요.", vi:"Tôi đã mặc áo màu đỏ.", g:"빨간색 옷을: áo màu đỏ (ghép trực tiếp màu + danh từ, không cần tiểu từ ở giữa). 입었어요: đã mặc (gốc 입다 + 었어요)."}]},
     {kr:"주황색", roman:"ju-hwang-saek", vi:"màu cam", ex:[{kr:"주황색을 좋아해요.", vi:"Tôi thích màu cam.", g:"주황색을 좋아해요: 'thích màu cam' — cấu trúc N+을/를 좋아하다 quen thuộc, áp dụng được cho mọi màu sắc."}]},
     {kr:"노란색", roman:"no-ran-saek", vi:"màu vàng", ex:[
       {kr:"노란색 우산이 있어요.", vi:"Tôi có cây dù màu vàng.", g:"노란색 우산이 있어요: 'có cây dù màu vàng' — 있다 ở đây nghĩa 'có, sở hữu' (không phải 'ở đâu đó')."},
@@ -3179,7 +3180,7 @@ const TOPICS = [
       {kr:"방이 좁아서 답답해요.", vi:"Phòng hẹp nên thấy ngột ngạt.", g:"좁아서: vì hẹp (-아서/어서: vì... nên). 답답해요: ngột ngạt. 방: phòng."},
       {kr:"일이 안 풀려서 답답해요.", vi:"Công việc không thông suốt nên thấy bí bách.", g:"안 풀려서: vì không được giải quyết. 답답해요: bí bách. 일: công việc."}
     ]},
-    {kr:"우울하다", roman:"u-ul-ha-da", vi:"u sầu, trầm cảm", ex:[
+    {kr:"우울하다", roman:"u-ul-ha-da", vi:"buồn rầu, u sầu (tâm trạng; bệnh trầm cảm là 우울증)", ex:[
       {kr:"비가 오면 우울해요.", vi:"Trời mưa là tôi thấy u sầu.", g:"비가 오면: khi/nếu mưa rơi. 우울해요: u sầu."},
       {kr:"요즘 너무 우울해요.", vi:"Dạo này tôi thấy rất u sầu.", g:"요즘: dạo này. 너무: rất. 우울해요: u sầu."}
     ]},
@@ -3227,7 +3228,7 @@ const TOPICS = [
       {kr:"목이 아파요.", vi:"Tôi bị đau họng.", g:"목이 아파요: 'đau họng' — cùng từ 목 nhưng lần này chỉ cổ họng, kết hợp mẫu N+이/가 아프다 quen thuộc."}
     ]},
     {kr:"어깨", roman:"eo-kkae", vi:"vai", ex:[{kr:"어깨가 넓어요.", vi:"Vai rộng.", g:"어깨가 넓어요: 'vai rộng' — 넓다 'rộng' (đối lập với 좁다 'hẹp')."}]},
-    {kr:"팔", roman:"pal", vi:"cánh tay", ex:[{kr:"팔을 다쳤어요.", vi:"Tôi đã bị thương ở tay.", g:"팔을 다쳤어요: 'đã bị thương ở tay' — 다치다 'bị thương' đi với trợ từ 을/를 (khác với 아프다 đi với 이/가), vì đây là động từ chứ không phải tính từ."}]},
+    {kr:"팔", roman:"pal", vi:"cánh tay", ex:[{kr:"팔을 다쳤어요.", vi:"Tôi đã bị thương ở tay.", g:"팔을 다쳤어요: 'đã bị thương ở tay' — 다치다 'bị thương' đi với tiểu từ 을/를 (khác với 아프다 đi với 이/가), vì đây là động từ chứ không phải tính từ."}]},
     {kr:"손", roman:"son", vi:"tay (bàn tay)", ex:[
       {kr:"손을 씻으세요.", vi:"Hãy rửa tay.", g:"손을 씻으세요: 'hãy rửa tay' — 씻다 'rửa' + (으)세요."},
       {kr:"손이 차가워요.", vi:"Tay lạnh.", g:"손이 차가워요: 'tay lạnh' — 차갑다 'lạnh' (dùng cho đồ vật/bộ phận cơ thể, khác với 춥다 dùng cho thời tiết)."}
@@ -3239,19 +3240,19 @@ const TOPICS = [
     {kr:"등", roman:"deung", vi:"lưng", ex:[{kr:"등이 아파요.", vi:"Tôi bị đau lưng.", g:"등이 아파요: 'đau lưng' — vẫn mẫu N+이/가 아프다 đã lặp lại xuyên suốt chủ đề này, giờ bạn đã quen để tự áp dụng cho bất kỳ bộ phận cơ thể nào."}]},
     {kr:"이마", roman:"i-ma", vi:"trán", ex:[
       {kr:"아기가 이마가 넓어요.", vi:"Đứa bé có cái trán rộng.", g:"아기: đứa bé (danh từ). 이마: trán (danh từ). 넓어요: rộng (tính từ chia đuôi hiện tại)."},
-      {kr:"이마에서 땀이 나요.", vi:"Mồ hôi chảy ra từ trán.", g:"이마에서: từ trán (danh từ + trợ từ chỉ nơi chốn). 땀이 나요: ra mồ hôi (cụm động từ)."}
+      {kr:"이마에서 땀이 나요.", vi:"Mồ hôi chảy ra từ trán.", g:"이마에서: từ trán (danh từ + tiểu từ chỉ nơi chốn). 땀이 나요: ra mồ hôi (cụm động từ)."}
     ]},
     {kr:"눈썹", roman:"nun-sseop", vi:"lông mày", ex:[
       {kr:"그 사람은 눈썹이 진해요.", vi:"Người đó có lông mày đậm.", g:"그 사람: người đó (cụm danh từ). 눈썹: lông mày (danh từ). 진해요: đậm (tính từ chia đuôi hiện tại)."},
-      {kr:"눈썹을 그립니다.", vi:"Vẽ lông mày.", g:"눈썹을: lông mày (danh từ + trợ từ tân ngữ). 그립니다: vẽ (động từ chia đuôi trang trọng)."}
+      {kr:"눈썹을 그립니다.", vi:"Vẽ lông mày.", g:"눈썹을: lông mày (danh từ + tiểu từ tân ngữ). 그립니다: vẽ (động từ chia đuôi trang trọng)."}
     ]},
     {kr:"속눈썹", roman:"sok-nun-sseop", vi:"lông mi", ex:[
       {kr:"속눈썹이 아주 길어요.", vi:"Lông mi rất dài.", g:"속눈썹: lông mi (danh từ). 아주: rất (phó từ). 길어요: dài (tính từ chia đuôi hiện tại)."},
-      {kr:"제 속눈썹은 예뻐요.", vi:"Lông mi của tôi đẹp.", g:"제: của tôi (đại từ sở hữu). 속눈썹은: lông mi (danh từ + trợ từ chủ đề). 예뻐요: đẹp (tính từ)."}
+      {kr:"제 속눈썹은 예뻐요.", vi:"Lông mi của tôi đẹp.", g:"제: của tôi (đại từ sở hữu). 속눈썹은: lông mi (danh từ + tiểu từ chủ đề). 예뻐요: đẹp (tính từ)."}
     ]},
     {kr:"목구멍", roman:"mok-gu-meong", vi:"cổ họng", ex:[
       {kr:"목구멍이 너무 아파요.", vi:"Cổ họng đau quá.", g:"목구멍: cổ họng (danh từ). 너무: quá (phó từ). 아파요: đau (tính từ)."},
-      {kr:"목구멍에 물이 걸렸어요.", vi:"Nước bị mắc ở cổ họng.", g:"목구멍에: ở cổ họng (danh từ + trợ từ vị trí). 걸렸어요: bị mắc/vướng (động từ quá khứ). 물: nước."}
+      {kr:"목구멍에 물이 걸렸어요.", vi:"Nước bị mắc ở cổ họng.", g:"목구멍에: ở cổ họng (danh từ + tiểu từ vị trí). 걸렸어요: bị mắc/vướng (động từ quá khứ). 물: nước."}
     ]},
     {kr:"심장", roman:"sim-jang", vi:"trái tim (cơ quan)", ex:[
       {kr:"심장이 빠르게 뜁니다.", vi:"Trái tim đập nhanh.", g:"심장: tim (danh từ). 빠르게: một cách nhanh chóng (trạng từ). 뜁니다: đập/chạy (động từ)."},
@@ -3259,7 +3260,7 @@ const TOPICS = [
     ]},
     {kr:"허리", roman:"heo-ri", vi:"thắt lưng, eo", ex:[
       {kr:"허리가 날씬해요.", vi:"Cái eo thon thả.", g:"허리: eo (danh từ). 날씬해요: thon thả (tính từ)."},
-      {kr:"허리를 펴세요.", vi:"Hãy duỗi thẳng lưng/eo ra.", g:"허리를: eo (danh từ + trợ từ tân ngữ). 펴세요: hãy duỗi/mở ra (động từ + đuôi mệnh lệnh lịch sự)."}
+      {kr:"허리를 펴세요.", vi:"Hãy duỗi thẳng lưng/eo ra.", g:"허리를: eo (danh từ + tiểu từ tân ngữ). 펴세요: hãy duỗi/mở ra (động từ + đuôi mệnh lệnh lịch sự)."}
     ]},
     {kr:"손목", roman:"son-mok", vi:"cổ tay", ex:[
       {kr:"손목이 얇아요.", vi:"Cổ tay nhỏ/mỏng.", g:"손목: cổ tay (danh từ). 얇아요: mỏng/nhỏ (tính từ)."},
@@ -3270,7 +3271,7 @@ const TOPICS = [
       {kr:"발목 양말을 신어요.", vi:"Đi tất cổ ngắn (tất cổ chân).", g:"발목 양말: tất cổ chân (cụm danh từ). 신어요: đi/mang giày, tất (động từ)."}
     ]},
     {kr:"무릎", roman:"mu-reup", vi:"đầu gối", ex:[
-      {kr:"무릎이 땅에 닿았어요.", vi:"Đầu gối chạm đất.", g:"무릎: đầu gối (danh từ). 땅에: xuống đất (danh từ + trợ từ). 닿았어요: đã chạm (động từ quá khứ)."},
+      {kr:"무릎이 땅에 닿았어요.", vi:"Đầu gối chạm đất.", g:"무릎: đầu gối (danh từ). 땅에: xuống đất (danh từ + tiểu từ). 닿았어요: đã chạm (động từ quá khứ)."},
       {kr:"무릎 위에 책이 있어요.", vi:"Có quyển sách trên đầu gối.", g:"무릎 위: trên đầu gối (cụm danh từ chỉ vị trí). 있어요: có (động từ tồn tại). 책: sách, quyển sách."}
     ]},
     {kr:"피부", roman:"pi-bu", vi:"da", ex:[
@@ -3692,6 +3693,12 @@ if(window.KR_TOPIK_220) for(const [topicId, words] of Object.entries(window.KR_T
   const t = TOPICS.find(topic=>topic.id===topicId);
   if(t) t.words.push(...words);
 }
+// Từ nền tảng bổ sung (vị trí, 집/방, đơn vị đếm, 좋다…): gộp vào topic gốc
+// để Kiến thức nền tảng tham chiếu và Ôn tập dùng chung một kho.
+if(window.KR_FOUNDATION_WORDS) for(const [topicId, words] of Object.entries(window.KR_FOUNDATION_WORDS)){
+  const t = TOPICS.find(topic=>topic.id===topicId);
+  if(t) t.words.push(...words);
+}
 // Từ vựng người dùng tự thêm từ phần Luyện đề TOPIK I vào mục đã học:
 // lưu ở localStorage 'kr_exam_words' [{kr,vi,roman,ex:[]}], hiện thành topic riêng
 // để Ôn tập/Thống kê dùng chung hệ thống kr_learned như mọi topic khác.
@@ -3820,10 +3827,10 @@ const KR_ADV = {
   "아까":"lúc nãy","어제":"hôm qua","어제는":"hôm qua thì (은/는 nhấn mạnh)","많이":"nhiều","다":"tất cả, hết","잘":"tốt, giỏi","천천히":"chậm rãi","일찍":"sớm","매일":"mỗi ngày","한":"một (số thuần Hàn, đứng trước danh từ)","이":"này","여기":"ở đây","새":"mới","빨리":"nhanh","더":"thêm, hơn","늦게":"muộn","거기":"ở đó","지금":"bây giờ","조금":"một chút","자주":"thường xuyên","일곱":"bảy (số thuần Hàn)","인기":"được ưa chuộng","오늘":"hôm nay","예전에":"trước đây","어릴":"khi còn nhỏ (어리다 + ㄹ)","때":"lúc, khi","사실대로":"theo đúng sự thật","드디어":"cuối cùng thì","동안":"trong suốt (khoảng thời gian)","대해":"về (N에 대해)","내일":"ngày mai","남은":"còn lại (남다 + 은)","꼭꼭":"kỹ càng (nhai kỹ)","가득":"đầy","매운":"cay (맵다 → 매운, bổ nghĩa danh từ)","주문한":"đã gọi món (주문하다 + ㄴ, bổ nghĩa danh từ)","달라고":"(bảo) đưa cho (주다 → 달라고, câu gián tiếp)","정말":"thật sự","같이":"cùng nhau","혼자":"một mình"
 };
 const KR_PART = [
-  ["께서","trợ từ chủ ngữ kính ngữ (thay 이/가)"],["에게","trợ từ 'cho/đến' ai"],["에서","trợ từ nơi hành động xảy ra"],["한테","trợ từ 'cho/với' ai (văn nói)"],
-  ["으로","trợ từ 'bằng' (phương tiện/cách thức) — sau patchim"],["께","trợ từ 'cho' kính ngữ (thay 에게)"],["로","trợ từ 'bằng' (phương tiện) / 'sang'"],
-  ["은","trợ từ chủ đề — sau patchim"],["는","trợ từ chủ đề — sau nguyên âm"],["을","trợ từ tân ngữ — sau patchim"],["를","trợ từ tân ngữ — sau nguyên âm"],
-  ["이","trợ từ chủ ngữ — sau patchim"],["가","trợ từ chủ ngữ — sau nguyên âm"],["에","trợ từ nơi chốn / thời gian / đích đến"],["와","trợ từ 'và, với' — sau nguyên âm"],["과","trợ từ 'và, với' — sau patchim"],["도","trợ từ 'cũng'"],["들","hậu tố số nhiều"]
+  ["께서","tiểu từ chủ ngữ kính ngữ (thay 이/가)"],["에게","tiểu từ 'cho/đến' ai"],["에서","tiểu từ nơi hành động xảy ra"],["한테","tiểu từ 'cho/với' ai (văn nói)"],
+  ["으로","tiểu từ 'bằng' (phương tiện/cách thức) — sau patchim"],["께","tiểu từ 'cho' kính ngữ (thay 에게)"],["로","tiểu từ 'bằng' (phương tiện) / 'sang'"],
+  ["은","tiểu từ chủ đề — sau patchim"],["는","tiểu từ chủ đề — sau nguyên âm"],["을","tiểu từ tân ngữ — sau patchim"],["를","tiểu từ tân ngữ — sau nguyên âm"],
+  ["이","tiểu từ chủ ngữ — sau patchim"],["가","tiểu từ chủ ngữ — sau nguyên âm"],["에","tiểu từ nơi chốn / thời gian / đích đến"],["와","tiểu từ 'và, với' — sau nguyên âm"],["과","tiểu từ 'và, với' — sau patchim"],["도","tiểu từ 'cũng'"],["들","hậu tố số nhiều"]
 ];
 function krInfo(ch){ const c=ch.charCodeAt(0)-0xAC00; if(c<0||c>11171) return null; return {jong:c%28, jung:Math.floor((c%588)/28)}; }
 function glossToken(tok, allDict){
@@ -4177,7 +4184,7 @@ function levenshtein(a,b){
 // F-29: dữ liệu nặng nạp lười theo màn (luyện đề/nền tảng ~880KB, đồng nghĩa/
 // phiên âm ví dụ ~540KB) thay vì chặn màn đầu. Giữ nguyên ?v= từng file.
 const LAZY_DATA_SCRIPTS = {
-  exam: ['/kr-topik-exam-dien-cho-trong.js?v=6', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=5', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=5', '/kr-topik-exam-y-chinh.js?v=4', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=5', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-foundation.js?v=3'],
+  exam: ['/kr-topik-exam-dien-cho-trong.js?v=6', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=5', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=5', '/kr-topik-exam-y-chinh.js?v=4', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=5', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-foundation.js?v=4'],
   study: ['/example-romanization.js?v=7', '/kr-related-examples.js?v=4', '/kr-synonyms.js?v=3', '/kr-homonyms.js?v=2'],
 };
 const _lazyDataState = {};
@@ -4725,7 +4732,7 @@ function examVocabHTML(q){
     <div class="exam-vocab-hint">Bấm <b>+ Đã học</b> để thêm từ vào mục Ôn tập từ đã học.</div>
     <div class="exam-vocab-list">
     ${vocab.map((w,i)=>{
-      const done = examWordIsLearned(w.kr);
+      const done = foundationWordIsLearned(item.topic.id, w.kr);
       return `<div class="exam-vocab-row">
         <span class="exam-vocab-dot ev-c${i%4}" aria-hidden="true"></span>
         <div class="exam-vocab-main"><span class="exam-vocab-kr ev-c${i%4}" lang="ko">${escHtml(w.kr)}</span>${w.pron?` <span class="exam-vocab-pron">${escHtml(w.pron)}</span>`:''}${w.roman?` <span class="exam-vocab-roman">${escHtml(w.roman)}</span>`:''}<span class="exam-vocab-vi ev-c${i%4}">= ${escHtml(w.vi)}</span></div>
@@ -5226,6 +5233,7 @@ function foundationPointHTML(p, num){
         <button type="button" class="fdn-speak" data-fdn-speak="${escHtml(e.kr)}" aria-label="Nghe đọc ví dụ: ${escHtml(e.kr)}">${icon('volume')}</button>
       </div>`).join('')}
       ${p.note?`<div class="fdn-note">${icon('bulb')}<div><b>Lưu ý dễ nhầm:</b> ${escHtml(p.note)}</div></div>`:''}
+      ${p.id==='numbers'?`<button type="button" class="primary fdn-practice" data-fdn-numbers>Mở bảng số đầy đủ</button>`:''}
     `)}
   </div>`;
 }
@@ -5263,6 +5271,9 @@ function bindFoundationGrammarList(){
   list.querySelectorAll('[data-fdn-speak]').forEach(b=>{
     b.onclick=()=>{ speak(b.dataset.fdnSpeak); };
   });
+  list.querySelectorAll('[data-fdn-numbers]').forEach(b=>{
+    b.onclick=()=>{ stopExamSpeech(); foundationView=null; inExamTab=false; selTopic=TOPICS.find(t=>t.id==='bangso'); selMode=null; session=null; render(); window.scrollTo(0,0); };
+  });
 }
 function renderFoundationGrammar(){
   const F = foundationData();
@@ -5278,6 +5289,7 @@ function renderFoundationGrammar(){
     <button type="button" class="fdn-chip${foundationGroupId==='all'?' on':''}" data-fdn-group="all" aria-pressed="${foundationGroupId==='all'}">Tất cả</button>
     ${groups.map(g=>`<button type="button" class="fdn-chip${foundationGroupId===g.id?' on':''}" data-fdn-group="${escHtml(g.id)}" aria-pressed="${foundationGroupId===g.id}">${escHtml(g.name)}</button>`).join('')}
   </div>
+  <div class="fdn-note">${icon('bulb')}<div><b>Phiên âm:</b> ví dụ ngữ pháp/mẫu câu dùng phiên âm Việt gần đúng theo phát âm thật (có nối âm, căng hoá), lược dấu chấm cuối câu. Từ vựng nền tảng dùng roman Latin của kho từ (vd 선생님: ngữ pháp ghi “xơn-xeng-nim”, từ vựng ghi “seon-saeng-nim”) — cùng một cách đọc, hai cách viết. <b>Patchim</b> là phụ âm cuối của âm tiết; <b>gốc</b> là động/tính từ bỏ 다.</div></div>
   <div class="exam-voice-warn" id="examVoiceWarn" style="${noVoice?'':'display:none;'}">Máy này chưa có giọng đọc tiếng Hàn nên nút nghe có thể đọc sai hoặc không phát tiếng. Hãy thử mở bằng Chrome/Safari, hoặc cài thêm giọng tiếng Hàn trong cài đặt máy.</div>
   <div class="fdn-count" id="fdnCount"></div>
   <div id="fdnGrammarList"></div>
@@ -5314,9 +5326,13 @@ function foundationWordOf(ref){
   return word ? {topic, word} : null;
 }
 // Thêm từ nền tảng vào mục đã học, dùng chung kr_learned như luyện đề:
-// ghi theo đúng topic gốc của từ; đã học ở bất kỳ topic nào thì không ghi trùng.
+// ghi theo đúng topic gốc của từ; trạng thái tách theo (topic, từ) nên
+// đồng âm khác nghĩa (눈 mắt/tuyết) học riêng, không ghi trùng cùng một mục.
+function foundationWordIsLearned(topicId, kr){
+  return !!(topicId && kr && learned[topicId] && learned[topicId][kr]);
+}
 function addFoundationWordToLearned(topicId, kr){
-  if(!topicId || !kr || examWordIsLearned(kr)) return false;
+  if(!topicId || !kr || foundationWordIsLearned(topicId, kr)) return false;
   const today = todayStr();
   if(!learned[topicId]) learned[topicId] = {};
   learned[topicId][kr] = {d:today, lvl:1, next:addDays(today, LEITNER_DAYS[1])};
@@ -5329,8 +5345,9 @@ function foundationVocabStats(){
   return {
     themes: themes.length,
     refs: refs.length,
-    unique: new Set(refs.map(r=>r[1])).size,
-    learned: new Set(refs.map(r=>r[1]).filter(kr=>examWordIsLearned(kr))).size,
+    // Tính theo (topic, từ) để đồng âm khác nghĩa (눈 mắt/tuyết) tách riêng.
+    unique: new Set(refs.map(r=>r[0]+'\u0000'+r[1])).size,
+    learned: new Set(refs.filter(r=>foundationWordIsLearned(r[0], r[1])).map(r=>r[0]+'\u0000'+r[1])).size,
   };
 }
 function foundationWordMatches(item, theme, q){
@@ -5350,7 +5367,7 @@ function foundationVocabListHTML(){
         .filter(item=>foundationWordMatches(item, theme, q));
       if(!items.length) return '';
       shown += items.length;
-      const learnedN = items.filter(item=>examWordIsLearned(item.word.kr)).length;
+      const learnedN = items.filter(item=>foundationWordIsLearned(item.topic.id, item.word.kr)).length;
       const open = foundationVocabOpen.has(theme.id) || !!q;
       return `<div class="fdn-point${open?' open':''}" data-fdn-vocab-theme-card="${escHtml(theme.id)}">
         <button type="button" class="fdn-point-head" data-fdn-vocab-toggle="${escHtml(theme.id)}" aria-expanded="${open?'true':'false'}">
@@ -5417,6 +5434,7 @@ function renderFoundationVocab(){
     ${themes.map(t=>`<button type="button" class="fdn-chip${foundationVocabThemeId===t.id?' on':''}" data-fdn-vocab-theme="${escHtml(t.id)}" aria-pressed="${foundationVocabThemeId===t.id}">${escHtml(t.name)}</button>`).join('')}
   </div>
   ${foundationVoiceWarnHTML()}
+  <div class="fdn-note">${icon('bulb')}<div><b>Phiên âm roman Latin</b> lấy từ kho từ của app (vd 병원 “byeong-won”); phần Ngữ pháp/Mẫu câu ghi phiên âm Việt cho cùng cách đọc. Một số từ xuất hiện ở hai chủ đề để ôn theo ngữ cảnh; trạng thái “đã học” tính riêng theo từng nghĩa (vd 눈 “mắt” và 눈 “tuyết”).</div></div>
   <div class="fdn-count" id="fdnVocabCount"></div>
   <div id="fdnVocabList"></div>
   </div>`;
@@ -5512,6 +5530,7 @@ function renderFoundationPhrases(){
     ${groups.map(g=>`<button type="button" class="fdn-chip${foundationPhraseGroupId===g.id?' on':''}" data-fdn-phrase-group="${escHtml(g.id)}" aria-pressed="${foundationPhraseGroupId===g.id}">${escHtml(g.name)}</button>`).join('')}
   </div>
   ${foundationVoiceWarnHTML()}
+  <div class="fdn-note">${icon('bulb')}<div><b>Văn phong:</b> mẫu kết thúc -(스)ㅂ니다 (처음 뵙겠습니다, 감사합니다, 잘 부탁드립니다…) là trang trọng; mẫu kết thúc -아/어요 là lịch sự thân mật dùng hằng ngày. Phiên âm Việt lược dấu chấm cuối câu.</div></div>
   <div class="fdn-count" id="fdnPhraseCount"></div>
   <div id="fdnPhraseList"></div>
   </div>`;

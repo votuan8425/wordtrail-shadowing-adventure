@@ -129,7 +129,7 @@ describe("Kiến thức nền tảng TOPIK I — ngữ pháp cốt lõi", () => 
     expect(exampleCount).toBeGreaterThanOrEqual(100);
   });
 
-  it("8 điểm ngữ pháp cơ bản hiện có được tái dùng đồng nhất, không mâu thuẫn", () => {
+  it("9 điểm ngữ pháp cơ bản hiện có được tái dùng đồng nhất, không mâu thuẫn", () => {
     const byId = new Map(allPoints.map((p) => [p.id, p]));
     for (const base of GRAMMAR_POINTS) {
       const point = byId.get(base.id);
@@ -153,9 +153,9 @@ describe("Kiến thức nền tảng TOPIK I — ngữ pháp cốt lõi", () => 
 
 describe("Kiến thức nền tảng TOPIK I — gắn vào màn Luyện đề", () => {
   it("nạp file dữ liệu và tăng phiên bản iframe để tránh cache cũ", () => {
-    expect(html).toContain("/kr-topik-foundation.js?v=3");
+    expect(html).toContain("/kr-topik-foundation.js?v=4");
     const version = Number(root.match(/hoc-tieng-han\.html\?v=(\d+)/)?.[1] ?? 0);
-    expect(version).toBeGreaterThanOrEqual(41);
+    expect(version).toBeGreaterThanOrEqual(42);
   });
 
   it("có lối vào, mục lục, màn cấu trúc đề và màn ngữ pháp có tìm/lọc/nghe", () => {
@@ -191,7 +191,7 @@ function loadVocabKho(): KhoTopic[] {
   if (!topicsSource) throw new Error("Không đọc được danh sách chủ đề");
   const topics = vm.runInNewContext(`(${topicsSource})`) as KhoTopic[];
   const sandbox = vm.createContext({ window: {} });
-  for (const file of ["kr-adjectives.js", "kr-topik-2.js", "kr-topik-500.js", "kr-topik-220.js"]) {
+  for (const file of ["kr-adjectives.js", "kr-topik-2.js", "kr-topik-500.js", "kr-topik-220.js", "kr-foundation-words.js"]) {
     vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, { filename: file });
   }
   const g = sandbox["window"] as {
@@ -199,10 +199,11 @@ function loadVocabKho(): KhoTopic[] {
     KR_TOPIK_I_2_WORDS: KhoWord[];
     KR_TOPIK_500: Record<string, KhoWord[]>;
     KR_TOPIK_220: Record<string, KhoWord[]>;
+    KR_FOUNDATION_WORDS: Record<string, KhoWord[]>;
   };
   topics.push(...g.KR_ADJ_TOPICS);
   topics.find((t) => t.id === "topik1")?.words?.push(...g.KR_TOPIK_I_2_WORDS);
-  for (const extra of [g.KR_TOPIK_500, g.KR_TOPIK_220]) {
+  for (const extra of [g.KR_TOPIK_500, g.KR_TOPIK_220, g.KR_FOUNDATION_WORDS]) {
     for (const [topicId, words] of Object.entries(extra)) {
       topics.find((t) => t.id === topicId)?.words?.push(...words);
     }
@@ -216,9 +217,9 @@ const khoByTopic = new Map(
 );
 
 describe("Kiến thức nền tảng TOPIK I — từ vựng nền tảng (đợt 2)", () => {
-  it("kho từ vựng hiện có vẫn đủ 1.701 mục / 25 topic", () => {
+  it("kho từ vựng gồm 1.701 mục cũ + 21 từ nền tảng bổ sung / 25 topic", () => {
     expect(kho).toHaveLength(25);
-    expect(kho.reduce((n, t) => n + (t.words ?? []).length, 0)).toBe(1701);
+    expect(kho.reduce((n, t) => n + (t.words ?? []).length, 0)).toBe(1722);
   });
 
   it("đủ chủ đề hay ra đề, mỗi chủ đề có đủ từ chọn lọc, không trùng trong chủ đề", () => {
@@ -259,8 +260,8 @@ describe("Kiến thức nền tảng TOPIK I — từ vựng nền tảng (đợ
     expect(html).toContain("data-fdn-add-kr");
     expect(html).toContain("addFoundationWordToLearned");
     // Ghi theo đúng topic gốc, cùng định dạng entry + saveLearned như luyện đề;
-    // đã học ở bất kỳ topic nào (examWordIsLearned) thì không ghi thêm.
-    expect(html).toContain("if(!topicId || !kr || examWordIsLearned(kr)) return false;");
+    // trạng thái tách theo (topic, từ) để đồng âm khác nghĩa học riêng.
+    expect(html).toContain("if(!topicId || !kr || foundationWordIsLearned(topicId, kr)) return false;");
     expect(html).toContain("learned[topicId][kr] = {d:today, lvl:1, next:addDays(today, LEITNER_DAYS[1])};");
     expect(html).toContain("✓ Đã học");
   });
@@ -368,5 +369,58 @@ describe("Kiến thức nền tảng TOPIK I — chiến lược từng dạng (
     expect(html).toContain("examTypeId = b.dataset.fdnPractice;");
     expect(html).toContain("foundationView = null;");
     expect(html).toContain("data-fdn-strat-sec");
+  });
+});
+
+describe("Hồi quy kiểm toán ngữ pháp/nền tảng 2026-12-18", () => {
+  const byId = new Map(allPoints.map((p) => [p.id, p]));
+  const text = JSON.stringify(F);
+
+  it("63 điểm duy nhất: 보다 chỉ dạy một lần, có điểm số đếm–đơn vị", () => {
+    expect(allPoints).toHaveLength(63);
+    expect(allPoints.filter((p) => p.title.includes("So sánh hơn"))).toHaveLength(1);
+    expect(byId.has("boda-particle")).toBe(false);
+    expect(byId.get("numbers")?.use.join(" ")).toContain("몇 + đơn vị");
+    expect(html).toContain("data-fdn-numbers");
+  });
+
+  it("không còn note bịa -까지요, phiên âm sai đã sửa", () => {
+    expect(text).not.toContain("까지요 ở cuối câu hỏi xác nhận");
+    for (const bad of ["chuốt-xơ-yo", "i-chô-gư-rô", "cha-nyơ-nê", "đưt-nưn", "han-gu-gui", "mu-ợt"]) {
+      expect(text, `còn phiên âm sai ${bad}`).not.toContain(bad);
+    }
+    expect(text).toContain("chuơt-xơ-yo");
+    expect(text).toContain("i-chôc-gư-rô");
+  });
+
+  it("chiến lược không dạy loại đáp án đúng, không chồng phạm vi câu", () => {
+    const s1 = F.strategies.find((s) => s.examId === "chon-cau-tra-loi");
+    expect(s1?.traps.join(" ")).toContain("không nhất thiết mở đầu bằng 네/아니요");
+    expect(F.strategies.find((s) => s.examId === "dien-cho-trong")?.recognize).toContain("chia nhau");
+    expect(F.strategies.find((s) => s.examId === "sap-xep-thu-tu")?.recognize).toContain("nằm trong cụm");
+    for (const id of ["chon-cau-tra-loi", "nghe-hoi-thoai-ngan", "chon-hinh-anh", "xac-dinh-dia-diem", "nghe-tra-loi-cau-hoi"]) {
+      expect(F.strategies.find((s) => s.examId === id)?.recognize, `${id} thiếu phạm vi câu`).toMatch(/câu \d+–\d+/);
+    }
+  });
+
+  it("từ nền tảng đủ thứ trong tuần, vị trí, 집/방 và đơn vị đếm", () => {
+    const refs = new Set(F.vocabThemes.flatMap((t) => t.words.map(([topic, kr]) => `${topic}:${kr}`)));
+    for (const ref of [
+      "thoigian:화요일", "thoigian:수요일", "thoigian:목요일",
+      "topik1:앞", "topik1:뒤", "topik1:옆", "topik1:집", "topik1:방", "topik1:문",
+      "giadinh:명", "muasam:개", "giadinh:살", "thoigian:번", "thoigian:시", "thoigian:분",
+    ]) {
+      expect(refs.has(ref), `thiếu tham chiếu ${ref}`).toBe(true);
+    }
+    expect(F.vocabThemes.some((t) => t.id === "so-dem-don-vi")).toBe(true);
+    // 신분증 ở chủ đề Du lịch, không còn ở Nhà ở.
+    const nhaO = F.vocabThemes.find((t) => t.id === "nha-o-do-vat");
+    expect(nhaO?.words.some(([, kr]) => kr === "신분증")).toBe(false);
+  });
+
+  it("UI giải thích hai hệ phiên âm và văn phong mẫu câu", () => {
+    expect(html).toContain("hai cách viết");
+    expect(html).toContain("roman Latin");
+    expect(html).toContain("Văn phong:");
   });
 });
