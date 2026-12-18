@@ -1,11 +1,51 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronDown, ListChecks, LoaderCircle, Maximize, Minimize, Pause, PictureInPicture2, Play, RefreshCw, Repeat, RotateCcw, RotateCw, SkipBack, SkipForward, Star, X } from "lucide-react";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  ArrowLeft,
+  BookOpen,
+  Check,
+  ChevronDown,
+  Clapperboard,
+  Clock3,
+  Download,
+  Headphones,
+  ListChecks,
+  ListMusic,
+  LoaderCircle,
+  Maximize,
+  Minimize,
+  Pause,
+  PictureInPicture2,
+  Play,
+  RefreshCw,
+  Repeat,
+  RotateCcw,
+  RotateCw,
+  SkipBack,
+  SkipForward,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import { LessonGuideView } from "@/components/lesson-guide-view";
 import { SHADOWING_VIDEO_POSTERS } from "@/lib/shadowing-video-posters";
-import { SHADOWING_LESSONS, type ShadowingLesson, type ShadowingLine, type ShadowingTopic } from "@/data/shadowing-lessons";
+import {
+  SHADOWING_LESSONS,
+  type ShadowingLesson,
+  type ShadowingLine,
+  type ShadowingTopic,
+} from "@/data/shadowing-lessons";
 import {
   KARAOKE_LEAD,
   activeLineIndex,
@@ -53,7 +93,10 @@ export const Route = createFileRoute("/shadowing")({
         content: "Luyện shadowing tiếng Hàn: nghe âm thanh, chữ chạy theo từng từ như karaoke.",
       },
       { property: "og:title", content: "Shadowing tiếng Hàn" },
-      { property: "og:description", content: "Nghe và nói theo, chữ sáng lên theo từng từ đang đọc." },
+      {
+        property: "og:description",
+        content: "Nghe và nói theo, chữ sáng lên theo từng từ đang đọc.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -68,6 +111,95 @@ const SORT_LABELS: Record<LengthSortOrder, string> = {
   desc: "↓ Dài nhất trước",
 };
 
+/**
+ * Segmented control (đợt 4): one pill track, the active segment lifts as a
+ * card. Presentation only — callers keep their own state/handlers.
+ */
+function SegmentedControl<T extends string>({
+  value,
+  onChange,
+  options,
+  ariaLabel,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string; icon: ReactNode }[];
+  ariaLabel: string;
+}) {
+  return (
+    <div
+      className="flex gap-1 rounded-full border border-border bg-secondary/70 p-1"
+      role="group"
+      aria-label={ariaLabel}
+    >
+      {options.map((o) => {
+        const on = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(o.value)}
+            className={`flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-[background-color,color,box-shadow] duration-200 motion-reduce:transition-none ${
+              on
+                ? "bg-card text-foreground shadow-soft"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {o.icon}
+            <span className="truncate">{o.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Speed slider with tick labels (0.25×–1.5×); same setter as before. */
+function SpeedControl({ rate, onRate }: { rate: PlaybackRate; onRate: (r: PlaybackRate) => void }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className="shrink-0 text-xs font-semibold text-muted-foreground">Tốc độ</span>
+      <div className="min-w-0 flex-1">
+        <input
+          type="range"
+          min={PLAYBACK_RATES[0]}
+          max={PLAYBACK_RATES[PLAYBACK_RATES.length - 1]}
+          step={0.25}
+          value={rate}
+          onChange={(e) => onRate(nearestPlaybackRate(Number(e.target.value)))}
+          className="block h-6 w-full accent-primary"
+          aria-label="Tốc độ phát"
+        />
+        <div
+          className="flex justify-between px-0.5 text-[10px] tabular-nums text-muted-foreground"
+          aria-hidden
+        >
+          {PLAYBACK_RATES.map((r) => (
+            <span key={r} className={r === rate ? "font-extrabold text-foreground" : ""}>
+              {r}×
+            </span>
+          ))}
+        </div>
+      </div>
+      <span className="w-11 shrink-0 rounded-full bg-accent px-2 py-1 text-center text-xs font-extrabold tabular-nums text-accent-foreground">
+        {rate}×
+      </span>
+    </div>
+  );
+}
+
+/** Small topic pill shown on lesson cards / headers. */
+function TopicPill({ topicId }: { topicId: ShadowingTopic }) {
+  const topic = SHADOWING_TOPICS.find((t) => t.id === topicId);
+  if (!topic) return null;
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
+      <span aria-hidden>{topic.icon}</span> {topic.label}
+    </span>
+  );
+}
+
 function ShadowingPage() {
   const { bai } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -76,7 +208,9 @@ function ShadowingPage() {
   const [selectedTopic, setSelectedTopic] = useState<ShadowingTopic | "all">("all");
   const [sortOrder, setSortOrder] = useState<LengthSortOrder>("default");
   const visibleLessons = sortLessons(
-    selectedTopic === "all" ? SHADOWING_LESSONS : SHADOWING_LESSONS.filter((l) => l.topic === selectedTopic),
+    selectedTopic === "all"
+      ? SHADOWING_LESSONS
+      : SHADOWING_LESSONS.filter((l) => l.topic === selectedTopic),
     favorites,
     sortOrder,
   );
@@ -87,7 +221,10 @@ function ShadowingPage() {
    * ones float to the top; the rest keep the data order (no length sort here —
    * the sort control lives in the "Nghe" tab).
    */
-  const videoList = useMemo(() => sortLessons(videoLessons(SHADOWING_LESSONS), favorites, "default"), [favorites]);
+  const videoList = useMemo(
+    () => sortLessons(videoLessons(SHADOWING_LESSONS), favorites, "default"),
+    [favorites],
+  );
   /** Id of the lesson whose video player is open (null = list view). */
   const [videoId, setVideoId] = useState<string | null>(null);
   const videoLesson = SHADOWING_LESSONS.find((l) => l.id === videoId) ?? null;
@@ -124,7 +261,9 @@ function ShadowingPage() {
     if (!supportsOfflineCache()) return;
     try {
       setCachedUrls(
-        await cachedVideoUrls(videoList.map((l) => l.video).filter((u): u is string => typeof u === "string")),
+        await cachedVideoUrls(
+          videoList.map((l) => l.video).filter((u): u is string => typeof u === "string"),
+        ),
       );
     } catch {
       /* Cache Storage read failed — keep the last known status. */
@@ -323,44 +462,49 @@ function ShadowingPage() {
   return (
     <div className="shadowing-theme relative z-10 min-h-screen bg-background text-foreground">
       <div
-        className={`screen-in mx-auto max-w-2xl px-4 pt-5 ${lesson && lessonMode === "play" ? "pb-56" : "pb-12"}`}
+        className={`screen-in mx-auto max-w-2xl px-4 pt-4 ${lesson && lessonMode === "play" ? "pb-80" : "pb-12"}`}
       >
         {lesson ? (
-          <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
+          <Button asChild variant="outline" className="mb-4 h-11 rounded-full px-4">
             <Link to="/shadowing" search={{}}>
-              ← Danh sách bài
+              <ArrowLeft strokeWidth={1.8} /> Danh sách bài
             </Link>
           </Button>
         ) : videoLesson ? (
-          <Button variant="ghost" className="mb-5 px-0 text-muted-foreground" onClick={() => setVideoId(null)}>
-            ← Danh sách video
+          <Button
+            variant="outline"
+            className="mb-4 h-11 rounded-full px-4"
+            onClick={() => setVideoId(null)}
+          >
+            <ArrowLeft strokeWidth={1.8} /> Danh sách video
           </Button>
         ) : (
-          <Button asChild variant="ghost" className="mb-5 px-0 text-muted-foreground">
-            <Link to="/">← Về trang học</Link>
+          <Button asChild variant="outline" className="mb-4 h-11 rounded-full px-4">
+            <Link to="/">
+              <ArrowLeft strokeWidth={1.8} /> Về trang học
+            </Link>
           </Button>
         )}
 
         {(lesson || videoLesson) && (
-          <div className="mt-1 flex gap-2" role="group" aria-label="Nghe hay học kiến thức">
-            <Button
-              size="sm"
-              variant={lessonMode === "play" ? "default" : "outline"}
-              className="rounded-full"
-              aria-pressed={lessonMode === "play"}
-              onClick={() => setLessonMode("play")}
-            >
-              🎧 Nghe
-            </Button>
-            <Button
-              size="sm"
-              variant={lessonMode === "guide" ? "default" : "outline"}
-              className="rounded-full"
-              aria-pressed={lessonMode === "guide"}
-              onClick={() => setLessonMode("guide")}
-            >
-              📖 Học kiến thức
-            </Button>
+          <div className="mb-4">
+            <SegmentedControl
+              ariaLabel="Nghe hay học kiến thức"
+              value={lessonMode}
+              onChange={setLessonMode}
+              options={[
+                {
+                  value: "play",
+                  label: "Nghe",
+                  icon: <Headphones className="size-4 shrink-0" strokeWidth={1.8} />,
+                },
+                {
+                  value: "guide",
+                  label: "Học kiến thức",
+                  icon: <BookOpen className="size-4 shrink-0" strokeWidth={1.8} />,
+                },
+              ]}
+            />
           </div>
         )}
 
@@ -398,248 +542,408 @@ function ShadowingPage() {
           )
         ) : (
           <>
-            <h1 className="text-2xl font-extrabold tracking-tight">🎧 Shadowing</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {tab === "listen"
-                ? `${SHADOWING_LESSONS.length} bài nghe · chạm vào bài để bắt đầu`
-                : `${videoList.length} bài có video · chạm vào bài để xem`}
-            </p>
-            <div className="mt-3 flex gap-2" role="group" aria-label="Nghe hay xem video">
-              <Button
-                size="sm"
-                variant={tab === "listen" ? "default" : "outline"}
-                className="rounded-full"
-                aria-pressed={tab === "listen"}
-                onClick={() => setTab("listen")}
-              >
-                🎧 Nghe
-              </Button>
-              <Button
-                size="sm"
-                variant={tab === "video" ? "default" : "outline"}
-                className="rounded-full"
-                aria-pressed={tab === "video"}
-                onClick={() => setTab("video")}
-              >
-                🎬 Video
-              </Button>
-            </div>
-            {tab === "listen" && (
-            <>
-            {/* Filter + sort stay visible while scrolling the lesson list. */}
-            <div className="sticky top-0 z-10 -mx-4 bg-background/90 px-4 pb-2 pt-3 backdrop-blur-md">
-            <div
-              className="flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_90%,transparent)]"
-              role="group"
-              aria-label="Chủ đề"
-            >
-              <Button
-                size="sm"
-                variant={selectedTopic === "all" ? "default" : "outline"}
-                className="shrink-0 rounded-full"
-                aria-pressed={selectedTopic === "all"}
-                onClick={() => setSelectedTopic("all")}
-              >
-                Tất cả ({SHADOWING_LESSONS.length})
-              </Button>
-              {SHADOWING_TOPICS.map((t) => {
-                const on = selectedTopic === t.id;
-                const count = SHADOWING_LESSONS.filter((l) => l.topic === t.id).length;
-                return (
-                  <Button
-                    key={t.id}
-                    size="sm"
-                    variant={on ? "default" : "outline"}
-                    className="shrink-0 rounded-full"
-                    aria-pressed={on}
-                    onClick={() => setSelectedTopic(on ? "all" : t.id)}
-                  >
-                    {t.icon} {t.label} ({count})
-                  </Button>
-                );
-              })}
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={!favoriteCount}
-                onClick={startFavoritesPlaylist}
-              >
-                <Play /> Bài yêu thích
-                {favoriteCount ? ` (${favoriteCount} bài)` : ""}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="shrink-0"
-                onClick={() => setSortOrder((o) => (o === "default" ? "asc" : o === "asc" ? "desc" : "default"))}
-              >
-                {SORT_LABELS[sortOrder]}
-              </Button>
-            </div>
-            {(selectedTopic !== "all" || !favoriteCount) && (
-              <p className="mt-1.5 text-xs text-muted-foreground">
-                {selectedTopic !== "all"
-                  ? `Hiển thị ${visibleLessons.length} / ${SHADOWING_LESSONS.length} bài`
-                  : ""}
-                {selectedTopic !== "all" && !favoriteCount ? " · " : ""}
-                {!favoriteCount ? "Hãy đánh dấu sao ở bài bạn thích." : ""}
-              </p>
-            )}
-            </div>
-            {/* Playlist: pick several topics, then play them in a row. */}
-            <div className="mt-3 overflow-hidden rounded-[1.25rem] border border-border bg-card shadow-soft">
-              <button
-                type="button"
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left outline-none"
-                onClick={() => setPlaylistOpen((o) => !o)}
-                aria-expanded={playlistOpen}
-              >
-                <span className="text-sm font-bold">
-                  🎵 Danh sách phát
-                  {playlistTopics.length > 0 ? ` (${playlistTopics.length} chủ đề)` : ""}
+            {/* Hero header: title, quick stats, Nghe/Video segmented. */}
+            <header className="overflow-hidden rounded-[1.75rem] border border-border bg-gradient-to-br from-accent via-card to-card p-5 shadow-soft">
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
+                  <Headphones className="size-7" strokeWidth={1.8} />
                 </span>
-                <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${
-                    playlistOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-              {playlistOpen && (
-                <div className="px-3 pb-3">
-                  <p className="text-xs text-muted-foreground">
-                    Chọn nhiều chủ đề rồi phát lần lượt theo thứ tự đang sắp xếp.
+                <div className="min-w-0">
+                  <h1 className="text-[26px] font-extrabold leading-tight tracking-tight">
+                    Shadowing
+                  </h1>
+                  <p className="text-sm text-muted-foreground">
+                    {tab === "listen"
+                      ? "Nghe và nói theo, chữ sáng theo từng từ"
+                      : "Xem video, chữ karaoke chạy trong hình"}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Chủ đề cho danh sách phát">
-                    {SHADOWING_TOPICS.map((t) => {
-                      const on = playlistTopics.includes(t.id);
-                      return (
-                        <Button
-                          key={t.id}
-                          size="sm"
-                          variant={on ? "default" : "outline"}
-                          className="shrink-0 rounded-full"
-                          aria-pressed={on}
-                          onClick={() =>
-                            setPlaylistTopics((prev) => (on ? prev.filter((x) => x !== t.id) : [...prev, t.id]))
-                          }
-                        >
-                          {on ? "✓ " : ""}
-                          {t.icon} {t.label}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-3 flex items-center gap-2">
-                    <Button size="sm" disabled={!playlistTopics.length} onClick={startPlaylist}>
-                      <Play /> Phát danh sách
-                      {playlistTopics.length ? ` (${playlistCount} bài)` : ""}
-                    </Button>
-                    {playlistTopics.length > 0 && (
-                      <Button size="sm" variant="ghost" onClick={() => setPlaylistTopics([])}>
-                        Xóa chọn
-                      </Button>
-                    )}
-                  </div>
                 </div>
-              )}
-            </div>
-            {visibleLessons.length === 0 && (
-              <p className="mt-5 text-sm text-muted-foreground">Không có bài nào trong chủ đề này.</p>
-            )}
-            <ul className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-              {visibleLessons.map((l) => {
-                const fav = favorites.includes(l.id);
-                const { icon, name, kr } = splitTitle(l.title);
-                return (
-                  <li
-                    key={l.id}
-                    className={`relative flex min-w-0 flex-col rounded-[1.25rem] border bg-card shadow-soft transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-pop focus-within:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
-                      fav ? "border-primary/50" : "border-border"
-                    }`}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-1.5 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-card/80 px-2.5 py-1 shadow-soft">
+                  <ListMusic className="size-3.5" strokeWidth={1.8} /> {SHADOWING_LESSONS.length}{" "}
+                  bài
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-card/80 px-2.5 py-1 tabular-nums shadow-soft">
+                  <Clock3 className="size-3.5" strokeWidth={1.8} />{" "}
+                  {Math.round(
+                    SHADOWING_LESSONS.reduce((sum, l) => sum + lessonDuration(l), 0) / 60,
+                  )}{" "}
+                  phút nghe
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-card/80 px-2.5 py-1 shadow-soft">
+                  <Star className="size-3.5" strokeWidth={1.8} /> {favoriteCount} bài yêu thích
+                </span>
+              </div>
+              <div className="mt-4">
+                <SegmentedControl
+                  ariaLabel="Nghe hay xem video"
+                  value={tab}
+                  onChange={setTab}
+                  options={[
+                    {
+                      value: "listen",
+                      label: `Nghe (${SHADOWING_LESSONS.length})`,
+                      icon: <Headphones className="size-4 shrink-0" strokeWidth={1.8} />,
+                    },
+                    {
+                      value: "video",
+                      label: `Video (${videoList.length})`,
+                      icon: <Clapperboard className="size-4 shrink-0" strokeWidth={1.8} />,
+                    },
+                  ]}
+                />
+              </div>
+            </header>
+            {tab === "listen" && (
+              <>
+                {/* Filter + sort stay visible while scrolling the lesson list. */}
+                <div className="sticky top-0 z-10 -mx-4 bg-background/90 px-4 pb-2.5 pt-3 backdrop-blur-md">
+                  <div
+                    className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_92%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    role="group"
+                    aria-label="Chủ đề"
                   >
                     <button
                       type="button"
-                      onClick={() => {
-                        // Opening from the list plays the whole visible list,
-                        // in order, starting at the tapped lesson — but in
-                        // "single" mode the player bar shows only that
-                        // lesson's length, not the whole list's.
-                        setQueue(visibleListQueue(visibleLessons));
-                        setQueueTopics(selectedTopic === "all" ? [] : [selectedTopic]);
-                        setQueueFavorites(false);
-                        setQueueMode("single");
-                        goToLesson(l.id, false);
-                      }}
-                      className="flex h-full min-w-0 flex-1 flex-col rounded-[1.25rem] p-3 pt-3.5 text-left outline-none sm:p-3.5"
+                      aria-pressed={selectedTopic === "all"}
+                      onClick={() => setSelectedTopic("all")}
+                      className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold transition-[background-color,color,border-color] duration-200 motion-reduce:transition-none ${
+                        selectedTopic === "all"
+                          ? "border-primary bg-primary text-primary-foreground shadow-soft"
+                          : "border-border bg-card text-muted-foreground hover:text-foreground"
+                      }`}
                     >
-                      <span className="text-2xl leading-none" aria-hidden>
-                        {icon}
-                      </span>
-                      <span className="mt-1.5 line-clamp-3 break-words text-[13px] font-bold leading-snug sm:text-sm">
-                        {name}
-                      </span>
-                      {kr && (
-                        <span className="mt-0.5 line-clamp-1 text-xs text-muted-foreground" lang="ko">
-                          {kr}
-                        </span>
-                      )}
-                      <span className="mt-auto pt-1.5 text-[11px] tabular-nums text-muted-foreground">
-                        {l.lines.length} câu · {formatTime(lessonDuration(l))}
+                      Tất cả
+                      <span
+                        className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
+                          selectedTopic === "all" ? "bg-primary-foreground/15" : "bg-secondary"
+                        }`}
+                      >
+                        {SHADOWING_LESSONS.length}
                       </span>
                     </button>
+                    {SHADOWING_TOPICS.map((t) => {
+                      const on = selectedTopic === t.id;
+                      const count = SHADOWING_LESSONS.filter((l) => l.topic === t.id).length;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setSelectedTopic(on ? "all" : t.id)}
+                          className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold transition-[background-color,color,border-color] duration-200 motion-reduce:transition-none ${
+                            on
+                              ? "border-primary bg-primary text-primary-foreground shadow-soft"
+                              : "border-border bg-card text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          <span aria-hidden>{t.icon}</span> {t.label}
+                          <span
+                            className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
+                              on ? "bg-primary-foreground/15" : "bg-secondary"
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-2.5 flex items-stretch gap-2">
                     <Button
-                      variant="ghost"
-                      size="icon"
-                      className={`absolute right-0.5 top-0.5 h-8 w-8 ${fav ? "text-primary" : "text-muted-foreground opacity-50 hover:opacity-100"}`}
-                      onClick={() => toggleFavorite(l.id)}
-                      aria-label={`${fav ? "Bỏ yêu thích" : "Yêu thích"}: ${name}`}
-                      aria-pressed={fav}
-                      title="Yêu thích"
+                      disabled={!favoriteCount}
+                      onClick={startFavoritesPlaylist}
+                      className="h-12 min-w-0 flex-1 rounded-2xl text-[15px]"
                     >
-                      <Star className={fav ? "fill-current" : ""} />
+                      <Play className="fill-current" strokeWidth={1.8} />
+                      <span className="truncate">
+                        Bài yêu thích{favoriteCount ? ` · ${favoriteCount} bài` : ""}
+                      </span>
+                      <Star className="fill-current" strokeWidth={1.8} />
                     </Button>
-                  </li>
-                );
-              })}
-            </ul>
-            </>
+                    <Button
+                      variant="outline"
+                      className="h-12 shrink-0 rounded-2xl px-3.5"
+                      onClick={() =>
+                        setSortOrder((o) =>
+                          o === "default" ? "asc" : o === "asc" ? "desc" : "default",
+                        )
+                      }
+                      aria-label="Đổi thứ tự sắp xếp theo độ dài"
+                    >
+                      {SORT_LABELS[sortOrder]}
+                    </Button>
+                  </div>
+                  {(selectedTopic !== "all" || !favoriteCount) && (
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      {selectedTopic !== "all"
+                        ? `Hiển thị ${visibleLessons.length} / ${SHADOWING_LESSONS.length} bài`
+                        : ""}
+                      {selectedTopic !== "all" && !favoriteCount ? " · " : ""}
+                      {!favoriteCount ? "Hãy đánh dấu sao ở bài bạn thích." : ""}
+                    </p>
+                  )}
+                </div>
+                {/* Playlist: pick several topics, then play them in a row. */}
+                <div className="mt-3 overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-soft">
+                  <button
+                    type="button"
+                    className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left outline-none"
+                    onClick={() => setPlaylistOpen((o) => !o)}
+                    aria-expanded={playlistOpen}
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                      <ListMusic className="size-5" strokeWidth={1.8} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-extrabold">Danh sách phát</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {playlistTopics.length > 0
+                          ? `Đã chọn ${playlistTopics.length} chủ đề · ${playlistCount} bài`
+                          : "Chọn nhiều chủ đề, phát lần lượt"}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      strokeWidth={1.8}
+                      className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${
+                        playlistOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {playlistOpen && (
+                    <div className="border-t border-border px-4 pb-4 pt-3">
+                      <p className="text-xs text-muted-foreground">
+                        Chọn nhiều chủ đề rồi phát lần lượt theo thứ tự đang sắp xếp.
+                      </p>
+                      <div
+                        className="mt-2.5 flex flex-wrap gap-1.5"
+                        role="group"
+                        aria-label="Chủ đề cho danh sách phát"
+                      >
+                        {SHADOWING_TOPICS.map((t) => {
+                          const on = playlistTopics.includes(t.id);
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() =>
+                                setPlaylistTopics((prev) =>
+                                  on ? prev.filter((x) => x !== t.id) : [...prev, t.id],
+                                )
+                              }
+                              className={`flex h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-bold transition-[background-color,color,border-color] duration-200 motion-reduce:transition-none ${
+                                on
+                                  ? "border-primary bg-primary text-primary-foreground shadow-soft"
+                                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+                              }`}
+                            >
+                              {on && <Check className="size-4" strokeWidth={2.2} />}
+                              <span aria-hidden>{t.icon}</span> {t.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="mt-3.5 flex items-center gap-2">
+                        <Button
+                          disabled={!playlistTopics.length}
+                          onClick={startPlaylist}
+                          className="h-12 min-w-0 flex-1 rounded-2xl text-[15px]"
+                        >
+                          <Play className="fill-current" strokeWidth={1.8} /> Phát danh sách
+                          {playlistTopics.length ? ` (${playlistCount} bài)` : ""}
+                        </Button>
+                        {playlistTopics.length > 0 && (
+                          <Button
+                            variant="ghost"
+                            className="h-12 shrink-0 rounded-2xl"
+                            onClick={() => setPlaylistTopics([])}
+                          >
+                            Xóa chọn
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {visibleLessons.length === 0 && (
+                  <p className="mt-5 text-sm text-muted-foreground">
+                    Không có bài nào trong chủ đề này.
+                  </p>
+                )}
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {visibleLessons.map((l) => {
+                    const fav = favorites.includes(l.id);
+                    const { icon, name, kr } = splitTitle(l.title);
+                    const poster = l.video ? SHADOWING_VIDEO_POSTERS[l.video] : undefined;
+                    return (
+                      <li
+                        key={l.id}
+                        className={`relative min-w-0 overflow-hidden rounded-[1.75rem] border bg-card shadow-soft transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-pop focus-within:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+                          fav ? "border-primary/50" : "border-border"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            // Opening from the list plays the whole visible list,
+                            // in order, starting at the tapped lesson — but in
+                            // "single" mode the player bar shows only that
+                            // lesson's length, not the whole list's.
+                            setQueue(visibleListQueue(visibleLessons));
+                            setQueueTopics(selectedTopic === "all" ? [] : [selectedTopic]);
+                            setQueueFavorites(false);
+                            setQueueMode("single");
+                            goToLesson(l.id, false);
+                          }}
+                          className="flex w-full min-w-0 items-stretch gap-3.5 p-3.5 text-left outline-none"
+                          aria-label={`Nghe bài: ${name}`}
+                        >
+                          {poster ? (
+                            <img
+                              src={poster}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              width={640}
+                              height={360}
+                              className="h-[76px] w-[104px] shrink-0 rounded-2xl bg-muted object-cover"
+                            />
+                          ) : (
+                            <span
+                              className="flex h-[76px] w-[104px] shrink-0 items-center justify-center rounded-2xl bg-accent text-3xl"
+                              aria-hidden
+                            >
+                              {icon}
+                            </span>
+                          )}
+                          <span className="flex min-w-0 flex-1 flex-col py-0.5 pr-9">
+                            <span className="line-clamp-2 break-words text-[15px] font-extrabold leading-snug">
+                              {name}
+                            </span>
+                            {kr && (
+                              <span
+                                className="mt-0.5 line-clamp-1 break-words text-[13px] text-muted-foreground"
+                                lang="ko"
+                              >
+                                {kr}
+                              </span>
+                            )}
+                            <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
+                              <TopicPill topicId={l.topic} />
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                                <Clock3 className="size-3" strokeWidth={1.8} />
+                                {formatTime(lessonDuration(l))} · {l.lines.length} câu
+                              </span>
+                            </span>
+                          </span>
+                          <span
+                            className="absolute bottom-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft"
+                            aria-hidden
+                          >
+                            <Play className="size-4 fill-current" strokeWidth={1.8} />
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`absolute right-1.5 top-1.5 flex h-11 w-11 items-center justify-center rounded-full transition-colors motion-reduce:transition-none ${
+                            fav
+                              ? "text-primary"
+                              : "text-muted-foreground/60 hover:text-muted-foreground"
+                          }`}
+                          onClick={() => toggleFavorite(l.id)}
+                          aria-label={`${fav ? "Bỏ yêu thích" : "Yêu thích"}: ${name}`}
+                          aria-pressed={fav}
+                          title="Yêu thích"
+                        >
+                          <Star
+                            className={`size-5 ${fav ? "fill-current" : ""}`}
+                            strokeWidth={1.8}
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
             )}
             {tab === "video" && (
               <>
                 {/* Offline viewing: save all videos into Cache Storage (on WiFi),
                     then the app plays them from the cache without mobile data. */}
-                <div className="mt-3">
-                  <Button
-                    onClick={saveAllVideos}
-                    disabled={!offlineSupported || saving}
-                    className="w-full rounded-full"
+                <div className="mt-4 rounded-[1.75rem] border border-border bg-card p-4 shadow-soft">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
+                      <Download className="size-5" strokeWidth={1.8} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-extrabold leading-tight">Xem ngoại tuyến</p>
+                      <p className="text-xs tabular-nums text-muted-foreground">
+                        Đã lưu {Math.min(cachedUrls.size, videoList.length)}/{videoList.length}{" "}
+                        video trong app
+                      </p>
+                    </div>
+                  </div>
+                  <div
+                    className="mt-3 h-2 overflow-hidden rounded-full bg-secondary"
+                    role="progressbar"
+                    aria-label="Số video đã lưu ngoại tuyến"
+                    aria-valuemin={0}
+                    aria-valuemax={videoList.length}
+                    aria-valuenow={Math.min(cachedUrls.size, videoList.length)}
                   >
-                    {saving
-                      ? `Đang lưu ${saveProgress.done}/${saveProgress.total}… (${formatBytes(saveProgress.bytes)})`
-                      : cachedUrls.size >= videoList.length && videoList.length > 0
-                        ? `✓ Đã lưu tất cả ${videoList.length} video ngoại tuyến`
-                        : `Lưu tất cả để xem ngoại tuyến (${videoList.length})`}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={clearCachedVideos}
-                    disabled={!offlineSupported || saving || cachedUrls.size === 0}
-                    className="mt-2 w-full rounded-full"
-                  >
-                    Xóa video đã lưu
-                  </Button>
+                    <div
+                      className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+                      style={{
+                        width: `${videoList.length ? Math.min(100, (cachedUrls.size / videoList.length) * 100) : 0}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="mt-3.5 flex gap-2">
+                    <Button
+                      onClick={saveAllVideos}
+                      disabled={!offlineSupported || saving}
+                      className="h-12 min-w-0 flex-1 rounded-2xl text-[15px]"
+                    >
+                      {saving ? (
+                        <>
+                          <LoaderCircle className="animate-spin" strokeWidth={1.8} />
+                          <span className="truncate tabular-nums">
+                            Đang lưu {saveProgress.done}/{saveProgress.total}… (
+                            {formatBytes(saveProgress.bytes)})
+                          </span>
+                        </>
+                      ) : cachedUrls.size >= videoList.length && videoList.length > 0 ? (
+                        <>
+                          <Check strokeWidth={2.2} />
+                          <span className="truncate">Đã lưu tất cả {videoList.length} video</span>
+                        </>
+                      ) : (
+                        <>
+                          <Download strokeWidth={1.8} />
+                          <span className="truncate">Lưu tất cả ({videoList.length})</span>
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={clearCachedVideos}
+                      disabled={!offlineSupported || saving || cachedUrls.size === 0}
+                      className="h-12 shrink-0 rounded-2xl px-3.5"
+                      aria-label="Xóa video đã lưu ngoại tuyến"
+                    >
+                      <Trash2 strokeWidth={1.8} /> Xóa đã lưu
+                    </Button>
+                  </div>
                   {saveFailed > 0 && !saving && (
                     <p role="alert" className="mt-2 text-xs text-destructive">
                       Không lưu được {saveFailed} video — bấm lưu lại để thử tiếp
                     </p>
                   )}
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Nên lưu khi có WiFi — xem lại không tốn 4G/5G.
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Video đã lưu có thể bị trình duyệt xóa khi đầy bộ nhớ — bấm lưu lại là được.
+                  <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+                    Nên lưu khi có WiFi — xem lại không tốn 4G/5G. Video đã lưu có thể bị trình
+                    duyệt xóa khi đầy bộ nhớ — bấm lưu lại là được.
                   </p>
                   {!offlineSupported && (
                     <p className="mt-2 text-xs text-muted-foreground">
@@ -647,7 +951,7 @@ function ShadowingPage() {
                     </p>
                   )}
                 </div>
-                <ul className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+                <ul className="mt-4 grid gap-3.5 sm:grid-cols-2">
                   {videoList.map((l) => {
                     const { icon, name, kr } = splitTitle(l.title);
                     const fav = favorites.includes(l.id);
@@ -655,61 +959,93 @@ function ShadowingPage() {
                     return (
                       <li
                         key={l.id}
-                        className={`relative min-w-0 overflow-hidden rounded-[1.25rem] border bg-card shadow-soft transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-pop focus-within:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${fav ? "border-primary/50" : "border-border"}`}
+                        className={`relative min-w-0 overflow-hidden rounded-[1.75rem] border bg-card shadow-soft transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-pop focus-within:border-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${fav ? "border-primary/50" : "border-border"}`}
                       >
-                        <Button
-                          variant="ghost"
+                        <button
+                          type="button"
                           onClick={() => openVideo(l.id)}
                           aria-label={`Xem video: ${name}`}
-                          className="block h-auto w-full min-w-0 whitespace-normal rounded-none p-0 text-left outline-none"
+                          className="block w-full min-w-0 text-left outline-none"
                         >
-                          <img
-                            src={l.video ? SHADOWING_VIDEO_POSTERS[l.video] : undefined}
-                            alt={`Ảnh bìa ${name}`}
-                            loading="lazy"
-                            decoding="async"
-                            width={640}
-                            height={360}
-                            className="aspect-video w-full bg-muted object-cover"
-                          />
-                          <span className="block min-w-0 p-2">
-                            <span className="line-clamp-2 break-words text-[11px] font-bold leading-snug">
+                          <span className="relative block">
+                            <img
+                              src={l.video ? SHADOWING_VIDEO_POSTERS[l.video] : undefined}
+                              alt={`Ảnh bìa ${name}`}
+                              loading="lazy"
+                              decoding="async"
+                              width={640}
+                              height={360}
+                              className="aspect-video w-full bg-muted object-cover"
+                            />
+                            <span
+                              className="absolute inset-0 flex items-center justify-center"
+                              aria-hidden
+                            >
+                              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-[2px]">
+                                <Play className="size-5 fill-current" strokeWidth={1.8} />
+                              </span>
+                            </span>
+                            <span
+                              className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white"
+                              aria-hidden
+                            >
+                              <Clock3 className="size-3" strokeWidth={1.8} />
+                              {formatTime(lessonDuration(l))}
+                            </span>
+                            {offlineSupported && (
+                              <span
+                                className={`absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                  isCached
+                                    ? "bg-emerald-600/90 text-white"
+                                    : "bg-black/55 text-white"
+                                }`}
+                              >
+                                {isCached ? (
+                                  <>
+                                    <Check className="size-3" strokeWidth={2.4} /> Đã lưu
+                                  </>
+                                ) : (
+                                  "Chưa lưu"
+                                )}
+                              </span>
+                            )}
+                          </span>
+                          <span className="block min-w-0 p-3.5">
+                            <span className="line-clamp-2 break-words pr-8 text-[15px] font-extrabold leading-snug">
                               <span aria-hidden>{icon} </span>
                               {name}
                             </span>
                             {kr && (
                               <span
-                                className="mt-0.5 line-clamp-1 break-words text-[10px] text-muted-foreground"
+                                className="mt-0.5 line-clamp-1 break-words text-[13px] text-muted-foreground"
                                 lang="ko"
                               >
                                 {kr}
                               </span>
                             )}
-                            <span className="mt-1 block text-[10px] tabular-nums text-muted-foreground">
-                              {l.lines.length} câu · {formatTime(lessonDuration(l))}
-                            </span>
-                            {offlineSupported && (
-                              <span
-                                className={`mt-0.5 block text-[10px] ${
-                                  isCached ? "font-semibold text-emerald-700 [@media(prefers-color-scheme:dark)]:text-emerald-400" : "text-muted-foreground"
-                                }`}
-                              >
-                                {isCached ? "✓ Đã lưu" : "Chưa lưu"}
+                            <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                              <TopicPill topicId={l.topic} />
+                              <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+                                {l.lines.length} câu
                               </span>
-                            )}
+                            </span>
                           </span>
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          className={`absolute right-0.5 top-0.5 h-9 w-9 border border-border shadow-sm ${fav ? "text-primary" : "text-muted-foreground"}`}
+                        </button>
+                        <button
+                          type="button"
+                          className={`absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur-[2px] transition-colors motion-reduce:transition-none ${
+                            fav ? "text-amber-300" : "text-white"
+                          }`}
                           onClick={() => toggleFavorite(l.id)}
                           aria-label={`${fav ? "Bỏ yêu thích" : "Yêu thích"}: ${name}`}
                           aria-pressed={fav}
                           title={fav ? "Bỏ yêu thích" : "Yêu thích"}
                         >
-                          <Star className={fav ? "fill-current" : ""} />
-                        </Button>
+                          <Star
+                            className={`size-5 ${fav ? "fill-current" : ""}`}
+                            strokeWidth={1.8}
+                          />
+                        </button>
                       </li>
                     );
                   })}
@@ -728,7 +1064,6 @@ function ShadowingPage() {
 
 function VideoPlayer({
   lesson,
-  onBack,
   videoRef,
   favorite,
   onFavorite,
@@ -758,7 +1093,10 @@ function VideoPlayer({
     (t: number) => {
       const video = videoRef.current;
       if (!video) return;
-      video.currentTime = Math.max(0, Math.min(t, Number.isFinite(video.duration) ? video.duration : t));
+      video.currentTime = Math.max(
+        0,
+        Math.min(t, Number.isFinite(video.duration) ? video.duration : t),
+      );
       setTime(video.currentTime);
     },
     [videoRef],
@@ -830,36 +1168,46 @@ function VideoPlayer({
 
   return (
     <div>
-      <Button variant="ghost" className="mb-5 px-0 text-muted-foreground" onClick={onBack}>
-        ← Danh sách video
-      </Button>
-      <div className="flex items-start gap-2">
-      <h1 className="min-w-0 flex-1 text-xl font-extrabold">
-        <span aria-hidden>{title.icon} </span>
-        {title.name}
-        {title.kr && (
-          <span className="mt-0.5 block text-base font-bold text-muted-foreground" lang="ko">
-            {title.kr}
-          </span>
-        )}
-      </h1>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onFavorite}
-        aria-label={favorite ? "Bỏ yêu thích" : "Yêu thích"}
-        aria-pressed={favorite}
-        title={favorite ? "Bỏ yêu thích" : "Yêu thích"}
-        className={favorite ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground"}
-      >
-        <Star className={favorite ? "fill-current" : ""} />
-      </Button>
+      <div className="flex items-start gap-3 rounded-[1.75rem] border border-border bg-card p-4 shadow-soft">
+        <span
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-2xl"
+          aria-hidden
+        >
+          {title.icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-lg font-extrabold leading-snug">{title.name}</h1>
+          {title.kr && (
+            <p className="mt-0.5 break-words text-sm font-bold text-muted-foreground" lang="ko">
+              {title.kr}
+            </p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <TopicPill topicId={lesson.topic} />
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+              <Clock3 className="size-3" strokeWidth={1.8} />
+              {formatTime(lessonDuration(lesson))} · {lesson.lines.length} câu
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onFavorite}
+          aria-label={favorite ? "Bỏ yêu thích" : "Yêu thích"}
+          aria-pressed={favorite}
+          title={favorite ? "Bỏ yêu thích" : "Yêu thích"}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors motion-reduce:transition-none ${
+            favorite ? "bg-accent text-primary" : "text-muted-foreground hover:bg-accent"
+          }`}
+        >
+          <Star className={`size-5 ${favorite ? "fill-current" : ""}`} strokeWidth={1.8} />
+        </button>
       </div>
 
       {/* The whole player goes fullscreen so the custom controls stay visible. */}
       <div
         ref={containerRef}
-        className={`mt-3 overflow-hidden rounded-[1.25rem] bg-neutral-900 shadow-pop ${isFullscreen ? "flex h-full flex-col rounded-none" : ""}`}
+        className={`mt-3.5 overflow-hidden rounded-[1.75rem] border border-border bg-neutral-900 shadow-pop ${isFullscreen ? "flex h-full flex-col rounded-none border-0" : ""}`}
       >
         <video
           ref={videoRef}
@@ -887,7 +1235,7 @@ function VideoPlayer({
           }}
           className={isFullscreen ? "min-h-0 w-full flex-1 object-contain" : "aspect-video w-full"}
         />
-        <div className="bg-background px-3 pb-4 pt-2">
+        <div className="bg-card px-4 pb-4 pt-2.5">
           {error && (
             <p role="alert" className="mb-2 text-sm text-destructive">
               {error}
@@ -900,108 +1248,100 @@ function VideoPlayer({
             step={0.1}
             value={Math.min(time, total || time)}
             onChange={(e) => seek(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="block h-7 w-full accent-primary"
             aria-label="Vị trí video"
           />
-          <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
+          <div className="flex justify-between text-xs font-semibold tabular-nums text-muted-foreground">
             <span>{formatTime(time)}</span>
             <span>{formatTime(total)}</span>
           </div>
-          <div className="mt-2 flex items-center justify-center gap-2">
+          <div className="mt-1.5 flex items-center justify-center gap-2.5">
             <Button
-              variant="outline"
+              variant="secondary"
               size="icon"
-              className="h-11 w-11 rounded-full"
+              className="h-12 w-12 rounded-full"
               onClick={() => seek(time - 10)}
               aria-label="Lùi 10 giây"
               title="Lùi 10 giây"
             >
               <span className="relative">
-                <RotateCcw className="size-6" />
-                <span className="absolute inset-0 flex items-center justify-center text-[9px]">10</span>
+                <RotateCcw className="size-6" strokeWidth={1.8} />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold">
+                  10
+                </span>
               </span>
             </Button>
             <Button
               size="icon"
-              className="h-14 w-14 rounded-full"
+              className="h-16 w-16 rounded-full shadow-pop"
               onClick={togglePlay}
               aria-label={playing ? "Tạm dừng" : "Phát"}
             >
-              {playing ? <Pause className="size-6 fill-current" /> : <Play className="size-6 fill-current" />}
+              {playing ? (
+                <Pause className="size-7 fill-current" strokeWidth={1.8} />
+              ) : (
+                <Play className="size-7 fill-current" strokeWidth={1.8} />
+              )}
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               size="icon"
-              className="h-11 w-11 rounded-full"
+              className="h-12 w-12 rounded-full"
               onClick={() => seek(time + 10)}
               aria-label="Tới 10 giây"
               title="Tới 10 giây"
             >
               <span className="relative">
-                <RotateCw className="size-6" />
-                <span className="absolute inset-0 flex items-center justify-center text-[9px]">10</span>
+                <RotateCw className="size-6" strokeWidth={1.8} />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold">
+                  10
+                </span>
               </span>
             </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 rounded-full"
-              onClick={toggleFullscreen}
-              aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
-              aria-pressed={isFullscreen}
-              title="Toàn màn hình"
-            >
-              {isFullscreen ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 rounded-full"
-              onClick={togglePip}
-              aria-label="Picture-in-Picture"
-              title="Picture-in-Picture"
-            >
-              <PictureInPicture2 className="size-5" />
-            </Button>
           </div>
-          <div className="mt-2 flex items-center justify-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             <Button
               variant="outline"
-              size="sm"
-              className="h-8 rounded-full"
+              className="h-11 rounded-full px-3.5"
               onClick={replay}
               aria-label="Phát lại từ đầu video"
               title="Phát lại từ đầu video"
             >
-              <RefreshCw className="size-4" /> Phát lại
+              <RefreshCw strokeWidth={1.8} /> Phát lại
             </Button>
             <Button
               variant={loop ? "default" : "outline"}
-              size="sm"
-              className="h-8 rounded-full"
+              className="h-11 rounded-full px-3.5"
               onClick={() => setLoop(!loop)}
               aria-label="Lặp lại video"
               aria-pressed={loop}
               title={loop ? "Tắt lặp lại" : "Lặp lại video từ đầu"}
             >
-              <Repeat className="size-4" /> Lặp lại
+              <Repeat strokeWidth={1.8} /> Lặp lại
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 rounded-full px-3.5"
+              onClick={togglePip}
+              aria-label="Picture-in-Picture"
+              title="Picture-in-Picture"
+            >
+              <PictureInPicture2 strokeWidth={1.8} /> PiP
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 rounded-full px-3.5"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+              aria-pressed={isFullscreen}
+              title="Toàn màn hình"
+            >
+              {isFullscreen ? <Minimize strokeWidth={1.8} /> : <Maximize strokeWidth={1.8} />}
+              {isFullscreen ? "Thu nhỏ" : "Toàn màn hình"}
             </Button>
           </div>
-          <div className="mt-3 flex items-center justify-center">
-            <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
-              <span className="shrink-0">Tốc độ</span>
-              <input
-                type="range"
-                min={PLAYBACK_RATES[0]}
-                max={PLAYBACK_RATES[PLAYBACK_RATES.length - 1]}
-                step={0.25}
-                value={rate}
-                onChange={(e) => setRate(nearestPlaybackRate(Number(e.target.value)))}
-                className="min-w-0 flex-1 accent-primary"
-                aria-label="Tốc độ phát"
-              />
-              <span className="w-9 shrink-0 text-right tabular-nums">{rate}×</span>
-            </label>
+          <div className="mt-3 border-t border-border pt-3">
+            <SpeedControl rate={rate} onRate={setRate} />
           </div>
         </div>
       </div>
@@ -1104,7 +1444,10 @@ function LessonPlayer({
   const seek = useCallback((t: number) => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.currentTime = Math.max(0, Math.min(t, Number.isFinite(audio.duration) ? audio.duration : t));
+    audio.currentTime = Math.max(
+      0,
+      Math.min(t, Number.isFinite(audio.duration) ? audio.duration : t),
+    );
     setTime(audio.currentTime);
   }, []);
 
@@ -1154,7 +1497,8 @@ function LessonPlayer({
   // Metadata can finish loading before hydration attaches the audio event handlers.
   useEffect(() => {
     const audio = audioRef.current;
-    if (audio && audio.readyState >= 1 && Number.isFinite(audio.duration)) setDuration(audio.duration);
+    if (audio && audio.readyState >= 1 && Number.isFinite(audio.duration))
+      setDuration(audio.duration);
   }, []);
 
   // Keep the active line visible above the player bar.
@@ -1163,9 +1507,11 @@ function LessonPlayer({
     const el = lineRefs.current[activeIndex];
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    if (rect.top < 70 || rect.bottom > window.innerHeight - 210) {
+    if (rect.top < 70 || rect.bottom > window.innerHeight - 340) {
       el.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
         block: "center",
       });
     }
@@ -1205,55 +1551,83 @@ function LessonPlayer({
 
   return (
     <div>
-      <div className="flex items-start gap-2">
-        <h1 className="min-w-0 flex-1 text-xl font-extrabold">
-          <span aria-hidden>{title.icon} </span>
-          {title.name}
+      <div className="flex items-start gap-3 rounded-[1.75rem] border border-border bg-card p-4 shadow-soft">
+        <span
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-2xl"
+          aria-hidden
+        >
+          {title.icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-lg font-extrabold leading-snug">{title.name}</h1>
           {title.kr && (
-            <span className="mt-0.5 block text-base font-bold text-muted-foreground" lang="ko">
+            <p className="mt-0.5 break-words text-sm font-bold text-muted-foreground" lang="ko">
               {title.kr}
-            </span>
+            </p>
           )}
-        </h1>
-        <Button
-          variant="ghost"
-          size="icon"
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <TopicPill topicId={lesson.topic} />
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+              <Clock3 className="size-3" strokeWidth={1.8} />
+              {formatTime(lessonDuration(lesson))} · {lesson.lines.length} câu
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
           onClick={onFavorite}
           aria-label={favorite ? "Bỏ yêu thích" : "Yêu thích"}
           aria-pressed={favorite}
           title="Yêu thích"
-          className={favorite ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground"}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors motion-reduce:transition-none ${
+            favorite ? "bg-accent text-primary" : "text-muted-foreground hover:bg-accent"
+          }`}
         >
-          <Star className={favorite ? "fill-current" : ""} />
-        </Button>
+          <Star className={`size-5 ${favorite ? "fill-current" : ""}`} strokeWidth={1.8} />
+        </button>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <input
-            type="checkbox"
-            className="accent-primary"
-            checked={showVi}
-            onChange={(e) => setShowVi(e.target.checked)}
-          />{" "}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showVi}
+          onClick={() => setShowVi(!showVi)}
+          className="flex h-11 items-center gap-2.5 rounded-full border border-border bg-card px-3.5 text-sm font-bold shadow-soft"
+        >
+          <span
+            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none ${
+              showVi ? "bg-primary" : "bg-secondary"
+            }`}
+            aria-hidden
+          >
+            <span
+              className={`absolute top-0.5 h-5 w-5 rounded-full bg-card shadow-soft transition-[left] duration-200 motion-reduce:transition-none ${
+                showVi ? "left-[22px]" : "left-0.5"
+              }`}
+            />
+          </span>
           Nghĩa tiếng Việt
-        </label>
+        </button>
         <Button
-          size="sm"
-          variant={selecting ? "secondary" : "outline"}
+          variant={selecting ? "default" : "outline"}
+          className="h-11 rounded-full px-4"
           onClick={() => setSelecting(!selecting)}
           aria-pressed={selecting}
         >
-          <ListChecks /> Chọn đoạn
+          <ListChecks strokeWidth={1.8} /> Chọn đoạn
         </Button>
       </div>
 
       {selecting && (
-        <div className="sticky top-0 z-10 mt-3 flex items-center gap-2 border-y border-border bg-background/90 py-3 backdrop-blur-md">
-          <span className="flex-1 text-sm text-muted-foreground">Đã chọn {selected.length} câu</span>
+        <div className="sticky top-2 z-10 mt-3 flex items-center gap-2 rounded-full border border-border bg-card/95 py-1.5 pl-4 pr-1.5 shadow-pop backdrop-blur-md">
+          <span className="min-w-0 flex-1 truncate text-sm font-bold tabular-nums">
+            Đã chọn {selected.length} câu
+          </span>
           <Button
             variant="ghost"
             size="icon"
+            className="h-11 w-11 shrink-0 rounded-full"
             aria-label="Bỏ chọn tất cả"
             title="Bỏ chọn tất cả"
             onClick={() => {
@@ -1261,10 +1635,14 @@ function LessonPlayer({
               setSegmentMode(false);
             }}
           >
-            <X />
+            <X strokeWidth={1.8} />
           </Button>
-          <Button size="sm" disabled={!selected.length} onClick={playSelection}>
-            <Play /> Nghe đoạn
+          <Button
+            disabled={!selected.length}
+            onClick={playSelection}
+            className="h-11 shrink-0 rounded-full px-4"
+          >
+            <Play className="fill-current" strokeWidth={1.8} /> Nghe đoạn
           </Button>
         </div>
       )}
@@ -1312,7 +1690,7 @@ function LessonPlayer({
         }}
       />
 
-      <ol className="mt-4 space-y-2">
+      <ol className="mt-4 space-y-2.5">
         {lesson.lines.map((line, i) => (
           <LessonLine
             key={i}
@@ -1330,181 +1708,173 @@ function LessonPlayer({
         ))}
       </ol>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/90 px-4 pb-6 pt-3 shadow-pop backdrop-blur-md">
-        <div className="mx-auto max-w-2xl">
-          {error && (
-            <p role="alert" className="mb-2 text-sm text-destructive">
-              {error}
-            </p>
+      {/* Floating player card (đợt 4): same controls/logic, lifted off the edge. */}
+      <div className="fixed inset-x-3 bottom-3 z-20 mx-auto max-w-2xl rounded-[1.75rem] border border-border bg-card/95 px-4 pb-3.5 pt-3 shadow-pop backdrop-blur-md">
+        {error && (
+          <p role="alert" className="mb-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <div className="mb-0.5 flex min-h-6 items-center justify-between gap-2 text-xs">
+          <span className="min-w-0 truncate font-bold text-muted-foreground">
+            {inQueue
+              ? `Bài ${queueIndex + 1}/${queue!.length}${queueLabel ? ` · ${queueLabel}` : ""}`
+              : segmentMode
+                ? `${selected.length} câu đã chọn`
+                : "Toàn bài"}
+            {loop ? " · Lặp lại" : ""}
+          </span>
+          {segmentMode && (
+            <Button
+              variant="ghost"
+              className="h-8 shrink-0 rounded-full px-2.5 text-xs"
+              onClick={() => {
+                audioRef.current?.pause();
+                setSegmentMode(false);
+              }}
+            >
+              Toàn bài <X strokeWidth={1.8} />
+            </Button>
           )}
-          <div className="mb-1 flex min-h-5 items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>
-              {inQueue
-                ? `Bài ${queueIndex + 1}/${queue!.length}${queueLabel ? ` · ${queueLabel}` : ""}`
-                : segmentMode
-                  ? `${selected.length} câu đã chọn`
-                  : "Toàn bài"}
-              {loop ? " · Lặp lại" : ""}
-            </span>
-            {segmentMode && (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-6 px-2 text-xs"
-                onClick={() => {
-                  audioRef.current?.pause();
-                  setSegmentMode(false);
-                }}
-              >
-                Toàn bài <X />
-              </Button>
-            )}
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={wholeQueue ? shownTotal : duration || 1}
-            step={0.1}
-            value={wholeQueue ? Math.min(shownPosition, shownTotal) : Math.min(time, duration || time)}
-            onChange={(e) => {
-              const t = Number(e.target.value);
-              if (wholeQueue) {
-                const target = queueSeekTarget(queueDurations ?? [], t);
-                if (target.lessonIndex < 0) return;
-                if (target.lessonIndex === queueIndex) seek(target.time);
-                else onQueueSeek(queue![target.lessonIndex]!, target.time);
-                return;
-              }
-              if (segmentMode && !segments.some((seg) => t >= seg.s && t < seg.e)) setSegmentMode(false);
-              seek(t);
+        </div>
+        <input
+          type="range"
+          min={0}
+          max={wholeQueue ? shownTotal : duration || 1}
+          step={0.1}
+          value={
+            wholeQueue ? Math.min(shownPosition, shownTotal) : Math.min(time, duration || time)
+          }
+          onChange={(e) => {
+            const t = Number(e.target.value);
+            if (wholeQueue) {
+              const target = queueSeekTarget(queueDurations ?? [], t);
+              if (target.lessonIndex < 0) return;
+              if (target.lessonIndex === queueIndex) seek(target.time);
+              else onQueueSeek(queue![target.lessonIndex]!, target.time);
+              return;
+            }
+            if (segmentMode && !segments.some((seg) => t >= seg.s && t < seg.e))
+              setSegmentMode(false);
+            seek(t);
+          }}
+          className="block h-7 w-full accent-primary"
+          aria-label={wholeQueue ? "Vị trí trong danh sách phát" : "Vị trí"}
+        />
+        <div className="flex justify-between text-xs font-semibold tabular-nums text-muted-foreground">
+          <span>{formatTime(wholeQueue ? shownPosition : time)}</span>
+          <span>{formatTime(wholeQueue ? shownTotal : duration)}</span>
+        </div>
+        <div className="mt-1 flex items-center justify-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 rounded-full"
+            onClick={() => prevId && onSelectLesson(prevId, true)}
+            disabled={!prevId}
+            aria-label="Bài trước trong danh sách phát"
+            title="Bài trước trong danh sách phát"
+          >
+            <SkipBack className="size-5" strokeWidth={1.8} />
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon"
+            className="h-12 w-12 rounded-full"
+            onClick={() => {
+              if (segmentMode) setSegmentMode(false);
+              seek(skip(time, -1, duration || time));
             }}
-            className="w-full accent-primary"
-            aria-label={wholeQueue ? "Vị trí trong danh sách phát" : "Vị trí"}
-          />
-          <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
-            <span>{formatTime(wholeQueue ? shownPosition : time)}</span>
-            <span>{formatTime(wholeQueue ? shownTotal : duration)}</span>
-          </div>
-          <div className="mt-2 flex items-center justify-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-10 w-10 rounded-full"
-              onClick={() => prevId && onSelectLesson(prevId, true)}
-              disabled={!prevId}
-              aria-label="Bài trước trong danh sách phát"
-              title="Bài trước trong danh sách phát"
-            >
-              <SkipBack className="size-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 rounded-full"
-              onClick={() => {
-                if (segmentMode) setSegmentMode(false);
-                seek(skip(time, -1, duration || time));
-              }}
-              aria-label="Lùi 5 giây"
-              title="Lùi 5 giây"
-            >
-              <span className="relative">
-                <RotateCcw className="size-6" />
-                <span className="absolute inset-0 flex items-center justify-center text-[9px]">5</span>
+            aria-label="Lùi 5 giây"
+            title="Lùi 5 giây"
+          >
+            <span className="relative">
+              <RotateCcw className="size-6" strokeWidth={1.8} />
+              <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold">
+                5
               </span>
-            </Button>
-            <Button
-              size="icon"
-              className="h-14 w-14 rounded-full"
-              onClick={() => {
-                if (playing) {
-                  audioRef.current?.pause();
-                } else {
-                  if (segmentMode && nextJump(time, segments, false) !== null) seek(segments[0]?.s ?? 0);
-                  play();
-                }
-              }}
-              aria-label={playing ? "Tạm dừng" : "Phát"}
-            >
-              {buffering ? (
-                <LoaderCircle className="size-6 animate-spin" />
-              ) : playing ? (
-                <Pause className="size-6 fill-current" />
-              ) : (
-                <Play className="size-6 fill-current" />
-              )}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 rounded-full"
-              onClick={() => {
-                if (segmentMode) setSegmentMode(false);
-                seek(skip(time, 1, duration || time + 5));
-              }}
-              aria-label="Tiếp 5 giây"
-              title="Tiếp 5 giây"
-            >
-              <span className="relative">
-                <RotateCw className="size-6" />
-                <span className="absolute inset-0 flex items-center justify-center text-[9px]">5</span>
+            </span>
+          </Button>
+          <Button
+            size="icon"
+            className="h-16 w-16 rounded-full shadow-pop"
+            onClick={() => {
+              if (playing) {
+                audioRef.current?.pause();
+              } else {
+                if (segmentMode && nextJump(time, segments, false) !== null)
+                  seek(segments[0]?.s ?? 0);
+                play();
+              }
+            }}
+            aria-label={playing ? "Tạm dừng" : "Phát"}
+          >
+            {buffering ? (
+              <LoaderCircle className="size-7 animate-spin" strokeWidth={1.8} />
+            ) : playing ? (
+              <Pause className="size-7 fill-current" strokeWidth={1.8} />
+            ) : (
+              <Play className="size-7 fill-current" strokeWidth={1.8} />
+            )}
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon"
+            className="h-12 w-12 rounded-full"
+            onClick={() => {
+              if (segmentMode) setSegmentMode(false);
+              seek(skip(time, 1, duration || time + 5));
+            }}
+            aria-label="Tiếp 5 giây"
+            title="Tiếp 5 giây"
+          >
+            <span className="relative">
+              <RotateCw className="size-6" strokeWidth={1.8} />
+              <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold">
+                5
               </span>
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-10 w-10 rounded-full"
-              onClick={() => nextId && onSelectLesson(nextId, true)}
-              disabled={!nextId}
-              aria-label="Bài sau trong danh sách phát"
-              title="Bài sau trong danh sách phát"
-            >
-              <SkipForward className="size-5" />
-            </Button>
-            <Button
-              variant={loop ? "default" : "ghost"}
-              size="icon"
-              className="h-11 w-11 rounded-full"
-              onClick={() => setLoop(!loop)}
-              aria-label="Nghe lặp lại"
-              aria-pressed={loop}
-              title={loop ? "Tắt lặp lại" : "Lặp toàn bài hoặc các câu đã chọn"}
-            >
-              <Repeat className="size-5" />
-            </Button>
-          </div>
-          <div className="mt-2 flex items-center justify-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-full"
-              onClick={replay}
-              aria-label="Phát lại từ đầu bài"
-              title="Phát lại từ đầu bài"
-            >
-              <RefreshCw className="size-4" /> Phát lại
-            </Button>
-            <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
-              <span className="shrink-0">Tốc độ</span>
-              <input
-                type="range"
-                min={PLAYBACK_RATES[0]}
-                max={PLAYBACK_RATES[PLAYBACK_RATES.length - 1]}
-                step={0.25}
-                value={rate}
-                onChange={(e) => setRate(nearestPlaybackRate(Number(e.target.value)))}
-                className="min-w-0 flex-1 accent-primary"
-                aria-label="Tốc độ phát"
-              />
-              <span className="w-9 shrink-0 text-right tabular-nums">{rate}×</span>
-            </label>
-          </div>
+            </span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 rounded-full"
+            onClick={() => nextId && onSelectLesson(nextId, true)}
+            disabled={!nextId}
+            aria-label="Bài sau trong danh sách phát"
+            title="Bài sau trong danh sách phát"
+          >
+            <SkipForward className="size-5" strokeWidth={1.8} />
+          </Button>
+        </div>
+        <div className="mt-2.5 flex items-center gap-2 border-t border-border pt-2.5">
+          <Button
+            variant="outline"
+            className="h-11 min-w-0 flex-1 rounded-full px-3"
+            onClick={replay}
+            aria-label="Phát lại từ đầu bài"
+            title="Phát lại từ đầu bài"
+          >
+            <RefreshCw strokeWidth={1.8} /> Phát lại
+          </Button>
+          <Button
+            variant={loop ? "default" : "outline"}
+            className="h-11 min-w-0 flex-1 rounded-full px-3"
+            onClick={() => setLoop(!loop)}
+            aria-label="Nghe lặp lại"
+            aria-pressed={loop}
+            title={loop ? "Tắt lặp lại" : "Lặp toàn bài hoặc các câu đã chọn"}
+          >
+            <Repeat strokeWidth={1.8} /> Lặp lại
+          </Button>
+        </div>
+        <div className="mt-2">
+          <SpeedControl rate={rate} onRate={setRate} />
         </div>
       </div>
     </div>
   );
 }
-
 
 type LineState = "past" | "active" | "future";
 
@@ -1535,33 +1905,53 @@ const LessonLine = memo(function LessonLine({
   return (
     <li
       ref={(el) => itemRef(index, el)}
-      className={`flex items-start gap-2 rounded-2xl border p-3.5 transition-[background-color,border-color] duration-200 motion-reduce:transition-none ${
+      className={`relative flex items-start gap-3 overflow-hidden rounded-[1.5rem] border p-4 pl-5 transition-[background-color,border-color,box-shadow,opacity] duration-200 motion-reduce:transition-none ${
         state === "active"
-          ? "border-primary/70 bg-card shadow-soft"
+          ? "border-primary/60 bg-card shadow-pop"
           : selected
             ? "border-primary/40 bg-primary/10"
-            : "border-transparent"
-      }`}
+            : "border-border/70 bg-card/60"
+      } ${state === "past" && !selected ? "opacity-75" : ""}`}
     >
+      <span
+        className={`absolute inset-y-0 left-0 w-1.5 transition-colors duration-200 motion-reduce:transition-none ${
+          state === "active" ? "bg-primary" : "bg-transparent"
+        }`}
+        aria-hidden
+      />
+      <span
+        className={`mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold tabular-nums ${
+          state === "active"
+            ? "bg-primary text-primary-foreground"
+            : "bg-secondary text-muted-foreground"
+        }`}
+        aria-hidden
+      >
+        {index + 1}
+      </span>
       {selecting && (
         <input
           type="checkbox"
           checked={selected}
           onChange={() => onToggle(index)}
           aria-label={`Chọn câu ${index + 1}`}
-          className="mt-2 h-5 w-5 shrink-0 accent-primary"
+          className="mt-2 h-6 w-6 shrink-0 accent-primary"
         />
       )}
-      <Button
-        variant="ghost"
-        className="block h-auto min-w-0 flex-1 whitespace-normal p-0 text-left hover:bg-transparent"
+      <button
+        type="button"
+        className="block min-h-11 min-w-0 flex-1 text-left outline-none"
         onClick={() => onPress(index)}
         aria-label={`Nghe câu ${index + 1}: ${line.kr}`}
         aria-current={state === "active" ? "true" : undefined}
       >
-        <span className="block text-xl font-bold leading-relaxed" lang="ko">
+        <span
+          className={`block font-bold leading-relaxed ${state === "active" ? "text-[22px]" : "text-xl"}`}
+          lang="ko"
+        >
           {line.w.map(([word, ws, we], wi) => {
-            const progress = state === "active" ? wordProgress(time, ws, we) : state === "past" ? 1 : 0;
+            const progress =
+              state === "active" ? wordProgress(time, ws, we) : state === "past" ? 1 : 0;
             const pct = `${(progress * 100).toFixed(1)}%`;
             return (
               <span
@@ -1576,8 +1966,12 @@ const LessonLine = memo(function LessonLine({
             );
           })}
         </span>
-        {showVi && <span className="mt-1 block text-sm font-normal text-muted-foreground">{line.vi}</span>}
-      </Button>
+        {showVi && (
+          <span className="mt-1 block text-sm font-normal leading-relaxed text-muted-foreground">
+            {line.vi}
+          </span>
+        )}
+      </button>
     </li>
   );
 });
