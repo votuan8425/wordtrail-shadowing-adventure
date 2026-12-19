@@ -1198,6 +1198,17 @@ button.ghost{min-height:44px;}
 .mc-feedback{min-height:1.5em;margin:4px 2px 12px;font-weight:700;}
 .mc-feedback.good{color:var(--good);}
 .mc-feedback.bad{color:var(--bad);}
+.mc-feedback .mc-result{border:1px solid var(--border);border-radius:17px;padding:14px 16px;color:var(--ink);font-weight:400;box-shadow:var(--shadow-card);}
+.mc-feedback.good .mc-result{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 45%,transparent);}
+.mc-feedback.bad .mc-result{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 45%,transparent);}
+.mc-result-head{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:800;}
+.mc-feedback.good .mc-result-head{color:var(--good);}
+.mc-feedback.bad .mc-result-head{color:var(--bad);}
+.mc-result-head .ic{width:22px;height:22px;flex-shrink:0;}
+.mc-result-word{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:1.55rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere;}
+.mc-result-word .roman-inline{color:var(--sub);font-size:.9rem;font-weight:650;}
+.mc-result-vi{margin-top:6px;font-size:1rem;line-height:1.55;overflow-wrap:anywhere;}
+.mc-result-picked{margin-top:4px;color:var(--sub);font-size:.9rem;line-height:1.5;overflow-wrap:anywhere;}
 .match-feedback{min-height:1.5em;margin:-6px 2px 10px;color:var(--bad);font-weight:650;}
 .match-feedback.good{color:var(--good);}
 .match-card:disabled{cursor:default;}
@@ -5666,7 +5677,7 @@ let reviewRange = 'today'; // today | today_yesterday | week | 2weeks | all | di
 let reviewMode = null; // null | 'flash' | 'mc' | 'match' | 'type'
 let reviewSession = null;
 const app = document.getElementById('app');
-// F-02: timer của màn hình hiện tại (tự chuyển câu, tự phát âm, ghép sai).
+// F-02: timer của màn hình hiện tại (tự phát âm câu nghe, ghép sai).
 // render() hủy mọi timer cũ nên Thoát/chuyển màn không bị timer cũ nhảy thẻ.
 let _screenTimers = [];
 function scheduleScreen(fn, ms){
@@ -8112,6 +8123,25 @@ function renderFlashcard(){
   document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
   bindFlashEval(session, w, flashTopicIdOf(w, ('_src' in w) ? w._src : selTopic.id));
 }
+// Panel kết quả trắc nghiệm từ vựng (chủ đề + ôn tập dùng chung): luôn hiện
+// đúng/sai + từ tiếng Hàn + roman + nghĩa — nhất là dạng chỉ nghe âm thanh,
+// trước khi trả lời người học chưa hề thấy từ. KHÔNG tự chuyển câu: chỉ khi
+// người dùng bấm nút tiếp theo mới qua câu (câu cuối: "Xem kết quả").
+function showMCResult(ok, w, pickedLabel, isLast, goNext){
+  const fb = document.getElementById('mcFeedback');
+  fb.className = 'mc-feedback ' + (ok?'good':'bad');
+  fb.innerHTML = `<div class="mc-result">
+    <div class="mc-result-head">${icon(ok?'checkCircle':'x')}<span>${ok?'Chính xác!':'Chưa đúng'}</span></div>
+    <div class="mc-result-word"><span lang="ko">${escHtml(w.kr)}</span>${w.roman?`<span class="roman-inline">${escHtml(w.roman)}</span>`:''}<button type="button" class="speak-btn-sm" id="mcResultSpeak" aria-label="Nghe phát âm ${escHtml(w.kr)}">${icon('volume')}</button></div>
+    <div class="mc-result-vi">Nghĩa: <b>${escHtml(w.vi)}</b></div>
+    ${!ok && pickedLabel ? `<div class="mc-result-picked">Bạn đã chọn: ${escHtml(pickedLabel)}</div>` : ''}
+  </div>`;
+  document.getElementById('mcResultSpeak').onclick=()=>speak(w.kr);
+  const nextBtn = document.getElementById('mcNext');
+  nextBtn.innerHTML = `${isLast?'Xem kết quả':'Câu tiếp theo'} ${icon('arrowRight')}`;
+  nextBtn.style.display = '';
+  nextBtn.onclick=()=>{ if(nextBtn.disabled) return; nextBtn.disabled=true; goNext(); };
+}
 function renderMC(){
   const {words, idx} = session;
   if(idx>=words.length) return renderSessionDone();
@@ -8156,14 +8186,7 @@ function renderMC(){
         reviewWord(('_src' in w)?w._src:selTopic.id,w.kr,false,w.vi); session.wrong++;
         requeueOnce(words,w);
       }
-      const fb = document.getElementById('mcFeedback');
-      fb.textContent = ok ? 'Chính xác!' : `Chưa đúng — đáp án đúng là “${optionLabel(w)}”.`;
-      fb.className = 'mc-feedback ' + (ok?'good':'bad');
-      const nextBtn = document.getElementById('mcNext');
-      nextBtn.style.display = '';
-      nextBtn.onclick = goNext;
-      const sessRef = session;
-      scheduleScreen(()=>{ if(session===sessRef) goNext(); }, 1600);
+      showMCResult(ok, w, ok?null:optionLabel(picked), session.idx>=words.length-1, goNext);
     };
   });
 }
@@ -8651,14 +8674,7 @@ function renderReviewMC(){
         reviewWord(w._topicId,w.kr,false,w.vi); reviewSession.wrong++;
         requeueOnce(words,w);
       }
-      const fb = document.getElementById('mcFeedback');
-      fb.textContent = ok ? 'Chính xác!' : `Chưa đúng — đáp án đúng là “${optionLabel(w)}”.`;
-      fb.className = 'mc-feedback ' + (ok?'good':'bad');
-      const nextBtn = document.getElementById('mcNext');
-      nextBtn.style.display = '';
-      nextBtn.onclick = goNext;
-      const sessRef = reviewSession;
-      scheduleScreen(()=>{ if(reviewSession===sessRef) goNext(); }, 1600);
+      showMCResult(ok, w, ok?null:optionLabel(picked), reviewSession.idx>=words.length-1, goNext);
     };
   });
 }
@@ -8702,7 +8718,7 @@ function renderReviewType(){
       </div>
       ${exampleBlocksHTML(w.ex)}
     </div>
-    <button type="button" class="primary" id="nextBtn">Từ tiếp theo</button>
+    <button type="button" class="primary" id="nextBtn">${idx>=words.length-1?'Xem kết quả':'Từ tiếp theo'}</button>
   `}
   `;
   document.getElementById('exit').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
