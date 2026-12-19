@@ -188,7 +188,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
       for (const word of t.words || [])
         for (const e of word.ex || []) if (e.g) topicGloss.push(e.g);
     const topicAudit = audit(topicGloss);
-    expect(topicAudit.total).toBe(11295);
+    expect(topicAudit.total).toBe(11397);
     expect(topicAudit.derived).toBeGreaterThanOrEqual(2800);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -197,7 +197,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
     for (const v of Object.values(rel) as any[])
       for (const e of v.ex || []) if (e.g) relGloss.push(e.g);
     const relAudit = audit(relGloss);
-    expect(relAudit.total).toBe(2883);
+    expect(relAudit.total).toBe(2870);
     expect(relAudit.derived).toBeGreaterThanOrEqual(890);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

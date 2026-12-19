@@ -190,17 +190,17 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
   });
 
   it("từ chưa có trong kho vào topic luyen-de, roman để trống", () => {
-    const out = w.eval(`splitGlossHTML({g:"휴지통: thùng rác"})`) as string;
+    const out = w.eval(`splitGlossHTML({g:"세탁소: tiệm giặt ủi"})`) as string;
     const container = renderGloss(out);
     const btns = buttonsIn(container);
-    expect(btns.map((b) => b.dataset.kr)).toEqual(["휴지통"]);
+    expect(btns.map((b) => b.dataset.kr)).toEqual(["세탁소"]);
     expect(btns[0].dataset.roman).toBe("");
     btns[0].click();
     const examWords = JSON.parse(w.localStorage.getItem("kr_exam_words") || "[]");
     expect(examWords).toContainEqual(
-      expect.objectContaining({ kr: "휴지통", vi: "thùng rác", roman: "" }),
+      expect.objectContaining({ kr: "세탁소", vi: "tiệm giặt ủi", roman: "" }),
     );
-    expect(learnedLS()["luyen-de"]["휴지통"]).toBeTruthy();
+    expect(learnedLS()["luyen-de"]["세탁소"]).toBeTruthy();
     expect(btns[0].textContent).toBe("✓");
   });
 

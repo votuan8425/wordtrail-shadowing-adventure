@@ -1,5 +1,6 @@
-// Tích hợp từ gốc TỪ VỰNG MỚI (gloss) 19/12/2026: 1.023 mục mới
-// (kr-gloss-words.js) gộp vào topic theo nghĩa, 455 tham chiếu TOPIK I,
+// Tích hợp từ gốc TỪ VỰNG MỚI (gloss) 19/12/2026: 1.023 mục mới + 19 mục
+// đợt đồng/trái nghĩa cùng ngày (kr-gloss-words.js) gộp vào topic theo
+// nghĩa, 455 + 17 tham chiếu TOPIK I,
 // phiên âm câu ví dụ phủ 100%, và độ phủ gloss: chạy bộ phân loại thật
 // (glossClauseItems/glossAddTarget) trên mọi câu ví dụ — số đích duy nhất
 // còn ngoài kho khóa ở ngưỡng đo được sau tích hợp (102; phần còn lại chủ
@@ -113,23 +114,23 @@ const { w, errors } = loadApp();
 describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
   it("app nạp không lỗi, gắn script + code gộp, tăng ?v= file liên quan", () => {
     expect(errors).toEqual([]);
-    expect(html).toContain('<script src="/kr-gloss-words.js?v=1"></script>');
+    expect(html).toContain('<script src="/kr-gloss-words.js?v=2"></script>');
     expect(html).toContain("if(window.KR_GLOSS_WORDS)");
-    expect(html).toContain('<script src="/kr-topik1-extra.js?v=2"></script>');
-    expect(html).toContain("/example-romanization.js?v=9");
+    expect(html).toContain('<script src="/kr-topik1-extra.js?v=3"></script>');
+    expect(html).toContain("/example-romanization.js?v=10");
   });
 
-  it("1.023 mục mới phân bổ đúng topic (tính từ vào topic con tt_*)", () => {
-    expect(glossWords).toHaveLength(1023);
+  it("1.042 mục phân bổ đúng topic (tính từ vào topic con tt_*)", () => {
+    expect(glossWords).toHaveLength(1042);
     const counts = Object.fromEntries(
       Object.entries(glossByTopic).map(([id, words]) => [id, words.length]),
     );
     expect(counts).toEqual({
-      giadinh: 32, truonghoc: 42, quanan: 41, doan: 55, dilam: 37,
-      muasam: 35, thoitiet: 16, giaothong: 26, sukhoe: 17, dulich: 33,
-      bangso: 35, dongtu: 190, thoigian: 65, tien: 40, mausac: 23,
-      camxuc: 39, cothe: 9, topik1: 239,
-      tt_tinhcach: 8, tt_ngoaihinh: 2, tt_kichthuoc: 2, tt_muivi: 7,
+      giadinh: 32, truonghoc: 43, quanan: 41, doan: 55, dilam: 38,
+      muasam: 37, thoitiet: 17, giaothong: 27, sukhoe: 17, dulich: 35,
+      bangso: 35, dongtu: 194, thoigian: 65, tien: 41, mausac: 23,
+      camxuc: 40, cothe: 9, topik1: 241,
+      tt_tinhcach: 10, tt_ngoaihinh: 2, tt_kichthuoc: 3, tt_muivi: 7,
       tt_trangthai: 23, tt_dovat: 7,
     });
   });
@@ -165,7 +166,7 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
     expect(seen.has("1인석")).toBe(false);
   });
 
-  it("kho sau tích hợp: 2.700 định danh duy nhất, TOPIK I 1.499, không trùng định danh trong topic", () => {
+  it("kho sau tích hợp: 2.719 định danh duy nhất, TOPIK I 1.518, không trùng định danh trong topic", () => {
     const audit = w.eval(`(()=>{
       const dup = [];
       TOPICS.forEach(t=>{
@@ -184,10 +185,10 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
         dup,
       };
     })()`) as { unique: number; topik1: number; totalEntries: number; extraRefs: number; dup: string[] };
-    expect(audit.unique).toBe(2700);
-    expect(audit.topik1).toBe(1499);
-    expect(audit.totalEntries).toBe(3740); // 2.745 mục gốc + 995 tham chiếu
-    expect(audit.extraRefs).toBe(995); // 540 cũ + 455 từ gloss TOPIK 1–2
+    expect(audit.unique).toBe(2719);
+    expect(audit.topik1).toBe(1518);
+    expect(audit.totalEntries).toBe(3776); // 2.764 mục gốc + 1.012 tham chiếu
+    expect(audit.extraRefs).toBe(1012); // 540 cũ + 455 từ gloss + 17 đợt đồng/trái nghĩa
     expect(audit.dup).toEqual([]);
   });
 

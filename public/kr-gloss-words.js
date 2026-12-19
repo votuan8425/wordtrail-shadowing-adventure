@@ -1,5 +1,7 @@
 // Từ gốc của mục TỪ VỰNG MỚI (gloss) + đích đồng/trái nghĩa chưa có trong kho,
-// bổ sung 19/12/2026: 1023 mục, phân bổ vào các topic theo nghĩa (tính từ vào
+// bổ sung 19/12/2026: 1023 mục + 19 mục đợt đồng/trái nghĩa cùng ngày
+// (5 từ gloss còn thiếu 물가/사고/휴지통/노래방/적어지다 + 14 đích cặp mới),
+// tổng 1042 mục, phân bổ vào các topic theo nghĩa (tính từ vào
 // các topic con tt_* của nhóm Tính từ). Từ TOPIK cấp 1–2 ở topic khác được
 // tham chiếu sang TOPIK I qua kr-topik1-extra.js, không nhân bản dữ liệu.
 // Dòng: [từ, phiên âm, nghĩa, câu ví dụ, dịch, giải thích]
@@ -40,7 +42,7 @@
       ["커튼", "keo-teun", "rèm cửa", "커튼을 열었어요.", "Tôi đã mở rèm cửa.", "커튼: rèm cửa. 열다: mở."],
       ["프라이팬", "peu-ra-i-paen", "chảo rán", "프라이팬에 고기를 볶아요.", "Tôi xào thịt trên chảo rán.", "프라이팬: chảo rán. 고기: thịt. 볶다: xào."],
     ],
-    // Trường học: 42 từ
+    // Trường học: 43 từ
     truonghoc: [
       ["한국어", "han-guk-eo", "tiếng Hàn", "저는 한국어를 공부해요.", "Tôi học tiếng Hàn.", "저: tôi. 한국어: tiếng Hàn. 공부해요: học."],
       ["공부", "gong-bu", "việc học", "공부가 재미있어요.", "Việc học thú vị.", "공부: việc học. 재미있어요: thú vị."],
@@ -84,6 +86,7 @@
       ["강의를 듣다", "gang-ui-reul deut-da", "nghe giảng", "학교에서 강의를 들어요.", "Tôi nghe giảng ở trường.", "학교: trường học. 강의를 듣다: nghe giảng."],
       ["수업 시간", "su-eop si-gan", "giờ học, thời gian học", "수업 시간에 공부해요.", "Tôi học vào giờ học.", "수업 시간: giờ học. 공부하다: học."],
       ["수업을 받다", "su-eo-beul bat-da", "học, nhận tiết học", "학교에서 수업을 받아요.", "Tôi học ở trường.", "학교: trường học. 수업을 받다: học, nhận tiết học."],
+      ["불합격","bul-hap-gyeok","không đỗ, trượt (kỳ thi)","시험에 불합격했어요.","Tôi đã thi trượt.","시험: kỳ thi. 불합격했어요: đã không đỗ (불합격 + 했어요)."],
     ],
     // Quán ăn: 41 từ
     quanan: [
@@ -187,7 +190,7 @@
       ["향", "hyang", "mùi hương, hương thơm", "커피 향이 좋아요.", "Hương cà phê thơm.", "커피: cà phê. 향: hương thơm. 좋다: tốt, dễ chịu."],
       ["회", "hoe", "gỏi cá sống, sashimi; lần (đơn vị đếm số lần); hội", "회를 먹었어요.", "Tôi đã ăn gỏi cá sống.", "회: gỏi cá sống. 먹다: ăn."],
     ],
-    // Đi làm: 37 từ
+    // Đi làm: 38 từ
     dilam: [
       ["결근하다", "gyeol-geun-ha-da", "nghỉ làm, vắng mặt ở chỗ làm", "오늘 결근했어요.", "Hôm nay tôi nghỉ làm.", "오늘: hôm nay. 결근하다: nghỉ làm."],
       ["경력사원", "gyeong-nyeok-sa-won", "nhân viên có kinh nghiệm", "경력사원이 필요해요.", "Cần nhân viên có kinh nghiệm.", "경력사원: nhân viên có kinh nghiệm. 필요하다: cần."],
@@ -226,8 +229,9 @@
       ["협상", "hyeop-sang", "đàm phán", "회사와 협상을 했어요.", "Chúng tôi đã đàm phán với công ty.", "회사: công ty. 협상: đàm phán. 하다: làm."],
       ["휴게", "hyu-ge", "nghỉ ngơi, giải lao", "휴게 시간에 커피를 마셔요.", "Vào giờ nghỉ tôi uống cà phê.", "휴게: giải lao. 시간: giờ. 커피: cà phê. 마시다: uống."],
       ["휴게 시간", "hyu-ge si-gan", "giờ nghỉ", "휴게 시간은 삼십 분이에요.", "Giờ nghỉ là ba mươi phút.", "휴게 시간: giờ nghỉ. 분: phút."],
+      ["수출하다","su-chul-ha-da","xuất khẩu","한국은 자동차를 수출해요.","Hàn Quốc xuất khẩu ô tô.","한국: Hàn Quốc. 자동차: ô tô. 수출해요: xuất khẩu (수출하다 + 해요)."],
     ],
-    // Mua sắm: 35 từ
+    // Mua sắm: 37 từ
     muasam: [
       ["팔다", "pal-da", "bán", "이 가게는 과일을 팔아요.", "Cửa hàng này bán trái cây.", "이: này. 가게: cửa hàng. 과일: trái cây. 팔아요: bán."],
       ["사이즈", "sa-i-jeu", "kích cỡ, size", "이 사이즈가 맞아요.", "Size này vừa.", "이: này. 사이즈: kích cỡ. 맞아요: vừa."],
@@ -264,8 +268,10 @@
       ["정장", "jeong-jang", "bộ vest, trang phục lịch sự", "그 정장 멋있어요.", "Bộ vest đó đẹp lắm.", "정장: bộ vest. 멋있다: đẹp, ngầu."],
       ["할인받다", "ha-rin-bat-da", "được giảm giá", "포인트로 할인받았어요.", "Tôi đã được giảm giá bằng điểm.", "포인트: điểm. 할인받다: được giảm giá."],
       ["장보다", "jang-bo-da", "đi chợ, mua sắm thực phẩm", "시장에서 장을 봐요.", "Tôi mua đồ ở chợ.", "시장: chợ. 장보다: đi chợ, mua sắm thực phẩm."],
+      ["휴지통","hyu-ji-tong","thùng rác","휴지통에 쓰레기를 버리세요.","Hãy vứt rác vào thùng rác.","휴지통: thùng rác. 쓰레기: rác. 버리세요: hãy vứt (버리다 + 세요)."],
+      ["오프라인","o-peu-ra-in","trực tiếp, ngoài đời (offline)","오프라인 매장에서 샀어요.","Tôi đã mua ở cửa hàng trực tiếp.","오프라인: trực tiếp (offline). 매장: cửa hàng. 샀어요: đã mua."],
     ],
-    // Thời tiết & thiên nhiên: 16 từ
+    // Thời tiết & thiên nhiên: 17 từ
     thoitiet: [
       ["불다", "bul-da", "thổi", "바람이 불어요.", "Gió thổi.", "바람: gió. 불어요: thổi."],
       ["햇살", "haet-sal", "tia nắng, ánh nắng", "햇살이 따뜻해요.", "Ánh nắng ấm áp.", "햇살: ánh nắng. 따뜻하다: ấm áp."],
@@ -283,8 +289,9 @@
       ["추워지다", "chu-wo-ji-da", "trở nên lạnh", "날씨가 추워져요.", "Thời tiết trở nên lạnh.", "날씨: thời tiết. 추워지다: trở nên lạnh."],
       ["추위", "chu-wi", "cái lạnh, rét", "겨울 추위가 무서워요.", "Cái lạnh mùa đông thật đáng sợ.", "겨울: mùa đông. 추위: cái lạnh. 무섭다: đáng sợ."],
       ["흙탕물", "heuk-tang-mul", "nước bùn", "옷에 흙탕물이 묻었어요.", "Quần áo dính nước bùn.", "옷: quần áo. 흙탕물: nước bùn. 묻다: dính."],
+      ["더위","deo-wi","cái nóng, trời nóng","여름 더위가 심해요.","Cái nóng mùa hè rất dữ dội.","여름: mùa hè. 더위: cái nóng. 심해요: dữ dội, nghiêm trọng."],
     ],
-    // Giao thông: 26 từ
+    // Giao thông: 27 từ
     giaothong: [
       ["차", "cha", "xe, ô tô; trà", "차를 타고 학교에 가요.", "Tôi đi xe đến trường.", "차: xe. 타고: đi, cưỡi. 학교: trường học. 가요: đi."],
       ["교통", "gyo-tong", "giao thông", "서울은 교통이 편해요.", "Giao thông ở Seoul tiện.", "서울: Seoul. 교통: giao thông. 편해요: tiện, thoải mái."],
@@ -312,6 +319,7 @@
       ["항공권", "hang-gong-gwon", "vé máy bay", "항공권을 예약했어요.", "Tôi đã đặt vé máy bay.", "항공권: vé máy bay. 예약하다: đặt trước."],
       ["행인", "haeng-in", "người đi đường", "행인에게 길을 물었어요.", "Tôi đã hỏi đường người đi đường.", "행인: người đi đường. 길: đường. 묻다: hỏi."],
       ["환승역", "hwan-seung-yeok", "ga chuyển tuyến", "환승역에서 지하철을 갈아탔어요.", "Tôi đã chuyển tàu ở ga chuyển tuyến.", "환승역: ga chuyển tuyến. 지하철: tàu điện ngầm. 갈아타다: chuyển tàu, xe."],
+      ["사고","sa-go","tai nạn, sự cố","어제 큰 사고가 났어요.","Hôm qua đã xảy ra một tai nạn lớn.","어제: hôm qua. 큰: lớn. 사고: tai nạn. 났어요: đã xảy ra."],
     ],
     // Sức khỏe: 17 từ
     sukhoe: [
@@ -333,7 +341,7 @@
       ["임신", "im-sin", "sự mang thai", "임신 중에는 조심해야 해요.", "Trong khi mang thai phải cẩn thận.", "임신: sự mang thai. 조심하다: cẩn thận."],
       ["졸음", "jo-reum", "cơn buồn ngủ", "회의 중에 졸음이 왔어요.", "Trong lúc họp tôi buồn ngủ.", "회의: cuộc họp. 졸음: cơn buồn ngủ. 오다: đến."],
     ],
-    // Du lịch: 33 từ
+    // Du lịch: 35 từ
     dulich: [
       ["서울", "seo-ul", "Seoul", "서울에 살아요.", "Tôi sống ở Seoul.", "서울: Seoul. 살아요: sống."],
       ["시골", "si-gol", "quê, nông thôn", "할머니는 시골에 살아요.", "Bà sống ở quê.", "할머니: bà. 시골: quê. 살아요: sống."],
@@ -368,6 +376,8 @@
       ["프랑스", "peu-rang-seu", "Pháp", "프랑스로 여행 가고 싶어요.", "Tôi muốn đi du lịch Pháp.", "프랑스: Pháp. 여행: du lịch. 가다: đi."],
       ["한강", "han-gang", "sông Hàn", "한강에 다리가 많이 있어요.", "Trên sông Hàn có nhiều cây cầu.", "한강: sông Hàn. 다리: cầu. 많이: nhiều. 있다: có."],
       ["해외", "hae-oe", "nước ngoài", "해외로 여행을 가요.", "Tôi đi du lịch nước ngoài.", "해외: nước ngoài. 여행: du lịch. 가다: đi."],
+      ["노래방","no-rae-bang","quán karaoke","친구들과 노래방에서 노래를 불렀어요.","Tôi đã hát ở quán karaoke cùng bạn bè.","친구들과: với bạn bè. 노래방: quán karaoke. 노래를 불렀어요: đã hát (노래를 부르다)."],
+      ["국내","guk-nae","trong nước, nội địa","국내 여행을 했어요.","Tôi đã đi du lịch trong nước.","국내: trong nước. 여행: du lịch. 했어요: đã làm/đi."],
     ],
     // Bảng số: 35 từ
     bangso: [
@@ -407,7 +417,7 @@
       ["퍼센트", "peo-sen-teu", "phần trăm", "월급의 십 퍼센트를 저축해요.", "Tôi tiết kiệm mười phần trăm tiền lương.", "월급: tiền lương. 퍼센트: phần trăm. 저축: tiết kiệm."],
       ["합", "hap", "tổng", "합을 계산했어요.", "Tôi đã tính tổng.", "합: tổng. 계산하다: tính."],
     ],
-    // Động từ: 190 từ
+    // Động từ: 194 từ
     dongtu: [
       ["되다", "doe-da", "trở thành; được, ổn", "의사가 되고 싶어요.", "Tôi muốn trở thành bác sĩ.", "의사: bác sĩ. 되고 싶어요: muốn trở thành."],
       ["나다", "na-da", "phát ra, có (mùi/vị); xảy ra", "이 음식은 단맛이 나요.", "Món này có vị ngọt.", "이: này. 음식: món ăn. 단맛: vị ngọt. 나요: có, phát ra."],
@@ -599,6 +609,10 @@
       ["헤엄치다", "he-eom-chi-da", "bơi", "수영장에서 헤엄쳐요.", "Tôi bơi ở bể bơi.", "수영장: bể bơi. 헤엄치다: bơi."],
       ["혼나다", "hon-na-da", "bị mắng", "아이가 혼났어요.", "Đứa trẻ đã bị mắng.", "아이: đứa trẻ. 혼나다: bị mắng."],
       ["효도하다", "hyo-do-ha-da", "hiếu thảo với bố mẹ", "부모님께 효도하고 싶어요.", "Tôi muốn hiếu thảo với bố mẹ.", "부모님: bố mẹ. 효도하다: hiếu thảo."],
+      ["적어지다","jeo-geo-ji-da","ít đi, giảm đi (số lượng)","사람이 점점 적어지고 있어요.","Số người ngày càng ít đi.","사람: người. 점점: dần dần, ngày càng. 적어지고 있어요: đang ít đi (적다 + 어지다)."],
+      ["많아지다","man-a-ji-da","nhiều lên, tăng lên (số lượng)","사람이 점점 많아지고 있어요.","Số người ngày càng nhiều lên.","사람: người. 점점: dần dần, ngày càng. 많아지고 있어요: đang nhiều lên (많다 + 아지다)."],
+      ["실패하다","sil-pae-ha-da","thất bại","계획이 실패했어요.","Kế hoạch đã thất bại.","계획: kế hoạch. 실패했어요: đã thất bại (실패하다 + 했어요)."],
+      ["화해하다","hwa-hae-ha-da","làm hòa, hòa giải","친구와 화해했어요.","Tôi đã làm hòa với bạn.","친구와: với bạn. 화해했어요: đã làm hòa (화해하다 + 했어요)."],
     ],
     // Thời gian: 65 từ
     thoigian: [
@@ -668,7 +682,7 @@
       ["처음으로", "cheo-eu-meu-ro", "lần đầu tiên", "처음으로 비행기를 탔어요.", "Tôi đã đi máy bay lần đầu tiên.", "처음으로: lần đầu tiên. 비행기: máy bay. 타다: đi, lên."],
       ["해마다", "hae-ma-da", "mỗi năm, hằng năm", "해마다 여행을 가요.", "Mỗi năm tôi đi du lịch.", "해마다: mỗi năm. 여행: du lịch. 가다: đi."],
     ],
-    // Tiền & tài sản: 40 từ
+    // Tiền & tài sản: 41 từ
     tien: [
       ["카드", "ka-deu", "thẻ", "카드로 계산해요.", "Tôi thanh toán bằng thẻ.", "카드: thẻ. 계산해요: thanh toán."],
       ["얼마", "eol-ma", "bao nhiêu (tiền)", "이 가방은 얼마예요?", "Cặp này bao nhiêu tiền?", "이: này. 가방: cặp. 얼마: bao nhiêu tiền."],
@@ -710,6 +724,7 @@
       ["돈을 바꾸다", "do-neul ba-kku-da", "đổi tiền", "은행에서 돈을 바꿨어요.", "Tôi đã đổi tiền ở ngân hàng.", "은행: ngân hàng. 돈을 바꾸다: đổi tiền."],
       ["돈을 보내다", "do-neul bo-nae-da", "gửi tiền", "부모님께 돈을 보냈어요.", "Tôi đã gửi tiền cho bố mẹ.", "부모님: bố mẹ. 돈을 보내다: gửi tiền."],
       ["돈을 찾다", "do-neul chat-da", "rút tiền", "은행에서 돈을 찾았어요.", "Tôi đã rút tiền ở ngân hàng.", "은행: ngân hàng. 돈을 찾다: rút tiền."],
+      ["물가","mul-ga","giá cả (mức giá hàng hóa)","물가가 계속 오르고 있어요.","Giá cả cứ tăng mãi.","물가: giá cả. 계속: liên tục, cứ. 오르고 있어요: đang tăng (오르다 + 고 있어요)."],
     ],
     // Màu sắc: 23 từ
     mausac: [
@@ -737,7 +752,7 @@
       ["흑색", "heuk-saek", "màu đen", "흑색 옷을 입었어요.", "Tôi đã mặc quần áo màu đen.", "흑색: màu đen. 옷: quần áo. 입다: mặc."],
       ["흰색", "huin-saek", "màu trắng", "흰색 옷이 깨끗해요.", "Quần áo màu trắng sạch.", "흰색: màu trắng. 옷: quần áo. 깨끗하다: sạch."],
     ],
-    // Cảm xúc: 39 từ
+    // Cảm xúc: 40 từ
     camxuc: [
       ["화", "hwa", "cơn giận; lửa", "화가 나요.", "Tôi tức giận.", "화: cơn giận. 나요: nổi lên, phát ra."],
       ["싫다", "sil-ta", "ghét, không thích", "여름이 싫어요.", "Tôi ghét mùa hè.", "여름: mùa hè. 싫다: ghét."],
@@ -778,6 +793,7 @@
       ["정직", "jeong-jik", "sự trung thực", "우리 가훈은 정직이에요.", "Gia huấn nhà tôi là sự trung thực.", "가훈: gia huấn. 정직: sự trung thực."],
       ["진심", "jin-sim", "lòng chân thành, thật lòng", "친구에게 진심으로 사과했어요.", "Tôi đã thật lòng xin lỗi bạn.", "친구: bạn. 진심: lòng chân thành. 사과하다: xin lỗi."],
       ["마음에 들다", "ma-eu-me deul-da", "ưng ý, hài lòng", "이 옷이 마음에 들어요.", "Tôi ưng chiếc áo này.", "옷: quần áo. 마음에 들다: ưng ý."],
+      ["만남","man-nam","cuộc gặp gỡ, sự gặp nhau","친구와의 만남이 즐거워요.","Cuộc gặp với bạn rất vui.","친구와의: với bạn. 만남: cuộc gặp gỡ. 즐거워요: vui vẻ."],
     ],
     // Cơ thể người: 9 từ
     cothe: [
@@ -791,7 +807,7 @@
       ["빗다", "bit-da", "chải (tóc)", "머리를 빗어요.", "Chải tóc.", "머리: tóc, đầu. 빗어요: chải."],
       ["호흡", "ho-heup", "hơi thở, hô hấp", "호흡을 천천히 해요.", "Tôi thở chậm rãi.", "호흡: hơi thở. 천천히: chậm rãi. 하다: làm."],
     ],
-    // TOPIK I: 239 từ
+    // TOPIK I: 241 từ
     topik1: [
       ["저", "jeo", "tôi (khiêm nhường)", "저는 학생입니다.", "Tôi là học sinh.", "저는: tôi (chủ đề). 학생입니다: là học sinh."],
       ["이", "i", "này (đứng trước danh từ); hai (số Hán)", "이 책은 재미있어요.", "Quyển sách này hay.", "이: này. 책: sách. 재미있어요: hay, thú vị."],
@@ -1032,8 +1048,10 @@
       ["휴식", "hyu-sik", "sự nghỉ ngơi", "휴식이 필요해요.", "Cần nghỉ ngơi.", "휴식: sự nghỉ ngơi. 필요하다: cần."],
       ["흔히", "heun-hi", "thường, thường xuyên", "초보자가 흔히 실수해요.", "Người mới thường mắc lỗi.", "초보자: người mới bắt đầu. 흔히: thường. 실수: lỗi sai."],
       ["힘껏", "him-kkeot", "hết sức", "문을 힘껏 밀었어요.", "Tôi đã đẩy cửa hết sức.", "문: cửa. 힘껏: hết sức. 밀다: đẩy."],
+      ["가까이","ga-kka-i","gần, ở gần","학교 가까이에 살아요.","Tôi sống gần trường.","학교: trường học. 가까이: gần. 살아요: sống."],
+      ["적게","jeok-ge","ít, một ít","밥을 적게 먹어요.","Tôi ăn ít cơm.","밥: cơm. 적게: ít. 먹어요: ăn."],
     ],
-    // Tính từ · Tính cách: 8 từ
+    // Tính từ · Tính cách: 10 từ
     tt_tinhcach: [
       ["느긋하다", "neu-geut-ha-da", "thong thả, thư thái", "주말에는 느긋해요.", "Cuối tuần thì thong thả.", "주말: cuối tuần. 느긋하다: thong thả."],
       ["당당하다", "dang-dang-ha-da", "tự tin, đàng hoàng", "면접에서 당당해요.", "Tôi tự tin khi phỏng vấn.", "면접: phỏng vấn. 당당하다: tự tin."],
@@ -1043,16 +1061,19 @@
       ["정갈하다", "jeong-gal-ha-da", "gọn gàng, tươm tất, sạch sẽ tinh tươm", "이 식당은 반찬이 정갈해요.", "Quán này món ăn kèm bày biện tươm tất.", "식당: quán ăn. 반찬: món ăn kèm. 정갈하다: tươm tất."],
       ["조심스럽다", "jo-sim-seu-reop-da", "thận trọng, dè dặt", "선물을 조심스럽게 열었어요.", "Tôi đã mở quà một cách thận trọng.", "선물: quà. 조심스럽다: thận trọng. 열다: mở."],
       ["합리적", "ham-ni-jeok", "hợp lý", "합리적인 소비가 좋아요.", "Tiêu dùng hợp lý là tốt.", "합리적: hợp lý. 소비: tiêu dùng. 좋다: tốt."],
+      ["어색하다","eo-saek-ha-da","ngượng ngùng, không tự nhiên","처음 만나서 어색해요.","Mới gặp lần đầu nên hơi ngượng.","처음: lần đầu. 만나서: vì gặp. 어색해요: ngượng ngùng."],
+      ["거만하다","geo-man-ha-da","kiêu ngạo, ngạo mạn","그는 거만해요.","Anh ấy kiêu ngạo.","그: anh ấy. 거만해요: kiêu ngạo (거만하다 + 해요)."],
     ],
     // Tính từ · Ngoại hình: 2 từ
     tt_ngoaihinh: [
       ["곱다", "gop-da", "đẹp, mịn màng", "가을 단풍이 정말 고와요.", "Lá phong mùa thu thật đẹp.", "가을: mùa thu. 단풍: lá phong đỏ. 정말: thật. 고와요: đẹp."],
       ["어리다", "eo-ri-da", "nhỏ tuổi, còn nhỏ", "어린 아이가 울어요.", "Đứa trẻ nhỏ đang khóc.", "어리다: nhỏ tuổi, còn nhỏ. 아이: đứa trẻ. 울다: khóc."],
     ],
-    // Tính từ · Kích thước & Hình dạng: 2 từ
+    // Tính từ · Kích thước & Hình dạng: 3 từ
     tt_kichthuoc: [
       ["가깝다", "ga-kkap-da", "gần", "학교가 집에서 가까워요.", "Trường gần nhà.", "학교: trường học. 집: nhà. 가까워요: gần."],
       ["짙다", "jit-da", "đậm, dày đặc", "안개가 짙어요.", "Sương mù dày đặc.", "안개: sương mù. 짙다: dày đặc."],
+      ["얕다","yat-da","nông, cạn","이 강은 얕아요.","Con sông này cạn.","이: này. 강: sông. 얕아요: cạn (얕다 + 아요)."],
     ],
     // Tính từ · Mùi vị: 7 từ
     tt_muivi: [

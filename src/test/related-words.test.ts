@@ -25,6 +25,7 @@ for (const file of [
   "kr-topik-500.js",
   "kr-topik-220.js",
   "kr-foundation-words.js",
+  "kr-gloss-words.js",
 ]) {
   vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, { filename: file });
 }
@@ -39,6 +40,7 @@ const globals = sandbox["window"] as {
   KR_TOPIK_500: Record<string, Word[]>;
   KR_TOPIK_220: Record<string, Word[]>;
   KR_FOUNDATION_WORDS: Record<string, Word[]>;
+  KR_GLOSS_WORDS: Record<string, Word[]>;
 };
 
 const knownWords = new Map<string, Word>();
@@ -49,6 +51,7 @@ const allTopics: Topic[] = [
   ...Object.values(globals.KR_TOPIK_500).map((words) => ({ words })),
   ...Object.values(globals.KR_TOPIK_220).map((words) => ({ words })),
   ...Object.values(globals.KR_FOUNDATION_WORDS).map((words) => ({ words })),
+  ...Object.values(globals.KR_GLOSS_WORDS).map((words) => ({ words })),
 ];
 for (const topic of allTopics) {
   for (const word of topic.words ?? []) {
@@ -192,7 +195,7 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
     }
   });
 
-  it("không còn mục từ liên quan chết và chiều ngược đã bổ sung khi đích là headword", () => {
+  it("không còn mục từ liên quan chết, mọi đích là headword và mọi cặp đều hai chiều", () => {
     const targets = new Set<string>();
     for (const groups of Object.values(globals.KR_SYN)) {
       for (const type of ["s", "a"] as const) {
@@ -208,14 +211,33 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
         for (const [kr] of groups[type] ?? []) pairs.add(`${base}|${type}|${kr}`);
       }
     }
+    // Đợt đồng/trái nghĩa 19/12/2026: khép toàn bộ cặp một chiều (441 chiều
+    // ngược), gỡ 9 cặp gán sai, thêm 349 cặp mới hai chiều. Không còn ngoại
+    // lệ: mọi đích phải là headword và chiều ngược phải tồn tại.
+    let synDirected = 0;
+    let antDirected = 0;
     for (const [base, groups] of Object.entries(globals.KR_SYN)) {
+      expect(knownWords.has(base), `${base} phải là headword`).toBe(true);
       for (const type of ["s", "a"] as const) {
-        for (const [kr] of groups[type] ?? []) {
-          if (knownWords.has(kr)) {
-            expect(pairs.has(`${kr}|${type}|${base}`), `${kr} -> ${base} (${type}) thiếu chiều ngược`).toBe(true);
-          }
+        for (const [kr, vi, roman] of groups[type] ?? []) {
+          if (type === "s") synDirected++;
+          else antDirected++;
+          expect(knownWords.has(kr), `${base} -> ${kr} đích phải là headword`).toBe(true);
+          expect(vi.trim(), `${base} -> ${kr} thiếu nghĩa`).toBeTruthy();
+          expect(roman.trim(), `${base} -> ${kr} thiếu phiên âm`).toBeTruthy();
+          expect(pairs.has(`${kr}|${type}|${base}`), `${kr} -> ${base} (${type}) thiếu chiều ngược`).toBe(true);
         }
       }
     }
+    expect(Object.keys(globals.KR_SYN)).toHaveLength(1586);
+    expect(synDirected).toBe(1286); // 643 cặp đồng nghĩa không định hướng
+    expect(antDirected).toBe(936); // 468 cặp đối lập/liên quan không định hướng
+    // 5 từ gloss còn thiếu đã có mục từ; 적어지다 có cặp trái nghĩa 많아지다.
+    for (const kr of ["물가", "사고", "휴지통", "노래방", "적어지다"]) {
+      expect(knownWords.has(kr), `${kr} phải có mục từ`).toBe(true);
+    }
+    expect(pairs.has("적어지다|a|많아지다")).toBe(true);
+    expect(pairs.has("많아지다|a|적어지다")).toBe(true);
+    expect(pairs.has("휴지통|s|쓰레기통")).toBe(true);
   });
 });

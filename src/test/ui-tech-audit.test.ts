@@ -193,11 +193,11 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
   // Sửa file dữ liệu mà quên tăng ?v= thì hash lệch -> test đỏ, nhắc tăng
   // ?v= trong hoc-tieng-han.html rồi cập nhật hash ở đây.
   const RECORDED: Record<string, string> = {
-    "example-romanization.js": "0fd48fb348af69be",
+    "example-romanization.js": "e29491c28b467c66",
     "kr-adjectives.js": "6024ccd1720d0280",
     "kr-homonyms.js": "4c124dc7d165366d",
-    "kr-related-examples.js": "65e6cdab1b9f5f77",
-    "kr-synonyms.js": "c880c3930d541d2a",
+    "kr-related-examples.js": "16481fc646428d54",
+    "kr-synonyms.js": "abf04aa4697fdacd",
     "kr-topik-2.js": "1b46b87666b820c5",
     "kr-topik-220.js": "7a322e5826ec4997",
     "kr-topik-500.js": "2c106402dfd4e9fe",
@@ -215,8 +215,8 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-topik-exam-y-chinh.js": "2e6b549beac1f553",
     "kr-topik-foundation.js": "5b396eeed66a3f45",
     "kr-foundation-words.js": "6ae9b20966f21144",
-    "kr-topik1-extra.js": "5d23d7c496be456e",
-    "kr-gloss-words.js": "60784506db473b73",
+    "kr-topik1-extra.js": "443460d338b071b6",
+    "kr-gloss-words.js": "00dbee1a1b0e8ca6",
   };
   it("mọi file dữ liệu đều được tham chiếu kèm ?v= và hash khớp", () => {
     for (const [file, hash] of Object.entries(RECORDED)) {

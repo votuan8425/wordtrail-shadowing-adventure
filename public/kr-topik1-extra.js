@@ -240,5 +240,23 @@
     ["tt_trangthai", "이상하다"], ["tt_trangthai", "자유롭다"], ["tt_trangthai", "재미없다"], ["tt_trangthai", "혼잡하다"],
     // Tính từ · Đồ vật & Giá cả: 3 từ
     ["tt_dovat", "미끄럽다"], ["tt_dovat", "파랗다"], ["tt_dovat", "하얗다"],
+    // Đợt đồng/trái nghĩa 19/12/2026: 17 từ mới TOPIK 1–2
+    ["tien", "물가"],
+    ["giaothong", "사고"],
+    ["muasam", "휴지통"],
+    ["dulich", "노래방"],
+    ["dongtu", "적어지다"],
+    ["dongtu", "많아지다"],
+    ["tt_kichthuoc", "얕다"],
+    ["dongtu", "실패하다"],
+    ["dongtu", "화해하다"],
+    ["dilam", "수출하다"],
+    ["thoitiet", "더위"],
+    ["muasam", "오프라인"],
+    ["tt_tinhcach", "어색하다"],
+    ["camxuc", "만남"],
+    ["truonghoc", "불합격"],
+    ["dulich", "국내"],
+    ["tt_tinhcach", "거만하다"],
   ];
 })();
