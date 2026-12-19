@@ -187,7 +187,7 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
     })()`) as { unique: number; topik1: number; totalEntries: number; extraRefs: number; dup: string[] };
     expect(audit.unique).toBe(2719);
     expect(audit.topik1).toBe(1518);
-    expect(audit.totalEntries).toBe(3776); // 2.764 mục gốc + 1.012 tham chiếu
+    expect(audit.totalEntries).toBe(4160); // 2.764 mục gốc + 1.012 tham chiếu TOPIK I + 384 tham chiếu Trái nghĩa (192 cặp)
     expect(audit.extraRefs).toBe(1012); // 540 cũ + 455 từ gloss + 17 đợt đồng/trái nghĩa
     expect(audit.dup).toEqual([]);
   });
@@ -220,7 +220,9 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
             }
           }));
       };
-      TOPICS.forEach(t=>(t.words||[]).forEach(word=>(word.ex||[]).forEach(e=>{ if(e.g) push(e.g); })));
+      // Trái nghĩa là chủ đề tham chiếu: ví dụ đã đếm ở topic gốc của từng từ.
+      TOPICS.forEach(t=>{ if(t.type==='antonym') return;
+        (t.words||[]).forEach(word=>(word.ex||[]).forEach(e=>{ if(e.g) push(e.g); })); });
       Object.values(window.KR_RELATED_EXAMPLES||{}).forEach(v=>(v.ex||[]).forEach(e=>push(e.g)));
       Object.values(window.KR_HOM_GLOSS||{}).forEach(g=>push(g));
       return { items, withAdd, uncovered: targets.size,

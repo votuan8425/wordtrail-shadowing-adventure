@@ -505,6 +505,49 @@ button.study-nav-btn:active:not(:disabled){transform:scale(.98);}
 button.study-nav-btn:disabled{opacity:.42;cursor:default;box-shadow:none;color:var(--sub);}
 @media (hover:hover){button.study-nav-btn:not(:disabled):hover{border-color:var(--border-strong);}}
 @media (prefers-reduced-motion:reduce){button.study-nav-btn{transition:none;} button.study-nav-btn:active:not(:disabled){transform:none;}}
+/* --- Thẻ cặp trái nghĩa: hai khối đối xứng, dấu ⇄ ở giữa --- */
+.pair-face{position:relative;z-index:1;width:100%;padding-top:6px;}
+.pair-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;}
+.pair-word{border:1px solid var(--border);border-radius:18px;padding:16px 10px 14px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;}
+.pair-word.side-a{background:color-mix(in srgb,var(--card) 82%,var(--accent-softer));border-top:3px solid var(--accent);}
+.pair-word.side-b{background:color-mix(in srgb,var(--card) 84%,var(--info-soft));border-top:3px solid var(--info);}
+.pair-kr{font-size:clamp(1.55rem,7.5vw,2.15rem);font-weight:800;line-height:1.25;overflow-wrap:anywhere;}
+.pair-word .roman-pill{font-size:.88rem;padding:3px 12px;}
+.pair-vi{font-size:1.08rem;font-weight:750;line-height:1.4;overflow-wrap:anywhere;}
+.pair-word-actions{display:flex;gap:8px;margin-top:auto;padding-top:4px;}
+.pair-word-actions .speak-btn,.pair-word-actions .star-btn{position:static;width:44px;height:44px;border-radius:50%;
+  background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-card);cursor:pointer;color:var(--accent-ink);}
+.pair-word-actions .star-btn{color:var(--faint);}
+.pair-word-actions .star-btn.active{color:var(--accent);}
+.pair-word-actions .star-btn.active .ic{fill:currentColor;}
+.pair-word-actions .ic{width:20px;height:20px;}
+.pair-vs{align-self:center;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--border-strong);
+  font-size:1.3rem;font-weight:800;box-shadow:var(--shadow-card);}
+.pair-examples{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px;text-align:left;}
+.pair-side-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;padding:0 2px;}
+.pair-side-head b{font-size:1.12rem;}
+.pair-side-head span{color:var(--sub);font-size:.9rem;font-weight:650;}
+.pair-side-head .pair-side-tag{margin-left:auto;font-size:.72rem;font-weight:800;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--accent-ink);}
+.pair-side.side-b .pair-side-tag{color:var(--info);}
+.study-card .pair-side .example{border-left-color:var(--accent);}
+.study-card .pair-side.side-b .example{border-left-color:var(--info);
+  background:color-mix(in srgb,var(--card) 86%,var(--info-soft));}
+.pair-mode-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.pair-mode-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;
+  background:var(--card-2);padding:7px 13px;font-size:.9rem;font-weight:700;}
+.pair-mode-chip .pair-mode-vs{color:var(--accent-ink);font-weight:800;}
+.pair-mode-chip small{color:var(--sub);font-weight:600;}
+@media (max-width:380px){
+  .pair-head{gap:7px;}
+  .pair-word{padding:13px 6px 11px;}
+  .pair-vs{width:38px;height:38px;font-size:1.1rem;}
+  .pair-vi{font-size:1rem;}
+}
+.pair-face .study-eyebrow{text-align:center;}
 /* Phản hồi chạm cho phần tử mới */
 .continue-btn:active,.feature-wide:active,.feature-tile:active,.bottom-nav button:active,
 button.back-pill:active,button.recent-chip:active{transform:scale(.98);}
@@ -1250,6 +1293,7 @@ button.ghost{min-height:44px;}
 <script src="/kr-foundation-words.js?v=2"></script>
 <script src="/kr-gloss-words.js?v=2"></script>
 <script src="/kr-topik1-extra.js?v=3"></script>
+<script src="/kr-antonym-pairs.js?v=1"></script>
 <script>
 const TOPICS = [
   {id:"giadinh", name:"Gia đình", words:[
@@ -3735,6 +3779,38 @@ if(topikI && window.KR_TOPIK1_EXTRA){
     }
   }
 }
+// Chủ đề "Trái nghĩa": học theo cặp (밝다 ⇄ 어둡다, 싸다 ⇄ 비싸다...).
+// Dữ liệu cặp (kr-antonym-pairs.js) chỉ tham chiếu [từ, nghĩa] tới mục từ gốc
+// trong kho — ví dụ/phiên âm tái sử dụng của topic gốc, không nhân bản.
+// Mỗi từ thuộc đúng một cặp duy nhất nên words = cặp x 2 và tiến độ chủ đề
+// tính theo số từ; trạng thái đã học đồng bộ xuyên topic theo định danh như
+// mọi chủ đề khác (đồng âm khác nghĩa, vd 쓰다 đắng/viết, không lây nhau).
+if(window.KR_ANTONYM_PAIRS){
+  const byKr = new Map();
+  TOPICS.forEach(t=>(t.words||[]).forEach(w=>{
+    if(!byKr.has(w.kr)) byKr.set(w.kr, []);
+    byKr.get(w.kr).push(w);
+  }));
+  const resolvePairWord = (kr, vi)=>{
+    const cands = byKr.get(kr) || [];
+    return cands.find(w=>w.vi===vi) || (cands.length===1 ? cands[0] : null);
+  };
+  const pairs = [], words = [], usedKrVi = new Set();
+  for(const [krA, viA, krB, viB] of window.KR_ANTONYM_PAIRS){
+    const a = resolvePairWord(krA, viA), b = resolvePairWord(krB, viB);
+    if(!a || !b || a===b) continue;
+    const keyA = a.kr+'\u0000'+a.vi, keyB = b.kr+'\u0000'+b.vi;
+    if(usedKrVi.has(keyA) || usedKrVi.has(keyB)) continue;
+    usedKrVi.add(keyA); usedKrVi.add(keyB);
+    pairs.push({a, b});
+    words.push(a, b);
+  }
+  if(pairs.length){
+    const antonymTopic = {id:'trainghia', name:'Trái nghĩa', type:'antonym', pairs, words};
+    const at = TOPICS.findIndex(t=>t.id==='topik1');
+    if(at>=0) TOPICS.splice(at+1, 0, antonymTopic); else TOPICS.push(antonymTopic);
+  }
+}
 // Từ vựng người dùng tự thêm từ phần Luyện đề TOPIK I vào mục đã học:
 // lưu ở localStorage 'kr_exam_words' [{kr,vi,roman,ex:[]}], hiện thành topic riêng
 // để Ôn tập/Thống kê dùng chung hệ thống kr_learned như mọi topic khác.
@@ -5863,7 +5939,7 @@ function render(){
 }
 function renderScreen(){
   if(inExamTab && !lazyDataReady('exam')) return renderLazyGate('exam','Đang tải luyện đề…');
-  const needsStudy = (session && session.mode==='flash') || (inReviewTab && (reviewMode==='flash' || reviewMode==='type'));
+  const needsStudy = (session && (session.mode==='flash' || session.mode==='antonym')) || (inReviewTab && (reviewMode==='flash' || reviewMode==='type'));
   if(needsStudy && !lazyDataReady('study')) return renderLazyGate('study','Đang tải thẻ học…');
   if(inExamTab) return renderExam();
   if(inStatsTab) return renderTopicStats();
@@ -5877,7 +5953,8 @@ function renderScreen(){
   if(!selTopic && selGroup) return renderGroup();
   if(!selTopic) return renderHome();
   if(selTopic.type==='table') return renderNumberTable();
-  if(!selMode) return renderModeScreen();
+  if(!selMode) return selTopic.type==='antonym' ? renderAntonymModeScreen() : renderModeScreen();
+  if(session && session.mode==='antonym') return renderAntonymCard();
   if(session && session.mode==='flash') return renderFlashcard();
   if(session && session.mode==='mc') return renderMC();
   if(selMode==='review') return renderReview();
@@ -5947,7 +6024,8 @@ const ICONS = {
   sparkles:'<path d="M12 4l1.7 4.3L18 10l-4.3 1.7L12 16l-1.7-4.3L6 10l4.3-1.7z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   link:'<path d="M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 1 0-6.4-6.4l-1.5 1.5"/><path d="M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 1 0 6.4 6.4l1.5-1.5"/>',
   scale:'<path d="M12 4v16M8 20h8"/><path d="M12 6H5m7 0h7"/><path d="m5 6-2.5 6a3.5 3.5 0 0 0 5 0z"/><path d="m19 6-2.5 6a3.5 3.5 0 0 0 5 0z"/>',
-  circleHelp:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/>'
+  circleHelp:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/>',
+  swap:'<path d="M4 7h13"/><path d="m13.5 3.5 3.5 3.5-3.5 3.5"/><path d="M20 17H7"/><path d="m10.5 13.5-3.5 3.5 3.5 3.5"/>'
 };
 function icon(name){
   return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS.layers}</svg>`;
@@ -5959,7 +6037,7 @@ const TOPIC_META = {
   dulich:['send','#4587ad'], bangso:['hash','#767c45'], dongtu:['activity','#c26a45'],
   thoigian:['clock','#6478ad'], tien:['wallet','#57804a'], mausac:['palette','#ad5484'],
   camxuc:['smile','#c99322'], cothe:['person','#52808f'], topik1:['target','#b04e43'],
-  tinhtu:['type','#7463ad'], 'luyen-de':['clipboard','#b04e43'],
+  tinhtu:['type','#7463ad'], 'luyen-de':['clipboard','#b04e43'], trainghia:['swap','#7a5ea8'],
   tt_thoitiet:['cloudSun','#4587ad'], tt_tinhcach:['users','#bb5f83'], tt_ngoaihinh:['eye','#9468ad'],
   tt_kichthuoc:['ruler','#5b7a99'], tt_muivi:['citrus','#bd8127'], tt_trangthai:['smile','#578065'],
   tt_dovat:['tag','#ad7440']
@@ -5988,11 +6066,12 @@ function topicCardHTML(t){
   const total = t.words.length;
   const pct = total ? clampPct(cnt/total*100) : 0;
   const sub = cnt===0 ? 'Chưa bắt đầu học' : cnt>=total ? 'Đã học hết chủ đề' : `Đã học ${cnt} · còn ${total-cnt} từ mới`;
+  const metaTotal = t.type==='antonym' ? `${t.pairs.length} cặp · ${total} từ` : `${total} từ`;
   return `<div class="topic-btn${cnt>=total&&total?' done':''}" style="--topic-c:${m[1]}">
     <button type="button" class="topic-main" data-id="${escHtml(t.id)}">
     <span class="topic-top">${topicIcoHTML(t.id)}</span>
     <b class="topic-name">${escHtml(t.name)}</b>
-    <span class="topic-meta"><span>${total} từ</span><span class="topic-pct">${pct}%</span></span>
+    <span class="topic-meta"><span>${metaTotal}</span><span class="topic-pct">${pct}%</span></span>
     <span class="topic-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
     <span class="topic-sub">${sub}</span>
     </button>${starBtn}
@@ -6042,11 +6121,11 @@ function renderGroup(){
   bindTopicCardEvents();
 }
 function renderRoadmapTabHTML(){
-  const extraTopics = TOPICS.filter(t=>t.id==='luyen-de');
+  const extraTopics = TOPICS.filter(t=>t.id==='trainghia' || t.id==='luyen-de');
   const extra = `<div class="card stage-card">
       <div class="stage-head">
         <span class="stage-step">${ROADMAP_STAGES.length+1}</span>
-        <div><b>Nhóm &amp; chủ đề khác</b><small>Tính từ theo nhóm và từ tự thêm từ luyện đề</small></div>
+        <div><b>Nhóm &amp; chủ đề khác</b><small>Tính từ theo nhóm, cặp trái nghĩa và từ tự thêm từ luyện đề</small></div>
       </div>
       <div class="topic-grid" style="margin-top:13px;">${TOPIC_GROUPS.map(groupCardHTML).join('')}${extraTopics.map(topicCardHTML).join('')}</div>
     </div>`;
@@ -8007,11 +8086,11 @@ function flashCardFaceHTML(eyebrow, w){
 }
 // Hàng điều hướng: "Từ trước" quay lại xem/chấm lại thẻ cũ; "Từ tiếp" chỉ
 // bật khi đang xem lại thẻ cũ (chưa tới thẻ xa nhất đã đi tới trong phiên).
-function flashNavHTML(sess){
+function flashNavHTML(sess, prevLabel='Từ trước', nextLabel='Từ tiếp'){
   const canNext = sess.idx < Math.min(sess._furthest||0, sess.words.length-1);
   return `<div class="study-nav">
-    <button type="button" class="study-nav-btn" id="prevBtn"${sess.idx===0?' disabled':''}>${icon('arrowLeft')} Từ trước</button>
-    <button type="button" class="study-nav-btn" id="nextBtn"${canNext?'':' disabled'}>Từ tiếp ${icon('arrowRight')}</button>
+    <button type="button" class="study-nav-btn" id="prevBtn"${sess.idx===0?' disabled':''}>${icon('arrowLeft')} ${prevLabel}</button>
+    <button type="button" class="study-nav-btn" id="nextBtn"${canNext?'':' disabled'}>${nextLabel} ${icon('arrowRight')}</button>
   </div>`;
 }
 function bindFlashNav(sess){
@@ -8123,6 +8202,226 @@ function renderFlashcard(){
   document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
   bindFlashEval(session, w, flashTopicIdOf(w, ('_src' in w) ? w._src : selTopic.id));
 }
+// ===== Chủ đề Trái nghĩa: phiên học theo cặp =====
+// Mỗi thẻ là một cặp {a, b}; session.words giữ các cặp (kr/vi ghép bằng ⇄
+// để dùng chung điều hướng Cặp trước/tiếp và hàng học lại của flashcard).
+// Chấm một cặp áp cùng kết quả Chưa nhớ/Đã nhớ cho cả hai từ qua reviewWord
+// với topicId 'trainghia' — setLearnedEntry đồng bộ sang mọi topic chứa
+// từng từ, nên topic gốc + Ôn tập/Thống kê cập nhật ngay; ngược lại từ đã
+// học ở topic gốc cũng tính vào tiến độ Trái nghĩa (theo số từ = cặp x 2).
+function antonymPairItem(pair){
+  return {a:pair.a, b:pair.b,
+    kr:pair.a.kr+' ⇄ '+pair.b.kr, vi:pair.a.vi+' ⇄ '+pair.b.vi, roman:'', ex:[]};
+}
+// Chọn cặp cho phiên: ưu tiên cặp còn từ chưa học, sau đó cặp đến hạn ôn /
+// mức ghi nhớ thấp — cùng tinh thần pickSessionWords của flashcard.
+function pickAntonymPairs(topic, n){
+  const today = todayStr();
+  const scored = topic.pairs.map(p=>{
+    const ea = learnedEntryOf(topic.id, p.a), eb = learnedEntryOf(topic.id, p.b);
+    return {p, fresh:!ea || !eb,
+      due: !!((ea && ea.next<=today) || (eb && eb.next<=today)),
+      lvl: Math.min(ea ? ea.lvl : 0, eb ? eb.lvl : 0),
+      next: ea && eb ? (ea.next<eb.next ? ea.next : eb.next) : ''};
+  });
+  const fresh = scored.filter(s=>s.fresh);
+  if(fresh.length>=n) return samplePartial(fresh, n).map(s=>s.p);
+  shuffleInPlace(fresh);
+  const old = scored.filter(s=>!s.fresh)
+    .sort((x,y)=>(y.due-x.due) || x.lvl-y.lvl || (x.next<y.next?-1:x.next>y.next?1:0));
+  return [...fresh, ...old].slice(0,n).map(s=>s.p);
+}
+function renderAntonymModeScreen(){
+  const maxP = selTopic.pairs.length;
+  let chosenCount = Math.min(10, maxP);
+  const learnedN = learnedCount(selTopic.id);
+  const totalW = selTopic.words.length;
+  const freshPairs = selTopic.pairs
+    .filter(p=>!learnedEntryOf(selTopic.id,p.a) || !learnedEntryOf(selTopic.id,p.b)).length;
+  const pct = totalW ? clampPct(learnedN/totalW*100) : 0;
+  const m = topicMeta(selTopic.id);
+  const examplePairs = [['밝다','어둡다'],['싸다','비싸다'],['크다','작다']]
+    .map(([x,y])=>selTopic.pairs.find(p=>(p.a.kr===x && p.b.kr===y) || (p.a.kr===y && p.b.kr===x)))
+    .filter(Boolean);
+  app.innerHTML = `
+  <div class="topbar"><button type="button" class="ghost back-pill" id="back">${icon('arrowLeft')} Quay lại</button></div>
+  <div class="mode-head">${topicIcoHTML(selTopic.id)}<div><h1>${escHtml(selTopic.name)}</h1><div class="sub">${maxP} cặp · ${totalW} từ · còn <b>${freshPairs}</b> cặp có từ mới chưa học${freshPairs===0?" — bạn đã học hết, phiên này sẽ ôn các cặp cần ôn nhất":""}</div></div></div>
+  <div class="mode-progress" style="--topic-c:${m[1]}">
+    <div class="topic-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="mode-progress-meta"><span>Đã học ${learnedN}/${totalW} từ</span><span>${pct}%</span></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:600; margin-bottom:8px;">Hôm nay học bao nhiêu cặp?</div>
+    <div class="count-row" id="countRow">
+      ${[5,8,10,12,15].filter(n=>n<=maxP).map(n=>`<button type="button" class="count-chip${n===chosenCount?' selected':''}" data-n="${n}" aria-pressed="${n===chosenCount}">${n} cặp</button>`).join('')}
+    </div>
+    <div class="row">
+      <input type="number" id="customCount" min="1" max="${maxP}" placeholder="Số khác" aria-label="Số cặp khác, tối đa ${maxP}" inputmode="numeric" />
+      <small class="sub">(tối đa ${maxP} cặp)</small>
+    </div>
+    <div class="count-note" id="countNote" role="status" aria-live="polite"></div>
+    <div class="pair-mode-examples" aria-label="Ví dụ cặp trái nghĩa">
+      ${examplePairs.map(p=>`<span class="pair-mode-chip"><span lang="ko">${escHtml(p.a.kr)}</span><small>${escHtml(p.a.vi)}</small><span class="pair-mode-vs" aria-hidden="true">⇄</span><span lang="ko">${escHtml(p.b.kr)}</span><small>${escHtml(p.b.vi)}</small></span>`).join('')}
+    </div>
+  </div>
+  <button type="button" class="mode-btn" id="pairBtn"><span class="emoji">${icon('swap')}</span><span>Học theo cặp<small>Thẻ hiện cả hai từ trái nghĩa, ví dụ đầy đủ từng từ — học 1 cặp được 2 từ</small></span></button>
+  <button type="button" class="mode-btn" id="reviewBtn"><span class="emoji">${icon('bookOpen')}</span><span>Ôn tập từ đã học<small>${learnedN} từ đã học trong chủ đề này</small></span></button>
+  `;
+  document.getElementById('back').onclick = ()=>{ selTopic=null; render(); };
+  const chips = app.querySelectorAll('.count-chip');
+  const defaultCount = chosenCount;
+  const countNote = document.getElementById('countNote');
+  const selectChip = (n)=>{
+    chips.forEach(x=>{ const on=parseInt(x.dataset.n)===n; x.classList.toggle('selected',on); x.setAttribute('aria-pressed',String(on)); });
+    countNote.textContent = `${n} cặp = ${n*2} từ (học 1 được 2)`;
+  };
+  selectChip(chosenCount);
+  chips.forEach(c=>{
+    c.onclick=()=>{ chosenCount=parseInt(c.dataset.n); selectChip(chosenCount); document.getElementById('customCount').value=''; };
+  });
+  document.getElementById('customCount').oninput=(e)=>{
+    const raw = e.target.value.trim();
+    if(!raw){ chosenCount=defaultCount; selectChip(chosenCount); return; }
+    const v = parseInt(raw);
+    if(!Number.isFinite(v) || v<1){ countNote.textContent='Hãy nhập số cặp từ 1 trở lên.'; return; }
+    if(v>maxP){ chosenCount=maxP; selectChip(chosenCount); countNote.textContent=`Chủ đề này chỉ có ${maxP} cặp — sẽ học ${maxP} cặp = ${maxP*2} từ.`; }
+    else { chosenCount=v; selectChip(chosenCount); }
+  };
+  document.getElementById('pairBtn').onclick=()=>{
+    const n = Math.max(1, Math.min(maxP, chosenCount||10));
+    session = {mode:'antonym', words:pickAntonymPairs(selTopic, n).map(antonymPairItem), idx:0, correct:0, wrong:0};
+    selMode='antonym'; render();
+  };
+  document.getElementById('reviewBtn').onclick=()=>{ selMode='review'; render(); };
+}
+function antonymWordBlockHTML(w, side){
+  const hard = isDifficult(selTopic.id, w.kr, w.vi);
+  return `<div class="pair-word side-${side}">
+    <div class="pair-kr" lang="ko">${escHtml(w.kr)}</div>
+    <div class="roman-pill">${escHtml(w.roman)}</div>
+    <div class="pair-vi">${escHtml(w.vi)}</div>
+    <div class="pair-word-actions">
+      <button type="button" class="star-btn${hard?' active':''}" data-hard-kr="${escHtml(w.kr)}" data-hard-vi="${escHtml(w.vi)}" title="Đánh dấu từ khó" aria-label="Đánh dấu từ khó ${escHtml(w.kr)}" aria-pressed="${hard}">${icon('star')}</button>
+      <button type="button" class="speak-btn" data-speak-kr="${escHtml(w.kr)}" title="Nghe phát âm" aria-label="Nghe phát âm ${escHtml(w.kr)}">${icon('volume')}</button>
+    </div>
+  </div>`;
+}
+function antonymSideExamplesHTML(w, side){
+  return `<div class="pair-side side-${side}">
+    <div class="pair-side-head"><b lang="ko">${escHtml(w.kr)}</b><span>${escHtml(w.vi)}</span><span class="pair-side-tag">Ví dụ</span></div>
+    ${exampleBlocksHTML(w.ex)}
+  </div>`;
+}
+function renderAntonymCard(){
+  const {words, idx} = session;
+  if(idx>=words.length) return renderAntonymDone();
+  session._furthest = Math.max(session._furthest||0, idx);
+  const pair = words[idx];
+  const m = topicMeta(selTopic.id);
+  app.innerHTML = `
+  <div class="topbar study-topbar">
+    <button type="button" class="ghost back-pill" id="exit">${icon('arrowLeft')} Thoát</button>
+    <span class="study-topic-chip" style="--topic-c:${m[1]}">${icon(m[0])}${escHtml(selTopic.name)}</span>
+    <span class="sub study-count">${idx+1}/${words.length}</span>
+  </div>
+  <div class="study-progress-meta"><span>Cặp <b>${idx+1}</b> / ${words.length}</span><span class="study-remaining">còn ${words.length-idx-1} cặp</span></div>
+  <div class="study-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="${words.length}" aria-valuenow="${idx}" aria-label="Tiến trình phiên học theo cặp"><div class="study-progress-fill" style="width:${(idx/words.length)*100}%"></div></div>
+  <div class="study-deck">
+  <div class="flashcard study-card pair-card" id="card">
+    <div class="pair-face">
+      <div class="study-eyebrow">Cặp trái nghĩa · học 1 được 2</div>
+      <div class="pair-head">
+        ${antonymWordBlockHTML(pair.a, 'a')}
+        <div class="pair-vs" aria-hidden="true">⇄</div>
+        ${antonymWordBlockHTML(pair.b, 'b')}
+      </div>
+      <div class="pair-examples">
+        ${antonymSideExamplesHTML(pair.a, 'a')}
+        ${antonymSideExamplesHTML(pair.b, 'b')}
+      </div>
+    </div>
+  </div>
+  </div>
+  ${flashNavHTML(session, 'Cặp trước', 'Cặp tiếp')}
+  ${flashEvalHTML(session, 'Học lại cặp này', 'Cả hai từ đều đã nhớ')}`;
+  const card = document.getElementById('card');
+  card.querySelectorAll('[data-speak-kr]').forEach(b=>{
+    b.onclick=(e)=>{ e.stopPropagation(); speak(b.dataset.speakKr); };
+  });
+  card.querySelectorAll('[data-hard-kr]').forEach(b=>{
+    b.onclick=(e)=>{ e.stopPropagation();
+      toggleDifficult(selTopic.id, b.dataset.hardKr, b.dataset.hardVi);
+      const on=isDifficult(selTopic.id, b.dataset.hardKr, b.dataset.hardVi);
+      b.classList.toggle('active',on); b.setAttribute('aria-pressed',String(on)); };
+  });
+  bindExampleSpeakButtons(card);
+  bindFlashNav(session);
+  document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
+  document.getElementById('evalYes').onclick=(e)=>{ e.stopPropagation(); gradeAntonymPair(session, pair, true); };
+  document.getElementById('evalNo').onclick=(e)=>{ e.stopPropagation(); gradeAntonymPair(session, pair, false); };
+}
+// Chấm một cặp: cùng cơ chế chống nhân đôi của gradeFlash, áp cho cả hai từ.
+// Chấm lại cùng kết quả ở một vị trí không áp lại Leitner; đổi kết quả thì
+// hoàn nguyên cả hai từ về snapshot trước lần chấm đầu rồi áp kết quả mới.
+function gradeAntonymPair(sess, pair, correct){
+  if(!sess._graded) sess._graded = {};
+  const pos = sess.idx;
+  const prev = sess._graded[pos];
+  if(!prev || prev.correct !== correct){
+    const pairWords = [pair.a, pair.b];
+    let snapshots;
+    if(prev){
+      snapshots = prev.snapshots;
+      pairWords.forEach((w,i)=>{
+        setLearnedEntry(prev.identities[i], snapshots[i] ? {...snapshots[i]} : null, selTopic.id);
+      });
+      saveLearned();
+      if(prev.correct) sess.correct--; else sess.wrong--;
+    }else{
+      snapshots = pairWords.map(w=>{
+        const e = learnedEntryOf(selTopic.id, w);
+        return e ? {...e} : null;
+      });
+    }
+    pairWords.forEach(w=>reviewWord(selTopic.id, w.kr, correct, w.vi));
+    if(correct) sess.correct++; else sess.wrong++;
+    sess._graded[pos] = {correct, identities:pairWords.map(w=>wordIdentity(w)), key:wordKey(pair), snapshots};
+    const key = wordKey(pair);
+    const anyWrong = Object.values(sess._graded).some(g=>g.key===key && !g.correct);
+    if(anyWrong){
+      requeueOnce(sess.words, pair);
+    }else if(sess.words._rq && sess.words._rq.has(key)){
+      sess.words._rq.delete(key);
+      for(let i=sess.words.length-1; i>pos; i--){
+        if(wordKey(sess.words[i])===key && !sess._graded[i]){ sess.words.splice(i,1); break; }
+      }
+    }
+  }
+  sess.idx++;
+  sess._furthest = Math.max(sess._furthest||0, sess.idx);
+  render();
+}
+function renderAntonymDone(){
+  const {words} = session;
+  const totalPairs = uniqueCount(words), missed = missedCount(words);
+  app.innerHTML = `
+  <div class="result-card">
+    <div class="result-ico">${icon('checkCircle')}</div>
+    <h1>Hoàn thành!</h1>
+    <div class="sub">Chủ đề: ${escHtml(selTopic.name)} · ${totalPairs} cặp = ${totalPairs*2} từ</div>
+    <div class="result-stats">
+      <div class="result-stat good"><b>${totalPairs-missed}</b><span>Cặp đã nhớ</span></div>
+      <div class="result-stat bad"><b>${missed}</b><span>Cặp chưa nhớ</span></div>
+      <div class="result-stat"><b>${totalPairs}</b><span>Tổng số cặp</span></div>
+    </div>
+    <div class="result-actions">
+      <button type="button" class="primary" id="again">${icon('repeat')} Học lại</button>
+      <button type="button" class="secondary" id="menu">${icon('home')} Về trang chủ</button>
+    </div>
+  </div>`;
+  document.getElementById('again').onclick=()=>{ session=null; selMode=null; render(); };
+  document.getElementById('menu').onclick=()=>{ session=null; selMode=null; selTopic=null; selGroup=null; render(); };
+}
 // Panel kết quả trắc nghiệm từ vựng (chủ đề + ôn tập dùng chung): luôn hiện
 // đúng/sai + từ tiếng Hàn + roman + nghĩa — nhất là dạng chỉ nghe âm thanh,
 // trước khi trả lời người học chưa hề thấy từ. KHÔNG tự chuyển câu: chỉ khi
@@ -8230,7 +8529,7 @@ function renderReview(){
   <div class="topbar"><button type="button" class="ghost back-pill" id="back">${icon('arrowLeft')} Quay lại</button></div>
   ${pageHeadHTML(m[0], m[1], 'Ôn tập theo chủ đề', escHtml(selTopic.name), `${items.length} từ đã học trong chủ đề này`)}
   <div class="rv-word-list" id="rvTopicList">
-    ${items.length===0 ? '<div class="empty-state"><p>Bạn chưa học từ nào trong chủ đề này. Hãy học Flashcard hoặc Trắc nghiệm trước nhé!</p></div>' :
+    ${items.length===0 ? `<div class="empty-state"><p>Bạn chưa học từ nào trong chủ đề này. Hãy ${selTopic.type==='antonym'?'học theo cặp':'học Flashcard hoặc Trắc nghiệm'} trước nhé!</p></div>` :
     items.slice(0, shownCount).map(rowHTML).join('')}
   </div>
   ${items.length>shownCount ? `<button type="button" class="secondary" id="rvMoreBtn" style="width:100%;margin-top:12px;">Xem thêm ${Math.min(PAGE, items.length-shownCount)} từ (còn ${items.length-shownCount} từ)</button>` : ''}

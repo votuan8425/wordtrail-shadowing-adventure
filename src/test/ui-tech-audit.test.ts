@@ -217,6 +217,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-foundation-words.js": "6ae9b20966f21144",
     "kr-topik1-extra.js": "443460d338b071b6",
     "kr-gloss-words.js": "00dbee1a1b0e8ca6",
+    "kr-antonym-pairs.js": "3b3bf4116ab44f02",
   };
   it("mọi file dữ liệu đều được tham chiếu kèm ?v= và hash khớp", () => {
     for (const [file, hash] of Object.entries(RECORDED)) {

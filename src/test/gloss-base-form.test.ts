@@ -184,9 +184,12 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const topics = w.eval("TOPICS") as any[];
     const topicGloss: string[] = [];
-    for (const t of topics)
+    for (const t of topics) {
+      // Trái nghĩa là chủ đề tham chiếu: ví dụ đã đếm ở topic gốc của từng từ.
+      if (t.type === "antonym") continue;
       for (const word of t.words || [])
         for (const e of word.ex || []) if (e.g) topicGloss.push(e.g);
+    }
     const topicAudit = audit(topicGloss);
     expect(topicAudit.total).toBe(11397);
     expect(topicAudit.derived).toBeGreaterThanOrEqual(2800);
