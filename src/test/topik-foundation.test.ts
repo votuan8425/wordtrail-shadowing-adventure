@@ -191,7 +191,7 @@ function loadVocabKho(): KhoTopic[] {
   if (!topicsSource) throw new Error("Không đọc được danh sách chủ đề");
   const topics = vm.runInNewContext(`(${topicsSource})`) as KhoTopic[];
   const sandbox = vm.createContext({ window: {} });
-  for (const file of ["kr-adjectives.js", "kr-topik-2.js", "kr-topik-500.js", "kr-topik-220.js", "kr-foundation-words.js", "kr-topik1-extra.js"]) {
+  for (const file of ["kr-adjectives.js", "kr-topik-2.js", "kr-topik-500.js", "kr-topik-220.js", "kr-foundation-words.js", "kr-gloss-words.js", "kr-topik1-extra.js"]) {
     vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, { filename: file });
   }
   const g = sandbox["window"] as {
@@ -200,11 +200,12 @@ function loadVocabKho(): KhoTopic[] {
     KR_TOPIK_500: Record<string, KhoWord[]>;
     KR_TOPIK_220: Record<string, KhoWord[]>;
     KR_FOUNDATION_WORDS: Record<string, KhoWord[]>;
+    KR_GLOSS_WORDS: Record<string, KhoWord[]>;
     KR_TOPIK1_EXTRA: [string, string][];
   };
   topics.push(...g.KR_ADJ_TOPICS);
   topics.find((t) => t.id === "topik1")?.words?.push(...g.KR_TOPIK_I_2_WORDS);
-  for (const extra of [g.KR_TOPIK_500, g.KR_TOPIK_220, g.KR_FOUNDATION_WORDS]) {
+  for (const extra of [g.KR_TOPIK_500, g.KR_TOPIK_220, g.KR_FOUNDATION_WORDS, g.KR_GLOSS_WORDS]) {
     for (const [topicId, words] of Object.entries(extra)) {
       topics.find((t) => t.id === topicId)?.words?.push(...words);
     }
@@ -224,10 +225,10 @@ const khoByTopic = new Map(
 );
 
 describe("Kiến thức nền tảng TOPIK I — từ vựng nền tảng (đợt 2)", () => {
-  it("kho từ vựng: 1.722 mục gốc + 540 tham chiếu bổ sung TOPIK I / 25 topic", () => {
+  it("kho từ vựng: 2.745 mục gốc + 995 tham chiếu bổ sung TOPIK I / 25 topic", () => {
     expect(kho).toHaveLength(25);
-    expect(kho.reduce((n, t) => n + (t.words ?? []).length, 0)).toBe(2262);
-    expect(kho.find((t) => t.id === "topik1")?.words).toHaveLength(805);
+    expect(kho.reduce((n, t) => n + (t.words ?? []).length, 0)).toBe(3740);
+    expect(kho.find((t) => t.id === "topik1")?.words).toHaveLength(1499);
   });
 
   it("đủ chủ đề hay ra đề, mỗi chủ đề có đủ từ chọn lọc, không trùng trong chủ đề", () => {

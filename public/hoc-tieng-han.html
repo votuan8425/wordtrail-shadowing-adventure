@@ -1236,7 +1236,8 @@ button.ghost{min-height:44px;}
 <script src="/kr-topik-500.js?v=5"></script>
 <script src="/kr-topik-220.js?v=3"></script>
 <script src="/kr-foundation-words.js?v=2"></script>
-<script src="/kr-topik1-extra.js?v=1"></script>
+<script src="/kr-gloss-words.js?v=1"></script>
+<script src="/kr-topik1-extra.js?v=2"></script>
 <script>
 const TOPICS = [
   {id:"giadinh", name:"Gia đình", words:[
@@ -3702,6 +3703,12 @@ if(window.KR_FOUNDATION_WORDS) for(const [topicId, words] of Object.entries(wind
   const t = TOPICS.find(topic=>topic.id===topicId);
   if(t) t.words.push(...words);
 }
+// Từ gốc TỪ VỰNG MỚI (gloss) + đích đồng/trái nghĩa: gộp vào topic theo nghĩa
+// trước khi tham chiếu TOPIK I bên dưới phân giải các mục trỏ tới chúng.
+if(window.KR_GLOSS_WORDS) for(const [topicId, words] of Object.entries(window.KR_GLOSS_WORDS)){
+  const t = TOPICS.find(topic=>topic.id===topicId);
+  if(t) t.words.push(...words);
+}
 // Bổ sung TOPIK I lên trên 700 từ bằng tham chiếu tới từ TOPIK 1–2 thường gặp
 // đã có ở các topic khác (cùng một object từ gốc, không nhân bản dữ liệu).
 // Đồng âm khác nghĩa (눈 mắt/tuyết…) là hai mục riêng trong TOPIK I.
@@ -5522,7 +5529,7 @@ function levenshtein(a,b){
 // phiên âm ví dụ ~540KB) thay vì chặn màn đầu. Giữ nguyên ?v= từng file.
 const LAZY_DATA_SCRIPTS = {
   exam: ['/kr-topik-exam-dien-cho-trong.js?v=6', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=5', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=5', '/kr-topik-exam-y-chinh.js?v=4', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=5', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-foundation.js?v=4'],
-  study: ['/example-romanization.js?v=8', '/kr-related-examples.js?v=8', '/kr-synonyms.js?v=4', '/kr-homonyms.js?v=4'],
+  study: ['/example-romanization.js?v=9', '/kr-related-examples.js?v=8', '/kr-synonyms.js?v=4', '/kr-homonyms.js?v=4'],
 };
 const _lazyDataState = {};
 function lazyDataReady(kind){

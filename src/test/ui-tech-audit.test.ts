@@ -193,7 +193,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
   // Sửa file dữ liệu mà quên tăng ?v= thì hash lệch -> test đỏ, nhắc tăng
   // ?v= trong hoc-tieng-han.html rồi cập nhật hash ở đây.
   const RECORDED: Record<string, string> = {
-    "example-romanization.js": "6e6a9966364b969f",
+    "example-romanization.js": "0fd48fb348af69be",
     "kr-adjectives.js": "6024ccd1720d0280",
     "kr-homonyms.js": "4c124dc7d165366d",
     "kr-related-examples.js": "65e6cdab1b9f5f77",
@@ -215,7 +215,8 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-topik-exam-y-chinh.js": "2e6b549beac1f553",
     "kr-topik-foundation.js": "5b396eeed66a3f45",
     "kr-foundation-words.js": "6ae9b20966f21144",
-    "kr-topik1-extra.js": "880bd79212c16739",
+    "kr-topik1-extra.js": "5d23d7c496be456e",
+    "kr-gloss-words.js": "60784506db473b73",
   };
   it("mọi file dữ liệu đều được tham chiếu kèm ?v= và hash khớp", () => {
     for (const [file, hash] of Object.entries(RECORDED)) {
