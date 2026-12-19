@@ -100,17 +100,9 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
 .mode-btn div small{color:var(--sub); display:block; font-weight:400; font-size:.88rem; margin-top:1px; line-height:1.45;}
 .progressbar{height:8px; background:var(--border); border-radius:999px; overflow:hidden; margin-bottom:16px;}
 .progressbar>div{height:100%; border-radius:999px; background:linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--good))); transition:width .45s var(--ease);}
-.flashcard{background:linear-gradient(180deg, var(--card), var(--card-2)); border:1px solid var(--border); border-radius:var(--radius-lg); min-height:272px; padding:30px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; cursor:pointer; position:relative; box-shadow:var(--shadow-pop); perspective:900px; transition:border-color var(--dur) var(--ease);}
+.flashcard{background:linear-gradient(180deg, var(--card), var(--card-2)); border:1px solid var(--border); border-radius:var(--radius-lg); min-height:272px; padding:30px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; box-shadow:var(--shadow-pop); transition:border-color var(--dur) var(--ease);}
 .kr-word{font-size:2.35rem; font-weight:800; letter-spacing:-.01em; line-height:1.25; margin-bottom:6px; overflow-wrap:anywhere;}
 .roman{color:var(--sub); font-size:.98rem; margin-bottom:14px;}
-.tap-hint{color:var(--faint); font-size:.82rem; margin-top:18px;}
-.back-content{display:none; width:100%;}
-.flashcard.flipped .front-content{display:none;}
-.flashcard.flipped .back-content{display:block;}
-/* Lật thẻ: nghiêng nhẹ như lật giấy, không xoay vòng gây chóng mặt */
-@keyframes card-flip-in{from{opacity:0; transform:rotateY(-14deg) translateY(4px);} to{opacity:1; transform:none;}}
-.flashcard.flipped .back-content{animation:card-flip-in .34s var(--ease) both;}
-.flashcard:not(.flipped) .front-content{animation:card-flip-in .34s var(--ease) both;}
 .meaning{font-size:1.45rem; font-weight:800; letter-spacing:-.01em; margin-bottom:12px; overflow-wrap:anywhere;}
 .example{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-top:8px; text-align:left; font-size:.92rem; line-height:1.6;}
 .example .ex-kr{font-weight:600; margin-bottom:2px;}
@@ -297,7 +289,7 @@ button.primary:active,button.secondary:active,.home-link:active,.mode-btn:active
   button.ghost:hover{color:var(--accent-ink);}
 }
 @media (prefers-reduced-motion:reduce){
-  #app>*,.flashcard.flipped .back-content,.flashcard:not(.flipped) .front-content,.self-eval,.option-btn.correct,.result-emoji,.bar-fill,.match-card.wrong{animation:none;}
+  #app>*,.self-eval,.option-btn.correct,.result-emoji,.bar-fill,.match-card.wrong{animation:none;}
   button.primary,button.secondary,.home-link,.mode-btn,.option-btn,.count-chip,.self-eval button,.speak-btn,.progressbar>div,.stage-bar-fill,.topic-btn,.match-card,.num-cell,.chart-tab,.syn-btn{transition:none;}
   button.primary:active,button.secondary:active,.home-link:active,.mode-btn:active,.option-btn:not(:disabled):active,.count-chip:active,.self-eval button:active,.speak-btn:active,.topic-btn:active,.match-card:active,.num-cell:active{transform:none;}
   .match-card.selected{transform:none;}
@@ -475,21 +467,11 @@ button.back-pill .ic{width:18px;height:18px;}
 .study-card .star-btn.active .ic{fill:currentColor;}
 .study-card .speak-btn{background:var(--accent-soft);color:var(--accent-ink);font-size:1rem;}
 .study-card .star-btn .ic,.study-card .speak-btn .ic{width:22px;height:22px;}
-.study-front{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:30px;width:100%;}
+.study-face{position:relative;z-index:1;width:100%;text-align:center;padding-top:6px;}
 .study-eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px;}
-.study-card .kr-word{font-size:clamp(2.55rem,11vw,3.25rem);margin-bottom:12px;}
+.study-card .kr-word{font-size:clamp(2.3rem,10vw,2.9rem);margin-bottom:10px;}
 .roman-pill{display:inline-block;background:var(--card-2);border:1px solid var(--border);border-radius:999px;
   padding:5px 16px;color:var(--sub);font-size:.98rem;font-weight:600;}
-.study-dots{display:flex;gap:7px;margin:26px 0 4px;}
-.study-dots i{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.55;}
-.study-dots i:nth-child(2){opacity:.8;} .study-dots i:nth-child(3){opacity:1;}
-.tap-hint.study-hint{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:10px 17px;border-radius:999px;
-  background:var(--accent-softer);border:1px solid var(--border);color:var(--sub);font-size:.9rem;font-weight:650;}
-.tap-hint.study-hint .ic{width:17px;height:17px;color:var(--accent-ink);}
-.study-back{position:relative;z-index:1;width:100%;text-align:left;}
-.study-back-head{text-align:center;margin-bottom:6px;}
-.study-back-kr{font-size:1.42rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
-.study-back-roman{color:var(--sub);font-size:.92rem;margin-top:2px;}
 .study-meaning-label{text-align:center;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);margin-top:14px;}
 .study-card .meaning{text-align:center;font-size:1.58rem;margin:4px 0 14px;}
 .study-card .example{border-radius:16px;padding:14px 16px;margin-top:10px;
@@ -512,6 +494,17 @@ button.back-pill .ic{width:18px;height:18px;}
 .eval-text{display:flex;flex-direction:column;line-height:1.3;min-width:0;}
 .eval-text b{font-size:1.06rem;}
 .eval-text small{font-size:.8rem;font-weight:600;opacity:.85;}
+.self-eval.study-eval button.eval-chosen{box-shadow:inset 0 0 0 2px currentColor;}
+/* Hàng điều hướng thẻ: quay lại từ cũ / đi tiếp khi đang xem lại */
+.study-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;}
+button.study-nav-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 16px;border-radius:999px;
+  border:1px solid var(--border);background:var(--card);color:var(--accent-ink);font-family:inherit;font-size:.92rem;font-weight:700;
+  cursor:pointer;box-shadow:var(--shadow-card);transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease),opacity var(--dur) var(--ease);}
+button.study-nav-btn .ic{width:18px;height:18px;}
+button.study-nav-btn:active:not(:disabled){transform:scale(.98);}
+button.study-nav-btn:disabled{opacity:.42;cursor:default;box-shadow:none;color:var(--sub);}
+@media (hover:hover){button.study-nav-btn:not(:disabled):hover{border-color:var(--border-strong);}}
+@media (prefers-reduced-motion:reduce){button.study-nav-btn{transition:none;} button.study-nav-btn:active:not(:disabled){transform:none;}}
 /* Phản hồi chạm cho phần tử mới */
 .continue-btn:active,.feature-wide:active,.feature-tile:active,.bottom-nav button:active,
 button.back-pill:active,button.recent-chip:active{transform:scale(.98);}
@@ -1201,10 +1194,6 @@ button.ghost{min-height:44px;}
 .mode-btn{font-family:inherit;}
 .mode-btn>span:last-child{min-width:0;}
 .mode-btn span small{color:var(--sub);display:block;font-weight:400;font-size:.88rem;margin-top:1px;line-height:1.45;}
-.study-flip{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:16px;padding:10px 18px;border-radius:999px;
-  border:1px solid var(--border);background:var(--accent-soft);color:var(--accent-ink);font-family:inherit;font-weight:700;cursor:pointer;}
-.study-flip .ic{width:18px;height:18px;}
-.back-content .study-flip{margin:14px auto 2px;display:flex;width:fit-content;}
 .count-note{min-height:1.2em;margin-top:8px;color:var(--bad);font-size:.88rem;font-weight:600;}
 .mc-feedback{min-height:1.5em;margin:4px 2px 12px;font-weight:700;}
 .mc-feedback.good{color:var(--good);}
@@ -7668,14 +7657,14 @@ function exampleBlocksHTML(examples){
 function bindExampleSpeakButtons(container){
   // Nút + mục TỪ VỰNG MỚI: làm mới trạng thái ✓ (HTML dựng sẵn có thể cũ),
   // bấm thêm dạng gốc vào danh sách học rồi đồng bộ mọi nút cùng từ trên
-  // màn hình; không lật thẻ, không đóng panel giải thích.
+  // màn hình; không đóng panel giải thích.
   refreshGlossAddButtons(container);
   container.querySelectorAll('.gloss-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation();
     if(b.disabled) return;
     addExamVocabToLearned({kr:b.dataset.kr, vi:b.dataset.vi, roman:b.dataset.roman||''});
     refreshGlossAddButtons(document);
   }; });
-  container.querySelectorAll('.syn-btn').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const root=b.closest('.back-content')||container; const t=b.dataset.t;
+  container.querySelectorAll('.syn-btn').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const root=container; const t=b.dataset.t;
     root.querySelectorAll('.syn-btn').forEach(x=>{ const on=x===b && !b.classList.contains('on'); x.classList.toggle('on', on); x.setAttribute('aria-pressed',String(on)); });
     root.querySelectorAll('.syn-panel').forEach(p=>{ const open=p.dataset.p===t && b.classList.contains('on'); p.classList.toggle('open', open); p.inert=!open; }); }; });
   container.querySelectorAll('.syn-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const S=activeSess(); if(b.classList.contains('done')||!S||!S.words) return; const o=window._synAdd[+b.dataset.i]; if(!o) return;
@@ -7685,9 +7674,109 @@ function bindExampleSpeakButtons(container){
   container.querySelectorAll('.ex-toggle').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const ex=b.closest('.example'); const o=ex.classList.toggle('open'); b.setAttribute('aria-expanded',o); b.querySelector('span').textContent=o?'Thu gọn':'Giải thích'; const more=ex.querySelector('.ex-more'); if(more) more.inert=!o; }; });
 }
 
+
+// ===== Flashcard một mặt: hiện thẳng nghĩa + ví dụ, không bước lật thẻ =====
+// Thẻ gồm: từ Hàn + roman + nghĩa + ví dụ (phiên âm/TỪ VỰNG MỚI trong
+// "Giải thích") + từ liên quan. Nút Chưa nhớ/Đã nhớ hiện ngay.
+function flashCardFaceHTML(eyebrow, w){
+  return `<div class="study-face">
+      <div class="study-eyebrow">${eyebrow}</div>
+      <div class="kr-word" lang="ko">${escHtml(w.kr)}</div>
+      <div class="roman-pill">${escHtml(w.roman)}</div>
+      <div class="study-meaning-label">Nghĩa</div>
+      <div class="meaning">${escHtml(w.vi)}</div>
+      ${exampleBlocksHTML(w.ex)}
+      ${synBlockHTML(w)}
+    </div>`;
+}
+// Hàng điều hướng: "Từ trước" quay lại xem/chấm lại thẻ cũ; "Từ tiếp" chỉ
+// bật khi đang xem lại thẻ cũ (chưa tới thẻ xa nhất đã đi tới trong phiên).
+function flashNavHTML(sess){
+  const canNext = sess.idx < Math.min(sess._furthest||0, sess.words.length-1);
+  return `<div class="study-nav">
+    <button type="button" class="study-nav-btn" id="prevBtn"${sess.idx===0?' disabled':''}>${icon('arrowLeft')} Từ trước</button>
+    <button type="button" class="study-nav-btn" id="nextBtn"${canNext?'':' disabled'}>Từ tiếp ${icon('arrowRight')}</button>
+  </div>`;
+}
+function bindFlashNav(sess){
+  const prev = document.getElementById('prevBtn');
+  if(prev) prev.onclick=()=>{ if(sess.idx>0){ sess.idx--; render(); } };
+  const next = document.getElementById('nextBtn');
+  if(next) next.onclick=()=>{ if(sess.idx < Math.min(sess._furthest||0, sess.words.length-1)){ sess.idx++; render(); } };
+}
+function flashEvalHTML(sess, noSmall, yesSmall){
+  const graded = sess._graded && sess._graded[sess.idx];
+  const chosen = (v)=> graded && graded.correct===v ? ' eval-chosen' : '';
+  const pressed = (v)=> graded && graded.correct===v ? ' aria-pressed="true"' : '';
+  return `<div class="self-eval study-eval" id="evalRow">
+    <button type="button" class="eval-no${chosen(false)}" id="evalNo"${pressed(false)}><span class="eval-ico">${icon('rotateCcw')}</span><span class="eval-text"><b>Chưa nhớ</b><small>${noSmall}</small></span></button>
+    <button type="button" class="eval-yes${chosen(true)}" id="evalYes"${pressed(true)}><span class="eval-ico">${icon('check')}</span><span class="eval-text"><b>Đã nhớ</b><small>${yesSmall}</small></span></button>
+  </div>`;
+}
+// Chấm một thẻ trong phiên flashcard (học topic + ôn tập dùng chung).
+// - Chấm lần đầu ở một vị trí: áp Leitner như cũ; Chưa nhớ thì xếp học lại
+//   1 lần cuối phiên (requeueOnce).
+// - Quay lại chấm lại CÙNG kết quả ở vị trí đó: không áp lại Leitner, không
+//   nhân đôi số đếm — chỉ đi tiếp.
+// - Đổi kết quả: hoàn nguyên mục đã học về snapshot trước lần chấm đầu ở vị
+//   trí đó rồi áp kết quả mới, nên mức Leitner luôn đúng với kết quả cuối;
+//   số đếm đúng/sai và danh sách học lại cũng đồng bộ theo kết quả cuối
+//   (đổi sang Đã nhớ thì gỡ thẻ học lại chưa tới lượt; đổi sang Chưa nhớ
+//   thì xếp học lại nếu chưa có).
+// Thẻ học lại ở cuối phiên là một vị trí riêng nên chấm ở đó vẫn áp Leitner
+// như trước giờ.
+function gradeFlash(sess, w, topicId, correct){
+  if(!sess._graded) sess._graded = {};
+  const pos = sess.idx;
+  const prev = sess._graded[pos];
+  if(!prev || prev.correct !== correct){
+    const identity = identityOf(topicId, w.kr, w.vi);
+    let snapshot;
+    if(prev){
+      snapshot = prev.snapshot;
+      if(prev.topicId){
+        setLearnedEntry(prev.identity, snapshot ? {...snapshot} : null, prev.topicId);
+        saveLearned();
+      }
+      if(prev.correct) sess.correct--; else sess.wrong--;
+    }else{
+      const existing = topicId ? (learned[topicId]||{})[identity] : null;
+      snapshot = existing ? {...existing} : null;
+    }
+    reviewWord(topicId, w.kr, correct, w.vi);
+    if(correct) sess.correct++; else sess.wrong++;
+    sess._graded[pos] = {correct, identity, key: wordKey(w), topicId, snapshot};
+    // Đồng bộ danh sách học lại theo kết quả cuối của mọi vị trí của từ này.
+    const key = wordKey(w);
+    const anyWrong = Object.values(sess._graded).some(g=>g.key===key && !g.correct);
+    if(anyWrong){
+      requeueOnce(sess.words, w);
+    }else if(sess.words._rq && sess.words._rq.has(key)){
+      sess.words._rq.delete(key);
+      for(let i=sess.words.length-1; i>pos; i--){
+        if(wordKey(sess.words[i])===key && !sess._graded[i]){ sess.words.splice(i,1); break; }
+      }
+    }
+  }
+  sess.idx++;
+  sess._furthest = Math.max(sess._furthest||0, sess.idx);
+  render();
+}
+function bindFlashEval(sess, w, topicId){
+  document.getElementById('evalYes').onclick=(e)=>{ e.stopPropagation(); gradeFlash(sess, w, topicId, true); };
+  document.getElementById('evalNo').onclick=(e)=>{ e.stopPropagation(); gradeFlash(sess, w, topicId, false); };
+}
+// Topic chứa từ (cho từ thêm từ panel liên quan có thể thiếu _src/_topicId).
+function flashTopicIdOf(w, preferred){
+  if(preferred) return preferred;
+  const occ = wordOccurrences(wordIdentity(w))[0];
+  return occ ? occ.topicId : null;
+}
+
 function renderFlashcard(){
   const {words, idx} = session;
   if(idx>=words.length) return renderSessionDone();
+  session._furthest = Math.max(session._furthest||0, idx);
   const w = words[idx];
   const difficultNow = isDifficult(selTopic.id,w.kr,w.vi);
   const m = topicMeta(selTopic.id);
@@ -7705,57 +7794,18 @@ function renderFlashcard(){
       <button type="button" class="star-btn${difficultNow?' active':''}" id="starBtn" title="Đánh dấu từ khó" aria-label="Đánh dấu từ khó" aria-pressed="${difficultNow}">${icon('star')}</button>
       <button type="button" class="speak-btn" id="speakBtn" title="Nghe phát âm" aria-label="Nghe phát âm">${icon('volume')}</button>
     </div>
-    <div class="front-content study-front">
-      <div class="study-eyebrow">Từ vựng tiếng Hàn</div>
-      <div class="kr-word" lang="ko">${escHtml(w.kr)}</div>
-      <div class="roman-pill">${escHtml(w.roman)}</div>
-      <div class="study-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <button type="button" class="study-flip" id="flipBtn">${icon('repeat')} Xem nghĩa</button>
-      <div class="tap-hint study-hint">hoặc chạm vào thẻ</div>
-    </div>
-    <div class="back-content study-back">
-      <div class="study-back-head">
-        <div class="study-back-kr" lang="ko">${escHtml(w.kr)}</div>
-        <div class="study-back-roman">${escHtml(w.roman)}</div>
-      </div>
-      <div class="study-meaning-label">Nghĩa</div>
-      <div class="meaning">${escHtml(w.vi)}</div>
-      ${exampleBlocksHTML(w.ex)}
-      ${synBlockHTML(w)}
-      <button type="button" class="study-flip" id="flipBackBtn">${icon('repeat')} Xem mặt trước</button>
-    </div>
+    ${flashCardFaceHTML('Từ vựng tiếng Hàn', w)}
   </div>
   </div>
-  <div class="self-eval study-eval" id="evalRow" style="display:none;">
-    <button type="button" class="eval-no" id="evalNo"><span class="eval-ico">${icon('rotateCcw')}</span><span class="eval-text"><b>Chưa nhớ</b><small>Học lại thẻ này</small></span></button>
-    <button type="button" class="eval-yes" id="evalYes"><span class="eval-ico">${icon('check')}</span><span class="eval-text"><b>Đã nhớ</b><small>Chuyển thẻ tiếp theo</small></span></button>
-  </div>`;
+  ${flashNavHTML(session)}
+  ${flashEvalHTML(session, 'Học lại thẻ này', 'Chuyển thẻ tiếp theo')}`;
   const card = document.getElementById('card');
   document.getElementById('speakBtn').onclick=(e)=>{ e.stopPropagation(); speak(w.kr); };
   document.getElementById('starBtn').onclick=(e)=>{ e.stopPropagation(); toggleDifficult(selTopic.id,w.kr,w.vi); const on=isDifficult(selTopic.id,w.kr,w.vi); e.currentTarget.classList.toggle('active',on); e.currentTarget.setAttribute('aria-pressed',String(on)); };
   bindExampleSpeakButtons(card);
-  const setFlipped = (on)=>{
-    card.classList.toggle('flipped', on);
-    document.getElementById('evalRow').style.display = on ? 'flex':'none';
-    const back = card.querySelector('.back-content'); if(back) back.inert = !on;
-    const front = card.querySelector('.front-content'); if(front) front.inert = on;
-  };
-  setFlipped(false);
-  const flipBtn = document.getElementById('flipBtn');
-  if(flipBtn) flipBtn.onclick=(e)=>{ e.stopPropagation(); setFlipped(true); };
-  const flipBackBtn = document.getElementById('flipBackBtn');
-  if(flipBackBtn) flipBackBtn.onclick=(e)=>{ e.stopPropagation(); setFlipped(false); };
-  card.onclick=(ev)=>{
-    if(ev.target.closest('.gloss-add')||ev.target.closest('.speak-btn-sm')||ev.target.closest('.ex-toggle')||ev.target.closest(".syn-btn")||ev.target.closest('.ex-more')||ev.target.closest('.star-btn')||ev.target.closest('.speak-btn')||ev.target.closest('.study-flip')) return;
-    setFlipped(!card.classList.contains('flipped'));
-  };
+  bindFlashNav(session);
   document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
-  document.getElementById('evalYes').onclick=(e)=>{ e.stopPropagation(); reviewWord(('_src' in w)?w._src:selTopic.id,w.kr,true,w.vi); session.correct++; session.idx++; render(); };
-  document.getElementById('evalNo').onclick=(e)=>{
-    e.stopPropagation(); reviewWord(('_src' in w)?w._src:selTopic.id,w.kr,false,w.vi); session.wrong++;
-    requeueOnce(words,w); // requeue so it's reviewed again before the session ends
-    session.idx++; render();
-  };
+  bindFlashEval(session, w, flashTopicIdOf(w, ('_src' in w) ? w._src : selTopic.id));
 }
 function renderMC(){
   const {words, idx} = session;
@@ -8036,7 +8086,7 @@ function sessHeadHTML(chipHTML, idx, total, label, isDoneCount){
     ${chipHTML}
     <span class="sub study-count">${shown}/${total}</span>
   </div>
-  <div class="study-progress-meta"><span>${isDoneCount?'Đã ghép':label} <b>${shown}</b> / ${total}</span><span>còn ${remaining} ${label==='Cặp'?'cặp':'thẻ'}</span></div>
+  <div class="study-progress-meta"><span>${isDoneCount?'Đã ghép':label} <b>${shown}</b> / ${total}</span><span${label==='Cặp'?'':' class="study-remaining"'}>còn ${remaining} ${label==='Cặp'?'cặp':'thẻ'}</span></div>
   <div class="study-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx}" aria-label="Tiến trình phiên ôn"><div class="study-progress-fill" style="width:${total?(idx/total)*100:0}%"></div></div>`;
 }
 function topicChipHTML(topicId){
@@ -8184,78 +8234,42 @@ function renderReviewFlashcard(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML(`Đã ôn xong ${uniqueCount(words)} từ!`, 'Trí nhớ vừa được củng cố thêm một vòng.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
+  reviewSession._furthest = Math.max(reviewSession._furthest||0, idx);
   const w = words[idx];
-  const difficultNow = isDifficult(w._topicId,w.kr,w.vi);
-  const entry = wordEntry(w);
+  const topicId = flashTopicIdOf(w, w._topicId);
+  const difficultNow = isDifficult(topicId,w.kr,w.vi);
+  const entry = topicId ? learnedEntryOf(topicId, w) : null;
   app.innerHTML = `
-  ${sessHeadHTML(topicChipHTML(w._topicId), idx, words.length, 'Thẻ')}
+  ${sessHeadHTML(topicChipHTML(topicId), idx, words.length, 'Thẻ')}
   <div class="study-deck">
   <div class="flashcard study-card" id="card">
     <div class="study-card-top">
       <button type="button" class="star-btn${difficultNow?' active':''}" id="starBtn" title="Đánh dấu từ khó" aria-label="Đánh dấu từ khó" aria-pressed="${difficultNow}">${icon('star')}</button>
       <button type="button" class="speak-btn" id="speakBtn" title="Nghe phát âm" aria-label="Nghe phát âm">${icon('volume')}</button>
     </div>
-    <div class="front-content study-front">
-      <div class="study-eyebrow">Ôn tập${entry?` · Mức ghi nhớ ${entry.lvl}/5`:''}</div>
-      <div class="kr-word" lang="ko">${escHtml(w.kr)}</div>
-      <div class="roman-pill">${escHtml(w.roman)}</div>
-      <div class="study-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <button type="button" class="study-flip" id="flipBtn">${icon('repeat')} Xem nghĩa</button>
-      <div class="tap-hint study-hint">hoặc chạm vào thẻ</div>
-    </div>
-    <div class="back-content study-back">
-      <div class="study-back-head">
-        <div class="study-back-kr" lang="ko">${escHtml(w.kr)}</div>
-        <div class="study-back-roman">${escHtml(w.roman)}</div>
-      </div>
-      <div class="study-meaning-label">Nghĩa</div>
-      <div class="meaning">${escHtml(w.vi)}</div>
-      ${exampleBlocksHTML(w.ex)}
-      <button type="button" class="study-flip" id="flipBackBtn">${icon('repeat')} Xem mặt trước</button>
-    </div>
+    ${flashCardFaceHTML(`Ôn tập${entry?` · Mức ghi nhớ ${entry.lvl}/5`:''}`, w)}
   </div>
   </div>
-  <div class="self-eval study-eval" id="evalRow" style="display:none;">
-    <button type="button" class="eval-no" id="evalNo"><span class="eval-ico">${icon('rotateCcw')}</span><span class="eval-text"><b>Chưa nhớ</b><small>Gặp lại trong phiên này</small></span></button>
-    <button type="button" class="eval-yes" id="evalYes"><span class="eval-ico">${icon('check')}</span><span class="eval-text"><b>Đã nhớ</b><small>Tăng mức ghi nhớ</small></span></button>
-  </div>`;
+  ${flashNavHTML(reviewSession)}
+  ${flashEvalHTML(reviewSession, 'Gặp lại trong phiên này', 'Tăng mức ghi nhớ')}`;
   const card = document.getElementById('card');
   document.getElementById('speakBtn').onclick=(e)=>{ e.stopPropagation(); speak(w.kr); };
-  document.getElementById('starBtn').onclick=(e)=>{ e.stopPropagation(); toggleDifficult(w._topicId,w.kr,w.vi); const on=isDifficult(w._topicId,w.kr,w.vi); e.currentTarget.classList.toggle('active',on); e.currentTarget.setAttribute('aria-pressed',String(on)); };
+  document.getElementById('starBtn').onclick=(e)=>{ e.stopPropagation(); toggleDifficult(topicId,w.kr,w.vi); const on=isDifficult(topicId,w.kr,w.vi); e.currentTarget.classList.toggle('active',on); e.currentTarget.setAttribute('aria-pressed',String(on)); };
   bindExampleSpeakButtons(card);
-  const setFlipped = (on)=>{
-    card.classList.toggle('flipped', on);
-    document.getElementById('evalRow').style.display = on ? 'flex':'none';
-    const back = card.querySelector('.back-content'); if(back) back.inert = !on;
-    const front = card.querySelector('.front-content'); if(front) front.inert = on;
-  };
-  setFlipped(false);
-  const flipBtn = document.getElementById('flipBtn');
-  if(flipBtn) flipBtn.onclick=(e)=>{ e.stopPropagation(); setFlipped(true); };
-  const flipBackBtn = document.getElementById('flipBackBtn');
-  if(flipBackBtn) flipBackBtn.onclick=(e)=>{ e.stopPropagation(); setFlipped(false); };
-  card.onclick=(ev)=>{
-    if(ev.target.closest('.gloss-add')||ev.target.closest('.speak-btn-sm')||ev.target.closest('.ex-toggle')||ev.target.closest(".syn-btn")||ev.target.closest('.ex-more')||ev.target.closest('.star-btn')||ev.target.closest('.speak-btn')||ev.target.closest('.study-flip')) return;
-    setFlipped(!card.classList.contains('flipped'));
-  };
+  bindFlashNav(reviewSession);
   document.getElementById('exit').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
-  document.getElementById('evalYes').onclick=(e)=>{ e.stopPropagation(); reviewWord(w._topicId,w.kr,true,w.vi); reviewSession.correct++; reviewSession.idx++; render(); };
-  document.getElementById('evalNo').onclick=(e)=>{
-    e.stopPropagation(); reviewWord(w._topicId,w.kr,false,w.vi); reviewSession.wrong++;
-    requeueOnce(words,w);
-    reviewSession.idx++; render();
-  };
+  bindFlashEval(reviewSession, w, topicId);
 }
 
 function renderReviewMC(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML('Hoàn thành!', 'Bạn vừa ôn xong một vòng trắc nghiệm.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
@@ -8315,7 +8329,7 @@ function renderReviewType(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML('Hoàn thành!', 'Gõ đúng từ theo trí nhớ là cách nhớ sâu nhất.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
