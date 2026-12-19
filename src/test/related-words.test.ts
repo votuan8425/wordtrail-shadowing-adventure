@@ -91,6 +91,7 @@ describe("Từ liên quan được thêm vào buổi học", () => {
     const added: { ex: { kr: string; g: string; extra: string }[] }[] = [];
     const context = vm.createContext({
       window: globals,
+      _formatGrammarCache: new Map(),
       krGlossHeadHTML: () => null,
       glossAddTarget: () => null,
       glossTokenInfo: () => null,
@@ -161,9 +162,7 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
     const fnSource = /function relatedContent\(k\)\{[\s\S]*?\n\}/.exec(html)?.[0];
     const findSource = /function synFindWord\(k,v,r\)\{[\s\S]*?\n\}/.exec(html)?.[0];
     if (!fnSource || !findSource) throw new Error("Không đọc được synFindWord");
-    const context = vm.createContext({
-      window: globals,
-      TOPICS: [
+    const stubTopics = [
         { id: "dongtu", words: [
           { kr: "차다", vi: "đá (bóng)", ex: [] },
           { kr: "쓰다", vi: "viết", ex: [] },
@@ -176,7 +175,20 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
           { kr: "해", vi: "mặt trời", ex: [] },
         ] },
         { id: "topik1", words: [{ kr: "출발하다", vi: "khởi hành", ex: [] }] },
-      ],
+    ];
+    // synFindWord tra qua chỉ mục mặt chữ _occByKr (hiệu năng).
+    const occByKr = new Map<string, { topicId: string; word: unknown }[]>();
+    for (const t of stubTopics) {
+      for (const word of t.words) {
+        const arr = occByKr.get(word.kr) ?? [];
+        arr.push({ topicId: t.id, word });
+        occByKr.set(word.kr, arr);
+      }
+    }
+    const context = vm.createContext({
+      window: globals,
+      TOPICS: stubTopics,
+      _occByKr: occByKr,
     });
     vm.runInContext(`${fnSource}\n${findSource}`, context);
     const find = (context as { synFindWord: (k: string, v: string, r: string) => { vi: string; ex: unknown[] } }).synFindWord;

@@ -85,7 +85,7 @@ describe("flashcard hiện thẳng nghĩa, không lật thẻ", () => {
       expect(html, dead).not.toContain(dead);
     }
     const root = readFileSync(resolve("src/routes/__root.tsx"), "utf8");
-    expect(root).toContain("/hoc-tieng-han.html?v=51");
+    expect(root).toContain("/hoc-tieng-han.html?v=52");
   });
 
   it("mở thẻ thấy ngay từ + roman + nghĩa + ví dụ + nút chấm; thẻ đầu không quay lại được", () => {

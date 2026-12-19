@@ -71,10 +71,10 @@ body{
 #app{width:100%; max-width:520px; padding:22px 16px 44px; overflow-x:hidden;}
 /* Chuyển màn: mờ + trượt lên rất nhẹ, so le từng khối đầu */
 @keyframes screen-in{from{opacity:0; transform:translateY(7px);} to{opacity:1; transform:none;}}
-#app>*{animation:screen-in .3s var(--ease) both;}
-#app>*:nth-child(2){animation-delay:.03s;} #app>*:nth-child(3){animation-delay:.06s;}
-#app>*:nth-child(4){animation-delay:.09s;} #app>*:nth-child(5){animation-delay:.12s;}
-#app>*:nth-child(n+6){animation-delay:.14s;}
+#app.screen-enter>*{animation:screen-in .3s var(--ease) both;}
+#app.screen-enter>*:nth-child(2){animation-delay:.03s;} #app.screen-enter>*:nth-child(3){animation-delay:.06s;}
+#app.screen-enter>*:nth-child(4){animation-delay:.09s;} #app.screen-enter>*:nth-child(5){animation-delay:.12s;}
+#app.screen-enter>*:nth-child(n+6){animation-delay:.14s;}
 h1{font-size:1.42rem; font-weight:800; letter-spacing:-.015em; line-height:1.3; margin:4px 0 4px;}
 .sub{color:var(--sub); font-size:.92rem; margin-bottom:18px;}
 .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:12px; box-shadow:var(--shadow-card);}
@@ -113,7 +113,7 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
 .fx-use{color:var(--sub); margin-top:4px;}
 .grammar-tag{display:block; background:var(--accent-soft); color:var(--accent-ink); font-size:.82rem; font-weight:600; line-height:1.65; padding:9px 12px; border-radius:12px; margin-top:6px;}
 .speak-btn{background:var(--accent-soft); color:var(--accent-ink); border:1px solid var(--border); border-radius:50%; width:46px; height:46px; font-size:1.15rem; cursor:pointer; position:absolute; top:14px; right:14px; display:flex; align-items:center; justify-content:center; transition:transform var(--dur) var(--ease), background var(--dur) var(--ease);}
-.self-eval{display:flex; gap:10px; margin-top:14px; animation:screen-in .3s var(--ease) both;}
+.self-eval{display:flex; gap:10px; margin-top:14px;}
 .self-eval button{flex:1; border-radius:14px; border:1px solid transparent; padding:14px 10px; min-height:52px; font-weight:700; font-size:1rem; font-family:inherit; cursor:pointer; transition:transform var(--dur) var(--ease), filter var(--dur) var(--ease);}
 .self-eval button.eval-no{background:var(--bad-soft); color:var(--bad); border-color:color-mix(in srgb, var(--bad) 35%, transparent);} .self-eval button.eval-yes{background:var(--good-soft); color:var(--good); border-color:color-mix(in srgb, var(--good) 35%, transparent);}
 .option-btn{display:block; width:100%; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px 16px; min-height:52px; margin-bottom:10px; text-align:left; cursor:pointer; color:var(--ink); font-size:1rem; font-family:inherit; line-height:1.55; box-shadow:var(--shadow-card); transition:transform var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);}
@@ -301,9 +301,9 @@ button.primary:active,button.secondary:active,.home-link:active,.mode-btn:active
 :root{--radius-xl:26px;}
 .ic{width:22px;height:22px;flex-shrink:0;}
 .home-wrap{padding-bottom:132px;}
-.home-wrap>*{animation:screen-in .32s var(--ease) both;}
-.home-wrap>*:nth-child(2){animation-delay:.04s;} .home-wrap>*:nth-child(3){animation-delay:.08s;}
-.home-wrap>*:nth-child(4){animation-delay:.12s;} .home-wrap>*:nth-child(n+5){animation-delay:.15s;}
+#app.screen-enter .home-wrap>*{animation:screen-in .32s var(--ease) both;}
+#app.screen-enter .home-wrap>*:nth-child(2){animation-delay:.04s;} #app.screen-enter .home-wrap>*:nth-child(3){animation-delay:.08s;}
+#app.screen-enter .home-wrap>*:nth-child(4){animation-delay:.12s;} #app.screen-enter .home-wrap>*:nth-child(n+5){animation-delay:.15s;}
 /* --- Header chào --- */
 .home-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:2px 0 16px;}
 .home-eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);}
@@ -531,9 +531,9 @@ button.back-pill:active,button.recent-chip:active{transform:scale(.98);}
 /* ===== Đợt 2 cấu trúc mới: Ôn tập + Thống kê (+ phiên ôn đồng bộ thẻ đợt 1) =====
    Cùng hệ giấy ấm/mật ong + icon SVG nét 1.8. Bố cục mới: hero tổng quan,
    lưới KPI/chế độ, hàng từ có trạng thái Leitner, biểu đồ cột mềm có lưới nền. */
-.page-wrap>*{animation:screen-in .32s var(--ease) both;}
-.page-wrap>*:nth-child(2){animation-delay:.04s;} .page-wrap>*:nth-child(3){animation-delay:.08s;}
-.page-wrap>*:nth-child(4){animation-delay:.12s;} .page-wrap>*:nth-child(n+5){animation-delay:.15s;}
+#app.screen-enter .page-wrap>*{animation:screen-in .32s var(--ease) both;}
+#app.screen-enter .page-wrap>*:nth-child(2){animation-delay:.04s;} #app.screen-enter .page-wrap>*:nth-child(3){animation-delay:.08s;}
+#app.screen-enter .page-wrap>*:nth-child(4){animation-delay:.12s;} #app.screen-enter .page-wrap>*:nth-child(n+5){animation-delay:.15s;}
 .page-hero{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
 .page-hero .tile-ico{width:57px;height:57px;border-radius:18px;}
 .page-hero .tile-ico .ic{width:29px;height:29px;}
@@ -1199,6 +1199,7 @@ button.ghost{min-height:44px;}
 .mc-feedback.good{color:var(--good);}
 .mc-feedback.bad{color:var(--bad);}
 .match-feedback{min-height:1.5em;margin:-6px 2px 10px;color:var(--bad);font-weight:650;}
+.match-feedback.good{color:var(--good);}
 .match-card:disabled{cursor:default;}
 .app-toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);z-index:80;
   max-width:min(92vw,460px);background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-size:.92rem;font-weight:600;
@@ -3842,14 +3843,166 @@ function wordIdentity(w){
   return sense ? w.kr+'\u0000'+sense : w.kr;
 }
 function wordKey(w){ return wordIdentity(w); }
+
+// ===== Chỉ mục dùng chung (hiệu năng) =====
+// Dựng một lần khi nạp kho từ; mọi tra cứu theo định danh/mặt chữ/topic là
+// O(1) hoặc O(số topic chứa từ) thay vì quét toàn bộ ~3.800 mục mỗi lần.
+// _learnedByIdentity/_difficultByIdentity là bản đảo của kr_learned/
+// kr_difficult trong bộ nhớ (định dạng lưu trữ giữ nguyên), cập nhật tại
+// setLearnedEntry/toggleDifficult và dựng lại sau đồng bộ/nhập backup.
+const _topicById = new Map();          // topicId -> topic
+const _occByIdentity = new Map();      // định danh -> [{topicId, word, pos}]
+const _occByKr = new Map();            // mặt chữ -> [{topicId, word, pos}]
+const _topicWordsByKr = new Map();     // topicId -> Map<mặt chữ, word[]>
+const _topicIdentities = new Map();    // topicId -> Set<định danh>
+const _nonTableIdentities = new Set(); // định danh ngoài bảng tra cứu
+let _occPos = 0;
+let _allDictCache = null;
+function indexWord(topic, w){
+  const identity = wordIdentity(w);
+  const occ = {topicId:topic.id, word:w, pos:_occPos++};
+  let byId = _occByIdentity.get(identity);
+  if(!byId){ byId = []; _occByIdentity.set(identity, byId); }
+  byId.push(occ);
+  let byKr = _occByKr.get(w.kr);
+  if(!byKr){ byKr = []; _occByKr.set(w.kr, byKr); }
+  byKr.push(occ);
+  let topicByKr = _topicWordsByKr.get(topic.id);
+  if(!topicByKr){ topicByKr = new Map(); _topicWordsByKr.set(topic.id, topicByKr); }
+  let same = topicByKr.get(w.kr);
+  if(!same){ same = []; topicByKr.set(w.kr, same); }
+  same.push(w);
+  let ids = _topicIdentities.get(topic.id);
+  if(!ids){ ids = new Set(); _topicIdentities.set(topic.id, ids); }
+  ids.add(identity);
+  if(topic.type!=='table') _nonTableIdentities.add(identity);
+  _allDictCache = null;
+  return occ;
+}
+function indexTopic(topic){
+  _topicById.set(topic.id, topic);
+  if(!_topicWordsByKr.has(topic.id)) _topicWordsByKr.set(topic.id, new Map());
+  if(!_topicIdentities.has(topic.id)) _topicIdentities.set(topic.id, new Set());
+  (topic.words||[]).forEach(w=>indexWord(topic, w));
+}
+function rebuildWordIndex(){
+  _topicById.clear(); _occByIdentity.clear(); _occByKr.clear();
+  _topicWordsByKr.clear(); _topicIdentities.clear(); _nonTableIdentities.clear();
+  _occPos = 0;
+  TOPICS.forEach(indexTopic);
+}
+rebuildWordIndex();
+
+let _learnedByIdentity = new Map();   // định danh -> Map<topicId, entry>
+let _difficultByIdentity = new Map(); // định danh -> Set<topicId>
+let _dataVersion = 0;                 // tăng mỗi khi dữ liệu học/từ khó đổi
+let _statsCache = null;               // {version, today, stats}
+let _learnedCountCache = null;        // {version, counts:Map<topicId,number>}
+let _viDirty = true;                  // kr_learned_vi cần ghi lại
+function bumpDataVersion(){
+  _dataVersion++;
+  _statsCache = null;
+  _learnedCountCache = null;
+}
+function rebuildLearnedIndex(){
+  _learnedByIdentity = new Map();
+  Object.keys(learned).forEach(topicId=>{
+    Object.keys(learned[topicId]||{}).forEach(identity=>{
+      let m = _learnedByIdentity.get(identity);
+      if(!m){ m = new Map(); _learnedByIdentity.set(identity, m); }
+      m.set(topicId, learned[topicId][identity]);
+    });
+  });
+  _difficultByIdentity = new Map();
+  Object.keys(difficult).forEach(topicId=>{
+    (difficult[topicId]||[]).forEach(identity=>{
+      let set = _difficultByIdentity.get(identity);
+      if(!set){ set = new Set(); _difficultByIdentity.set(identity, set); }
+      set.add(topicId);
+    });
+  });
+  bumpDataVersion();
+}
+// Vị trí đại diện của một định danh đã học: topic đầu tiên (theo thứ tự kho)
+// chứa từ và có mục đã học — đúng vị trí các hàm quét cũ trả về.
+function learnedRep(identity){
+  const byTopic = _learnedByIdentity.get(identity);
+  if(!byTopic) return null;
+  const occ = _occByIdentity.get(identity);
+  if(!occ) return null;
+  for(const o of occ){
+    const entry = byTopic.get(o.topicId);
+    if(entry) return {topicId:o.topicId, word:o.word, entry, pos:o.pos};
+  }
+  return null;
+}
+function difficultRep(identity){
+  const topics = _difficultByIdentity.get(identity);
+  if(!topics) return null;
+  const occ = _occByIdentity.get(identity);
+  if(!occ) return null;
+  for(const o of occ){
+    if(topics.has(o.topicId)) return {topicId:o.topicId, word:o.word, pos:o.pos};
+  }
+  return null;
+}
+// Số liệu tổng hợp trong MỘT vòng qua số từ đã học, cache tới khi dữ liệu
+// học đổi (hoặc sang ngày mới): tổng, đến hạn, từ mới hôm nay, Leitner,
+// từ khó, số từ từng khoảng ôn, đếm theo ngày cho biểu đồ.
+function learnedStats(){
+  const today = todayStr();
+  if(_statsCache && _statsCache.version===_dataVersion && _statsCache.today===today)
+    return _statsCache.stats;
+  const stats = {total:0, due:0, todayNew:0, hard:0, leitner:[0,0,0,0,0,0],
+    rangeCounts:{today:0, today_yesterday:0, week:0, '2weeks':0, all:0, difficult:0},
+    chartCounts:{}};
+  const cutoffs = {today, today_yesterday:addDays(today,-1), week:addDays(today,-6), '2weeks':addDays(today,-13)};
+  _learnedByIdentity.forEach((_, identity)=>{
+    const rep = learnedRep(identity);
+    if(!rep) return;
+    const e = rep.entry;
+    stats.total++;
+    if(e.next<=today) stats.due++;
+    if(e.d===today) stats.todayNew++;
+    stats.leitner[Math.max(0, Math.min(5, e.lvl||0))]++;
+    if(e.d) stats.chartCounts[e.d] = (stats.chartCounts[e.d]||0)+1;
+    stats.rangeCounts.all++;
+    for(const r of ['today','today_yesterday','week','2weeks'])
+      if(e.d>=cutoffs[r]) stats.rangeCounts[r]++;
+  });
+  _difficultByIdentity.forEach((_, identity)=>{
+    if(difficultRep(identity)) stats.hard++;
+  });
+  stats.rangeCounts.difficult = stats.hard;
+  _statsCache = {version:_dataVersion, today, stats};
+  return stats;
+}
+// Xáo trộn Fisher-Yates tại chỗ và lấy mẫu một phần (không sort-shuffle).
+function shuffleInPlace(a){
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function samplePartial(arr, n){
+  const a = [...arr];
+  const m = Math.min(n, a.length);
+  for(let i=0;i<m;i++){
+    const j = i + Math.floor(Math.random()*(a.length-i));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a.slice(0, m);
+}
+
 // Tìm từ thật trong một topic; khi có nghĩa kèm theo thì khớp đúng nghĩa
 // (đồng âm), không có nghĩa mà topic chứa nhiều nghĩa của cùng mặt chữ
 // thì trả null để không gán nhầm.
 function findTopicWord(topicId, kr, vi){
-  const t = TOPICS.find(x=>x.id===topicId);
-  if(!t) return null;
-  const matches = (t.words||[]).filter(w=>w.kr===kr);
-  if(!matches.length) return null;
+  const byKr = _topicWordsByKr.get(topicId);
+  if(!byKr) return null;
+  const matches = byKr.get(kr);
+  if(!matches || !matches.length) return null;
   if(vi){
     const id = wordIdentity({kr, vi});
     return matches.find(w=>wordIdentity(w)===id) || null;
@@ -3863,11 +4016,7 @@ function identityOf(topicId, kr, vi){
 }
 // Mọi vị trí (topic) chứa một định danh từ.
 function wordOccurrences(identity){
-  const out = [];
-  TOPICS.forEach(t=>{
-    (t.words||[]).forEach(w=>{ if(wordIdentity(w)===identity) out.push({topicId:t.id, word:w}); });
-  });
-  return out;
+  return (_occByIdentity.get(identity) || []).slice();
 }
 function learnedEntryOf(topicId, w){
   if(!topicId || !w) return null;
@@ -3877,15 +4026,29 @@ function learnedEntryOf(topicId, w){
 function setLearnedEntry(identity, entry, alsoTopicId){
   const topics = new Set(wordOccurrences(identity).map(o=>o.topicId));
   if(alsoTopicId) topics.add(alsoTopicId);
+  if(!topics.size) return;
+  const prevByTopic = _learnedByIdentity.get(identity);
+  const prev = prevByTopic && prevByTopic.size ? [...prevByTopic.values()][0] : null;
   topics.forEach(topicId=>{
     if(entry){
       if(!learned[topicId]) learned[topicId] = {};
       learned[topicId][identity] = {...entry};
-    }else if(learned[topicId]){
-      delete learned[topicId][identity];
-      if(!Object.keys(learned[topicId]).length) delete learned[topicId];
+      let m = _learnedByIdentity.get(identity);
+      if(!m){ m = new Map(); _learnedByIdentity.set(identity, m); }
+      m.set(topicId, learned[topicId][identity]);
+    }else{
+      if(learned[topicId]){
+        delete learned[topicId][identity];
+        if(!Object.keys(learned[topicId]).length) delete learned[topicId];
+      }
+      const m = _learnedByIdentity.get(identity);
+      if(m){ m.delete(topicId); if(!m.size) _learnedByIdentity.delete(identity); }
     }
   });
+  // kr_learned_vi chỉ phụ thuộc tập định danh + ngày học đầu: chấm thẻ chỉ
+  // đổi lvl/next thì không cần dựng/ghi lại khóa phái sinh đó.
+  if((!prev)!==(!entry) || (prev && entry && prev.d!==entry.d)) _viDirty = true;
+  bumpDataVersion();
 }
 function mergeLearnedEntries(entries){
   // Xung đột khi đồng bộ dữ liệu cũ: giữ mức ghi nhớ cao nhất,
@@ -3898,6 +4061,7 @@ function mergeLearnedEntries(entries){
 // đổi sang định danh theo nghĩa của từ trong topic đó, rồi lan sang mọi topic
 // chứa cùng từ. Không mất tiến độ; đồng âm khác nghĩa không bị gộp.
 function syncLearnedAcrossTopics(){
+  let changed = false;
   const byIdentity = new Map();
   Object.keys(learned).forEach(topicId=>{
     Object.keys(learned[topicId]||{}).forEach(key=>{
@@ -3908,6 +4072,7 @@ function syncLearnedAcrossTopics(){
         if(w) identity = wordIdentity(w);
         else if(topicId==='topik1' && key==='개') identity = '개\u0000chó'; // trước đây TOPIK I chỉ có 개 = chó
       }
+      if(identity!==key) changed = true;
       if(!byIdentity.has(identity)) byIdentity.set(identity, {entries:[], topics:new Set()});
       byIdentity.get(identity).entries.push(entry);
       byIdentity.get(identity).topics.add(topicId);
@@ -3916,8 +4081,13 @@ function syncLearnedAcrossTopics(){
   learned = {};
   byIdentity.forEach(({entries, topics}, identity)=>{
     // Từ không còn nằm trong topic nào vẫn giữ mục ở topic gốc, không mất tiến độ.
-    const keepTopic = wordOccurrences(identity).length ? undefined : [...topics][0];
-    setLearnedEntry(identity, mergeLearnedEntries(entries), keepTopic);
+    const occTopics = new Set(wordOccurrences(identity).map(o=>o.topicId));
+    const keepTopic = occTopics.size ? undefined : [...topics][0];
+    const expected = occTopics.size ? occTopics : topics;
+    if(expected.size!==topics.size || [...expected].some(id=>!topics.has(id))) changed = true;
+    const merged = mergeLearnedEntries(entries);
+    if(entries.some(e=>e.d!==merged.d || e.lvl!==merged.lvl || e.next!==merged.next)) changed = true;
+    setLearnedEntry(identity, merged, keepTopic);
   });
   const hardByIdentity = new Map();
   Object.keys(difficult).forEach(topicId=>{
@@ -3928,26 +4098,33 @@ function syncLearnedAcrossTopics(){
         if(w) identity = wordIdentity(w);
         else if(topicId==='topik1' && key==='개') identity = '개\u0000chó';
       }
-      if(!hardByIdentity.has(identity)) hardByIdentity.set(identity, topicId);
+      if(identity!==key) changed = true;
+      if(!hardByIdentity.has(identity)) hardByIdentity.set(identity, new Set());
+      hardByIdentity.get(identity).add(topicId);
     });
   });
   difficult = {};
-  hardByIdentity.forEach((originTopicId, identity)=>{
+  hardByIdentity.forEach((originTopics, identity)=>{
     const occ = wordOccurrences(identity);
-    const targets = occ.length ? occ.map(o=>o.topicId) : [originTopicId];
+    const targets = occ.length ? [...new Set(occ.map(o=>o.topicId))] : [...originTopics];
+    if(targets.length!==originTopics.size || targets.some(id=>!originTopics.has(id))) changed = true;
     targets.forEach(topicId=>{
       if(!difficult[topicId]) difficult[topicId] = [];
       if(!difficult[topicId].includes(identity)) difficult[topicId].push(identity);
     });
   });
+  _viDirty = true;
+  rebuildLearnedIndex();
+  return changed;
 }
 
 function examStoredWords(){ return readLS('kr_exam_words', [], sanitizeExamWords); }
 function ensureExamTopic(){
-  let t = TOPICS.find(topic=>topic.id==='luyen-de');
+  let t = _topicById.get('luyen-de');
   if(!t){
     t = {id:'luyen-de', name:'Luyện đề TOPIK I', words:examStoredWords()};
     TOPICS.push(t);
+    indexTopic(t);
   }
   return t;
 }
@@ -4643,7 +4820,7 @@ function krDeriveHead(head, meaning){
 function krDeriveCopula(head, meaning){
   const h = String(head||"").trim();
   const {guard} = krBuildFormMap();
-  const isKnown = (noun)=> guard.has(noun) || TOPICS.some(t=>(t.words||[]).some(w=>w.kr===noun));
+  const isKnown = (noun)=> guard.has(noun) || _occByKr.has(noun);
   let m = null, noun = null;
   // 쌍둥이라서 = 쌍둥이 + 라서 (không phải 쌍둥 + 이라서): ưu tiên danh từ có thật.
   for(const suf of ["이에요","예요","입니다","입니까","이었어요","였어요","이라서","라서","이라도","라도"]){
@@ -4738,14 +4915,8 @@ function glossCleanVi(m){
   vi = vi.replace(/[?.!]+$/,'').trim();
   return vi;
 }
-const _glossOccCache = new Map();
 function glossOccurrences(kr){
-  if(!_glossOccCache.has(kr)){
-    const occ = [];
-    TOPICS.forEach(t=>(t.words||[]).forEach(w=>{ if(w.kr===kr) occ.push(w); }));
-    _glossOccCache.set(kr, occ);
-  }
-  return _glossOccCache.get(kr);
+  return (_occByKr.get(kr) || []).map(o=>o.word);
 }
 // Chuẩn hóa mục thêm vào danh sách học {kr,vi,roman}: từ đã có trong kho thì
 // lấy nghĩa + roman của kho (đồng âm chọn nghĩa khớp gloss nhất, không khớp
@@ -5033,8 +5204,9 @@ function glossItemHTML(item){
 // Đồng bộ trạng thái ✓ cho mọi nút + cùng từ đang hiện trên màn hình; cũng
 // sửa trạng thái cũ trong HTML dựng sẵn (e.extra của topic Động từ/đồng âm
 // được sinh một lần lúc nạp trang).
-function refreshGlossAddButtons(root){
+function refreshGlossAddButtons(root, onlyIdentity){
   (root || document).querySelectorAll('.gloss-add').forEach(b=>{
+    if(onlyIdentity && wordIdentity({kr:b.dataset.kr, vi:b.dataset.vi})!==onlyIdentity) return;
     const done = examWordIsLearned({kr:b.dataset.kr, vi:b.dataset.vi});
     b.classList.toggle('done', done);
     b.disabled = done;
@@ -5044,11 +5216,10 @@ function refreshGlossAddButtons(root){
     b.title = label;
   });
 }
-let _allDictCache = null;
 function glossAllDict(){
   if(!_allDictCache){
     _allDictCache = {};
-    TOPICS.forEach(t=>(t.words||[]).forEach(w=>{ if(!_allDictCache[w.kr]) _allDictCache[w.kr] = w.vi; }));
+    _occByKr.forEach((occ, kr)=>{ _allDictCache[kr] = occ[0].word.vi; });
   }
   return _allDictCache;
 }
@@ -5151,27 +5322,39 @@ function verbFormula(verb, form, sentence){
     <div class="fx-flow" lang="ko"><span class="fx-chip">${escHtml(verb)}</span><span class="fx-arr">→</span><span class="fx-chip">${escHtml(stem)}</span><span class="fx-arr">→</span><span class="fx-chip res">${escHtml(result)}</span></div>
     <div class="fx-rule">${rule}</div><div class="fx-note">${why}</div><div class="fx-note">${escHtml(fi.use)}</div></div>`;
 }
+// Giải thích ví dụ động từ dựng LƯỜI theo từng ví dụ khi thẻ hiện lần đầu
+// (getter e.extra), thay vì dựng sẵn 381 động từ lúc nạp trang. Nội dung
+// giữ nguyên; trạng thái nút + được làm mới khi bind như trước.
+function buildVerbExampleExtra(w, e){
+  const allDict = glossAllDict();
+  const g = e.g||'';
+  const form = /Quá khứ/.test(g)?'past':/Trang trọng/.test(g)?'formal':/Thân mật/.test(g)?'polite':null;
+  const toks = e.kr.replace(/[.?!,]/g,'').trim().split(/\s+/);
+  const vocab = toks.slice(0,-1).map(t=>glossTokenInfo(t, allDict)).filter(Boolean);
+  let html = '';
+  if(vocab.length) html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${vocab.map(glossItemHTML).join('')}</div></div>`;
+  if(form) html += verbFormula(w.kr, form, e.kr);
+  return html;
+}
 function enhanceVerbExamples(){
-  const allDict = {};
-  TOPICS.forEach(t=>(t.words||[]).forEach(w=>{ if(!allDict[w.kr]) allDict[w.kr]=w.vi; }));
-  const vt = TOPICS.find(t=>t.id==='dongtu'); if(!vt) return;
+  const vt = _topicById.get('dongtu'); if(!vt) return;
   vt.words.forEach(w=>(w.ex||[]).forEach(e=>{
-    const g = e.g||'';
-    const form = /Quá khứ/.test(g)?'past':/Trang trọng/.test(g)?'formal':/Thân mật/.test(g)?'polite':null;
-    const toks = e.kr.replace(/[.?!,]/g,'').trim().split(/\s+/);
-    const vocab = toks.slice(0,-1).map(t=>glossTokenInfo(t, allDict)).filter(Boolean);
-    let html = '';
-    if(vocab.length) html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${vocab.map(glossItemHTML).join('')}</div></div>`;
-    if(form) html += verbFormula(w.kr, form, e.kr);
-    e.extra = html;
+    if(e._extraLazy) return;
+    e._extraLazy = true;
+    let cached;
+    Object.defineProperty(e, 'extra', {
+      enumerable:true, configurable:true,
+      get(){ if(cached===undefined) cached = buildVerbExampleExtra(w, e); return cached; },
+      set(v){ cached = v; },
+    });
   }));
 }
 // Chọn từ cho phiên học: ưu tiên từ CHƯA học, sau đó đến từ cần ôn (đến hạn / cấp thấp)
 function pickSessionWords(topic, n){
-  const shuffle = a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   const today = todayStr();
-  const fresh = shuffle(topic.words.filter(w=>!learnedEntryOf(topic.id,w)));
-  if(fresh.length>=n) return fresh.slice(0,n);
+  const fresh = topic.words.filter(w=>!learnedEntryOf(topic.id,w));
+  if(fresh.length>=n) return samplePartial(fresh, n);
+  shuffleInPlace(fresh);
   const old = topic.words.filter(w=>learnedEntryOf(topic.id,w)).sort((a,b)=>{
     const ea=learnedEntryOf(topic.id,a), eb=learnedEntryOf(topic.id,b);
     const da = ea.next<=today?0:1, db = eb.next<=today?0:1;
@@ -5187,24 +5370,42 @@ function addDays(dateStr, n){ const [y,m,dd]=dateStr.split('-').map(Number); con
 let learned = readLS('kr_learned', {}, sanitizeLearned); // {topicId: {định danh từ: {d, lvl:0-5, next}}}
 function saveLearned(){
   try{ localStorage.setItem('kr_learned', JSON.stringify(learned)); }catch(e){}
+  if(!_viDirty) return;
   try{
     const vi = {};
-    TOPICS.forEach(t=>{ (t.words||[]).forEach(w=>{
-      const e = learnedEntryOf(t.id, w);
-      if(e) vi[wordIdentity(w)] = {kr:w.kr, vi:w.vi, d:e.d, t:t.name};
-    }); });
+    _learnedByIdentity.forEach((byTopic, identity)=>{
+      // Giữ nguyên ngữ nghĩa cũ: topic cuối cùng chứa từ có mục đã học.
+      const occ = _occByIdentity.get(identity) || [];
+      let last = null;
+      occ.forEach(o=>{ const e = byTopic.get(o.topicId); if(e) last = {o, e}; });
+      if(last){
+        const t = _topicById.get(last.o.topicId);
+        vi[identity] = {kr:last.o.word.kr, vi:last.o.word.vi, d:last.e.d, t:t?t.name:''};
+      }
+    });
     localStorage.setItem('kr_learned_vi', JSON.stringify(vi));
+    _viDirty = false;
   }catch(e){}
 }
 
 let difficult = readLS('kr_difficult', {}, sanitizeDifficult); // {topicId:[định danh từ,...]}
 function saveDifficult(){ try{ localStorage.setItem('kr_difficult', JSON.stringify(difficult)); }catch(e){} }
 // Dữ liệu cũ tự đồng bộ xuyên topic ngay khi nạp (không mất tiến độ).
-syncLearnedAcrossTopics();
-saveLearned();
-saveDifficult();
+// Chỉ ghi lại localStorage khi đồng bộ thật sự sửa dữ liệu — nạp trang
+// thường không còn ghi đè ~180KB mỗi lần mở app.
+const _syncChanged = syncLearnedAcrossTopics();
+let _viMissing = false;
+try{ _viMissing = localStorage.getItem('kr_learned_vi')===null; }catch(e){}
+if(_syncChanged || _viMissing) saveLearned();
+else _viDirty = false; // khóa phái sinh đã có và khớp dữ liệu đã đồng bộ
+if(_syncChanged) saveDifficult();
 function isDifficult(topicId,kr,vi){
-  return (difficult[topicId]||[]).includes(identityOf(topicId,kr,vi));
+  const topics = _difficultByIdentity.get(identityOf(topicId,kr,vi));
+  return !!(topics && topics.has(topicId));
+}
+function isDifficultIdentity(identity, topicId){
+  const topics = _difficultByIdentity.get(identity);
+  return !!(topics && topics.has(topicId));
 }
 function toggleDifficult(topicId,kr,vi){
   const identity = identityOf(topicId,kr,vi);
@@ -5215,24 +5416,29 @@ function toggleDifficult(topicId,kr,vi){
     if(on){
       if(difficult[id]) difficult[id] = difficult[id].filter(x=>x!==identity);
       if(difficult[id] && !difficult[id].length) delete difficult[id];
+      const set = _difficultByIdentity.get(identity);
+      if(set){ set.delete(id); if(!set.size) _difficultByIdentity.delete(identity); }
     }else{
       if(!difficult[id]) difficult[id]=[];
       if(!difficult[id].includes(identity)) difficult[id].push(identity);
+      let set = _difficultByIdentity.get(identity);
+      if(!set){ set = new Set(); _difficultByIdentity.set(identity, set); }
+      set.add(id);
     }
   });
+  bumpDataVersion();
   saveDifficult();
 }
 function difficultWordsFlat(){
-  const seen = new Set(); const out = [];
-  TOPICS.forEach(t=>{ (t.words||[]).forEach(w=>{
-    const identity = wordIdentity(w);
-    if(seen.has(identity) || !isDifficult(t.id,w.kr,w.vi)) return;
-    seen.add(identity);
-    out.push({...w,_topicId:t.id});
-  }); });
-  return out;
+  const reps = [];
+  _difficultByIdentity.forEach((_, identity)=>{
+    const rep = difficultRep(identity);
+    if(rep) reps.push(rep);
+  });
+  reps.sort((a,b)=>a.pos-b.pos);
+  return reps.map(r=>({...r.word, _topicId:r.topicId}));
 }
-function difficultCount(){ return difficultWordsFlat().length; }
+function difficultCount(){ return learnedStats().hard; }
 
 let favTopics = readLS('kr_fav_topics', [], sanitizeStringArray); // [topicId,...]
 function saveFavTopics(){ try{ localStorage.setItem('kr_fav_topics', JSON.stringify(favTopics)); }catch(e){} }
@@ -5258,20 +5464,26 @@ const ROADMAP_STAGES = [
   {name:"Xã hội & công việc", ids:["dilam","thoitiet","giaothong","sukhoe","dulich"]},
   {name:"Luyện thi", ids:["topik1"]}
 ];
-function stageProgress(stage){
-  // Đếm theo định danh duy nhất trong giai đoạn: từ nằm ở hai topic của
-  // cùng giai đoạn chỉ tính một lần.
+// Tiến độ một tập topic, đếm theo định danh duy nhất (từ ở hai topic của
+// cùng tập chỉ tính một lần), qua chỉ mục thay vì quét từng mục từ.
+function progressOfTopics(topics){
+  const ids = new Set(topics.map(t=>t.id));
   const total = new Set(), done = new Set();
-  stage.ids.forEach(id=>{
-    const t = TOPICS.find(x=>x.id===id);
-    if(!t || t.type==='table') return;
-    (t.words||[]).forEach(w=>{
-      const identity = wordIdentity(w);
+  topics.forEach(t=>{
+    (_topicIdentities.get(t.id) || []).forEach(identity=>{
       total.add(identity);
-      if(learnedEntryOf(t.id,w)) done.add(identity);
+      if(done.has(identity)) return;
+      const byTopic = _learnedByIdentity.get(identity);
+      if(!byTopic) return;
+      const occ = _occByIdentity.get(identity) || [];
+      if(occ.some(o=>ids.has(o.topicId) && byTopic.has(o.topicId))) done.add(identity);
     });
   });
-  const learnedN = done.size, totalN = total.size;
+  return {total:total.size, cnt:done.size};
+}
+function stageProgress(stage){
+  const topics = stage.ids.map(id=>_topicById.get(id)).filter(t=>t && t.type!=='table');
+  const {total:totalN, cnt:learnedN} = progressOfTopics(topics);
   return {learnedN, totalN, pct: totalN>0 ? clampPct(learnedN/totalN*100) : 0};
 }
 
@@ -5301,8 +5513,8 @@ function computeStreak(){
   }
 })();
 function topicWordSet(topicId){
-  const t = TOPICS.find(x=>x.id===topicId);
-  return t ? new Set((t.words||[]).map(w=>w.kr)) : null;
+  const byKr = _topicWordsByKr.get(topicId);
+  return byKr ? new Set(byKr.keys()) : null;
 }
 // reviewWord: call whenever the user answers a word (correct=true/false) in any mode
 function reviewWord(topicId, kr, correct, vi){
@@ -5325,57 +5537,39 @@ function reviewWord(topicId, kr, correct, vi){
   logStudyToday();
 }
 function learnedCount(topicId){
-  const t = TOPICS.find(x=>x.id===topicId);
-  if(!t) return 0;
-  const seen = new Set();
-  (t.words||[]).forEach(w=>{ if(learnedEntryOf(topicId,w)) seen.add(wordIdentity(w)); });
-  return seen.size;
+  if(!_topicById.has(topicId)) return 0;
+  if(!_learnedCountCache || _learnedCountCache.version!==_dataVersion){
+    const counts = new Map();
+    _learnedByIdentity.forEach((byTopic, identity)=>{
+      const occ = _occByIdentity.get(identity) || [];
+      const seenTopics = new Set();
+      occ.forEach(o=>{
+        if(byTopic.has(o.topicId) && !seenTopics.has(o.topicId)){
+          seenTopics.add(o.topicId);
+          counts.set(o.topicId, (counts.get(o.topicId)||0)+1);
+        }
+      });
+    });
+    _learnedCountCache = {version:_dataVersion, counts};
+  }
+  return _learnedCountCache.counts.get(topicId) || 0;
 }
 // Tổng đã học đếm theo từ DUY NHẤT (một từ ở nhiều topic chỉ tính một lần).
-function totalLearnedCount(){
-  const seen = new Set();
-  TOPICS.forEach(t=>{ (t.words||[]).forEach(w=>{
-    if(learnedEntryOf(t.id,w)) seen.add(wordIdentity(w));
-  }); });
-  return seen.size;
-}
+function totalLearnedCount(){ return learnedStats().total; }
 // Tổng vốn từ duy nhất trong app (không phải tổng mục cộng dồn theo topic).
-function uniqueWordCount(){
-  const seen = new Set();
-  TOPICS.forEach(t=>{ if(t.type==='table') return;
-    (t.words||[]).forEach(w=>seen.add(wordIdentity(w))); });
-  return seen.size;
-}
+function uniqueWordCount(){ return _nonTableIdentities.size; }
 // Tiến độ một nhóm topic con, đếm theo định danh duy nhất trong nhóm.
-function groupProgress(subs){
-  const total = new Set(), done = new Set();
-  subs.forEach(t=>{ (t.words||[]).forEach(w=>{
-    const identity = wordIdentity(w);
-    total.add(identity);
-    if(learnedEntryOf(t.id,w)) done.add(identity);
-  }); });
-  return {total: total.size, cnt: done.size};
-}
-function todayNewCount(){
-  const today = todayStr(); const seen = new Set();
-  TOPICS.forEach(t=>{ (t.words||[]).forEach(w=>{
-    const e = learnedEntryOf(t.id,w);
-    if(e && e.d===today) seen.add(wordIdentity(w));
-  }); });
-  return seen.size;
-}
+function groupProgress(subs){ return progressOfTopics(subs); }
+function todayNewCount(){ return learnedStats().todayNew; }
 function dueWordsFlat(){
   const today = todayStr();
-  const seen = new Set(); const out = [];
-  TOPICS.forEach(t=>{
-    (t.words||[]).forEach(w=>{
-      const identity = wordIdentity(w);
-      if(seen.has(identity)) return;
-      const e = learnedEntryOf(t.id,w);
-      if(e && e.next <= today){ seen.add(identity); out.push({...w, _topicId:t.id}); }
-    });
+  const reps = [];
+  _learnedByIdentity.forEach((_, identity)=>{
+    const rep = learnedRep(identity);
+    if(rep && rep.entry.next<=today) reps.push(rep);
   });
-  return out;
+  reps.sort((a,b)=>a.pos-b.pos);
+  return reps.map(r=>({...r.word, _topicId:r.topicId}));
 }
 // Mỗi buổi học có danh sách riêng: từ sai được học lại 1 lần, kết quả đếm theo từ (không đếm lượt lặp)
 function requeueOnce(words,w){ if(!words._rq) words._rq=new Set(); const k=wordKey(w); if(!words._rq.has(k)){ words._rq.add(k); words.push(w); } }
@@ -5383,7 +5577,7 @@ function requeueOnce(words,w){ if(!words._rq) words._rq=new Set(); const k=wordK
 function freshSessionWords(words){
   const seen = new Set(); const out = [];
   words.forEach(w=>{ const k=wordKey(w); if(seen.has(k)) return; seen.add(k); const c={...w}; delete c._qMode; out.push(c); });
-  return out.sort(()=>Math.random()-0.5);
+  return shuffleInPlace(out);
 }
 function uniqueCount(words){ return new Set(words.map(wordKey)).size; }
 function missedCount(words){ return words._rq ? words._rq.size : 0; }
@@ -5484,34 +5678,53 @@ function clearScreenTimers(){ _screenTimers.forEach(clearTimeout); _screenTimers
 
 function allLearnedWordsFlat(){
   // Một từ ở nhiều topic chỉ thành MỘT thẻ ôn tập.
-  const seen = new Set(); const out = [];
-  TOPICS.forEach(t=>{
-    (t.words||[]).forEach(w=>{
-      const identity = wordIdentity(w);
-      if(seen.has(identity) || !learnedEntryOf(t.id,w)) return;
-      seen.add(identity);
-      out.push({...w, _topicId:t.id});
-    });
+  const reps = [];
+  _learnedByIdentity.forEach((_, identity)=>{
+    const rep = learnedRep(identity);
+    if(rep) reps.push(rep);
   });
-  return out;
+  reps.sort((a,b)=>a.pos-b.pos);
+  return reps.map(r=>({...r.word, _topicId:r.topicId}));
 }
 
 const REVIEW_RANGE_DAYS = {today:0, today_yesterday:1, week:6, '2weeks':13}; // gồm hôm nay: 7 / 14 ngày
 function wordsInRange(range){
   if(range==='difficult') return difficultWordsFlat();
-  const all = allLearnedWordsFlat();
-  if(range==='all') return all;
-  const cutoff = addDays(todayStr(), -REVIEW_RANGE_DAYS[range]);
-  return all.filter(w=>{
-    const e = learnedEntryOf(w._topicId, w);
-    return e && e.d >= cutoff;
+  const cutoff = range==='all' ? null : addDays(todayStr(), -REVIEW_RANGE_DAYS[range]);
+  const reps = [];
+  _learnedByIdentity.forEach((_, identity)=>{
+    const rep = learnedRep(identity);
+    if(rep && (!cutoff || rep.entry.d>=cutoff)) reps.push(rep);
   });
+  reps.sort((a,b)=>a.pos-b.pos);
+  return reps.map(r=>({...r.word, _topicId:r.topicId}));
 }
+// Lấy 3 đáp án nhiễu bằng lấy mẫu ngẫu nhiên có loại trùng, không lọc +
+// xáo trộn toàn bộ topic (TOPIK I ~1.500 ứng viên) cho mỗi câu.
 function pickDistractors(w, pool){
-  const topic = TOPICS.find(t=>t.id===w._topicId);
-  let candidates = topic ? topic.words.filter(x=>x.kr!==w.kr) : [];
-  if(candidates.length<3) candidates = candidates.concat(pool.filter(x=>x.kr!==w.kr));
-  return [...candidates].sort(()=>Math.random()-0.5).slice(0,3);
+  const topic = _topicById.get(w._topicId);
+  const out = [];
+  const used = new Set([w.kr]);
+  const draw = (arr)=>{
+    if(!arr || !arr.length) return;
+    let guard = arr.length*3;
+    while(out.length<3 && guard-->0){
+      const x = arr[Math.floor(Math.random()*arr.length)];
+      if(used.has(x.kr)) continue;
+      used.add(x.kr);
+      out.push(x);
+    }
+  };
+  if(topic) draw(topic.words);
+  if(out.length<3) draw(pool);
+  if(out.length<3){
+    const all = [...(topic?topic.words:[]), ...(pool||[])];
+    for(const x of all){
+      if(out.length>=3) break;
+      if(!used.has(x.kr)){ used.add(x.kr); out.push(x); }
+    }
+  }
+  return out;
 }
 // Levenshtein edit distance - used by the typing review mode to detect near-correct answers
 function levenshtein(a,b){
@@ -5546,7 +5759,10 @@ function ensureLazyData(kind){
     el.onload = resolve;
     el.onerror = ()=>reject(new Error(src));
     document.head.appendChild(el);
-  }))).then(()=>{ if(!lazyDataReady(kind)) throw new Error(kind); })
+  }))).then(()=>{
+    if(!lazyDataReady(kind)) throw new Error(kind);
+    if(kind==='study' && typeof warmGlossCaches==='function') warmGlossCaches();
+  })
     .catch(err=>{ delete _lazyDataState[kind]; throw err; });
   return _lazyDataState[kind];
 }
@@ -5568,6 +5784,7 @@ function renderLazyGate(kind, title){
 }
 
 let _lastScreenSig = null;
+let _lastEnterSig = null;
 // F-31: hash màn hiện tại để shell ghi vào history (Back/deep-link).
 function currentScreenHash(){
   if(inExamTab) return 'luyen-de';
@@ -5601,12 +5818,28 @@ function screenSignature(){
     inStatsTab, inReviewTab, reviewMode, reviewSession?reviewSession.idx:'',
     selGroup, selTopic?selTopic.id:'', selMode, session?session.idx:''].join('|');
 }
+// Chữ ký "đổi màn thật" cho animation screen-in: cập nhật trong cùng màn
+// (thẻ/câu tiếp theo, gõ sai, đổi chip…) không chạy lại animation toàn màn.
+function screenEnterSignature(){
+  const sessDone = (sess)=> sess && sess.words && sess.idx>=sess.words.length ? 'done' : '';
+  return [inExamTab, foundationView, examTypeId,
+    examSession ? (examSession.done?'done':'play') : '',
+    inStatsTab, inReviewTab, reviewMode,
+    reviewSession ? sessDone(reviewSession) : '',
+    matchSession ? (matchSession.matched.size>=matchSession.pairs.length && matchSession.pairs.length ? 'done' : 'play') : '',
+    selGroup, selTopic?selTopic.id:'', selMode,
+    session ? session.mode+':'+sessDone(session) : ''].join('|');
+}
 function render(){
   clearScreenTimers();
   window._synAdd=[];
   const sig = screenSignature();
   const screenChanged = _lastScreenSig!==null && sig!==_lastScreenSig;
   _lastScreenSig = sig;
+  const enterSig = screenEnterSignature();
+  if(enterSig!==_lastEnterSig){ app.classList.add('screen-enter'); }
+  else { app.classList.remove('screen-enter'); }
+  _lastEnterSig = enterSig;
   if(screenChanged && window.parent!==window){
     try{ window.parent.postMessage({krScreen: currentScreenHash()}, location.origin); }catch(e){}
   }
@@ -5835,13 +6068,14 @@ function renderTopicStats(){
   else if(gaps.length) tip = `Bạn học nhiều nhất ở “${escHtml(best.t.name)}” nhưng còn ${gaps.length} chủ đề chưa đụng tới — ví dụ “${gaps[0].t.name}”. Thử học vài từ ở chủ đề mới để vốn từ cân bằng hơn nhé.`;
   else if(weakest && weakest.pct<100) tip = `Tất cả chủ đề đều đã bắt đầu. Chủ đề còn ít tiến độ nhất là “${escHtml(weakest.t.name)}” (${weakest.pct}%) — quay lại đó để lấp đầy nhé.`;
   else tip = 'Xuất sắc! Bạn đã học hết mọi chủ đề. Hãy vào phần Ôn tập để giữ vững trí nhớ.';
-  const totalLearned = totalLearnedCount();
+  const stats = learnedStats();
+  const totalLearned = stats.total;
   const totalWords = uniqueWordCount(); // vốn từ duy nhất, không cộng dồn mục theo topic
   const overallPct = totalWords ? clampPct(totalLearned/totalWords*100) : 0;
   const streak = computeStreak();
-  const newToday = todayNewCount();
-  const due = dueWordsFlat().length;
-  const counts = leitnerCounts();
+  const newToday = stats.todayNew;
+  const due = stats.due;
+  const counts = [...stats.leitner];
   const mastered = counts[3]+counts[4]+counts[5];
   const masteredPct = totalLearned ? clampPct(mastered/totalLearned*100) : 0;
   const topicRow = (r)=>{
@@ -6038,8 +6272,7 @@ function highlightExamVocab(html, vocab){
 }
 function examWordIsLearned(w){
   if(!w || !w.kr) return false;
-  const identity = wordIdentity(w);
-  return TOPICS.some(t=>(t.words||[]).some(x=>wordIdentity(x)===identity && learnedEntryOf(t.id,x)));
+  return !!learnedRep(wordIdentity(w));
 }
 // Thêm từ vựng luyện đề vào mục đã học, dùng chung hệ thống kr_learned:
 // từ đã có trong một topic thì đánh dấu theo topic đó; từ chưa có topic nào
@@ -6055,8 +6288,10 @@ function addExamVocabToLearned(w){
     setLearnedEntry(identity, entry);
   }else{
     const t = ensureExamTopic();
-    if(!t.words.some(x=>wordIdentity(x)===identity)){
-      t.words.push({kr:w.kr, vi:w.vi, roman:w.roman||'', ex:[]});
+    if(!(_occByIdentity.get(identity) || []).some(o=>o.topicId===t.id)){
+      const newWord = {kr:w.kr, vi:w.vi, roman:w.roman||'', ex:[]};
+      t.words.push(newWord);
+      indexWord(t, newWord);
       try{ localStorage.setItem('kr_exam_words', JSON.stringify(t.words)); }catch(e){}
     }
     setLearnedEntry(identity, entry, t.id);
@@ -6380,13 +6615,8 @@ function recordExamHistory(type){
 }
 function startExamSession(type, count){
   stopExamSpeech();
-  const order = type.questions.map((_,i)=>i);
-  for(let i=order.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [order[i],order[j]] = [order[j],order[i]];
-  }
   const n = Math.max(1, Math.min(type.questions.length, count || type.questions.length));
-  const qIdxs = order.slice(0,n);
+  const qIdxs = samplePartial(type.questions.map((_,i)=>i), n);
   examSession = {questions:qIdxs.map(i=>type.questions[i]), qIdxs, idx:0, correct:0,
     picked:null, answers:[], done:false, autoPlayedIdx:-1, historySaved:false};
   saveExamProgress();
@@ -6422,14 +6652,21 @@ function debounceFoundationSearch(fn){
   _fdnSearchTimer = setTimeout(fn, 180);
 }
 const _fdnLazyBodies = new Map();
+// Thân mục đang đóng KHÔNG dựng HTML: chỉ giữ hàm dựng, mở mới chạy.
 function fdnBodyHTML(key, open, bodyHTML){
-  if(open) return `<div class="fdn-point-body">${bodyHTML}</div>`;
+  if(open){
+    _fdnLazyBodies.delete(key);
+    return `<div class="fdn-point-body">${typeof bodyHTML==='function' ? bodyHTML() : bodyHTML}</div>`;
+  }
   _fdnLazyBodies.set(key, bodyHTML);
   return `<div class="fdn-point-body" data-fdn-lazy="${escHtml(key)}"></div>`;
 }
 function fdnFillLazy(card, key){
   const body = card && card.querySelector('.fdn-point-body');
-  if(body && !body.innerHTML && _fdnLazyBodies.has(key)) body.innerHTML = _fdnLazyBodies.get(key);
+  if(body && !body.innerHTML && _fdnLazyBodies.has(key)){
+    const build = _fdnLazyBodies.get(key);
+    body.innerHTML = typeof build==='function' ? build() : build;
+  }
 }
 function fdnEmptyHTML(msg, example){
   return `<div class="fdn-empty">${msg}<br>Hãy thử từ khóa ngắn hơn, ví dụ ${example}.<br><button type="button" class="secondary fdn-clear-search" data-fdn-clear>Xóa tìm kiếm</button></div>`;
@@ -6557,9 +6794,15 @@ function renderFoundationExam(){
 function foundationNorm(s){
   return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 }
+const _fdnHayCache = new WeakMap();
+function fdnHay(obj, build){
+  let hay = _fdnHayCache.get(obj);
+  if(hay===undefined){ hay = foundationNorm(build()); _fdnHayCache.set(obj, hay); }
+  return hay;
+}
 function foundationPointMatches(p, q){
   if(!q) return true;
-  const hay = foundationNorm([p.title,p.form,(p.use||[]).join(' '),p.note||'',
+  const hay = fdnHay(p, ()=>[p.title,p.form,(p.use||[]).join(' '),p.note||'',
     ...(p.examples||[]).flatMap(e=>[e.kr,e.ro,e.vi])].join(' '));
   return q.split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
 }
@@ -6571,7 +6814,7 @@ function foundationPointHTML(p, num){
       <span class="fdn-point-title"><b>${escHtml(p.title)}</b><small>${escHtml(p.form)}</small></span>
       ${icon('chevronRight')}
     </button>
-    ${fdnBodyHTML('grammar:'+p.id, open, `
+    ${fdnBodyHTML('grammar:'+p.id, open, ()=>`
       <div class="fdn-form" lang="ko">${escHtml(p.form)}</div>
       <ul class="fdn-use">${(p.use||[]).map(u=>`<li>${escHtml(u)}</li>`).join('')}</ul>
       ${(p.examples||[]).map(e=>`<div class="fdn-ex">
@@ -6671,8 +6914,10 @@ function foundationVoiceWarnHTML(){
 }
 // Tham chiếu [topicId, kr] -> từ thật trong kho 1.701 từ (phiên âm/nghĩa lấy từ kho).
 function foundationWordOf(ref){
-  const topic = TOPICS.find(t=>t.id===ref[0]);
-  const word = topic && (topic.words||[]).find(w=>w.kr===ref[1]);
+  const topic = _topicById.get(ref[0]);
+  const byKr = _topicWordsByKr.get(ref[0]);
+  const matches = byKr && byKr.get(ref[1]);
+  const word = matches && matches[0];
   return word ? {topic, word} : null;
 }
 // Thêm từ nền tảng vào mục đã học, dùng chung kr_learned như luyện đề:
@@ -6691,10 +6936,14 @@ function addFoundationWordToLearned(topicId, kr){
   saveLearned();
   return true;
 }
+let _fdnVocabStatsCache = null;
 function foundationVocabStats(){
-  const themes = (foundationData() && foundationData().vocabThemes) || [];
+  const data = foundationData();
+  if(_fdnVocabStatsCache && _fdnVocabStatsCache.data===data &&
+     _fdnVocabStatsCache.version===_dataVersion) return _fdnVocabStatsCache.stats;
+  const themes = (data && data.vocabThemes) || [];
   const refs = themes.flatMap(t=>t.words||[]);
-  return {
+  const stats = {
     themes: themes.length,
     refs: refs.length,
     // Tính theo định danh từ: đồng âm khác nghĩa tách riêng, cùng một từ
@@ -6703,17 +6952,20 @@ function foundationVocabStats(){
     learned: new Set(refs.filter(r=>foundationWordIsLearned(r[0], r[1]))
       .map(r=>{ const it=foundationWordOf(r); return it?wordIdentity(it.word):r[0]+'\u0000'+r[1]; })).size,
   };
+  _fdnVocabStatsCache = {data, version:_dataVersion, stats};
+  return stats;
 }
 function foundationWordMatches(item, theme, q){
   if(!q) return true;
-  const hay = foundationNorm([item.word.kr, item.word.roman||'', item.word.vi||'',
-    item.topic.name, theme.name].join(' '));
+  const hay = fdnHay(item.word, ()=>[item.word.kr, item.word.roman||'', item.word.vi||'',
+    item.topic.name].join(' ')) + ' ' + foundationNorm(theme.name);
   return q.split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
 }
 function foundationVocabListHTML(){
   const themes = (foundationData() && foundationData().vocabThemes) || [];
   const q = foundationNorm(foundationVocabQuery.trim());
   let shown = 0;
+  let renderBudget = q ? 100 : Infinity; // tìm kiếm: tối đa 100 dòng đầu
   const html = themes
     .filter(t=>foundationVocabThemeId==='all' || t.id===foundationVocabThemeId)
     .map(theme=>{
@@ -6721,6 +6973,8 @@ function foundationVocabListHTML(){
         .filter(item=>foundationWordMatches(item, theme, q));
       if(!items.length) return '';
       shown += items.length;
+      const renderItems = items.slice(0, Math.max(0, renderBudget));
+      renderBudget -= renderItems.length;
       const learnedN = items.filter(item=>foundationWordIsLearned(item.topic.id, item.word.kr)).length;
       const open = foundationVocabOpen.has(theme.id) || !!q;
       return `<div class="fdn-point${open?' open':''}" data-fdn-vocab-theme-card="${escHtml(theme.id)}">
@@ -6729,8 +6983,8 @@ function foundationVocabListHTML(){
           <span class="fdn-point-title"><b>${escHtml(theme.name)}</b><small>${escHtml(theme.desc)} · đã học ${learnedN}/${items.length} từ</small></span>
           ${icon('chevronRight')}
         </button>
-        ${fdnBodyHTML('vocab:'+theme.id, open, `
-          ${items.map(item=>{
+        ${fdnBodyHTML('vocab:'+theme.id, open, ()=>`
+          ${renderItems.map(item=>{
             const w = item.word;
             const done = examWordIsLearned(w);
             return `<div class="fdn-word">
@@ -6746,6 +7000,7 @@ function foundationVocabListHTML(){
               </div>
             </div>`;
           }).join('')}
+          ${items.length>renderItems.length ? `<div class="rv-more">… còn ${items.length-renderItems.length} từ khớp nữa — gõ thêm để thu hẹp kết quả</div>` : ''}
         `)}
       </div>`;
     }).join('');
@@ -6821,7 +7076,7 @@ function foundationPhraseStats(){
 }
 function foundationPhraseMatches(p, group, q){
   if(!q) return true;
-  const hay = foundationNorm([p.kr, p.ro, p.vi, p.note||'', group.name].join(' '));
+  const hay = fdnHay(p, ()=>[p.kr, p.ro, p.vi, p.note||''].join(' ')) + ' ' + foundationNorm(group.name);
   return q.split(/\s+/).filter(Boolean).every(w=>hay.includes(w));
 }
 function foundationPhraseListHTML(){
@@ -6841,7 +7096,7 @@ function foundationPhraseListHTML(){
           <span class="fdn-point-title"><b>${escHtml(group.name)}</b><small>${escHtml(group.desc)} · ${phrases.length} mẫu câu</small></span>
           ${icon('chevronRight')}
         </button>
-        ${fdnBodyHTML('phrase:'+group.id, open, `
+        ${fdnBodyHTML('phrase:'+group.id, open, ()=>`
           ${phrases.map(p=>`<div class="fdn-ex">
             <div class="fdn-ex-main">
               <div class="fdn-ex-kr" lang="ko">${escHtml(p.kr)}</div>
@@ -6920,7 +7175,7 @@ function foundationStrategyCardHTML(strategy, type, sectionName){
       <span class="fdn-point-title"><b>${escHtml(m.short)}</b><small>${escHtml(sectionName)}${type.range && type.range!==sectionName ? ' · '+escHtml(type.range) : ''} · ${type.questions.length} câu luyện trong app</small></span>
       ${icon('chevronRight')}
     </button>
-    ${fdnBodyHTML('strategy:'+type.id, open, `
+    ${fdnBodyHTML('strategy:'+type.id, open, ()=>`
       <p class="fdn-desc">${escHtml(type.desc)}</p>
       <div class="fdn-strat-h">${icon('eye')} Nhận diện dạng</div>
       <p class="fdn-desc">${escHtml(strategy.recognize)}</p>
@@ -7130,7 +7385,16 @@ function renderExamTip(type){
   </div>`;
   document.getElementById('back').onclick=()=>{ stopExamSpeech(); examTypeId=null; examSession=null; render(); };
   app.querySelectorAll('[data-exam-count]').forEach(b=>{
-    b.onclick=()=>{ examChosenCount = Number(b.dataset.examCount); render(); };
+    b.onclick=()=>{
+      examChosenCount = Number(b.dataset.examCount);
+      app.querySelectorAll('[data-exam-count]').forEach(x=>{
+        const on = Number(x.dataset.examCount)===examChosenCount;
+        x.classList.toggle('selected', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+      const startBtn = document.getElementById('examStart');
+      if(startBtn) startBtn.innerHTML = `${icon('play')} Bắt đầu làm bài · ${examChosenCount} câu`;
+    };
   });
   const resumeBtn = document.getElementById('examResume');
   if(resumeBtn) resumeBtn.onclick=()=>{ if(resumeExamSession(type)) render(); };
@@ -7351,7 +7615,7 @@ function examTileSub(){
   return `${total} câu · ${types.length} dạng Nghe & Đọc`;
 }
 function bottomNavHTML(active){
-  const due = dueWordsFlat().length;
+  const due = learnedStats().due;
   const item = (id, iconName, label, badge)=>`<button type="button" class="${active===id?'on':''}" data-nav="${id}"${active===id?' aria-current="page"':''}>${icon(iconName)}<span>${label}</span>${badge?`<span class="nav-badge">${badge}</span>`:''}</button>`;
   return `<nav class="bottom-nav" aria-label="Điều hướng chính">
     ${item('home','home','Trang chủ')}
@@ -7376,9 +7640,10 @@ function bindBottomNav(){
 }
 function renderHome(){
   const streak = computeStreak();
-  const due = dueWordsFlat().length;
-  const newToday = todayNewCount();
-  const totalLearned = totalLearnedCount();
+  const stats = learnedStats();
+  const due = stats.due;
+  const newToday = stats.todayNew;
+  const totalLearned = stats.total;
   const totalWords = uniqueWordCount(); // vốn từ duy nhất, không cộng dồn mục theo topic
   const pct = totalWords ? clampPct(totalLearned/totalWords*100) : 0;
   const pctLabel = totalWords && totalLearned>0 && totalLearned/totalWords<0.1 ? (totalLearned/totalWords*100).toFixed(1)+'%' : pct+'%';
@@ -7452,7 +7717,7 @@ function renderHome(){
     <button type="button" class="${homeTab==='custom'?'primary':'secondary'}" id="tabCustom" style="margin-bottom:0;">${icon('grid')} Chủ đề của tôi</button>
     <button type="button" class="${homeTab==='roadmap'?'primary':'secondary'}" id="tabRoadmap" style="margin-bottom:0;">${icon('route')} Lộ trình</button>
   </div>
-  ${homeTab==='custom' ? renderCustomTabHTML() : renderRoadmapTabHTML()}
+  <div id="homeTabBody">${homeTab==='custom' ? renderCustomTabHTML() : renderRoadmapTabHTML()}</div>
   <div class="section-head"><h2>Nhịp học của bạn</h2><span>${totalLearned}/${totalWords} từ</span></div>
   <div class="card home-card">${renderChartHTML()}</div>
   <div class="card home-card">
@@ -7483,8 +7748,18 @@ function renderHome(){
     selTopic = TOPICS.find(t=>t.id===continueBtn.dataset.id); selMode=null; session=null;
     logRecentTopic(continueBtn.dataset.id); render();
   };
-  document.getElementById('tabCustom').onclick = ()=>{ homeTab='custom'; render(); };
-  document.getElementById('tabRoadmap').onclick = ()=>{ homeTab='roadmap'; render(); };
+  const switchHomeTab = (tab)=>{
+    if(homeTab===tab) return;
+    homeTab = tab;
+    const c = document.getElementById('tabCustom'), r = document.getElementById('tabRoadmap');
+    c.className = homeTab==='custom' ? 'primary' : 'secondary';
+    r.className = homeTab==='roadmap' ? 'primary' : 'secondary';
+    document.getElementById('homeTabBody').innerHTML =
+      homeTab==='custom' ? renderCustomTabHTML() : renderRoadmapTabHTML();
+    bindTopicCardEvents();
+  };
+  document.getElementById('tabCustom').onclick = ()=>switchHomeTab('custom');
+  document.getElementById('tabRoadmap').onclick = ()=>switchHomeTab('roadmap');
   app.querySelectorAll('.recent-chip').forEach(b=>{
     b.onclick=()=>{ selTopic=TOPICS.find(t=>t.id===b.dataset.id); selMode=null; session=null; logRecentTopic(b.dataset.id); render(); };
   });
@@ -7578,26 +7853,47 @@ function renderModeScreen(){
 }
 function progressBar(idx,total){ return `<div class="progressbar"><div style="width:${(idx/total)*100}%"></div></div>`; }
 
+const _formatGrammarCache = new Map();
 function formatGrammar(g){
   if(!g) return '';
+  if(_formatGrammarCache.has(g)) return _formatGrammarCache.get(g);
   // Mỗi mệnh đề "từ: giải thích." là một mục TỪ VỰNG MỚI riêng (kèm nút +
   // nếu là từ vựng thật), dạng chia hiện dạng gốc → dạng chia kèm nhãn.
-  return g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
+  const html = g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
     .flatMap(cl=>glossClauseItems(cl, '.'))
     .map(glossItemHTML)
     .join('');
+  if(_formatGrammarCache.size>4000) _formatGrammarCache.clear();
+  _formatGrammarCache.set(g, html);
+  return html;
 }
 // Tách giải thích gộp ("신선한 재료로: ...") thành từng mục từ vựng riêng,
 // mỗi mục kèm nút + thêm dạng gốc vào danh sách học (nếu là từ vựng thật).
+const _splitGlossCache = new WeakMap();
 function splitGlossHTML(e){
   if(!e.g) return '';
+  if(_splitGlossCache.has(e)) return _splitGlossCache.get(e);
   const items = e.g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
     .flatMap(cl=>glossClauseItems(cl, ''));
-  return `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${items.map(glossItemHTML).join('')}</div></div>`;
+  const html = `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${items.map(glossItemHTML).join('')}</div></div>`;
+  _splitGlossCache.set(e, html);
+  return html;
 }
 window._synAdd=[];
 function activeSess(){ return inReviewTab ? reviewSession : session; }
-function synAddBtn(o){ const i=window._synAdd.push(o)-1; const S=activeSess(); const inS=S&&S.words&&S.words.some(x=>x.kr===o.kr&&x.vi===o.vi); return `<button class="syn-add${inS?' done':''}" data-i="${i}" type="button" title="Thêm vào phiên học">${inS?'✓':'+'}</button>`; }
+function synAddBtn(o){
+  const i = window._synAdd.push(o)-1;
+  const S = activeSess();
+  let inS = false;
+  if(S && S.words){
+    if(!S._wordKeySet || S._wordKeySetSize!==S.words.length){
+      S._wordKeySet = new Set(S.words.map(x=>x.kr+'\u0000'+x.vi));
+      S._wordKeySetSize = S.words.length;
+    }
+    inS = S._wordKeySet.has(o.kr+'\u0000'+o.vi);
+  }
+  return `<button class="syn-add${inS?' done':''}" data-i="${i}" type="button" title="Thêm vào phiên học">${inS?'✓':'+'}</button>`;
+}
 function relatedContent(k){ return (window.KR_RELATED_EXAMPLES||{})[k]||null; }
 function synFindWord(k,v,r){
   // Chọn thẻ đúng nghĩa của cặp đồng/trái nghĩa: ưu tiên headword có nghĩa
@@ -7606,14 +7902,16 @@ function synFindWord(k,v,r){
   // dùng ví dụ từ liên quan của đúng nghĩa đó, không mở sai thẻ.
   const toks=s=>new Set(String(s||'').toLowerCase().replace(/\([^)]*\)/g,' ').split(/[^0-9a-zà-ỹ]+/).filter(x=>x.length>=2));
   const vt=toks(v); let best=null,bestScore=0;
-  for(const t of TOPICS){ for(const f of (t.words||[])){ if(f.kr!==k) continue;
+  for(const o of (_occByKr.get(k) || [])){
+    const f = o.word;
     const score=[...toks(f.vi)].filter(x=>vt.has(x)).length;
-    if(score>bestScore){ bestScore=score; best={...f,_src:t.id,_topicId:t.id}; }
-  } }
+    if(score>bestScore){ bestScore=score; best={...f,_src:o.topicId,_topicId:o.topicId}; }
+  }
   if(best) return best;
   const c=relatedContent(k);
   if(c?.ex?.length) return {kr:k,vi:v,roman:r||'',ex:c.ex,_src:null,_topicId:null};
-  for(const t of TOPICS){ const f=(t.words||[]).find(x=>x.kr===k); if(f) return {...f,_src:t.id,_topicId:t.id}; }
+  const firstOcc = (_occByKr.get(k) || [])[0];
+  if(firstOcc) return {...firstOcc.word,_src:firstOcc.topicId,_topicId:firstOcc.topicId};
   return {kr:k,vi:v,roman:r||'',ex:c?.ex||[],_src:null,_topicId:null};
 }
 function synBlockHTML(w){
@@ -7669,7 +7967,7 @@ function bindExampleSpeakButtons(container){
   container.querySelectorAll('.gloss-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation();
     if(b.disabled) return;
     addExamVocabToLearned({kr:b.dataset.kr, vi:b.dataset.vi, roman:b.dataset.roman||''});
-    refreshGlossAddButtons(document);
+    refreshGlossAddButtons(document, wordIdentity({kr:b.dataset.kr, vi:b.dataset.vi}));
   }; });
   container.querySelectorAll('.syn-btn').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const root=container; const t=b.dataset.t;
     root.querySelectorAll('.syn-btn').forEach(x=>{ const on=x===b && !b.classList.contains('on'); x.classList.toggle('on', on); x.setAttribute('aria-pressed',String(on)); });
@@ -7818,8 +8116,8 @@ function renderMC(){
   const {words, idx} = session;
   if(idx>=words.length) return renderSessionDone();
   const w = words[idx];
-  const others = selTopic.words.filter(x=>x.kr!==w.kr).sort(()=>Math.random()-0.5).slice(0,3);
-  const options = [w, ...others].sort(()=>Math.random()-0.5);
+  const others = pickDistractors({...w, _topicId:selTopic.id}, []);
+  const options = shuffleInPlace([w, ...others]);
   if(!w._qMode) w._qMode = ['kr2vi','vi2kr','listen'][Math.floor(Math.random()*3)];
   const qMode = w._qMode;
   const m = topicMeta(selTopic.id);
@@ -7894,33 +8192,46 @@ function renderSessionDone(){
 function renderReview(){
   const items = selTopic.words.filter(w=>learnedEntryOf(selTopic.id,w));
   const m = topicMeta(selTopic.id);
-  app.innerHTML = `
-  <div class="page-wrap">
-  <div class="topbar"><button type="button" class="ghost back-pill" id="back">${icon('arrowLeft')} Quay lại</button></div>
-  ${pageHeadHTML(m[0], m[1], 'Ôn tập theo chủ đề', escHtml(selTopic.name), `${items.length} từ đã học trong chủ đề này`)}
-  <div class="rv-word-list">
-    ${items.length===0 ? '<div class="empty-state"><p>Bạn chưa học từ nào trong chủ đề này. Hãy học Flashcard hoặc Trắc nghiệm trước nhé!</p></div>' :
-    items.map((w,i)=>`<div class="rv-word">
+  const PAGE = 50;
+  let shownCount = Math.min(PAGE, items.length);
+  const rowHTML = (w,i)=>`<div class="rv-word">
       ${topicIcoHTML(selTopic.id)}
       <div class="rv-word-main">
         <div class="rv-word-kr"><span lang="ko">${escHtml(w.kr)}</span><span class="roman-inline">${escHtml(w.roman)}</span></div>
         <div class="rv-word-vi">${escHtml(w.vi)}</div>
       </div>
       <button type="button" class="rv-speak" data-speak-i="${i}" title="Nghe phát âm" aria-label="Nghe phát âm ${escHtml(w.kr)}">${icon('volume')}</button>
-    </div>`).join('')}
+    </div>`;
+  app.innerHTML = `
+  <div class="page-wrap">
+  <div class="topbar"><button type="button" class="ghost back-pill" id="back">${icon('arrowLeft')} Quay lại</button></div>
+  ${pageHeadHTML(m[0], m[1], 'Ôn tập theo chủ đề', escHtml(selTopic.name), `${items.length} từ đã học trong chủ đề này`)}
+  <div class="rv-word-list" id="rvTopicList">
+    ${items.length===0 ? '<div class="empty-state"><p>Bạn chưa học từ nào trong chủ đề này. Hãy học Flashcard hoặc Trắc nghiệm trước nhé!</p></div>' :
+    items.slice(0, shownCount).map(rowHTML).join('')}
   </div>
+  ${items.length>shownCount ? `<button type="button" class="secondary" id="rvMoreBtn" style="width:100%;margin-top:12px;">Xem thêm ${Math.min(PAGE, items.length-shownCount)} từ (còn ${items.length-shownCount} từ)</button>` : ''}
   </div>`;
   document.getElementById('back').onclick=()=>{ selMode=null; render(); };
-  app.querySelectorAll('[data-speak-i]').forEach(b=>{ b.onclick=()=>speak(items[+b.dataset.speakI].kr); });
+  const list = document.getElementById('rvTopicList');
+  list.onclick=(e)=>{
+    const b = e.target.closest && e.target.closest('[data-speak-i]');
+    if(b) speak(items[+b.dataset.speakI].kr);
+  };
+  const moreBtn = document.getElementById('rvMoreBtn');
+  if(moreBtn) moreBtn.onclick=()=>{
+    const next = Math.min(items.length, shownCount+PAGE);
+    list.insertAdjacentHTML('beforeend',
+      items.slice(shownCount, next).map((w,i)=>rowHTML(w, shownCount+i)).join(''));
+    shownCount = next;
+    if(shownCount>=items.length) moreBtn.remove();
+    else moreBtn.textContent = `Xem thêm ${Math.min(PAGE, items.length-shownCount)} từ (còn ${items.length-shownCount} từ)`;
+  };
 }
 
 let chartMode='week', chartOffset=0;
 function buildChartBuckets(mode, offset){
-  const counts={};
-  const seenDay = new Set();
-  TOPICS.forEach(t=>{ (t.words||[]).forEach(w=>{ const e=learnedEntryOf(t.id,w);
-    const identity = wordIdentity(w);
-    if(e&&e.d&&!seenDay.has(identity)){ seenDay.add(identity); counts[e.d]=(counts[e.d]||0)+1; } }); });
+  const counts = learnedStats().chartCounts;
   const now=new Date(); const out=[]; let title='';
   if(mode==='week'){
     const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()); const wd=(mon.getDay()+6)%7; mon.setDate(mon.getDate()-wd+offset*7);
@@ -8029,6 +8340,7 @@ function importBackup(file){
         try{ localStorage.setItem('kr_exam_words', JSON.stringify(parsed.examWords)); }catch(err){}
         const i = TOPICS.findIndex(t=>t.id==='luyen-de');
         if(i>=0) TOPICS.splice(i,1);
+        rebuildWordIndex();
         if(parsed.examWords.length) ensureExamTopic();
       }
       if(parsed.learned) learned = parsed.learned;
@@ -8056,17 +8368,7 @@ function importBackup(file){
 
 // ===== Đợt 2: helper trình bày Ôn tập/Thống kê (chỉ đọc dữ liệu sẵn có) =====
 const LEITNER_COLORS = ['var(--lv0)','var(--lv1)','var(--lv2)','var(--lv3)','var(--lv4)','var(--lv5)'];
-function leitnerCounts(){
-  const c = [0,0,0,0,0,0];
-  const seen = new Set();
-  TOPICS.forEach(t=>{ (t.words||[]).forEach(w=>{
-    const identity = wordIdentity(w);
-    if(seen.has(identity)) return;
-    const e = learnedEntryOf(t.id,w);
-    if(e){ seen.add(identity); c[Math.max(0, Math.min(5, e.lvl||0))]++; }
-  }); });
-  return c;
-}
+function leitnerCounts(){ return [...learnedStats().leitner]; }
 function wordEntry(w){ return learnedEntryOf(w._topicId, w); }
 function lvDotsHTML(lvl){
   return `<span class="lv-dots" role="img" aria-label="Mức ghi nhớ ${lvl} trên 5">${[0,1,2,3,4,5].map(i=>`<i class="${i<=lvl?'on':''}"></i>`).join('')}</span>`;
@@ -8091,10 +8393,10 @@ function sessHeadHTML(chipHTML, idx, total, label, isDoneCount){
   return `<div class="topbar study-topbar">
     <button type="button" class="ghost back-pill" id="exit">${icon('arrowLeft')} Thoát</button>
     ${chipHTML}
-    <span class="sub study-count">${shown}/${total}</span>
+    <span class="sub study-count" id="sessCount">${shown}/${total}</span>
   </div>
-  <div class="study-progress-meta"><span>${isDoneCount?'Đã ghép':label} <b>${shown}</b> / ${total}</span><span${label==='Cặp'?'':' class="study-remaining"'}>còn ${remaining} ${label==='Cặp'?'cặp':'thẻ'}</span></div>
-  <div class="study-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx}" aria-label="Tiến trình phiên ôn"><div class="study-progress-fill" style="width:${total?(idx/total)*100:0}%"></div></div>`;
+  <div class="study-progress-meta"><span>${isDoneCount?'Đã ghép':label} <b id="sessDone">${shown}</b> / ${total}</span><span id="sessRemain"${label==='Cặp'?'':' class="study-remaining"'}>còn ${remaining} ${label==='Cặp'?'cặp':'thẻ'}</span></div>
+  <div class="study-progressbar" id="sessBar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${idx}" aria-label="Tiến trình phiên ôn"><div class="study-progress-fill" id="sessFill" style="width:${total?(idx/total)*100:0}%"></div></div>`;
 }
 function topicChipHTML(topicId){
   const t = TOPICS.find(x=>x.id===topicId);
@@ -8123,23 +8425,20 @@ const REVIEW_RANGE_LABELS = {
   today:'Hôm nay', today_yesterday:'Hôm nay + hôm qua', week:'7 ngày qua', '2weeks':'14 ngày qua', all:'Tất cả', difficult:'Từ khó'
 };
 function renderReviewScreen(){
-  const words = wordsInRange(reviewRange);
-  const due = dueWordsFlat().length;
-  const totalLearned = totalLearnedCount();
-  const hard = difficultCount();
+  // Số liệu lấy từ cache một vòng (learnedStats); bấm chip khoảng chỉ thay
+  // vùng #rvDynamic tại chỗ — không tính lại toàn kho, không dựng lại hero,
+  // không chạy animation toàn màn.
+  const stats = learnedStats();
+  const due = stats.due;
+  const totalLearned = stats.total;
+  const hard = stats.hard;
+  const rangeCounts = stats.rangeCounts;
   const today = todayStr();
-  const rangeCounts = {};
-  Object.keys(REVIEW_RANGE_LABELS).forEach(r=>{ rangeCounts[r] = wordsInRange(r).length; });
-  const sorted = [...words].sort((a,b)=>{
-    const ea = wordEntry(a), eb = wordEntry(b);
-    const da = ea && ea.next<=today ? 0 : 1, db = eb && eb.next<=today ? 0 : 1;
-    return da-db || ((ea?ea.lvl:0)-(eb?eb.lvl:0)) || String(ea?ea.next:'').localeCompare(String(eb?eb.next:''));
-  });
-  const shown = sorted.slice(0,30);
-  const wordRow = (w,i)=>{
-    const e = wordEntry(w);
+  let words = [];
+  let shown = [];
+  const wordRow = ({w, e}, i)=>{
     const lvl = e ? e.lvl : 0;
-    const isHard = isDifficult(w._topicId,w.kr,w.vi);
+    const isHard = isDifficultIdentity(wordIdentity(w), w._topicId);
     const isDue = !!(e && e.next<=today);
     const status = isHard ? '<span class="rv-status hard">Từ khó</span>'
       : isDue ? '<span class="rv-status due">Đến hạn ôn</span>'
@@ -8161,31 +8460,17 @@ function renderReviewScreen(){
       <span><b>${title}</b><small>${desc}</small></span>
       <span class="rv-mode-go">${disabled ? disabledNote : `Bắt đầu ${icon('chevronRight')}`}</span>
     </button>`;
-  app.innerHTML = `
-  <div class="page-wrap">
-  <div class="topbar"><button type="button" class="ghost back-pill" id="back">${icon('arrowLeft')} Quay lại</button></div>
-  ${pageHeadHTML('repeat','#47806f','Wordtrail · Ôn tập','Ôn tập từ đã học','Ôn đúng lúc, nhớ lâu hơn — chọn khoảng thời gian và cách ôn')}
-  <section class="rv-hero" aria-label="Tổng quan ôn tập">
-    <div class="rv-hero-top">
-      <div class="rv-due${due>0?' has-due':''}"><b>${due}</b><span>từ đến hạn<br>hôm nay</span></div>
-      <div class="rv-hero-stats">
-        <div class="ov-row"><span class="ov-ico">${icon('checkCircle')}</span><span class="ov-label">Từ đã học</span><b>${totalLearned}</b></div>
-        <div class="ov-row"><span class="ov-ico">${icon('star')}</span><span class="ov-label">Từ khó đã đánh dấu</span><b>${hard}</b></div>
-        <div class="ov-row"><span class="ov-ico">${icon('flame')}</span><span class="ov-label">Ngày học liên tiếp</span><b>${computeStreak()}</b></div>
-      </div>
-    </div>
-    ${totalLearned ? leitnerBarHTML(leitnerCounts()) : ''}
-    <div class="rv-hero-note">${due>0
-      ? `Có <b>${due} từ</b> đã đến hạn ôn. Chọn khoảng <b>Tất cả</b> rồi bắt đầu một cách ôn bên dưới để xử lý chúng trước.`
-      : totalLearned
-        ? 'Không có từ nào đến hạn hôm nay — trí nhớ đang được giữ tốt. Bạn vẫn có thể ôn trước bất cứ lúc nào.'
-        : 'Bạn chưa học từ nào. Học vài từ ở trang chủ trước, rồi quay lại đây để ôn nhé.'}</div>
-  </section>
-  <div class="section-head"><h2>Khoảng thời gian</h2><span>${words.length} từ đã chọn</span></div>
-  <div class="rv-range-grid" id="rangeRow" role="group" aria-label="Chọn khoảng thời gian ôn">
-    ${Object.keys(REVIEW_RANGE_LABELS).map(r=>`<button type="button" class="rv-range${reviewRange===r?' selected':''}" data-r="${r}" aria-pressed="${reviewRange===r}"><b>${REVIEW_RANGE_LABELS[r]}</b><small>${rangeCounts[r]} từ</small></button>`).join('')}
-  </div>
-  ${words.length>0 ? `
+  const rangeBodyHTML = ()=>{
+    words = wordsInRange(reviewRange);
+    const sorted = words
+      .map(w=>({w, e:wordEntry(w)}))
+      .sort((a,b)=>{
+        const da = a.e && a.e.next<=today ? 0 : 1, db = b.e && b.e.next<=today ? 0 : 1;
+        return da-db || ((a.e?a.e.lvl:0)-(b.e?b.e.lvl:0)) ||
+          String(a.e?a.e.next:'').localeCompare(String(b.e?b.e.next:''));
+      });
+    shown = sorted.slice(0,30);
+    return `${words.length>0 ? `
   <div class="section-head"><h2>Cách ôn</h2><span>${words.length} từ</span></div>
   <div class="rv-mode-grid">
     ${modeTile('rFlashBtn','layers','#47806f','Flashcard',`Lật thẻ ôn ${words.length} từ, tự đánh giá mức nhớ`)}
@@ -8207,34 +8492,80 @@ function renderReviewScreen(){
       ${totalLearned && reviewRange!=='all' ? `<button type="button" class="primary" id="emptyAll">Xem tất cả ${totalLearned} từ đã học</button>` : ''}
       ${!totalLearned ? `<button type="button" class="primary" id="emptyHome">Về trang chủ học từ mới</button>` : ''}
     </div>
-  </div>`}
+  </div>`}`;
+  };
+  app.innerHTML = `
+  <div class="page-wrap">
+  <div class="topbar"><button type="button" class="ghost back-pill" id="back">${icon('arrowLeft')} Quay lại</button></div>
+  ${pageHeadHTML('repeat','#47806f','Wordtrail · Ôn tập','Ôn tập từ đã học','Ôn đúng lúc, nhớ lâu hơn — chọn khoảng thời gian và cách ôn')}
+  <section class="rv-hero" aria-label="Tổng quan ôn tập">
+    <div class="rv-hero-top">
+      <div class="rv-due${due>0?' has-due':''}"><b>${due}</b><span>từ đến hạn<br>hôm nay</span></div>
+      <div class="rv-hero-stats">
+        <div class="ov-row"><span class="ov-ico">${icon('checkCircle')}</span><span class="ov-label">Từ đã học</span><b>${totalLearned}</b></div>
+        <div class="ov-row"><span class="ov-ico">${icon('star')}</span><span class="ov-label">Từ khó đã đánh dấu</span><b>${hard}</b></div>
+        <div class="ov-row"><span class="ov-ico">${icon('flame')}</span><span class="ov-label">Ngày học liên tiếp</span><b>${computeStreak()}</b></div>
+      </div>
+    </div>
+    ${totalLearned ? leitnerBarHTML([...stats.leitner]) : ''}
+    <div class="rv-hero-note">${due>0
+      ? `Có <b>${due} từ</b> đã đến hạn ôn. Chọn khoảng <b>Tất cả</b> rồi bắt đầu một cách ôn bên dưới để xử lý chúng trước.`
+      : totalLearned
+        ? 'Không có từ nào đến hạn hôm nay — trí nhớ đang được giữ tốt. Bạn vẫn có thể ôn trước bất cứ lúc nào.'
+        : 'Bạn chưa học từ nào. Học vài từ ở trang chủ trước, rồi quay lại đây để ôn nhé.'}</div>
+  </section>
+  <div class="section-head"><h2>Khoảng thời gian</h2><span id="rvSelCount"></span></div>
+  <div class="rv-range-grid" id="rangeRow" role="group" aria-label="Chọn khoảng thời gian ôn">
+    ${Object.keys(REVIEW_RANGE_LABELS).map(r=>`<button type="button" class="rv-range${reviewRange===r?' selected':''}" data-r="${r}" aria-pressed="${reviewRange===r}"><b>${REVIEW_RANGE_LABELS[r]}</b><small>${rangeCounts[r]} từ</small></button>`).join('')}
+  </div>
+  <div id="rvDynamic"></div>
   </div>
   ${bottomNavHTML('review')}`;
   bindBottomNav();
   document.getElementById('back').onclick=()=>{ inReviewTab=false; render(); };
-  app.querySelectorAll('#rangeRow .rv-range').forEach(c=>{ c.onclick=()=>{ reviewRange=c.dataset.r; render(); }; });
-  app.querySelectorAll('[data-speak-i]').forEach(b=>{ b.onclick=()=>speak(shown[+b.dataset.speakI].kr); });
-  const emptyAll = document.getElementById('emptyAll');
-  if(emptyAll) emptyAll.onclick=()=>{ reviewRange='all'; render(); };
-  const emptyHome = document.getElementById('emptyHome');
-  if(emptyHome) emptyHome.onclick=()=>{ inReviewTab=false; render(); };
-  const rFlashBtn = document.getElementById('rFlashBtn');
-  if(rFlashBtn) rFlashBtn.onclick=()=>{
-    reviewSession = {words:freshSessionWords(words), idx:0, correct:0, wrong:0};
-    reviewMode='flash'; render();
+  const dyn = document.getElementById('rvDynamic');
+  const refreshRangeBody = ()=>{
+    dyn.innerHTML = rangeBodyHTML();
+    document.getElementById('rvSelCount').textContent = `${words.length} từ đã chọn`;
+    bindRangeBody();
   };
-  const rMcBtn = document.getElementById('rMcBtn');
-  if(rMcBtn) rMcBtn.onclick=()=>{
-    reviewSession = {words:freshSessionWords(words), idx:0, correct:0, wrong:0};
-    reviewMode='mc'; render();
+  const switchRange = (r)=>{
+    if(reviewRange===r) return;
+    reviewRange = r;
+    app.querySelectorAll('#rangeRow .rv-range').forEach(c=>{
+      const on = c.dataset.r===r;
+      c.classList.toggle('selected', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    refreshRangeBody();
   };
-  const rTypeBtn = document.getElementById('rTypeBtn');
-  if(rTypeBtn) rTypeBtn.onclick=()=>{
-    reviewSession = {words:freshSessionWords(words), idx:0, correct:0, wrong:0, _lastTypeIdx:-1};
-    reviewMode='type'; render();
+  app.querySelectorAll('#rangeRow .rv-range').forEach(c=>{
+    c.onclick=()=>switchRange(c.dataset.r);
+  });
+  const bindRangeBody = ()=>{
+    dyn.querySelectorAll('[data-speak-i]').forEach(b=>{
+      b.onclick=()=>speak(shown[+b.dataset.speakI].w.kr);
+    });
+    const emptyAll = document.getElementById('emptyAll');
+    if(emptyAll) emptyAll.onclick=()=>switchRange('all');
+    const emptyHome = document.getElementById('emptyHome');
+    if(emptyHome) emptyHome.onclick=()=>{ inReviewTab=false; render(); };
+    const startMode = (id, mode, extra)=>{
+      const btn = document.getElementById(id);
+      if(btn) btn.onclick=()=>{
+        reviewSession = {words:freshSessionWords(words), idx:0, correct:0, wrong:0, ...(extra||{})};
+        reviewMode = mode;
+        render();
+      };
+    };
+    startMode('rFlashBtn', 'flash');
+    startMode('rMcBtn', 'mc');
+    startMode('rTypeBtn', 'type', {_lastTypeIdx:-1});
+    const rMatchBtn = document.getElementById('rMatchBtn');
+    if(rMatchBtn && !rMatchBtn.disabled)
+      rMatchBtn.onclick=()=>{ matchSession=null; reviewMode='match'; render(); };
   };
-  const rMatchBtn = document.getElementById('rMatchBtn');
-  if(rMatchBtn && !rMatchBtn.disabled) rMatchBtn.onclick=()=>{ matchSession=null; reviewMode='match'; render(); };
+  refreshRangeBody();
 }
 
 function renderReviewFlashcard(){
@@ -8284,7 +8615,7 @@ function renderReviewMC(){
   if(!w._qMode) w._qMode = ['kr2vi','vi2kr','listen'][Math.floor(Math.random()*3)];
   const qMode = w._qMode;
   const distractors = pickDistractors(w, words);
-  const options = [w, ...distractors].sort(()=>Math.random()-0.5);
+  const options = shuffleInPlace([w, ...distractors]);
   const questionHTML = qMode==='vi2kr'
     ? `<div class="sess-eyebrow">Chọn từ tiếng Hàn đúng</div><div class="mc-question" style="font-size:1.55rem;">${escHtml(w.vi)}</div>`
     : qMode==='listen'
@@ -8432,20 +8763,23 @@ let matchPairCount = 6;
 function startMatchRound(){
   const pool = wordsInRange(reviewRange);
   const n = Math.min(matchPairCount, pool.length);
-  const chosen = [...pool].sort(()=>Math.random()-0.5).slice(0,n)
-    .map((w,i)=>({...w, _mid:i+'\u0000'+(w._topicId||'')+'\u0000'+w.kr+'\u0000'+w.vi}));
+  // _mid CHỈ là chỉ số cặp: đưa định danh chứa ký tự NUL vào data-mid khiến
+  // parser HTML thay NUL bằng U+FFFD, thẻ ghép đúng không bao giờ khớp
+  // matched/reviewWord (lỗi "ghép cặp không hoạt động").
+  const chosen = samplePartial(pool, n).map((w,i)=>({...w, _mid:String(i)}));
   matchSession = {
     pairs: chosen,
-    left: [...chosen].sort(()=>Math.random()-0.5),
-    right: [...chosen].sort(()=>Math.random()-0.5),
+    left: shuffleInPlace([...chosen]),
+    right: shuffleInPlace([...chosen]),
     selectedLeft: null, selectedRight: null,
-    matched: new Set(), reviewedKeys: new Set(), wrongCount: 0, wrongFeedback: ''
+    matched: new Set(), reviewedKeys: new Set(), wrongCount: 0, wrongFeedback: '',
+    _wrong: null,
   };
 }
 
 function renderMatch(){
   if(!matchSession){
-    const total = wordsInRange(reviewRange).length;
+    const total = learnedStats().rangeCounts[reviewRange] || 0;
     const choices = [6,10,15].filter(n=>n<=total);
     if(!choices.length && total>0) choices.push(total);
     if(!choices.includes(matchPairCount)) matchPairCount = choices[choices.length-1] || total;
@@ -8460,7 +8794,16 @@ function renderMatch(){
     <button type="button" class="continue-btn" id="startMatch" style="margin-top:0;">${icon('play')} Bắt đầu ghép</button>
     </div>`;
     document.getElementById('exit').onclick=()=>{ reviewMode=null; render(); };
-    app.querySelectorAll('.match-pair').forEach(c=>{ c.onclick=()=>{ matchPairCount=parseInt(c.dataset.n); render(); }; });
+    app.querySelectorAll('.match-pair').forEach(c=>{
+      c.onclick=()=>{
+        matchPairCount = parseInt(c.dataset.n);
+        app.querySelectorAll('.match-pair').forEach(x=>{
+          const on = x===c;
+          x.classList.toggle('selected', on);
+          x.setAttribute('aria-pressed', String(on));
+        });
+      };
+    });
     document.getElementById('startMatch').onclick=()=>{ startMatchRound(); render(); };
     return;
   }
@@ -8494,54 +8837,111 @@ function renderMatch(){
     </div>
   </div>`;
   document.getElementById('exit').onclick=()=>{ reviewMode=null; matchSession=null; render(); };
+  const cardEl = (col, mid)=>app.querySelector(`#${col} .match-card[data-mid="${mid}"]`);
+  const setFeedback = (text, good)=>{
+    matchSession.wrongFeedback = good ? '' : text;
+    const fb = app.querySelector('.match-feedback');
+    if(fb){ fb.textContent = text; fb.classList.toggle('good', !!good); }
+  };
+  const updateProgress = ()=>{
+    const totalPairs = matchSession.pairs.length;
+    const doneN = matchSession.matched.size;
+    const count = document.getElementById('sessCount');
+    if(count) count.textContent = `${doneN}/${totalPairs}`;
+    const doneEl = document.getElementById('sessDone');
+    if(doneEl) doneEl.textContent = String(doneN);
+    const remain = document.getElementById('sessRemain');
+    if(remain) remain.textContent = `còn ${totalPairs-doneN} cặp`;
+    const fill = document.getElementById('sessFill');
+    if(fill) fill.style.width = (totalPairs?(doneN/totalPairs)*100:0)+'%';
+    const bar = document.getElementById('sessBar');
+    if(bar) bar.setAttribute('aria-valuenow', String(doneN));
+  };
+  // Bỏ trạng thái ghép sai tại chỗ (không render lại lưới).
+  const clearWrong = ()=>{
+    const wrong = matchSession._wrong;
+    if(!wrong) return;
+    if(wrong.timer) clearTimeout(wrong.timer);
+    matchSession._wrong = null;
+    [cardEl('leftCol', wrong.left), cardEl('rightCol', wrong.right)].forEach(el=>{
+      if(el){ el.classList.remove('wrong','selected'); el.setAttribute('aria-pressed','false'); }
+    });
+    matchSession.selectedLeft = null;
+    matchSession.selectedRight = null;
+  };
   function checkMatch(){
     const {selectedLeft, selectedRight} = matchSession;
-    if(selectedLeft && selectedRight){
-      if(selectedLeft===selectedRight){
-        matchSession.matched.add(selectedLeft);
-        matchSession.wrongFeedback = '';
-        const matchedWord = matchSession.pairs.find(p=>p._mid===selectedLeft);
-        // Mỗi từ chỉ tính Leitner một lần mỗi vòng, kể cả khi trùng chữ Hàn.
-        const rk = matchedWord ? (matchedWord._topicId+'\u0000'+matchedWord.kr) : '';
-        if(matchedWord && !matchSession.reviewedKeys.has(rk)){
-          matchSession.reviewedKeys.add(rk);
-          reviewWord(matchedWord._topicId, matchedWord.kr, true, matchedWord.vi);
-        }
-        matchSession.selectedLeft=null; matchSession.selectedRight=null;
-        render();
-      } else {
-        matchSession.wrongCount++;
-        const leftEl = app.querySelector(`#leftCol .match-card[data-mid="${CSS.escape(selectedLeft)}"]`);
-        const rightEl = app.querySelector(`#rightCol .match-card[data-mid="${CSS.escape(selectedRight)}"]`);
-        if(leftEl) leftEl.classList.add('wrong');
-        if(rightEl) rightEl.classList.add('wrong');
-        const fb = app.querySelector('.match-feedback');
-        if(fb) fb.textContent = 'Chưa đúng — hai thẻ này không phải một cặp.';
-        const matchRef = matchSession;
-        scheduleScreen(()=>{ if(matchSession===matchRef){ matchSession.selectedLeft=null; matchSession.selectedRight=null; matchSession.wrongFeedback='Chưa đúng — thử cặp khác nhé.'; render(); } }, 700);
+    if(!selectedLeft || !selectedRight) return;
+    if(selectedLeft===selectedRight){
+      matchSession.matched.add(selectedLeft);
+      const matchedWord = matchSession.pairs[Number(selectedLeft)];
+      // Mỗi từ chỉ tính Leitner một lần mỗi vòng, kể cả khi trùng chữ Hàn.
+      const rk = matchedWord ? (matchedWord._topicId+'\u0000'+matchedWord.kr+'\u0000'+matchedWord.vi) : '';
+      if(matchedWord && !matchSession.reviewedKeys.has(rk)){
+        matchSession.reviewedKeys.add(rk);
+        reviewWord(matchedWord._topicId, matchedWord.kr, true, matchedWord.vi);
       }
+      matchSession.selectedLeft = null;
+      matchSession.selectedRight = null;
+      // Cập nhật hai thẻ + tiến trình tại chỗ, không dựng lại lưới/animation.
+      [cardEl('leftCol', selectedLeft), cardEl('rightCol', selectedRight)].forEach(el=>{
+        if(el){
+          el.classList.remove('selected','wrong');
+          el.classList.add('matched');
+          el.disabled = true;
+          el.setAttribute('aria-pressed','false');
+        }
+      });
+      setFeedback('Đúng rồi!', true);
+      updateProgress();
+      if(matchSession.matched.size>=matchSession.pairs.length) render();
+    } else {
+      matchSession.wrongCount++;
+      const leftEl = cardEl('leftCol', selectedLeft);
+      const rightEl = cardEl('rightCol', selectedRight);
+      if(leftEl) leftEl.classList.add('wrong');
+      if(rightEl) rightEl.classList.add('wrong');
+      setFeedback('Chưa đúng — hai thẻ này không phải một cặp.', false);
+      const matchRef = matchSession;
+      // Rung ngắn rồi bỏ chọn tại chỗ; bấm thẻ khác là bỏ chọn ngay.
+      const timer = scheduleScreen(()=>{
+        if(matchSession===matchRef){
+          clearWrong();
+          setFeedback('Chưa đúng — thử cặp khác nhé.', false);
+        }
+      }, 380);
+      matchSession._wrong = {left:selectedLeft, right:selectedRight, timer};
     }
   }
-  app.querySelectorAll('#leftCol .match-card').forEach(el=>{
-    el.onclick=()=>{
-      if(matched.has(el.dataset.mid)) return;
-      matchSession.selectedLeft = el.dataset.mid;
-      app.querySelectorAll('#leftCol .match-card').forEach(x=>{ x.classList.toggle('selected', x===el); x.setAttribute('aria-pressed',String(x===el)); });
-      checkMatch();
-    };
-  });
-  app.querySelectorAll('#rightCol .match-card').forEach(el=>{
-    el.onclick=()=>{
-      if(matched.has(el.dataset.mid)) return;
-      matchSession.selectedRight = el.dataset.mid;
-      app.querySelectorAll('#rightCol .match-card').forEach(x=>{ x.classList.toggle('selected', x===el); x.setAttribute('aria-pressed',String(x===el)); });
-      checkMatch();
-    };
-  });
+  const bindCol = (col, key)=>{
+    app.querySelectorAll(`#${col} .match-card`).forEach(el=>{
+      el.onclick=()=>{
+        if(matchSession.matched.has(el.dataset.mid)) return;
+        if(matchSession._wrong) clearWrong();
+        matchSession[key] = el.dataset.mid;
+        app.querySelectorAll(`#${col} .match-card`).forEach(x=>{
+          const on = x===el;
+          x.classList.toggle('selected', on);
+          x.setAttribute('aria-pressed', String(on));
+        });
+        checkMatch();
+      };
+    });
+  };
+  bindCol('leftCol', 'selectedLeft');
+  bindCol('rightCol', 'selectedRight');
 }
 
 if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged = ()=>{}; speechSynthesis.getVoices(); }
 render();
+// Dựng sẵn bảng dạng gốc + từ điển gloss lúc rảnh để thẻ đầu tiên không
+// phải trả chi phí dựng một lần; không chặn màn đầu.
+function warmGlossCaches(){
+  const build = ()=>{ try{ glossAllDict(); krBuildFormMap(); }catch(e){} };
+  if('requestIdleCallback' in window) requestIdleCallback(build, {timeout:2500});
+  else setTimeout(build, 600);
+}
+warmGlossCaches();
 </script>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.home-link');if(!a||window.parent===window)return;e.preventDefault();window.parent.postMessage({krNav:a.getAttribute('href')},location.origin);});</script>
 </body>

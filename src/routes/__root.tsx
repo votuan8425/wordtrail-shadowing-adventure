@@ -214,7 +214,7 @@ function LearningShell() {
       )}
       <iframe
         ref={iframeRef}
-        src="/hoc-tieng-han.html?v=51"
+        src="/hoc-tieng-han.html?v=52"
         title="Wordtrail — Học tiếng Hàn"
         className="fixed inset-0 h-full w-full border-0"
         style={{ visibility: onHome ? "visible" : "hidden", zIndex: onHome ? 0 : -1 }}
