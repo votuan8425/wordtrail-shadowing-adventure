@@ -230,10 +230,15 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
     })()`) as { items: number; withAdd: number; uncovered: number; uncoveredHits: number };
     expect(audit.items).toBeGreaterThan(15000);
     expect(audit.withAdd).toBeGreaterThan(14000);
-    // Đo sau tích hợp 19/12/2026: 102 đích duy nhất / 166 lượt — cụm nhiều
-    // từ (네 명, 몇 시…), dạng suy/chia (매운, 새로운, 여기서…), tên riêng
-    // (민수, 하노이, 손자병법) và nghĩa đồng âm phụ (쓰다 dùng/đeo, 반 nửa).
+    // Đo 20/12/2026 sau khi tách mỗi mục TỪ VỰNG MỚI thành một từ: 98 đích
+    // duy nhất / 174 lượt. Đích duy nhất giảm (102 → 98) nhờ sửa dạng bổ
+    // nghĩa/dẫn lời (주문한→주문하다, 목말라요→목마르다, 온다고 했어요→오다),
+    // nhưng lượt tăng (166 → 174) vì đơn vị số + đơn vị đếm thuần Hàn giữ
+    // nguyên một mục nay có nút + riêng khi tách khỏi mệnh đề gộp (한 잔,
+    // 아홉 시, 두 사람, 몇 시…) và nghĩa ngữ cảnh mới (첫/기본/얼마나).
+    // Phần còn lại chủ yếu là cụm số + đơn vị không tách được, tên riêng
+    // (민수, 하노이) và nghĩa đồng âm phụ (쓰다 dùng/đeo, 반 nửa).
     expect(audit.uncovered).toBeLessThanOrEqual(102);
-    expect(audit.uncoveredHits).toBeLessThanOrEqual(166);
+    expect(audit.uncoveredHits).toBeLessThanOrEqual(174);
   });
 });
