@@ -169,10 +169,16 @@ describe("F-03 sao lưu: validate khi nhập", () => {
 describe("F-33 dữ liệu từ file nhập không chèn được HTML", () => {
   it("kr_exam_words chứa <img onerror> chỉ hiện dạng chữ", () => {
     const payload = '<img src=x onerror="window.__xss=1">';
+    // Ngày học = hôm nay để từ nằm trong khoảng Ôn tập mặc định "Hôm nay"
+    // (seed ngày cố định sẽ hết hạn khi sang ngày mới).
+    const today = new Date();
+    const iso = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
     const { document, app, window } = loadApp({
       kr_exam_words: [{ kr: payload, vi: payload, roman: "", ex: [] }],
       kr_learned: {
-        "luyen-de": { [payload]: { d: "2026-12-18", lvl: 1, next: "2026-12-19" } },
+        "luyen-de": { [payload]: { d: iso(today), lvl: 1, next: iso(tomorrow) } },
       },
     });
     click(document.getElementById("reviewTabBtn"));

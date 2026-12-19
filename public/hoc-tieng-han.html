@@ -250,6 +250,18 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
 .vc-list{display:flex; flex-direction:column; gap:4px;}
 .vc{font-size:.84rem; line-height:1.55; padding:7px 10px; background:var(--card); border-radius:10px; border-left:3px solid var(--accent); overflow-wrap:anywhere;}
 .vc b{color:var(--ink);}
+/* Mục TỪ VỰNG MỚI có nút + thêm vào danh sách học ở bên phải:
+   vùng chạm 44x44, vòng tròn vẽ nhỏ hơn bằng ::before để không che chữ. */
+.vc-gloss{display:flex; align-items:center; gap:2px; padding:2px 2px 2px 10px;}
+.vc-text{flex:1; min-width:0; padding:5px 0;}
+.gloss-add{position:relative; flex-shrink:0; width:44px; height:44px; margin:0; padding:0; border:none; background:transparent; color:var(--accent-ink); font-family:inherit; font-size:17px; font-weight:700; line-height:1; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+.gloss-add::before{content:""; position:absolute; inset:7px; border-radius:50%; border:1.5px solid var(--border-strong); background:var(--card); transition:background var(--dur) var(--ease), border-color var(--dur) var(--ease);}
+.gloss-add:active{transform:scale(.96);}
+.gloss-add:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:50%;}
+.gloss-add.done{color:var(--good); cursor:default;}
+.gloss-add.done::before{background:var(--good-soft); border-color:color-mix(in srgb,var(--good) 50%,transparent);}
+@media (hover:hover){.gloss-add:not(.done):hover::before{border-color:var(--accent);}}
+@media (prefers-reduced-motion:reduce){.gloss-add,.gloss-add::before{transition:none;} .gloss-add:active{transform:none;}}
 .syn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px;}
 .syn-btn{font-size:.79rem;padding:7px 13px;min-height:34px;border-radius:999px;border:1px solid var(--border-strong);background:var(--card);color:var(--accent-ink);font-family:inherit;font-weight:600;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur) var(--ease);}
 .syn-btn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
@@ -4695,23 +4707,416 @@ function krGlossHeadHTML(head, meaning, allowPhrase=true){
   return `<b lang="ko">${escHtml(d.base)} → ${escHtml(d.form)}</b> (${escHtml(d.label)})`;
 }
 window.__krGlossDerivation = {krDeriveHead, krDeriveSingle, krDeriveCopula, krGlossHeadHTML, krBuildFormMap};
-function glossToken(tok, allDict){
-  if(KR_ADV[tok]) return `<b lang="ko">${escHtml(tok)}</b>: ${escHtml(KR_ADV[tok])}`;
-  if(KR_GLOSS[tok]||allDict[tok]) return `<b lang="ko">${escHtml(tok)}</b>: ${escHtml(KR_GLOSS[tok]||allDict[tok])}`;
+// ===== Nút + ở mục TỪ VỰNG MỚI: thêm dạng gốc vào danh sách học =====
+// Mỗi mục gloss là từ vựng thật (danh/động/tính/trạng từ, cụm từ) có nút +
+// ở bên phải; bấm vào thêm dạng gốc + nghĩa qua cơ chế kr_learned hiện có
+// (addExamVocabToLearned: khớp định danh mặt chữ+nghĩa, đồng bộ xuyên topic,
+// từ chưa có topic nào vào topic runtime 'luyen-de'). Mục ngữ pháp thuần
+// (tiểu từ, đuôi câu, ghi chú meta, mẫu "-에 가요"...) không gắn nút.
+const GLOSS_GRAMMAR_HEADS = new Set(('은 는 을 를 에 에서 에게 한테 께 께서 와 과 의 로 으로 부터 까지 보다 처럼 만큼 조차 마저 밖에 이나 나 라도 이라도 든 든지 고 며 면 지만 아서 어서 니까 는데 은데 지 게 수 안 못 들 님 가 이에요 예요 입니다 입니까 어요 아요 요 습니다 ㅂ니다 거예요 겁니다 래요 까요 네요 지요 죠 군요 잖아요 거든요 인데요 은데요 고요 면서 자마자 기 음 ㅁ 에서는 에게는 한테는 께서는 로는 으로는 부터는 까지는 보다는 처럼은 만큼은 밖에는 에도 에서도 에게도 한테도 께서도 로도 으로도 부터도 까지도 보다도 처럼도 만큼도 조차도 마저도 밖에도').split(' '));
+// Trạng từ đứng độc lập dễ bị suy nhầm thành dạng bổ nghĩa của động từ
+// (늘 → 늘다): giữ nguyên dạng trạng từ khi thêm vào danh sách học.
+const GLOSS_PLAIN_ADVERBS = new Set(['늘','곧','참','좀','꼭','또','즉','푹']);
+function glossMetaMeaning(m){
+  return /^(tiểu từ|trợ từ|đuôi|hậu tố|tiền tố|ngữ pháp|mẫu câu|cấu trúc|dạng |cách hỏi|nối |phủ định|kính ngữ sau|chủ ngữ|tân ngữ|chủ đề|xem nghĩa)/.test(String(m||'').trim().toLowerCase());
+}
+function glossCleanVi(m){
+  let vi = String(m||'').trim();
+  // Bỏ ngoặc chú thích ngữ pháp ở cuối trước khi cắt phần ghi chú sau "—"
+  // (ngoặc có thể chứa chính dấu — đó, và có thể lồng ngoặc con).
+  if(vi.endsWith(')')){
+    let depth = 0, start = -1;
+    for(let i=vi.length-1;i>=0;i--){
+      if(vi[i]===')') depth++;
+      else if(vi[i]==='('){ depth--; if(depth===0){ start = i; break; } }
+    }
+    if(start>0){
+      const inner = vi.slice(start+1,-1);
+      if(/[가-힣]/.test(inner)||/tiểu từ|trợ từ|đuôi|chủ ngữ|tân ngữ|chủ đề|mẫu câu|cấu trúc|ngữ pháp|kính ngữ|bổ nghĩa|định ngữ|danh từ|động từ|tính từ|trạng từ|cách hỏi|cách gọi|thân mật|lịch sự|thông dụng|xem nghĩa/.test(inner))
+        vi = vi.slice(0,start).trim();
+    }
+  }
+  vi = vi.split(/\s+—\s+/)[0].trim();
+  vi = vi.replace(/,\s*(đuôi|quá khứ|hiện tại|tương lai)\b.*$/,'').trim();
+  vi = vi.replace(/^['‘“"(]+|['’”")]+$/g,'').trim();
+  vi = vi.replace(/[?.!]+$/,'').trim();
+  return vi;
+}
+const _glossOccCache = new Map();
+function glossOccurrences(kr){
+  if(!_glossOccCache.has(kr)){
+    const occ = [];
+    TOPICS.forEach(t=>(t.words||[]).forEach(w=>{ if(w.kr===kr) occ.push(w); }));
+    _glossOccCache.set(kr, occ);
+  }
+  return _glossOccCache.get(kr);
+}
+// Chuẩn hóa mục thêm vào danh sách học {kr,vi,roman}: từ đã có trong kho thì
+// lấy nghĩa + roman của kho (đồng âm chọn nghĩa khớp gloss nhất, không khớp
+// thì giữ nghĩa gloss để tách định danh); chưa có thì roman để trống.
+// Trả null khi không có nghĩa dùng được (nghĩa gloss là ghi chú meta thuần).
+function glossCanonical(kr, vi, preferBaseMeaning){
+  const occ = glossOccurrences(kr);
+  const glossVi = glossCleanVi(vi);
+  if(occ.length){
+    const byIdentity = new Map();
+    occ.forEach(w=>{ const id = wordIdentity(w); if(!byIdentity.has(id)) byIdentity.set(id,w); });
+    if(byIdentity.size===1){
+      const w = [...byIdentity.values()][0];
+      return {kr, vi:w.vi, roman:w.roman||''};
+    }
+    const toks = s=>new Set(String(s||'').toLowerCase().replace(/\([^)]*\)/g,' ').split(/[^0-9a-zà-ỹ]+/).filter(x=>x.length>=2));
+    const vt = toks(glossVi);
+    let best = null, bestScore = 0, tie = false;
+    for(const w of byIdentity.values()){
+      const score = [...toks(w.vi)].filter(x=>vt.has(x)).length;
+      if(score>bestScore){ best = w; bestScore = score; tie = false; }
+      else if(score===bestScore && score>0) tie = true;
+    }
+    if(best && bestScore>0 && !tie) return {kr, vi:best.vi, roman:best.roman||''};
+    if(glossVi && !glossMetaMeaning(glossVi)) return {kr, vi:glossVi, roman:occ[0].roman||''};
+    return null;
+  }
+  const baseMeaning = krBuildFormMap().bases.get(kr)?.meaning || '';
+  const dictMeaning = KR_GLOSS[kr] || KR_ADV[kr] || krBuildFormMap().guard.get(kr) || '';
+  const finalVi = preferBaseMeaning
+    ? (baseMeaning || dictMeaning || (glossMetaMeaning(glossVi) ? '' : glossVi))
+    : ((glossVi && !glossMetaMeaning(glossVi)) ? glossVi : (baseMeaning || dictMeaning));
+  return finalVi ? {kr, vi:finalVi, roman:''} : null;
+}
+const GLOSS_DIRECTION_NOUNS = new Set(['옆','뒤','앞','위','아래','밖','왼쪽','오른쪽','어디','키','잠','때']);
+function glossKnownWord(kr){
+  // Không tính KR_ADV: 어제는/뒤에서/옆으로 là dạng dính tiểu từ, vẫn phải tách.
+  return glossOccurrences(kr).length>0 || !!KR_GLOSS[kr] ||
+    krBuildFormMap().guard.has(kr) || GLOSS_DIRECTION_NOUNS.has(kr);
+}
+// Tách tiểu từ dính sau danh từ (날씨가 → 날씨, 버스를 → 버스, 저희는 → 저희).
+// Chỉ tách khi phần gốc là từ đã biết, hoặc tiểu từ dài/rõ nghĩa và gốc đủ dài
+// (tránh cắt nhầm 고양이 → 고양, 사과 → 사, 마을 → 마).
+const GLOSS_PARTICLE_SUFFIXES = ['께서는','에서는','에게서','한테서','으로부터','에서도','께서','에게','한테','에서','으로','부터','까지','보다','처럼','만큼','조차','마저','밖에','이나','라도','이라서','에는','마다','들을','들이','에도','이랑','하고','은','는','을','를','에','들','랑','도','만','로','와','과','의','께','이','가','나'];
+const GLOSS_SAFE_SUFFIXES = new Set(['께서는','에서는','에게서','한테서','으로부터','에서도','께서','에게','한테','에서','으로','부터','까지','보다','처럼','만큼','조차','마저','밖에','이나','라도','이라서','에는','마다','들을','들이','에도','이랑','하고','은','는','을','를','에','들','랑']);
+// Từ kết thúc bằng âm tiết trùng tiểu từ nhưng là một từ nguyên vẹn
+// (고양이/어린이 đã được chặn bằng từ điển; các từ này chưa có trong kho).
+const GLOSS_NO_STRIP = new Set(['하노이','깨끗이','이따가','창가','강가','바닷가','길가','물가','상가','번화가','호랑이','부엉이','독수리','같이','손잡이','떡볶이','거의','특히','역시','반드시','갑자기','일찍이','화가','작가','음악가','전문가','상의','손톱깎이','귀걸이','목걸이','넥타이','오토바이','지팡이','대해']);
+function glossStripParticle(head, allowRisky, meaning){
+  // Chỉ chặn khi head là từ nguyên vẹn trong kho/từ điển; guard/KR_ADV chứa cả
+  // dạng dính tiểu từ (어제는, 뒤에서, 옆으로) nên không dùng để chặn ở đây.
+  if(glossOccurrences(head).length || KR_GLOSS[head] || GLOSS_NO_STRIP.has(head)) return null;
+  for(const p of GLOSS_PARTICLE_SUFFIXES){
+    if(head.length>p.length && head.endsWith(p)){
+      const rest = head.slice(0,-p.length);
+      if(glossKnownWord(rest)) return {rest, particle:p};
+      if(rest.length>=2 && (GLOSS_SAFE_SUFFIXES.has(p) || allowRisky)) return {rest, particle:p};
+      // 이/가/의 dính sau danh từ chưa có trong kho (고향이, 책임감이, 최고의):
+      // tách khi gốc đủ dài hoặc nghĩa ghi rõ vai trò chủ ngữ/sở hữu.
+      if((p==='이' || p==='가' || p==='의') &&
+         (rest.length>=2 || /chủ ngữ|sở hữu|\+\s*(이|가|의)/.test(String(meaning||''))))
+        return {rest, particle:p};
+      // 와/과 chỉ tách khi nghĩa cho thấy nghĩa "cùng với" (tránh cắt 학과, 결과).
+      if((p==='와' || p==='과') && /cùng với|^với\s|와\/과/.test(String(meaning||'')))
+        return {rest, particle:p};
+    }
+  }
+  return null;
+}
+// Tách chuỗi tiểu từ/hậu tố dính nhau: 동생들을 → 동생, 식구들과 → 식구.
+function glossStripParticleChain(head, allowRisky, meaning){
+  let cur = head, particles = [];
+  for(let k=0;k<3;k++){
+    const s = glossStripParticle(cur, allowRisky, meaning);
+    if(!s) break;
+    particles.push(s.particle);
+    cur = s.rest;
+  }
+  return particles.length ? {rest:cur, particles} : null;
+}
+// Nghĩa gloss thường kèm vai trò của tiểu từ vừa tách (저도: "tôi cũng",
+// 어린이날에: "vào ngày Thiếu nhi") — bỏ phần đó để nghĩa còn là của từ gốc.
+function glossViAfterParticle(vi, particle){
+  let out = glossCleanVi(vi);
+  if(particle==='은' || particle==='는' || particle==='께서는' || particle==='에서는')
+    out = out.replace(/\s+thì$/,'');
+  else if(particle==='도') out = out.replace(/\s+cũng$/,'');
+  else if(particle==='만') out = out.replace(/^chỉ\s+/,'');
+  else if(particle==='보다') out = out.replace(/^so với\s+/,'');
+  else if(particle==='의') out = out.replace(/^của\s+/,'');
+  else if(['에','에서','에게','한테','께','께서','으로','로','부터','까지','에는','에서는','에도','에서도'].includes(particle))
+    out = out.replace(/^(vào lúc|lúc|vào|ở|đến|từ|cho|với|bằng|sang|trong|vì)\s+/,'');
+  return out.trim() || glossCleanVi(vi);
+}
+function glossPlainTarget(head, meaning){
+  const stripped = glossStripParticleChain(head, false, meaning);
+  if(stripped && GLOSS_GRAMMAR_HEADS.has(stripped.rest)) return null;
+  if(stripped){
+    let vi = meaning;
+    stripped.particles.forEach(p=>{ vi = glossViAfterParticle(vi, p); });
+    return glossCanonical(stripped.rest, vi);
+  }
+  return glossCanonical(head, meaning);
+}
+// Cụm nhiều từ không tách được thành từng token: chuẩn hóa thành cụm danh từ
+// (우리 가족은 → 우리 가족, 다음 주예요 → 다음 주, 언니와 같이 → 언니,
+// 수업 전에 → 수업 전) rồi thêm cả cụm.
+function glossCopulaNoun(head){
+  const m = String(head||'').match(/^(.+?)(이에요|예요|입니다|입니까|이었어요|였어요|인가요|일까요|이라서|라서|이라도|라도)$/);
+  if(!m) return null;
+  const noun = m[1].trim();
+  if(!noun || /\d/.test(noun) || !/^[가-힣\s]+$/.test(noun)) return null;
+  const toks = noun.split(/\s+/);
+  if(toks[toks.length-1]==='거' || /다$/.test(toks[toks.length-1])) return null;
+  return noun;
+}
+function glossPhraseTarget(head, meaning){
+  let toks = head.split(/\s+/).filter(Boolean);
+  let vi = glossCleanVi(meaning);
+  // Cụm kết thúc bằng động/tính từ chia mà bộ suy dạng gốc chưa phủ
+  // (프로젝트를 맡았어요 → 맡다, 많이 들어요 → 들다): thêm dạng gốc đó.
+  const rev = glossReverseBase(toks[toks.length-1]);
+  if(rev) return glossCanonical(rev, vi.replace(/^(đã|đang|sẽ)\s+/,''), true);
+  const copNoun = glossCopulaNoun(head);
+  if(copNoun){
+    toks = copNoun.split(/\s+/).filter(Boolean)
+      .map(t=>{ const st = glossStripParticleChain(t, false, meaning); return st ? st.rest : t; });
+    vi = vi.replace(/^(là|dù là|vì là)\s+/,'');
+  }else{
+    if(toks.length>1 && ['같이','함께','위해','때문에','좀'].includes(toks[toks.length-1])){
+      toks = toks.slice(0,-1);
+      const st = glossStripParticleChain(toks[toks.length-1], false, meaning);
+      if(st) toks[toks.length-1] = st.rest;
+    }else if(toks[toks.length-1]==='전에' || toks[toks.length-1]==='후에'){
+      toks[toks.length-1] = toks[toks.length-1].slice(0,-1);
+    }else{
+      // Token cuối của cụm gần như luôn là danh từ + tiểu từ (우리 가족은,
+      // 할머니 댁에, 아이를 키우는 것은): tách cả khi gốc chỉ một âm tiết.
+      const last = toks[toks.length-1];
+      const st = glossStripParticleChain(last, false, meaning) ||
+        (!glossKnownWord(last) && !GLOSS_NO_STRIP.has(last)
+          ? (()=>{ for(const pt of GLOSS_PARTICLE_SUFFIXES){
+              if(pt==='나') continue; // 짜장면 하나 giữ nguyên 하나
+              const rest = last.slice(0,-pt.length);
+              if(last.length>pt.length && last.endsWith(pt) &&
+                 (GLOSS_SAFE_SUFFIXES.has(pt) || rest.length>=2))
+                return {rest, particles:[pt]};
+            } return null; })()
+          : null);
+      if(st){
+        toks[toks.length-1] = st.rest;
+        st.particles.forEach(pt=>{ vi = glossViAfterParticle(vi, pt); });
+      }
+    }
+  }
+  const phrase = toks.join(' ');
+  if(!phrase || /\d/.test(phrase) || GLOSS_GRAMMAR_HEADS.has(phrase)) return null;
+  return glossCanonical(phrase, vi);
+}
+// Suy ngược dạng gốc cho vài mẫu chia bộ suy dạng gốc chưa phủ (ㅂ bất quy tắc
+// ngoài danh sách, -치다/-지다, kính ngữ -시다, quá khứ -았/었어요...).
+// Chỉ dùng khi krDeriveHead không suy được.
+const GLOSS_UDa_VERBS = new Set(['세우다','깨우다','재우다','태우다','채우다','비우다','지우다','키우다','배우다','외우다','피우다']);
+function glossReverseBase(tok){
+  if(!tok || /\s/.test(tok) || !/^[가-힣]+$/.test(tok)) return null;
+  if(/(이에요|예요|입니다|입니까|이었어요|였어요|인가요)$/.test(tok)) return null; // đuôi "là", không phải động từ
+  const jongOf = ch=>{ const c = ch.charCodeAt(0)-0xAC00; return (c>=0 && c<11172) ? c%28 : -1; };
+  let m;
+  // 구워요 → 굽다, 자유로워요 → 자유롭다 (trừ động từ -우다: 세워요 → 세우다)
+  if(m = tok.match(/^(.+?)(워요|웠어요|웠습니다|워서|우면|우세요)$/)){
+    const stem = m[1], last = stem[stem.length-1];
+    if(GLOSS_UDa_VERBS.has(stem+'우다') || krBuildFormMap().bases.has(stem+'우다')) return stem+'우다';
+    if(jongOf(last)===0) return stem.slice(0,-1) + String.fromCharCode(last.charCodeAt(0)+17) + '다';
+    return null;
+  }
+  if(m = tok.match(/^(.+?)(쳐요|쳤어요|쳐서|칩니다)$/)) return m[1]+'치다';   // 무쳤어요 → 무치다
+  if(m = tok.match(/^(.+?)(져요|졌어요|져서|집니다)$/)) return m[1]+'지다';   // 찢어졌어요 → 찢어지다
+  if(m = tok.match(/^(.+?)(셨습니다|셨어요|실래요|실까요)$/)) return m[1]+'시다'; // 오셨습니다 → 오시다, 하실래요 → 하시다
+  if(m = tok.match(/^(.+?)(았어요|었어요|았습니다|었습니다)$/)) return m[1]+'다'; // 맡았어요 → 맡다, 들었어요 → 들다
+  if((m = tok.match(/^(.+?)(아요|어요)$/)) && jongOf(m[1][m[1].length-1])>0)
+    return m[1]+'다'; // 싫어요 → 싫다, 팔아요 → 팔다, 들어요 → 들다
+  // 쟀어요 → 재다, 뺐어요 → 빼다 (rút gọn -았/었- thành ㅆ)
+  if((m = tok.match(/^(.+?)([가-힣])(어요|습니다)$/)) && jongOf(m[2])===20){
+    const base = m[1] + String.fromCharCode(m[2].charCodeAt(0)-20) + '다';
+    if(krBuildFormMap().bases.has(base)) return base;
+  }
+  // 흔들려요 → 흔들리다, 닫혀요 → 닫히다, 신겨요 → 신기다, 낮춰요 → 낮추다,
+  // 반짝여요 → 반짝이다
+  if(m = tok.match(/^(.+?)(려요|렸어요|려서)$/)) return m[1]+'리다';
+  if(m = tok.match(/^(.+?)(혀요|혔어요|혀서)$/)) return m[1]+'히다';
+  if(m = tok.match(/^(.+?)(겨요|겼어요|겨서)$/)) return m[1]+'기다';
+  if(m = tok.match(/^(.+?)(춰요|췄어요|춰서)$/)) return m[1]+'추다';
+  if(m = tok.match(/^(.+?)여(요|서)$/)) return m[1]+'이다';
+  if(m = tok.match(/^(.+?)였어요$/)) return m[1]+'이다';
+  // 재요 → 재다, 매세요 → 매다, 차리세요 → 차리다, 피어요 → 피다
+  const REV_EXCEPTIONS = {'드세요':'드시다','마세요':'말다','떠요':'뜨다','꺼요':'끄다',
+    '커요':'크다','써요':'쓰다','져요':'지다','쳐요':'치다','해요':'하다','돼요':'되다',
+    '봐요':'보다','와요':'오다','내요':'내다','끄세요':'끄다','우세요':'울다','아세요':'알다',
+    '사세요':'사다','파세요':'팔다','노세요':'놀다','만드세요':'만들다','여세요':'열다'};
+  if(REV_EXCEPTIONS[tok]) return REV_EXCEPTIONS[tok];
+  if(m = tok.match(/^(.+?)으세요$/)) return m[1]+'다'; // 앉으세요 → 앉다
+  if((m = tok.match(/^(.+?)(세요|아요|어요|요)$/)) && jongOf(m[1][m[1].length-1])===0)
+    return m[1]+'다';
+  return null;
+}
+// Mục thêm vào danh sách học cho một mục gloss "head: meaning", hoặc null
+// nếu là ngữ pháp thuần / ghi chú meta. Dạng chia lấy dạng gốc
+// (싸요 → 싸다, 시장에 갔어요 → 가다, 명소예요 → 명소).
+function glossAddTarget(head, meaning){
+  const h = String(head||'').trim().replace(/[?!.]+$/,'').trim();
+  const m = String(meaning||'').trim();
+  if(!h || !m) return null;
+  if(/^[-~[\]]/.test(h) || h.includes('~') || h.includes('=') || h.includes('+')) return null;
+  if(!/[가-힣]/.test(h)) return null;
+  if(GLOSS_GRAMMAR_HEADS.has(h)) return null;
+  if(h==='이') return /^(này|đây)\b/.test(m) ? glossCanonical('이', m) : null;
+  // Dạng gốc ghi sẵn trong ngoặc: 놓았어요 (놓다), 사용법이 (사용법)
+  const paren = h.match(/^(.+?)\s*\(([가-힣]+)\)$/);
+  if(paren){
+    if(GLOSS_GRAMMAR_HEADS.has(paren[2]) || ['만','도'].includes(paren[2])) return null;
+    return glossCanonical(paren[2], m);
+  }
+  // Từ điển/trạng từ đứng độc lập: giữ nguyên (trừ khi nghĩa ghi rõ dạng chia
+  // như 매운: 맵다 → 매운 thì suy dạng gốc ở dưới).
+  const derivedMarker = /[가-힣]\s*(→|\+)/.test(m);
+  if(!derivedMarker && (KR_ADV[h] || KR_GLOSS[h] || GLOSS_PLAIN_ADVERBS.has(h)))
+    return glossPlainTarget(h, m);
+  const d = krDeriveHead(h, m);
+  if(d && d.base){
+    let vi = m;
+    if(/quá khứ/.test(d.label)) vi = glossCleanVi(vi).replace(/^đã\s+/,'');
+    else if(/đang/.test(d.label) || d.phrase) vi = glossCleanVi(vi).replace(/^đang\s+/,'');
+    else if(/tương lai/.test(d.label)) vi = glossCleanVi(vi).replace(/^sẽ\s+/,'');
+    // Cụm ghép/cụm nhiều từ: nghĩa gloss là của cả cụm, ưu tiên nghĩa dạng gốc.
+    return glossCanonical(d.base, vi, !!(d.phrase || d.compound));
+  }
+  // Danh từ + đuôi "là" (명소예요 → 명소, 얼마예요 → 얼마, 다음 주예요 → 다음 주)
+  const cop = krDeriveCopula(h, m);
+  const copNoun = (cop && !/\d/.test(cop.noun)) ? cop.noun : glossCopulaNoun(h);
+  if(copNoun){
+    if(!/\s/.test(copNoun))
+      return glossCanonical(copNoun, glossCleanVi(m).replace(/^(là|dù là|vì là)\s+/,''));
+    return glossPhraseTarget(h, m);
+  }
+  if(/\d/.test(h)) return null;
+  if(glossMetaMeaning(m) && !glossKnownWord(h)) return null;
+  if(!/\s/.test(h)){
+    if(!/^[가-힣]+$/.test(h)) return null;
+    if(glossKnownWord(h)) return glossCanonical(h, m);
+    const stripped = glossStripParticleChain(h, false, m);
+    if(stripped && GLOSS_GRAMMAR_HEADS.has(stripped.rest)) return null;
+    if(stripped){
+      let vi = m;
+      stripped.particles.forEach(pt=>{ vi = glossViAfterParticle(vi, pt); });
+      return glossCanonical(stripped.rest, vi);
+    }
+    const rev = glossReverseBase(h);
+    if(rev) return glossCanonical(rev, glossCleanVi(m).replace(/^(đã|đang|sẽ|hãy)\s+/,''), true);
+    // Suy ngược hai mẫu chia bộ suy dạng gốc chưa phủ: 인사드려요 → 인사드리다,
+    // 목말라요 → 목마르다 (chỉ khi dạng gốc có thật trong bảng dạng gốc).
+    const dri = h.match(/^([가-힣]+?)(드려요|드렸어요|드릴게요|드립니다)$/);
+    if(dri) return glossCanonical(dri[1]+'드리다', m);
+    const reu = h.match(/^(.+?)([가-힣])라(요|서|도)$/);
+    if(reu){
+      const c = reu[2].charCodeAt(0)-0xAC00;
+      if(c>=0 && c<11172 && c%28===8){
+        const base = reu[1] + String.fromCharCode(0xAC00+c-8) + '르다';
+        if(krBuildFormMap().bases.has(base)) return glossCanonical(base, m);
+      }
+    }
+    return glossCanonical(h, m);
+  }
+  if(!/^[가-힣\s]+$/.test(h)) return null;
+  return glossPhraseTarget(h, m);
+}
+function glossAddBtnHTML(add){
+  if(!add) return '';
+  const done = examWordIsLearned(add);
+  const label = (done ? 'Đã học' : 'Thêm vào danh sách học') + ': ' + add.kr;
+  return `<button type="button" class="gloss-add${done?' done':''}" data-kr="${escHtml(add.kr)}" data-vi="${escHtml(add.vi)}" data-roman="${escHtml(add.roman||'')}"${done?' disabled':''} aria-label="${escHtml(label)}" title="${escHtml(label)}">${done?'✓':'+'}</button>`;
+}
+function glossItemHTML(item){
+  return `<div class="vc vc-gloss"><span class="vc-text">${item.html}</span>${glossAddBtnHTML(item.add)}</div>`;
+}
+// Đồng bộ trạng thái ✓ cho mọi nút + cùng từ đang hiện trên màn hình; cũng
+// sửa trạng thái cũ trong HTML dựng sẵn (e.extra của topic Động từ/đồng âm
+// được sinh một lần lúc nạp trang).
+function refreshGlossAddButtons(root){
+  (root || document).querySelectorAll('.gloss-add').forEach(b=>{
+    const done = examWordIsLearned({kr:b.dataset.kr, vi:b.dataset.vi});
+    b.classList.toggle('done', done);
+    b.disabled = done;
+    b.textContent = done ? '✓' : '+';
+    const label = (done ? 'Đã học' : 'Thêm vào danh sách học') + ': ' + b.dataset.kr;
+    b.setAttribute('aria-label', label);
+    b.title = label;
+  });
+}
+let _allDictCache = null;
+function glossAllDict(){
+  if(!_allDictCache){
+    _allDictCache = {};
+    TOPICS.forEach(t=>(t.words||[]).forEach(w=>{ if(!_allDictCache[w.kr]) _allDictCache[w.kr] = w.vi; }));
+  }
+  return _allDictCache;
+}
+// Tách một mệnh đề gloss "head: meaning" thành các mục hiển thị {html, add}:
+// dạng chia hiện dạng gốc → dạng chia; cụm nhiều từ tách từng token khi
+// tách được hết; còn lại một mục nguyên cụm.
+function glossClauseItems(clause, suffix){
+  const cl = String(clause||'').trim();
+  // Một số gloss gộp nhiều mục bằng dấu ; ("후에: sau; 를: trợ từ tân ngữ;
+  // 마셨어요: quá khứ") — tách thành từng mục riêng khi mọi phần đều dạng
+  // "từ: nghĩa".
+  if(cl.includes(';')){
+    const parts = cl.split(/;\s+/).map(x=>x.trim()).filter(Boolean);
+    if(parts.length>1 && parts.every(x=>/^[^:]+:\s*.+$/.test(x)))
+      return parts.flatMap(x=>glossClauseItems(x, suffix));
+  }
+  const m = cl.match(/^([^:]+):\s*(.+)$/);
+  if(!m) return [{html:escHtml(cl)+(suffix||''), add:null}];
+  const head = m[1].trim(), meaning = m[2];
+  const derived = (typeof krGlossHeadHTML==='function') ? krGlossHeadHTML(head, meaning) : null;
+  if(derived)
+    return [{html:`${derived}: ${escHtml(meaning)}${suffix||''}`, add:glossAddTarget(head, meaning)}];
+  if(/\s/.test(head) && /[가-힣]/.test(head)){
+    const parts = head.split(/\s+/).map(t=>glossTokenInfo(t, glossAllDict()));
+    if(parts.every(Boolean)) return parts;
+  }
+  return [{html:`<b lang="ko">${escHtml(head)}</b>: ${escHtml(meaning)}${suffix||''}`,
+           add:glossAddTarget(head, meaning)}];
+}
+function glossTokenInfoInner(tok, allDict){
+  if(KR_ADV[tok])
+    return {html:`<b lang="ko">${escHtml(tok)}</b>: ${escHtml(KR_ADV[tok])}`,
+            add:glossAddTarget(tok, KR_ADV[tok])};
+  if(KR_GLOSS[tok]||allDict[tok])
+    return {html:`<b lang="ko">${escHtml(tok)}</b>: ${escHtml(KR_GLOSS[tok]||allDict[tok])}`,
+            add:glossCanonical(tok, KR_GLOSS[tok]||allDict[tok])};
   { const c=tok.charCodeAt(tok.length-1)-0xAC00;
-    if(c>=0&&c<11172&&c%28===4){ const base=tok.slice(0,-1)+String.fromCharCode(0xAC00+c-4)+'다'; const m=KR_GLOSS[base]||allDict[base]; if(m) return `<b lang="ko">${escHtml(tok)}</b> = <span lang="ko">${escHtml(base)}</span> (${escHtml(m)}) → dạng bổ nghĩa danh từ`; } }
+    if(c>=0&&c<11172&&c%28===4){ const base=tok.slice(0,-1)+String.fromCharCode(0xAC00+c-4)+'다'; const m=KR_GLOSS[base]||allDict[base];
+      if(m) return {html:`<b lang="ko">${escHtml(tok)}</b> = <span lang="ko">${escHtml(base)}</span> (${escHtml(m)}) → dạng bổ nghĩa danh từ`,
+                     add:glossCanonical(base, m)}; } }
   { const d=(typeof krDeriveSingle==='function')?krDeriveSingle(tok, ''):null;
     if(d){ const bm=krBuildFormMap().bases.get(d.base)?.meaning||'';
-      return `<b lang="ko">${escHtml(d.base)} → ${escHtml(tok)}</b> (${escHtml(d.label)})${bm?': '+escHtml(bm):''}`; } }
+      return {html:`<b lang="ko">${escHtml(d.base)} → ${escHtml(tok)}</b> (${escHtml(d.label)})${bm?': '+escHtml(bm):''}`,
+              add:glossCanonical(d.base, bm)}; } }
   let rest=tok, parts=[];
   for(let k=0;k<2;k++){
     const p = KR_PART.find(([s])=>rest.length>s.length && rest.endsWith(s));
     if(!p) break;
     parts.unshift(p); rest = rest.slice(0,-p[0].length);
     const m = KR_GLOSS[rest]||allDict[rest];
-    if(m) return `<b lang="ko">${escHtml(tok)}</b> = <span lang="ko">${escHtml(rest)}</span> (${escHtml(m)}) ${parts.map(([s2,d])=>`+ <span lang="ko">${escHtml(s2)}</span> (${escHtml(d)})`).join(' ')}`;
+    if(m) return {html:`<b lang="ko">${escHtml(tok)}</b> = <span lang="ko">${escHtml(rest)}</span> (${escHtml(m)}) ${parts.map(([s2,d])=>`+ <span lang="ko">${escHtml(s2)}</span> (${escHtml(d)})`).join(' ')}`,
+                   add:glossCanonical(rest, m)};
   }
   return null;
+}
+function glossTokenInfo(tok, allDict){
+  const info = glossTokenInfoInner(tok, allDict);
+  // Token tiểu từ/đuôi câu đứng riêng trong câu (와, 과, 안, 못...) không gắn +.
+  if(info && GLOSS_GRAMMAR_HEADS.has(tok)) info.add = null;
+  return info;
+}
+function glossToken(tok, allDict){
+  const info = glossTokenInfo(tok, allDict);
+  return info ? info.html : null;
 }
 const FORM_INFO = {
   formal:{name:"Đuôi trang trọng ~ㅂ니다/습니다", use:"Dùng khi phát biểu, tin tức, công việc, nói với người lạ/cấp trên."},
@@ -4758,9 +5163,9 @@ function enhanceVerbExamples(){
     const g = e.g||'';
     const form = /Quá khứ/.test(g)?'past':/Trang trọng/.test(g)?'formal':/Thân mật/.test(g)?'polite':null;
     const toks = e.kr.replace(/[.?!,]/g,'').trim().split(/\s+/);
-    const vocab = toks.slice(0,-1).map(t=>glossToken(t, allDict)).filter(Boolean);
+    const vocab = toks.slice(0,-1).map(t=>glossTokenInfo(t, allDict)).filter(Boolean);
     let html = '';
-    if(vocab.length) html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${vocab.map(v=>`<div class="vc">${v}</div>`).join('')}</div></div>`;
+    if(vocab.length) html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${vocab.map(glossItemHTML).join('')}</div></div>`;
     if(form) html += verbFormula(w.kr, form, e.kr);
     e.extra = html;
   }));
@@ -7179,41 +7584,20 @@ function progressBar(idx,total){ return `<div class="progressbar"><div style="wi
 
 function formatGrammar(g){
   if(!g) return '';
-  // Split the explanation into one line per "từ: giải thích." clause so each point reads as its own line.
-  // Mục động/tính từ đã chia hiện dạng gốc → dạng chia kèm nhãn thì/dạng.
-  return g.split(/\.\s+/).map(s=>s.trim()).filter(Boolean)
-    .map(s=>{
-      const body=s.replace(/\.$/,'');
-      const m=body.match(/^([^:]+):\s*(.+)$/);
-      if(m){
-        const derived=(typeof krGlossHeadHTML==='function')?krGlossHeadHTML(m[1].trim(), m[2]):null;
-        if(derived) return `${derived}: ${escHtml(m[2])}.`;
-      }
-      return escHtml(/[.?!]$/.test(s) ? s : s+'.');
-    })
-    .join('<br>');
+  // Mỗi mệnh đề "từ: giải thích." là một mục TỪ VỰNG MỚI riêng (kèm nút +
+  // nếu là từ vựng thật), dạng chia hiện dạng gốc → dạng chia kèm nhãn.
+  return g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
+    .flatMap(cl=>glossClauseItems(cl, '.'))
+    .map(glossItemHTML)
+    .join('');
 }
-// Tách giải thích gộp ("신선한 재료로: ...") thành từng từ vựng riêng
-let _allDictCache=null;
+// Tách giải thích gộp ("신선한 재료로: ...") thành từng mục từ vựng riêng,
+// mỗi mục kèm nút + thêm dạng gốc vào danh sách học (nếu là từ vựng thật).
 function splitGlossHTML(e){
   if(!e.g) return '';
-  if(!_allDictCache){ _allDictCache={}; TOPICS.forEach(t=>(t.words||[]).forEach(w=>{ if(!_allDictCache[w.kr]) _allDictCache[w.kr]=w.vi; })); }
-  const allDict=_allDictCache;
-  const items=[];
-  e.g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean).forEach(cl=>{
-    const m=cl.match(/^([^:]+):\s*(.+)$/);
-    if(m){
-      // Động/tính từ đã chia: hiện dạng gốc → dạng chia + nhãn thì/dạng.
-      const derived=(typeof krGlossHeadHTML==='function')?krGlossHeadHTML(m[1].trim(), m[2]):null;
-      if(derived){ items.push(`${derived}: ${escHtml(m[2])}`); return; }
-    }
-    if(m && /\s/.test(m[1].trim()) && /[가-힣]/.test(m[1])){
-      const parts=m[1].trim().split(/\s+/).map(t=>glossToken(t,allDict));
-      if(parts.every(Boolean)){ items.push(...parts); return; }
-    }
-    items.push(m?`<b lang="ko">${escHtml(m[1].trim())}</b>: ${escHtml(m[2])}`:escHtml(cl));
-  });
-  return `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${items.map(v=>`<div class="vc">${v}</div>`).join('')}</div></div>`;
+  const items = e.g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
+    .flatMap(cl=>glossClauseItems(cl, ''));
+  return `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${items.map(glossItemHTML).join('')}</div></div>`;
 }
 window._synAdd=[];
 function activeSess(){ return inReviewTab ? reviewSession : session; }
@@ -7245,7 +7629,7 @@ function synBlockHTML(w){
   const hl=h.map(([v,ek,ev,er])=>{
     const g=(window.KR_HOM_GLOSS||{})[ek]||'';
     // Homonyms must retain their own explanation, not the base word's dictionary meaning.
-    const extra=g?`<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list"><div class="vc">${formatGrammar(g)}</div></div></div>`:'';
+    const extra=g?`<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${formatGrammar(g)}</div></div>`:'';
     const ex=ek?[{kr:ek,vi:ev||'',roman:er,g,extra}]:[];
     return `<div class="syn-item"><div class="syn-top"><b lang="ko">${escHtml(w.kr)}</b><span class="syn-vi">= ${escHtml(v)}</span>${synAddBtn({_src:null,_topicId:null,kr:w.kr,vi:v,roman:w.roman,ex})}</div>${ek?`<div class="ex-kr-row" style="margin-top:4px"><div class="syn-vi" lang="ko">${escHtml(ek)}</div><button type="button" class="speak-btn-sm" data-kr="${escHtml(ek)}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button></div>${er?`<div class="syn-roman">${escHtml(er)}</div>`:''}<div class="syn-note">${escHtml(ev||'')}</div>`:''}</div>`;
   }).join('');
@@ -7282,6 +7666,15 @@ function exampleBlocksHTML(examples){
   </div>`; }).join('');
 }
 function bindExampleSpeakButtons(container){
+  // Nút + mục TỪ VỰNG MỚI: làm mới trạng thái ✓ (HTML dựng sẵn có thể cũ),
+  // bấm thêm dạng gốc vào danh sách học rồi đồng bộ mọi nút cùng từ trên
+  // màn hình; không lật thẻ, không đóng panel giải thích.
+  refreshGlossAddButtons(container);
+  container.querySelectorAll('.gloss-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation();
+    if(b.disabled) return;
+    addExamVocabToLearned({kr:b.dataset.kr, vi:b.dataset.vi, roman:b.dataset.roman||''});
+    refreshGlossAddButtons(document);
+  }; });
   container.querySelectorAll('.syn-btn').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const root=b.closest('.back-content')||container; const t=b.dataset.t;
     root.querySelectorAll('.syn-btn').forEach(x=>{ const on=x===b && !b.classList.contains('on'); x.classList.toggle('on', on); x.setAttribute('aria-pressed',String(on)); });
     root.querySelectorAll('.syn-panel').forEach(p=>{ const open=p.dataset.p===t && b.classList.contains('on'); p.classList.toggle('open', open); p.inert=!open; }); }; });
@@ -7353,7 +7746,7 @@ function renderFlashcard(){
   const flipBackBtn = document.getElementById('flipBackBtn');
   if(flipBackBtn) flipBackBtn.onclick=(e)=>{ e.stopPropagation(); setFlipped(false); };
   card.onclick=(ev)=>{
-    if(ev.target.closest('.speak-btn-sm')||ev.target.closest('.ex-toggle')||ev.target.closest(".syn-btn")||ev.target.closest('.ex-more')||ev.target.closest('.star-btn')||ev.target.closest('.speak-btn')||ev.target.closest('.study-flip')) return;
+    if(ev.target.closest('.gloss-add')||ev.target.closest('.speak-btn-sm')||ev.target.closest('.ex-toggle')||ev.target.closest(".syn-btn")||ev.target.closest('.ex-more')||ev.target.closest('.star-btn')||ev.target.closest('.speak-btn')||ev.target.closest('.study-flip')) return;
     setFlipped(!card.classList.contains('flipped'));
   };
   document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
@@ -7846,7 +8239,7 @@ function renderReviewFlashcard(){
   const flipBackBtn = document.getElementById('flipBackBtn');
   if(flipBackBtn) flipBackBtn.onclick=(e)=>{ e.stopPropagation(); setFlipped(false); };
   card.onclick=(ev)=>{
-    if(ev.target.closest('.speak-btn-sm')||ev.target.closest('.ex-toggle')||ev.target.closest(".syn-btn")||ev.target.closest('.ex-more')||ev.target.closest('.star-btn')||ev.target.closest('.speak-btn')||ev.target.closest('.study-flip')) return;
+    if(ev.target.closest('.gloss-add')||ev.target.closest('.speak-btn-sm')||ev.target.closest('.ex-toggle')||ev.target.closest(".syn-btn")||ev.target.closest('.ex-more')||ev.target.closest('.star-btn')||ev.target.closest('.speak-btn')||ev.target.closest('.study-flip')) return;
     setFlipped(!card.classList.contains('flipped'));
   };
   document.getElementById('exit').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };

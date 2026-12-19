@@ -77,11 +77,22 @@ describe("Từ liên quan được thêm vào buổi học", () => {
     const escSource = /function escHtml\(s\)\{[\s\S]*?\n\}/.exec(html)?.[0];
     const formatSource = /function formatGrammar\(g\)\{[\s\S]*?\n\}/.exec(html)?.[0];
     const blockSource = /function synBlockHTML\(w\)\{[\s\S]*?\n\}/.exec(html)?.[0];
-    if (!escSource || !formatSource || !blockSource)
+    // formatGrammar dựng mỗi mục gloss qua glossClauseItems/glossItemHTML
+    // (kèm nút +); trích cả hai hàm thật, chỉ stub phần suy dạng gốc/thêm từ
+    // (đã có test riêng gloss-add-learned).
+    const clauseSource = /function glossClauseItems\(clause, suffix\)\{[\s\S]*?\n\}/.exec(html)?.[0];
+    const itemSource = /function glossItemHTML\(item\)\{[\s\S]*?\n\}/.exec(html)?.[0];
+    const btnSource = /function glossAddBtnHTML\(add\)\{[\s\S]*?\n\}/.exec(html)?.[0];
+    if (!escSource || !formatSource || !blockSource || !clauseSource || !itemSource || !btnSource)
       throw new Error("Không đọc được hàm thêm nghĩa khác");
     const added: { ex: { kr: string; g: string; extra: string }[] }[] = [];
     const context = vm.createContext({
       window: globals,
+      krGlossHeadHTML: () => null,
+      glossAddTarget: () => null,
+      glossTokenInfo: () => null,
+      glossAllDict: () => ({}),
+      examWordIsLearned: () => false,
       relatedContent: () => null,
       synFindWord: () => ({}),
       synAddBtn: (word: { ex?: { kr: string; g: string; extra: string }[] }) => {
@@ -90,7 +101,7 @@ describe("Từ liên quan được thêm vào buổi học", () => {
       },
     });
     vm.runInContext(
-      `${escSource}\n${formatSource}\n${blockSource}\nsynBlockHTML({kr:'고장',roman:'go-jang'});`,
+      `${escSource}\n${btnSource}\n${itemSource}\n${clauseSource}\n${formatSource}\n${blockSource}\nsynBlockHTML({kr:'고장',roman:'go-jang'});`,
       context,
     );
     const example = added[0]?.ex[0];
