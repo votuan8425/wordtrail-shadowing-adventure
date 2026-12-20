@@ -1,6 +1,8 @@
-// Flashcard một mặt (19/12): mở thẻ hiện thẳng nghĩa + ví dụ + TỪ VỰNG MỚI,
-// không còn bước "Xem nghĩa"/chạm-lật; nút "Từ trước" quay lại xem/chấm lại
-// từ cũ mà không nhân đôi Leitner/tiến độ. Áp dụng học topic + ôn tập.
+// Flashcard hai mặt (20/12, user sửa lại ý): mặt đầu chỉ hiện từ tiếng Hàn
+// (+ loa/sao từ khó), chạm vào thẻ mới hiện nghĩa + giải thích + nút chấm;
+// không có nút "Xem nghĩa" riêng. Nút "Từ trước" quay lại xem/chấm lại từ
+// cũ (đã chấm thì hiện đầy đủ ngay) mà không nhân đôi Leitner/tiến độ.
+// Áp dụng học topic + ôn tập (Trái nghĩa ở antonym-topic.test.ts).
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -64,6 +66,8 @@ function loadApp() {
     errors,
     kr: () => doc.querySelector(".kr-word")?.textContent,
     click: (id: string) => (doc.getElementById(id) as HTMLElement).click(),
+    // Chạm vào thẻ để hiện nghĩa + giải thích.
+    reveal: () => (doc.getElementById("card") as HTMLElement).click(),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     learned: () => JSON.parse(w.localStorage.getItem("kr_learned") || "{}") as any,
   };
@@ -79,43 +83,58 @@ function startTopicFlash(app: ReturnType<typeof loadApp>) {
   `);
 }
 
-describe("flashcard hiện thẳng nghĩa, không lật thẻ", () => {
-  it("không còn nút Xem nghĩa/mặt trước-sau/chạm-lật trong code", () => {
-    for (const dead of ["Xem nghĩa", "Xem mặt trước", "study-flip", "front-content", "back-content", "flipped", "chạm vào thẻ"]) {
+describe("flashcard mặt đầu chỉ tiếng Hàn, chạm thẻ mới hiện nghĩa", () => {
+  it("không có nút Xem nghĩa riêng; có gợi ý chạm thẻ; iframe ?v=57", () => {
+    for (const dead of ["Xem mặt trước", "study-flip", "front-content", "back-content", "flipped"]) {
       expect(html, dead).not.toContain(dead);
     }
+    expect(html).toContain("Chạm vào thẻ để xem nghĩa");
     const root = readFileSync(resolve("src/routes/__root.tsx"), "utf8");
-    expect(root).toContain("/hoc-tieng-han.html?v=56");
+    expect(root).toContain("/hoc-tieng-han.html?v=57");
   });
 
-  it("mở thẻ thấy ngay từ + roman + nghĩa + ví dụ + nút chấm; thẻ đầu không quay lại được", () => {
+  it("mở thẻ chỉ thấy từ Hàn + loa/sao + gợi ý; chạm thẻ mới thấy nghĩa + ví dụ + nút chấm", () => {
     const app = loadApp();
     expect(app.errors).toEqual([]);
     startTopicFlash(app);
     expect(app.kr()).toBe("가족");
     const card = app.doc.getElementById("card")!;
-    expect(card.textContent).toContain("ga-jok");
-    expect(card.querySelector(".meaning")?.textContent).toBe("gia đình");
-    expect(card.querySelectorAll(".example").length).toBeGreaterThan(0);
-    expect(card.textContent).toContain("우리 가족은 네 명입니다.");
-    // Nút chấm hiện ngay, không phải lật mới thấy.
-    expect(app.doc.getElementById("evalYes")).toBeTruthy();
-    expect(app.doc.getElementById("evalNo")).toBeTruthy();
+    // Mặt đầu: không nghĩa, không roman, không ví dụ, không nút chấm.
+    expect(card.querySelector(".meaning")).toBeNull();
+    expect(card.querySelector(".roman-pill")).toBeNull();
+    expect(card.querySelectorAll(".example").length).toBe(0);
+    expect(card.textContent).not.toContain("gia đình");
+    expect(card.textContent).toContain("Chạm vào thẻ để xem nghĩa");
+    expect(app.doc.getElementById("evalYes")).toBeNull();
+    expect(app.doc.getElementById("evalNo")).toBeNull();
+    // Loa + sao từ khó vẫn có ở mặt đầu; bấm loa không lật thẻ.
+    expect(app.doc.getElementById("speakBtn")).toBeTruthy();
+    expect(app.doc.getElementById("starBtn")).toBeTruthy();
+    app.click("speakBtn");
+    expect(app.doc.querySelector(".meaning")).toBeNull();
     // Thẻ đầu: Từ trước + Từ tiếp đều disabled.
     const prev = app.doc.getElementById("prevBtn") as HTMLButtonElement;
     const next = app.doc.getElementById("nextBtn") as HTMLButtonElement;
     expect(prev.textContent).toContain("Từ trước");
     expect(prev.disabled).toBe(true);
     expect(next.disabled).toBe(true);
-    // Chạm vào thẻ không đổi gì (không còn lật).
-    (card as HTMLElement).click();
+
+    // Chạm vào thẻ: hiện roman + nghĩa + ví dụ + nút chấm.
+    app.reveal();
     expect(app.kr()).toBe("가족");
-    expect(app.doc.querySelector(".meaning")?.textContent).toBe("gia đình");
+    const card2 = app.doc.getElementById("card")!;
+    expect(card2.textContent).toContain("ga-jok");
+    expect(card2.querySelector(".meaning")?.textContent).toBe("gia đình");
+    expect(card2.querySelectorAll(".example").length).toBeGreaterThan(0);
+    expect(card2.textContent).toContain("우리 가족은 네 명입니다.");
+    expect(app.doc.getElementById("evalYes")).toBeTruthy();
+    expect(app.doc.getElementById("evalNo")).toBeTruthy();
   }, 30000);
 
-  it("nút + TỪ VỰNG MỚI và panel Giải thích vẫn hoạt động trên thẻ mở sẵn", () => {
+  it("nút + TỪ VỰNG MỚI và panel Giải thích hoạt động sau khi chạm thẻ", () => {
     const app = loadApp();
     startTopicFlash(app);
+    app.reveal();
     const toggle = app.doc.querySelector(".ex-toggle") as HTMLElement;
     toggle.click();
     const more = app.doc.querySelector(".example .ex-more")!;
@@ -140,25 +159,30 @@ describe("flashcard hiện thẳng nghĩa, không lật thẻ", () => {
 });
 
 describe("nút Từ trước + chấm lại không nhân đôi tiến độ (học topic)", () => {
-  it("quay lại đúng từ; chấm lại cùng kết quả không đổi Leitner/số đếm; đổi kết quả cập nhật đúng từ + hàng học lại", () => {
+  it("thẻ tiếp theo lại mặt đầu; quay lại từ đã chấm hiện đầy đủ; chấm lại/đổi kết quả đúng Leitner + hàng học lại", () => {
     const app = loadApp();
     startTopicFlash(app);
 
-    // 가족: Đã nhớ → Leitner mức 1, sang 아버지.
+    // 가족: chạm thẻ → Đã nhớ → Leitner mức 1, sang 아버지 mặt đầu.
+    app.reveal();
     app.click("evalYes");
     expect(app.kr()).toBe("아버지");
+    expect(app.doc.querySelector(".meaning")).toBeNull();
+    expect(app.doc.getElementById("evalYes")).toBeNull();
     expect(app.learned().giadinh["가족"].lvl).toBe(1);
     expect(app.w.eval("session.correct")).toBe(1);
 
-    // Từ trước → về 가족, thấy lựa chọn cũ được đánh dấu; Từ tiếp bật.
+    // Từ trước → về 가족, hiện đầy đủ ngay + lựa chọn cũ được đánh dấu;
+    // Từ tiếp bật và quay lại 아버지 vẫn mặt đầu (chưa chạm xem).
     app.click("prevBtn");
     expect(app.kr()).toBe("가족");
+    expect(app.doc.querySelector(".meaning")?.textContent).toBe("gia đình");
     expect(app.doc.querySelector(".study-count")?.textContent).toBe("1/3");
     expect(app.doc.getElementById("evalYes")!.classList.contains("eval-chosen")).toBe(true);
     expect((app.doc.getElementById("nextBtn") as HTMLButtonElement).disabled).toBe(false);
-    // Từ tiếp → 아버지 mà không chấm lại.
     app.click("nextBtn");
     expect(app.kr()).toBe("아버지");
+    expect(app.doc.querySelector(".meaning")).toBeNull();
     expect(app.w.eval("session.correct")).toBe(1);
 
     // Quay lại chấm Đã nhớ lần nữa: Leitner + số đếm giữ nguyên.
@@ -194,13 +218,18 @@ describe("nút Từ trước + chấm lại không nhân đôi tiến độ (h�
     expect(app.w.eval("session.words.length")).toBe(3);
     expect(app.doc.querySelector(".study-count")?.textContent).toBe("2/3");
 
-    // Đi hết phiên: 아버지 Đã nhớ, 어머니 Chưa nhớ → gặp lại 어머니 cuối
-    // phiên, chấm Đã nhớ → màn hoàn thành đếm theo từ duy nhất.
+    // Đi hết phiên: 아버지 chạm + Đã nhớ, 어머니 chạm + Chưa nhớ → gặp lại
+    // 어머니 cuối phiên ở mặt đầu, chạm + Đã nhớ → hoàn thành.
+    app.reveal();
     app.click("evalYes");
     expect(app.kr()).toBe("어머니");
+    expect(app.doc.querySelector(".meaning")).toBeNull();
+    app.reveal();
     app.click("evalNo");
-    expect(app.kr()).toBe("어머니"); // thẻ học lại
+    expect(app.kr()).toBe("어머니"); // thẻ học lại, mặt đầu
+    expect(app.doc.querySelector(".meaning")).toBeNull();
     expect(app.doc.querySelector(".study-count")?.textContent).toBe("4/4");
+    app.reveal();
     app.click("evalYes");
     expect(app.doc.body.textContent).toContain("Hoàn thành!");
     const stats = [...app.doc.querySelectorAll(".result-stat b")].map((b) => b.textContent);
@@ -208,8 +237,8 @@ describe("nút Từ trước + chấm lại không nhân đôi tiến độ (h�
   }, 30000);
 });
 
-describe("phiên ôn tập flashcard: hiện thẳng + Từ trước + chấm lại", () => {
-  it("nghĩa hiện ngay; chấm lại cùng kết quả không tăng mức; đổi kết quả hạ đúng mức", () => {
+describe("phiên ôn tập flashcard: mặt đầu tiếng Hàn + Từ trước + chấm lại", () => {
+  it("chạm thẻ mới thấy nghĩa; chấm lại cùng kết quả không tăng mức; đổi kết quả hạ đúng mức", () => {
     const app = loadApp();
     app.w.eval(`
       learned = {giadinh:{
@@ -223,18 +252,23 @@ describe("phiên ôn tập flashcard: hiện thẳng + Từ trước + chấm l�
       render();
     `);
     expect(app.kr()).toBe("가족");
-    expect(app.doc.querySelector(".meaning")?.textContent).toBe("gia đình");
+    expect(app.doc.querySelector(".meaning")).toBeNull();
+    expect(app.doc.getElementById("evalYes")).toBeNull();
     expect(app.doc.body.textContent).toContain("Mức ghi nhớ 2/5");
     expect((app.doc.getElementById("prevBtn") as HTMLButtonElement).disabled).toBe(true);
 
-    // Đã nhớ: mức 2 → 3, sang 아버지.
+    // Chạm thẻ → nghĩa hiện; Đã nhớ: mức 2 → 3, sang 아버지 mặt đầu.
+    app.reveal();
+    expect(app.doc.querySelector(".meaning")?.textContent).toBe("gia đình");
     app.click("evalYes");
     expect(app.kr()).toBe("아버지");
+    expect(app.doc.querySelector(".meaning")).toBeNull();
     expect(app.learned().giadinh["가족"].lvl).toBe(3);
 
-    // Từ trước + chấm Đã nhớ lại: mức giữ 3, số đếm không nhân đôi.
+    // Từ trước hiện đầy đủ ngay + chấm Đã nhớ lại: mức giữ 3, không nhân đôi.
     app.click("prevBtn");
     expect(app.kr()).toBe("가족");
+    expect(app.doc.querySelector(".meaning")?.textContent).toBe("gia đình");
     app.click("evalYes");
     expect(app.kr()).toBe("아버지");
     expect(app.learned().giadinh["가족"].lvl).toBe(3);

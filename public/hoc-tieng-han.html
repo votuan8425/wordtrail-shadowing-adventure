@@ -511,6 +511,13 @@ button.study-nav-btn:active:not(:disabled){transform:scale(.98);}
 button.study-nav-btn:disabled{opacity:.42;cursor:default;box-shadow:none;color:var(--sub);}
 @media (hover:hover){button.study-nav-btn:not(:disabled):hover{border-color:var(--border-strong);}}
 @media (prefers-reduced-motion:reduce){button.study-nav-btn{transition:none;} button.study-nav-btn:active:not(:disabled){transform:none;}}
+/* Mặt đầu flashcard: chỉ từ tiếng Hàn, chạm thẻ mới hiện nghĩa + giải thích */
+.flashcard.study-card.flash-front{cursor:pointer;}
+.study-face-front{padding-top:64px;padding-bottom:44px;}
+.flash-hint{display:inline-flex;align-items:center;gap:7px;margin-top:28px;padding:9px 18px;border-radius:999px;
+  border:1px dashed var(--border-strong);background:var(--card-2);color:var(--sub);font-size:.92rem;font-weight:700;}
+.flash-hint .ic{width:17px;height:17px;color:var(--accent-ink);}
+.pair-front-hint{text-align:center;padding-bottom:10px;}
 /* --- Thẻ cặp trái nghĩa: hai khối đối xứng, dấu ⇄ ở giữa --- */
 .pair-face{position:relative;z-index:1;width:100%;padding-top:6px;}
 .pair-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;}
@@ -8663,10 +8670,25 @@ function bindExampleSpeakButtons(container){
 }
 
 
-// ===== Flashcard một mặt: hiện thẳng nghĩa + ví dụ, không bước lật thẻ =====
-// Thẻ gồm: từ Hàn + roman + nghĩa + ví dụ (phiên âm/TỪ VỰNG MỚI trong
-// "Giải thích") + từ liên quan. Nút Chưa nhớ/Đã nhớ hiện ngay.
-function flashCardFaceHTML(eyebrow, w){
+// ===== Flashcard hai mặt: mặt đầu chỉ từ tiếng Hàn, chạm thẻ mới hiện
+// nghĩa + giải thích (roman + nghĩa + ví dụ + từ liên quan) và nút chấm.
+// Vị trí đã chạm xem hoặc đã chấm trong phiên thì mở lại hiện đầy đủ ngay;
+// thẻ mới (kể cả thẻ học lại cuối phiên) luôn bắt đầu ở mặt đầu.
+function flashRevealed(sess){
+  return !!((sess._revealed && sess._revealed[sess.idx]) ||
+            (sess._graded && sess._graded[sess.idx]));
+}
+function flashHintHTML(){
+  return `<div class="flash-hint">${icon('eye')} Chạm vào thẻ để xem nghĩa</div>`;
+}
+function flashCardFaceHTML(eyebrow, w, revealed){
+  if(!revealed){
+    return `<div class="study-face study-face-front">
+      <div class="study-eyebrow">${eyebrow}</div>
+      <div class="kr-word" lang="ko">${escHtml(w.kr)}</div>
+      ${flashHintHTML()}
+    </div>`;
+  }
   return `<div class="study-face">
       <div class="study-eyebrow">${eyebrow}</div>
       <div class="kr-word" lang="ko">${escHtml(w.kr)}</div>
@@ -8676,6 +8698,19 @@ function flashCardFaceHTML(eyebrow, w){
       ${exampleBlocksHTML(w.ex)}
       ${synBlockHTML(w)}
     </div>`;
+}
+// Chạm thẻ ở mặt đầu để hiện nghĩa + giải thích. Nút loa/sao trong thẻ đã
+// stopPropagation nên bấm chúng không lật thẻ.
+function bindFlashReveal(sess){
+  const card = document.getElementById('card');
+  if(!card || flashRevealed(sess)) return;
+  card.classList.add('flash-front');
+  card.setAttribute('role','button');
+  card.setAttribute('tabindex','0');
+  card.setAttribute('aria-label','Chạm để xem nghĩa và giải thích');
+  const reveal = ()=>{ if(!sess._revealed) sess._revealed = {}; sess._revealed[sess.idx] = true; render(); };
+  card.onclick = reveal;
+  card.onkeydown = (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); reveal(); } };
 }
 // Hàng điều hướng: "Từ trước" quay lại xem/chấm lại thẻ cũ; "Từ tiếp" chỉ
 // bật khi đang xem lại thẻ cũ (chưa tới thẻ xa nhất đã đi tới trong phiên).
@@ -8766,6 +8801,7 @@ function renderFlashcard(){
   if(idx>=words.length) return renderSessionDone();
   session._furthest = Math.max(session._furthest||0, idx);
   const w = words[idx];
+  const revealed = flashRevealed(session);
   const difficultNow = isDifficult(selTopic.id,w.kr,w.vi);
   const m = topicMeta(selTopic.id);
   app.innerHTML = `
@@ -8782,18 +8818,19 @@ function renderFlashcard(){
       <button type="button" class="star-btn${difficultNow?' active':''}" id="starBtn" title="Đánh dấu từ khó" aria-label="Đánh dấu từ khó" aria-pressed="${difficultNow}">${icon('star')}</button>
       <button type="button" class="speak-btn" id="speakBtn" title="Nghe phát âm" aria-label="Nghe phát âm">${icon('volume')}</button>
     </div>
-    ${flashCardFaceHTML('Từ vựng tiếng Hàn', w)}
+    ${flashCardFaceHTML('Từ vựng tiếng Hàn', w, revealed)}
   </div>
   </div>
   ${flashNavHTML(session)}
-  ${flashEvalHTML(session, 'Học lại thẻ này', 'Chuyển thẻ tiếp theo')}`;
+  ${revealed ? flashEvalHTML(session, 'Học lại thẻ này', 'Chuyển thẻ tiếp theo') : ''}`;
   const card = document.getElementById('card');
   document.getElementById('speakBtn').onclick=(e)=>{ e.stopPropagation(); speak(w.kr); };
   document.getElementById('starBtn').onclick=(e)=>{ e.stopPropagation(); toggleDifficult(selTopic.id,w.kr,w.vi); const on=isDifficult(selTopic.id,w.kr,w.vi); e.currentTarget.classList.toggle('active',on); e.currentTarget.setAttribute('aria-pressed',String(on)); };
   bindExampleSpeakButtons(card);
+  bindFlashReveal(session);
   bindFlashNav(session);
   document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
-  bindFlashEval(session, w, flashTopicIdOf(w, ('_src' in w) ? w._src : selTopic.id));
+  if(revealed) bindFlashEval(session, w, flashTopicIdOf(w, ('_src' in w) ? w._src : selTopic.id));
 }
 // ===== Chủ đề Trái nghĩa: phiên học theo cặp =====
 // Mỗi thẻ là một cặp {a, b}; session.words giữ các cặp (kr/vi ghép bằng ⇄
@@ -8887,12 +8924,12 @@ function renderAntonymModeScreen(){
   };
   document.getElementById('reviewBtn').onclick=()=>{ selMode='review'; render(); };
 }
-function antonymWordBlockHTML(w, side){
+function antonymWordBlockHTML(w, side, revealed){
   const hard = isDifficult(selTopic.id, w.kr, w.vi);
   return `<div class="pair-word side-${side}">
     <div class="pair-kr" lang="ko">${escHtml(w.kr)}</div>
-    <div class="roman-pill">${escHtml(w.roman)}</div>
-    <div class="pair-vi">${escHtml(w.vi)}</div>
+    ${revealed ? `<div class="roman-pill">${escHtml(w.roman)}</div>
+    <div class="pair-vi">${escHtml(w.vi)}</div>` : ''}
     <div class="pair-word-actions">
       <button type="button" class="star-btn${hard?' active':''}" data-hard-kr="${escHtml(w.kr)}" data-hard-vi="${escHtml(w.vi)}" title="Đánh dấu từ khó" aria-label="Đánh dấu từ khó ${escHtml(w.kr)}" aria-pressed="${hard}">${icon('star')}</button>
       <button type="button" class="speak-btn" data-speak-kr="${escHtml(w.kr)}" title="Nghe phát âm" aria-label="Nghe phát âm ${escHtml(w.kr)}">${icon('volume')}</button>
@@ -8910,6 +8947,7 @@ function renderAntonymCard(){
   if(idx>=words.length) return renderAntonymDone();
   session._furthest = Math.max(session._furthest||0, idx);
   const pair = words[idx];
+  const revealed = flashRevealed(session);
   const m = topicMeta(selTopic.id);
   app.innerHTML = `
   <div class="topbar study-topbar">
@@ -8924,19 +8962,19 @@ function renderAntonymCard(){
     <div class="pair-face">
       <div class="study-eyebrow">Cặp trái nghĩa · học 1 được 2</div>
       <div class="pair-head">
-        ${antonymWordBlockHTML(pair.a, 'a')}
+        ${antonymWordBlockHTML(pair.a, 'a', revealed)}
         <div class="pair-vs" aria-hidden="true">⇄</div>
-        ${antonymWordBlockHTML(pair.b, 'b')}
+        ${antonymWordBlockHTML(pair.b, 'b', revealed)}
       </div>
-      <div class="pair-examples">
+      ${revealed ? `<div class="pair-examples">
         ${antonymSideExamplesHTML(pair.a, 'a')}
         ${antonymSideExamplesHTML(pair.b, 'b')}
-      </div>
+      </div>` : `<div class="pair-front-hint">${flashHintHTML()}</div>`}
     </div>
   </div>
   </div>
   ${flashNavHTML(session, 'Cặp trước', 'Cặp tiếp')}
-  ${flashEvalHTML(session, 'Học lại cặp này', 'Cả hai từ đều đã nhớ')}`;
+  ${revealed ? flashEvalHTML(session, 'Học lại cặp này', 'Cả hai từ đều đã nhớ') : ''}`;
   const card = document.getElementById('card');
   card.querySelectorAll('[data-speak-kr]').forEach(b=>{
     b.onclick=(e)=>{ e.stopPropagation(); speak(b.dataset.speakKr); };
@@ -8948,10 +8986,13 @@ function renderAntonymCard(){
       b.classList.toggle('active',on); b.setAttribute('aria-pressed',String(on)); };
   });
   bindExampleSpeakButtons(card);
+  bindFlashReveal(session);
   bindFlashNav(session);
   document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
-  document.getElementById('evalYes').onclick=(e)=>{ e.stopPropagation(); gradeAntonymPair(session, pair, true); };
-  document.getElementById('evalNo').onclick=(e)=>{ e.stopPropagation(); gradeAntonymPair(session, pair, false); };
+  if(revealed){
+    document.getElementById('evalYes').onclick=(e)=>{ e.stopPropagation(); gradeAntonymPair(session, pair, true); };
+    document.getElementById('evalNo').onclick=(e)=>{ e.stopPropagation(); gradeAntonymPair(session, pair, false); };
+  }
 }
 // Chấm một cặp: cùng cơ chế chống nhân đôi của gradeFlash, áp cho cả hai từ.
 // Chấm lại cùng kết quả ở một vị trí không áp lại Leitner; đổi kết quả thì
@@ -9487,12 +9528,13 @@ function renderReviewFlashcard(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML(`Đã ôn xong ${uniqueCount(words)} từ!`, 'Trí nhớ vừa được củng cố thêm một vòng.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
   reviewSession._furthest = Math.max(reviewSession._furthest||0, idx);
   const w = words[idx];
+  const revealed = flashRevealed(reviewSession);
   const topicId = flashTopicIdOf(w, w._topicId);
   const difficultNow = isDifficult(topicId,w.kr,w.vi);
   const entry = topicId ? learnedEntryOf(topicId, w) : null;
@@ -9504,25 +9546,26 @@ function renderReviewFlashcard(){
       <button type="button" class="star-btn${difficultNow?' active':''}" id="starBtn" title="Đánh dấu từ khó" aria-label="Đánh dấu từ khó" aria-pressed="${difficultNow}">${icon('star')}</button>
       <button type="button" class="speak-btn" id="speakBtn" title="Nghe phát âm" aria-label="Nghe phát âm">${icon('volume')}</button>
     </div>
-    ${flashCardFaceHTML(`Ôn tập${entry?` · Mức ghi nhớ ${entry.lvl}/5`:''}`, w)}
+    ${flashCardFaceHTML(`Ôn tập${entry?` · Mức ghi nhớ ${entry.lvl}/5`:''}`, w, revealed)}
   </div>
   </div>
   ${flashNavHTML(reviewSession)}
-  ${flashEvalHTML(reviewSession, 'Gặp lại trong phiên này', 'Tăng mức ghi nhớ')}`;
+  ${revealed ? flashEvalHTML(reviewSession, 'Gặp lại trong phiên này', 'Tăng mức ghi nhớ') : ''}`;
   const card = document.getElementById('card');
   document.getElementById('speakBtn').onclick=(e)=>{ e.stopPropagation(); speak(w.kr); };
   document.getElementById('starBtn').onclick=(e)=>{ e.stopPropagation(); toggleDifficult(topicId,w.kr,w.vi); const on=isDifficult(topicId,w.kr,w.vi); e.currentTarget.classList.toggle('active',on); e.currentTarget.setAttribute('aria-pressed',String(on)); };
   bindExampleSpeakButtons(card);
+  bindFlashReveal(reviewSession);
   bindFlashNav(reviewSession);
   document.getElementById('exit').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
-  bindFlashEval(reviewSession, w, topicId);
+  if(revealed) bindFlashEval(reviewSession, w, topicId);
 }
 
 function renderReviewMC(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML('Hoàn thành!', 'Bạn vừa ôn xong một vòng trắc nghiệm.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
@@ -9575,7 +9618,7 @@ function renderReviewType(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML('Hoàn thành!', 'Gõ đúng từ theo trí nhớ là cách nhớ sâu nhất.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }

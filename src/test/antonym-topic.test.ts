@@ -68,6 +68,10 @@ function loadApp() {
   };
 }
 
+// Chạm vào thẻ cặp để hiện nghĩa + ví dụ (mặt đầu chỉ hai từ tiếng Hàn).
+const reveal = (app: ReturnType<typeof loadApp>) =>
+  (app.doc.getElementById("card") as HTMLElement).click();
+
 // Phiên học cặp xác định: 밝다 ⇄ 어둡다 rồi 싸다 ⇄ 비싸다.
 function startPairSession(app: ReturnType<typeof loadApp>) {
   app.eval(`
@@ -158,6 +162,15 @@ describe("thẻ cặp: hai từ + ví dụ đầy đủ từng từ", () => {
   it("hiện cả hai từ đối xứng, nghĩa + phiên âm + loa từng từ, ví dụ + dịch + phiên âm + TỪ VỰNG MỚI nút +", () => {
     const app = loadApp();
     startPairSession(app);
+    // Mặt đầu: chỉ hai từ tiếng Hàn + loa/sao, chưa nghĩa/ví dụ/nút chấm.
+    const front = app.doc.getElementById("card")!;
+    expect([...front.querySelectorAll(".pair-kr")].map((e) => e.textContent)).toEqual(["어둡다", "밝다"]);
+    expect(front.querySelectorAll(".pair-vi").length).toBe(0);
+    expect(front.querySelectorAll(".example").length).toBe(0);
+    expect(front.textContent).toContain("Chạm vào thẻ để xem nghĩa");
+    expect(app.doc.getElementById("evalYes")).toBeNull();
+    // Chạm thẻ: hiện đầy đủ nghĩa + phiên âm + ví dụ từng từ.
+    reveal(app);
     const card = app.doc.getElementById("card")!;
     const pairKrs = [...card.querySelectorAll(".pair-kr")].map((e) => e.textContent);
     expect(pairKrs).toEqual(["어둡다", "밝다"]); // thứ tự trong dữ liệu cặp
@@ -195,7 +208,8 @@ describe("học 1 được 2 + đồng bộ topic gốc + chấm lại không nh
     const app = loadApp();
     startPairSession(app);
 
-    // 어둡다 ⇄ 밝다: Đã nhớ → cả hai từ đã học, tiến độ Trái nghĩa +2.
+    // 어둡다 ⇄ 밝다: chạm thẻ → Đã nhớ → cả hai từ đã học, tiến độ +2.
+    reveal(app);
     app.click("evalYes");
     expect(app.eval("learnedCount('trainghia')")).toBe(2);
     expect(app.learned().trainghia["어둡다"].lvl).toBe(1);
@@ -238,10 +252,15 @@ describe("học 1 được 2 + đồng bộ topic gốc + chấm lại không nh
     expect(app.eval("learnedCount('trainghia')")).toBe(2);
     expect(app.eval("session.words.length")).toBe(2);
 
-    // Cặp 싸다 ⇄ 비싸다: Chưa nhớ → gặp lại cuối phiên, Đã nhớ → hoàn thành.
+    // Cặp 싸다 ⇄ 비싸다 (mặt đầu): chạm thẻ → Chưa nhớ → gặp lại cuối
+    // phiên ở mặt đầu, chạm thẻ → Đã nhớ → hoàn thành.
+    expect(app.doc.getElementById("evalNo")).toBeNull();
+    reveal(app);
     app.click("evalNo");
     expect(app.doc.querySelector(".study-count")?.textContent).toBe("3/3");
     expect(app.eval("learnedCount('trainghia')")).toBe(2);
+    expect(app.doc.getElementById("evalYes")).toBeNull();
+    reveal(app);
     app.click("evalYes");
     expect(app.doc.body.textContent).toContain("Hoàn thành!");
     expect(app.doc.body.textContent).toContain("2 cặp = 4 từ");
@@ -273,6 +292,7 @@ describe("học 1 được 2 + đồng bộ topic gốc + chấm lại không nh
       session={mode:'antonym', words:[antonymPairItem(p)], idx:0, correct:0, wrong:0};
       render();
     `);
+    reveal(app);
     app.click("evalYes");
     expect(app.eval(`examWordIsLearned({kr:'쓰다',vi:'đắng'})`)).toBe(true);
     expect(app.eval(`examWordIsLearned({kr:'쓰다',vi:'viết'})`)).toBe(false);
