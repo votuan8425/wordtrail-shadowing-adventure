@@ -1,7 +1,9 @@
-// Flashcard hai mặt (20/12, user sửa lại ý): mặt đầu chỉ hiện từ tiếng Hàn
-// (+ loa/sao từ khó), chạm vào thẻ mới hiện nghĩa + giải thích + nút chấm;
-// không có nút "Xem nghĩa" riêng. Nút "Từ trước" quay lại xem/chấm lại từ
-// cũ (đã chấm thì hiện đầy đủ ngay) mà không nhân đôi Leitner/tiến độ.
+// Flashcard lật hai chiều (20/12, user chốt 3 điểm): mặt đầu chỉ hiện từ
+// tiếng Hàn (+ loa/sao từ khó), KHÔNG dòng gợi ý "bấm vào để xem nghĩa";
+// chạm vào thẻ chuyển sang nghĩa + giải thích + nút chấm; chạm vùng trống
+// mặt nghĩa chuyển về mặt đầu, chạm nữa lại sang mặt nghĩa. Không có nút
+// "Xem nghĩa" riêng. Nút "Từ trước" quay lại xem/chấm lại từ cũ (đã chấm
+// thì hiện đầy đủ ngay) mà không nhân đôi Leitner/tiến độ.
 // Áp dụng học topic + ôn tập (Trái nghĩa ở antonym-topic.test.ts).
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -84,16 +86,23 @@ function startTopicFlash(app: ReturnType<typeof loadApp>) {
 }
 
 describe("flashcard mặt đầu chỉ tiếng Hàn, chạm thẻ mới hiện nghĩa", () => {
-  it("không có nút Xem nghĩa riêng; có gợi ý chạm thẻ; iframe ?v=57", () => {
-    for (const dead of ["Xem mặt trước", "study-flip", "front-content", "back-content", "flipped"]) {
+  it("không nút Xem nghĩa riêng, không dòng gợi ý chạm thẻ; iframe ?v=58", () => {
+    for (const dead of [
+      "Xem mặt trước",
+      "study-flip",
+      "front-content",
+      "back-content",
+      "flipped",
+      "Chạm vào thẻ để xem nghĩa",
+      "flash-hint",
+    ]) {
       expect(html, dead).not.toContain(dead);
     }
-    expect(html).toContain("Chạm vào thẻ để xem nghĩa");
     const root = readFileSync(resolve("src/routes/__root.tsx"), "utf8");
-    expect(root).toContain("/hoc-tieng-han.html?v=57");
+    expect(root).toContain("/hoc-tieng-han.html?v=58");
   });
 
-  it("mở thẻ chỉ thấy từ Hàn + loa/sao + gợi ý; chạm thẻ mới thấy nghĩa + ví dụ + nút chấm", () => {
+  it("mở thẻ chỉ thấy từ Hàn + loa/sao, không dòng gợi ý; chạm thẻ mới thấy nghĩa + ví dụ + nút chấm", () => {
     const app = loadApp();
     expect(app.errors).toEqual([]);
     startTopicFlash(app);
@@ -104,7 +113,8 @@ describe("flashcard mặt đầu chỉ tiếng Hàn, chạm thẻ mới hiện n
     expect(card.querySelector(".roman-pill")).toBeNull();
     expect(card.querySelectorAll(".example").length).toBe(0);
     expect(card.textContent).not.toContain("gia đình");
-    expect(card.textContent).toContain("Chạm vào thẻ để xem nghĩa");
+    expect(card.textContent).not.toContain("để xem nghĩa");
+    expect(card.querySelector(".flash-hint")).toBeNull();
     expect(app.doc.getElementById("evalYes")).toBeNull();
     expect(app.doc.getElementById("evalNo")).toBeNull();
     // Loa + sao từ khó vẫn có ở mặt đầu; bấm loa không lật thẻ.
@@ -283,5 +293,94 @@ describe("phiên ôn tập flashcard: mặt đầu tiếng Hàn + Từ trước 
     expect(app.w.eval("reviewSession.wrong")).toBe(1);
     expect(app.w.eval("reviewSession.words.length")).toBe(3);
     expect(app.doc.querySelector(".study-count")?.textContent).toBe("2/3");
+  }, 30000);
+});
+
+describe("lật hai chiều: chạm mặt nghĩa về mặt đầu, chạm nữa lại sang nghĩa", () => {
+  it("học topic: lật qua lại nhiều lần; loa/+/Giải thích trên mặt nghĩa không lật nhầm; vuốt không lật", () => {
+    const app = loadApp();
+    startTopicFlash(app);
+    const meaning = () => app.doc.querySelector(".meaning")?.textContent;
+
+    // Mặt đầu → chạm thẻ → mặt nghĩa.
+    app.reveal();
+    expect(meaning()).toBe("gia đình");
+
+    // Phần tử tương tác trên mặt nghĩa không lật thẻ: loa, Giải thích, +.
+    app.click("speakBtn");
+    expect(meaning()).toBe("gia đình");
+    (app.doc.querySelector(".ex-toggle") as HTMLElement).click();
+    expect(meaning()).toBe("gia đình");
+    const addBtn = [...app.doc.querySelectorAll(".gloss-add")].find(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (b: any) => !b.disabled,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ) as any;
+    addBtn.click();
+    expect(addBtn.textContent).toBe("✓");
+    expect(meaning()).toBe("gia đình");
+
+    // Vuốt/cuộn (pointerdown rồi click lệch xa) không lật nhầm.
+    const card = app.doc.getElementById("card")!;
+    card.dispatchEvent(new app.w.MouseEvent("pointerdown", { bubbles: true, clientX: 100, clientY: 100 }));
+    card.dispatchEvent(new app.w.MouseEvent("click", { bubbles: true, clientX: 100, clientY: 220 }));
+    expect(meaning()).toBe("gia đình");
+
+    // Chạm vùng trống mặt nghĩa (chữ nghĩa) → về mặt đầu, mất nút chấm,
+    // không dòng gợi ý.
+    (app.doc.querySelector(".meaning") as HTMLElement).click();
+    expect(app.kr()).toBe("가족");
+    expect(app.doc.querySelector(".meaning")).toBeNull();
+    expect(app.doc.getElementById("evalYes")).toBeNull();
+    expect(app.doc.getElementById("card")!.textContent).not.toContain("để xem nghĩa");
+
+    // Chạm nữa → mặt nghĩa; lật thêm một vòng nữa vẫn đúng.
+    app.reveal();
+    expect(meaning()).toBe("gia đình");
+    (app.doc.querySelector(".kr-word") as HTMLElement).click();
+    expect(app.doc.querySelector(".meaning")).toBeNull();
+    app.reveal();
+    expect(meaning()).toBe("gia đình");
+
+    // Chấm Đã nhớ, quay lại: hiện mặt nghĩa + lựa chọn cũ; lật về mặt đầu
+    // rồi lật lại mặt nghĩa, chấm lại cùng kết quả không nhân đôi Leitner.
+    app.click("evalYes");
+    expect(app.kr()).toBe("아버지");
+    app.click("prevBtn");
+    expect(meaning()).toBe("gia đình");
+    expect(app.doc.getElementById("evalYes")!.classList.contains("eval-chosen")).toBe(true);
+    (app.doc.querySelector(".meaning") as HTMLElement).click();
+    expect(app.doc.querySelector(".meaning")).toBeNull();
+    expect(app.doc.getElementById("evalYes")).toBeNull();
+    app.reveal();
+    expect(meaning()).toBe("gia đình");
+    expect(app.doc.getElementById("evalYes")!.classList.contains("eval-chosen")).toBe(true);
+    app.click("evalYes");
+    expect(app.kr()).toBe("아버지");
+    expect(app.learned().giadinh["가족"].lvl).toBe(1);
+    expect(app.w.eval("session.correct")).toBe(1);
+  }, 30000);
+
+  it("ôn tập: chạm mặt nghĩa về mặt đầu, chạm nữa lại sang nghĩa rồi chấm", () => {
+    const app = loadApp();
+    app.w.eval(`
+      learned = {giadinh:{'가족':{d:'2026-12-01',lvl:2,next:'2026-12-10'}}};
+      saveLearned();
+      inReviewTab = true; inStatsTab = false; inExamTab = false; reviewMode = 'flash';
+      const t = TOPICS.find(x=>x.id==='giadinh');
+      reviewSession = {words: t.words.slice(0,1).map(x=>({...x,_topicId:'giadinh'})), idx:0, correct:0, wrong:0};
+      render();
+    `);
+    expect(app.doc.querySelector(".meaning")).toBeNull();
+    app.reveal();
+    expect(app.doc.querySelector(".meaning")?.textContent).toBe("gia đình");
+    (app.doc.querySelector(".meaning") as HTMLElement).click();
+    expect(app.doc.querySelector(".meaning")).toBeNull();
+    expect(app.doc.getElementById("evalYes")).toBeNull();
+    app.reveal();
+    expect(app.doc.querySelector(".meaning")?.textContent).toBe("gia đình");
+    app.click("evalYes");
+    expect(app.learned().giadinh["가족"].lvl).toBe(3);
+    expect(app.w.eval("reviewSession.correct")).toBe(1);
   }, 30000);
 });

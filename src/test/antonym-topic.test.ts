@@ -167,7 +167,8 @@ describe("thẻ cặp: hai từ + ví dụ đầy đủ từng từ", () => {
     expect([...front.querySelectorAll(".pair-kr")].map((e) => e.textContent)).toEqual(["어둡다", "밝다"]);
     expect(front.querySelectorAll(".pair-vi").length).toBe(0);
     expect(front.querySelectorAll(".example").length).toBe(0);
-    expect(front.textContent).toContain("Chạm vào thẻ để xem nghĩa");
+    expect(front.textContent).not.toContain("để xem nghĩa");
+    expect(front.querySelector(".flash-hint")).toBeNull();
     expect(app.doc.getElementById("evalYes")).toBeNull();
     // Chạm thẻ: hiện đầy đủ nghĩa + phiên âm + ví dụ từng từ.
     reveal(app);
@@ -316,5 +317,31 @@ describe("học 1 được 2 + đồng bộ topic gốc + chấm lại không nh
     expect(picked).toHaveLength(5);
     const firstTwo = picked.slice(0, 2).sort();
     expect(firstTwo).toEqual(["싸다/비싸다", "어둡다/밝다"].sort());
+  }, 30000);
+});
+
+describe("thẻ cặp lật hai chiều", () => {
+  it("chạm mặt nghĩa về mặt đầu (chỉ hai từ Hàn), chạm nữa lại sang nghĩa; loa không lật nhầm", () => {
+    const app = loadApp();
+    startPairSession(app);
+    reveal(app);
+    expect(app.doc.querySelectorAll(".pair-vi").length).toBe(2);
+    // Loa từng từ trên mặt nghĩa không lật thẻ.
+    (app.doc.querySelector("[data-speak-kr]") as HTMLElement).click();
+    expect(app.doc.querySelectorAll(".pair-vi").length).toBe(2);
+    // Chạm vùng trống mặt nghĩa → mặt đầu: chỉ hai từ Hàn, không nghĩa/ví
+    // dụ/nút chấm/dòng gợi ý.
+    (app.doc.querySelector(".pair-vs") as HTMLElement).click();
+    const front = app.doc.getElementById("card")!;
+    expect([...front.querySelectorAll(".pair-kr")].map((e) => e.textContent)).toEqual(["어둡다", "밝다"]);
+    expect(front.querySelectorAll(".pair-vi").length).toBe(0);
+    expect(front.querySelectorAll(".example").length).toBe(0);
+    expect(front.textContent).not.toContain("để xem nghĩa");
+    expect(app.doc.getElementById("evalYes")).toBeNull();
+    // Chạm nữa → mặt nghĩa + nút chấm, chấm cả cặp như cũ.
+    reveal(app);
+    expect(app.doc.querySelectorAll(".pair-vi").length).toBe(2);
+    app.click("evalYes");
+    expect(app.eval("learnedCount('trainghia')")).toBe(2);
   }, 30000);
 });

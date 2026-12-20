@@ -511,13 +511,11 @@ button.study-nav-btn:active:not(:disabled){transform:scale(.98);}
 button.study-nav-btn:disabled{opacity:.42;cursor:default;box-shadow:none;color:var(--sub);}
 @media (hover:hover){button.study-nav-btn:not(:disabled):hover{border-color:var(--border-strong);}}
 @media (prefers-reduced-motion:reduce){button.study-nav-btn{transition:none;} button.study-nav-btn:active:not(:disabled){transform:none;}}
-/* Mặt đầu flashcard: chỉ từ tiếng Hàn, chạm thẻ mới hiện nghĩa + giải thích */
-.flashcard.study-card.flash-front{cursor:pointer;}
-.study-face-front{padding-top:64px;padding-bottom:44px;}
-.flash-hint{display:inline-flex;align-items:center;gap:7px;margin-top:28px;padding:9px 18px;border-radius:999px;
-  border:1px dashed var(--border-strong);background:var(--card-2);color:var(--sub);font-size:.92rem;font-weight:700;}
-.flash-hint .ic{width:17px;height:17px;color:var(--accent-ink);}
-.pair-front-hint{text-align:center;padding-bottom:10px;}
+/* Flashcard lật hai chiều: mặt đầu chỉ từ tiếng Hàn (không dòng gợi ý),
+   chạm thẻ hiện nghĩa + giải thích, chạm vùng trống mặt nghĩa quay lại
+   mặt đầu. */
+.flashcard.study-card.flash-flippable{cursor:pointer;}
+.study-face-front{padding-top:64px;padding-bottom:64px;}
 /* --- Thẻ cặp trái nghĩa: hai khối đối xứng, dấu ⇄ ở giữa --- */
 .pair-face{position:relative;z-index:1;width:100%;padding-top:6px;}
 .pair-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;}
@@ -8670,23 +8668,24 @@ function bindExampleSpeakButtons(container){
 }
 
 
-// ===== Flashcard hai mặt: mặt đầu chỉ từ tiếng Hàn, chạm thẻ mới hiện
-// nghĩa + giải thích (roman + nghĩa + ví dụ + từ liên quan) và nút chấm.
-// Vị trí đã chạm xem hoặc đã chấm trong phiên thì mở lại hiện đầy đủ ngay;
-// thẻ mới (kể cả thẻ học lại cuối phiên) luôn bắt đầu ở mặt đầu.
+// ===== Flashcard lật hai chiều: mặt đầu chỉ từ tiếng Hàn (không dòng
+// gợi ý), chạm thẻ hiện nghĩa + giải thích (roman + nghĩa + ví dụ + từ
+// liên quan) và nút chấm; chạm vùng trống của mặt nghĩa quay lại mặt đầu,
+// chạm nữa lại sang mặt nghĩa.
+// Mặt đang hiện của mỗi vị trí lưu ở sess._face[idx] khi người dùng tự lật;
+// chưa tự lật thì vị trí đã chạm xem/đã chấm mở lại hiện đầy đủ ngay, thẻ
+// mới (kể cả thẻ học lại cuối phiên) luôn bắt đầu ở mặt đầu.
 function flashRevealed(sess){
+  if(sess._face && Object.prototype.hasOwnProperty.call(sess._face, sess.idx))
+    return !!sess._face[sess.idx];
   return !!((sess._revealed && sess._revealed[sess.idx]) ||
             (sess._graded && sess._graded[sess.idx]));
-}
-function flashHintHTML(){
-  return `<div class="flash-hint">${icon('eye')} Chạm vào thẻ để xem nghĩa</div>`;
 }
 function flashCardFaceHTML(eyebrow, w, revealed){
   if(!revealed){
     return `<div class="study-face study-face-front">
       <div class="study-eyebrow">${eyebrow}</div>
       <div class="kr-word" lang="ko">${escHtml(w.kr)}</div>
-      ${flashHintHTML()}
     </div>`;
   }
   return `<div class="study-face">
@@ -8699,18 +8698,56 @@ function flashCardFaceHTML(eyebrow, w, revealed){
       ${synBlockHTML(w)}
     </div>`;
 }
-// Chạm thẻ ở mặt đầu để hiện nghĩa + giải thích. Nút loa/sao trong thẻ đã
-// stopPropagation nên bấm chúng không lật thẻ.
-function bindFlashReveal(sess){
+// Chạm thẻ để lật hai chiều: mặt đầu → nghĩa + giải thích, mặt nghĩa →
+// mặt đầu. Chỉ chạm vào vùng trống của thẻ mới lật: các phần tử tương tác
+// trong thẻ (loa, sao, dấu +/✓ TỪ VỰNG MỚI, Giải thích, đồng/trái nghĩa,
+// nút chấm...) bấm bình thường — chúng đã stopPropagation, và ở đây còn
+// chặn thêm theo closest('button,...') cho chắc. Vuốt/cuộn nội dung dài
+// không lật nhầm: ghi vị trí pointerdown, click lệch quá 12px hoặc giữ
+// lâu hơn 700ms (chọn chữ) thì bỏ qua; đang bôi đen chữ cũng không lật.
+function bindFlashFlip(sess){
   const card = document.getElementById('card');
-  if(!card || flashRevealed(sess)) return;
-  card.classList.add('flash-front');
-  card.setAttribute('role','button');
+  if(!card) return;
+  const revealed = flashRevealed(sess);
+  card.classList.add('flash-flippable');
+  card.classList.toggle('flash-front', !revealed);
+  card.classList.toggle('flash-back', revealed);
   card.setAttribute('tabindex','0');
-  card.setAttribute('aria-label','Chạm để xem nghĩa và giải thích');
-  const reveal = ()=>{ if(!sess._revealed) sess._revealed = {}; sess._revealed[sess.idx] = true; render(); };
-  card.onclick = reveal;
-  card.onkeydown = (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); reveal(); } };
+  card.setAttribute('aria-label', revealed
+    ? 'Chạm vào vùng trống để quay lại mặt đầu'
+    : 'Chạm để xem nghĩa và giải thích');
+  const flip = ()=>{
+    if(!sess._face) sess._face = {};
+    const toMeaning = !flashRevealed(sess);
+    sess._face[sess.idx] = toMeaning;
+    if(toMeaning){ if(!sess._revealed) sess._revealed = {}; sess._revealed[sess.idx] = true; }
+    render();
+  };
+  let down = null;
+  card.addEventListener('pointerdown', (e)=>{ down = {x:e.clientX, y:e.clientY, t:Date.now()}; });
+  card.onclick = (e)=>{
+    if(e.target.closest('button, a, input, select, textarea')) return;
+    if(down){
+      const moved = Math.hypot(e.clientX-down.x, e.clientY-down.y);
+      const held = Date.now()-down.t;
+      down = null;
+      if(moved>12 || held>700) return;
+    }
+    const sel = window.getSelection && String(window.getSelection());
+    if(sel) return;
+    flip();
+  };
+  card.onkeydown = (e)=>{
+    if(e.target!==card) return;
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); flip(); }
+  };
+}
+// Khi gỡ thẻ học lại khỏi cuối phiên, các vị trí sau nó dịch lên một —
+// xóa trạng thái mặt đã lưu của chúng để không dính sang thẻ khác (thẻ đã
+// chấm tự hiện mặt nghĩa, thẻ chưa chấm tự ở mặt đầu).
+function flashPruneFaceAfter(sess, removedIdx){
+  if(!sess._face) return;
+  Object.keys(sess._face).forEach(k=>{ if(+k>=removedIdx) delete sess._face[k]; });
 }
 // Hàng điều hướng: "Từ trước" quay lại xem/chấm lại thẻ cũ; "Từ tiếp" chỉ
 // bật khi đang xem lại thẻ cũ (chưa tới thẻ xa nhất đã đi tới trong phiên).
@@ -8777,10 +8814,14 @@ function gradeFlash(sess, w, topicId, correct){
     }else if(sess.words._rq && sess.words._rq.has(key)){
       sess.words._rq.delete(key);
       for(let i=sess.words.length-1; i>pos; i--){
-        if(wordKey(sess.words[i])===key && !sess._graded[i]){ sess.words.splice(i,1); break; }
+        if(wordKey(sess.words[i])===key && !sess._graded[i]){ sess.words.splice(i,1); flashPruneFaceAfter(sess, i); break; }
       }
     }
   }
+  // Chấm từ mặt nghĩa: quay lại vị trí này hiện mặt nghĩa (trừ khi người
+  // dùng tự chạm lật về mặt đầu sau đó).
+  if(!sess._face) sess._face = {};
+  sess._face[pos] = true;
   sess.idx++;
   sess._furthest = Math.max(sess._furthest||0, sess.idx);
   render();
@@ -8827,7 +8868,7 @@ function renderFlashcard(){
   document.getElementById('speakBtn').onclick=(e)=>{ e.stopPropagation(); speak(w.kr); };
   document.getElementById('starBtn').onclick=(e)=>{ e.stopPropagation(); toggleDifficult(selTopic.id,w.kr,w.vi); const on=isDifficult(selTopic.id,w.kr,w.vi); e.currentTarget.classList.toggle('active',on); e.currentTarget.setAttribute('aria-pressed',String(on)); };
   bindExampleSpeakButtons(card);
-  bindFlashReveal(session);
+  bindFlashFlip(session);
   bindFlashNav(session);
   document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
   if(revealed) bindFlashEval(session, w, flashTopicIdOf(w, ('_src' in w) ? w._src : selTopic.id));
@@ -8969,7 +9010,7 @@ function renderAntonymCard(){
       ${revealed ? `<div class="pair-examples">
         ${antonymSideExamplesHTML(pair.a, 'a')}
         ${antonymSideExamplesHTML(pair.b, 'b')}
-      </div>` : `<div class="pair-front-hint">${flashHintHTML()}</div>`}
+      </div>` : ''}
     </div>
   </div>
   </div>
@@ -8986,7 +9027,7 @@ function renderAntonymCard(){
       b.classList.toggle('active',on); b.setAttribute('aria-pressed',String(on)); };
   });
   bindExampleSpeakButtons(card);
-  bindFlashReveal(session);
+  bindFlashFlip(session);
   bindFlashNav(session);
   document.getElementById('exit').onclick=()=>{ session=null; selMode=null; render(); };
   if(revealed){
@@ -9027,10 +9068,12 @@ function gradeAntonymPair(sess, pair, correct){
     }else if(sess.words._rq && sess.words._rq.has(key)){
       sess.words._rq.delete(key);
       for(let i=sess.words.length-1; i>pos; i--){
-        if(wordKey(sess.words[i])===key && !sess._graded[i]){ sess.words.splice(i,1); break; }
+        if(wordKey(sess.words[i])===key && !sess._graded[i]){ sess.words.splice(i,1); flashPruneFaceAfter(sess, i); break; }
       }
     }
   }
+  if(!sess._face) sess._face = {};
+  sess._face[pos] = true;
   sess.idx++;
   sess._furthest = Math.max(sess._furthest||0, sess.idx);
   render();
@@ -9528,7 +9571,7 @@ function renderReviewFlashcard(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML(`Đã ôn xong ${uniqueCount(words)} từ!`, 'Trí nhớ vừa được củng cố thêm một vòng.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
@@ -9555,7 +9598,7 @@ function renderReviewFlashcard(){
   document.getElementById('speakBtn').onclick=(e)=>{ e.stopPropagation(); speak(w.kr); };
   document.getElementById('starBtn').onclick=(e)=>{ e.stopPropagation(); toggleDifficult(topicId,w.kr,w.vi); const on=isDifficult(topicId,w.kr,w.vi); e.currentTarget.classList.toggle('active',on); e.currentTarget.setAttribute('aria-pressed',String(on)); };
   bindExampleSpeakButtons(card);
-  bindFlashReveal(reviewSession);
+  bindFlashFlip(reviewSession);
   bindFlashNav(reviewSession);
   document.getElementById('exit').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
   if(revealed) bindFlashEval(reviewSession, w, topicId);
@@ -9565,7 +9608,7 @@ function renderReviewMC(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML('Hoàn thành!', 'Bạn vừa ôn xong một vòng trắc nghiệm.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
@@ -9618,7 +9661,7 @@ function renderReviewType(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML('Hoàn thành!', 'Gõ đúng từ theo trí nhớ là cách nhớ sâu nhất.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
