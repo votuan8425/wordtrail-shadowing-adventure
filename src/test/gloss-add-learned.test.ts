@@ -116,18 +116,19 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
     expect(learned.topik1["시장"]).toBeTruthy(); // đồng bộ xuyên topic
     expect(w.eval("learnedCount('muasam')")).toBe(before + 1);
     expect(w.eval("examWordIsLearned({kr:'시장',vi:'chợ'})")).toBe(true);
-    // Mọi nút cùng từ đang hiện chuyển ✓ + disabled.
+    // Mọi nút cùng từ đang hiện chuyển ✓, vẫn bấm được để gỡ (không disabled).
     for (const c of [c1, c2]) {
       const b = buttonsIn(c).find((x) => x.dataset.kr === "시장");
       expect(b.textContent).toBe("✓");
-      expect(b.disabled).toBe(true);
+      expect(b.disabled).toBe(false);
+      expect(b.getAttribute("aria-pressed")).toBe("true");
       expect(b.classList.contains("done")).toBe(true);
     }
     // HTML dựng sẵn từ trước (e.extra) được làm mới trạng thái khi bind.
     const c3 = renderGloss(staleHtml);
     const staleBtn = buttonsIn(c3).find((b) => b.dataset.kr === "시장");
     expect(staleBtn.textContent).toBe("✓");
-    expect(staleBtn.disabled).toBe(true);
+    expect(staleBtn.disabled).toBe(false);
 
     // 과일: doan + topik1; 싸다: muasam + topik1 + tt_dovat.
     buttonsIn(c1).find((b) => b.dataset.kr === "과일").click();
@@ -215,7 +216,7 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
     const container = renderGloss(extra);
     const btns = buttonsIn(container);
     expect(btns.length).toBeGreaterThan(0);
-    const target = btns.find((b) => !b.disabled);
+    const target = btns.find((b) => b.textContent === "+");
     expect(target).toBeTruthy();
     target.click();
     expect(target.textContent).toBe("✓");
@@ -277,5 +278,120 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
     expect(audit.items).toBeGreaterThan(11000);
     expect(audit.withAdd).toBeGreaterThan(10000);
     expect(audit.bad).toEqual([]);
+  });
+});
+
+describe("dấu +/✓ nút gloss-add không bị vòng tròn ::before che (lỗi 20/12)", () => {
+  it("CSS: ký tự nằm trong span z-index trên ::before, nút disabled không bị mờ", () => {
+    // Nguyên nhân lỗi: ::before position:absolute nền đặc vẽ đè ký tự trần.
+    expect(html).toMatch(/\.gloss-add::before\{[^}]*z-index:0/);
+    expect(html).toMatch(/\.gloss-add-ic\{[^}]*position:relative;[^}]*z-index:1/);
+    expect(html).toMatch(/\.gloss-add\{[^}]*isolation:isolate/);
+    expect(html).toMatch(/\.gloss-add:disabled\{[^}]*opacity:1/);
+    // Sao yêu thích đang bật không dùng --accent (tương phản sáng chỉ 2.19).
+    expect(html).not.toMatch(/\.star-btn\.active\{color:var\(--accent\);/);
+    expect(html).not.toMatch(/\.topic-fav-btn\.active\{color:var\(--accent\);/);
+  });
+
+  it("HTML nút có span.gloss-add-ic chứa +/✓; refresh giữ span, kể cả HTML cũ không span", () => {
+    const out = w.eval(
+      `splitGlossHTML({g:"원인: nguyên nhân. 알다: biết"})`,
+    ) as string;
+    const container = renderGloss(out);
+    const btns = buttonsIn(container);
+    expect(btns.length).toBe(2);
+    for (const b of btns) {
+      const ic = b.querySelector(".gloss-add-ic");
+      expect(ic).toBeTruthy();
+      expect(["+", "✓"]).toContain(ic.textContent);
+      expect(b.textContent).toBe(ic.textContent);
+    }
+    // HTML dựng sẵn kiểu cũ (ký tự trần, chưa có span) → refresh tự tạo span.
+    const legacy = doc.createElement("div");
+    legacy.innerHTML =
+      '<button type="button" class="gloss-add" data-kr="원인" data-vi="nguyên nhân" data-roman="">+</button>';
+    doc.body.appendChild(legacy);
+    w.eval("refreshGlossAddButtons")(legacy);
+    const legacyBtn = legacy.querySelector(".gloss-add");
+    expect(legacyBtn.querySelector(".gloss-add-ic")).toBeTruthy();
+    expect(["+", "✓"]).toContain(legacyBtn.textContent);
+  });
+});
+
+describe("nút +/✓ TỪ VỰNG MỚI bấm hai chiều thêm/gỡ (yêu cầu 20/12)", () => {
+  it("bấm + thêm (✓, tiến độ tăng mọi topic) → bấm ✓ gỡ (+, tiến độ giảm, Leitner xóa) → thêm lại mức 1", () => {
+    const out = w.eval(
+      `splitGlossHTML({g:"원인: nguyên nhân. 알다: biết"})`,
+    ) as string;
+    const c1 = renderGloss(out);
+    const c2 = renderGloss(out);
+    const btn = buttonsIn(c1).find((b) => b.dataset.kr === "원인");
+    const twin = buttonsIn(c2).find((b) => b.dataset.kr === "원인");
+    expect(btn.textContent).toBe("+");
+    expect(btn.disabled).toBe(false);
+
+    const topicIds = w.eval(
+      `[...new Set(wordOccurrences(wordIdentity({kr:'원인',vi:'nguyên nhân'})).map(o=>o.topicId))]`,
+    ) as string[];
+    expect(topicIds.length).toBeGreaterThan(0);
+    const counts = () =>
+      topicIds.map((id) => w.eval(`learnedCount(${JSON.stringify(id)})`) as number);
+    const before = counts();
+    const totalBefore = w.eval("totalLearnedCount()") as number;
+
+    // Bấm +: thêm vào danh sách học, đồng bộ mọi topic + mọi nút cùng từ.
+    btn.click();
+    expect(btn.textContent).toBe("✓");
+    expect(twin.textContent).toBe("✓");
+    expect(btn.disabled).toBe(false);
+    expect(btn.getAttribute("aria-pressed")).toBe("true");
+    expect(btn.getAttribute("aria-label")).toContain("gỡ khỏi danh sách học");
+    expect(counts()).toEqual(before.map((n) => n + 1));
+    expect(w.eval("totalLearnedCount()")).toBe(totalBefore + 1);
+    expect(w.eval("examWordIsLearned({kr:'원인',vi:'nguyên nhân'})")).toBe(true);
+    for (const id of topicIds) expect(learnedLS()[id]?.["원인"]).toBeTruthy();
+    expect(
+      (w.eval("allLearnedWordsFlat().map(x=>x.kr)") as string[]).includes("원인"),
+    ).toBe(true);
+
+    // Bấm ✓: gỡ khỏi danh sách học ở mọi topic, tiến độ giảm đúng như cũ.
+    btn.click();
+    expect(btn.textContent).toBe("+");
+    expect(twin.textContent).toBe("+");
+    expect(btn.getAttribute("aria-pressed")).toBe("false");
+    expect(counts()).toEqual(before);
+    expect(w.eval("totalLearnedCount()")).toBe(totalBefore);
+    expect(w.eval("examWordIsLearned({kr:'원인',vi:'nguyên nhân'})")).toBe(false);
+    for (const id of topicIds) expect(learnedLS()[id]?.["원인"]).toBeFalsy();
+    expect(
+      (w.eval("allLearnedWordsFlat().map(x=>x.kr)") as string[]).includes("원인"),
+    ).toBe(false);
+    // kr_learned_vi phái sinh cũng không còn từ đã gỡ.
+    const vi = JSON.parse(w.localStorage.getItem("kr_learned_vi") || "{}");
+    expect(vi["원인"]).toBeFalsy();
+
+    // Thêm lại sau khi gỡ: mục Leitner mới mức 1 như từ mới.
+    twin.click();
+    expect(twin.textContent).toBe("✓");
+    expect(btn.textContent).toBe("✓");
+    expect(counts()).toEqual(before.map((n) => n + 1));
+    expect(learnedLS()[topicIds[0]!]["원인"].lvl).toBe(1);
+  });
+
+  it("gỡ từ chỉ có ở topic runtime luyen-de cũng sạch; gỡ từ chưa học không lỗi", () => {
+    expect(
+      w.eval("removeExamVocabFromLearned({kr:'없는단어xyz',vi:'không có'})"),
+    ).toBe(false);
+    // 세탁소 đã được thêm ở test trước vào luyen-de (nếu chưa thì thêm trước).
+    w.eval("addExamVocabToLearned({kr:'세탁소',vi:'tiệm giặt ủi',roman:''})");
+    expect(w.eval("examWordIsLearned({kr:'세탁소',vi:'tiệm giặt ủi'})")).toBe(true);
+    expect(
+      w.eval("toggleExamVocabLearned({kr:'세탁소',vi:'tiệm giặt ủi'})"),
+    ).toBe(false);
+    expect(learnedLS()["luyen-de"]?.["세탁소"]).toBeFalsy();
+    expect(
+      w.eval("toggleExamVocabLearned({kr:'세탁소',vi:'tiệm giặt ủi',roman:''})"),
+    ).toBe(true);
+    expect(learnedLS()["luyen-de"]["세탁소"].lvl).toBe(1);
   });
 });
