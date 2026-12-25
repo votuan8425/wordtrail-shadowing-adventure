@@ -754,6 +754,7 @@ button.stat-topic .topic-ico .ic{width:23px;height:23px;}
 .option-btn.correct .opt-mark{background:var(--good);border-color:var(--good);color:var(--card);}
 .option-btn.wrong .opt-mark{background:var(--bad);border-color:var(--bad);color:var(--card);}
 .opt-text{min-width:0;overflow-wrap:anywhere;}
+.opt-pair{min-width:0;overflow-wrap:anywhere;color:var(--sub);font-weight:550;margin-left:-7px;}
 .type-input{width:100%;min-height:66px;padding:14px;font-size:1.45rem;font-weight:700;border-radius:17px;
   border:1.5px solid var(--border-strong);background:var(--card);color:var(--ink);text-align:center;box-sizing:border-box;
   font-family:inherit;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);}
@@ -9103,6 +9104,24 @@ function renderAntonymDone(){
 // đúng/sai + từ tiếng Hàn + roman + nghĩa — nhất là dạng chỉ nghe âm thanh,
 // trước khi trả lời người học chưa hề thấy từ. KHÔNG tự chuyển câu: chỉ khi
 // người dùng bấm nút tiếp theo mới qua câu (câu cuối: "Xem kết quả").
+// Sau khi chọn đáp án: mỗi ô A/B/C/D hiện thêm nửa còn lại của cặp
+// Hàn + Việt kế bên đáp án (vd "quán cà phê - 카페") để học luôn các đáp án
+// còn lại. Trước khi chọn không hiện, tránh lộ đáp án.
+function revealMCOptionPairs(options, qMode){
+  app.querySelectorAll('#opts .option-btn').forEach((b,i)=>{
+    const o = options[i];
+    if(!o || b.querySelector('.opt-pair')) return;
+    const pair = document.createElement('span');
+    pair.className = 'opt-pair';
+    if(qMode==='vi2kr'){
+      pair.textContent = `- ${o.vi}`;
+    }else{
+      pair.setAttribute('lang','ko');
+      pair.textContent = `- ${o.kr}`;
+    }
+    b.appendChild(pair);
+  });
+}
 function showMCResult(ok, w, pickedLabel, isLast, goNext){
   const fb = document.getElementById('mcFeedback');
   fb.className = 'mc-feedback ' + (ok?'good':'bad');
@@ -9157,6 +9176,7 @@ function renderMC(){
         if(options[i].kr===w.kr && options[i].vi===w.vi) b.classList.add('correct');
         else if(b===btn) b.classList.add('wrong');
       });
+      revealMCOptionPairs(options, qMode);
       if(ok){ reviewWord(('_src' in w)?w._src:selTopic.id,w.kr,true,w.vi); session.correct++; }
       else{
         reviewWord(('_src' in w)?w._src:selTopic.id,w.kr,false,w.vi); session.wrong++;
@@ -9647,6 +9667,7 @@ function renderReviewMC(){
         if(options[i].kr===w.kr && options[i].vi===w.vi) b.classList.add('correct');
         else if(b===btn) b.classList.add('wrong');
       });
+      revealMCOptionPairs(options, qMode);
       if(ok){ reviewWord(w._topicId,w.kr,true,w.vi); reviewSession.correct++; }
       else{
         reviewWord(w._topicId,w.kr,false,w.vi); reviewSession.wrong++;

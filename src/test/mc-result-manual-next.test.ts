@@ -216,3 +216,70 @@ describe("trắc nghiệm ôn tập + gõ từ: cùng chuẩn", () => {
     expect(html).not.toContain("}, 1600)");
   });
 });
+
+// Sau khi chọn đáp án (25/12/2026): mỗi ô A/B/C/D hiện thêm nửa còn lại của
+// cặp Hàn + Việt kế bên đáp án (vd "quán cà phê - 카페") để học luôn các đáp
+// án còn lại; trước khi chọn không hiện để khỏi lộ đáp án.
+describe("trắc nghiệm: sau khi chọn hiện cặp Hàn + Việt ở cả 4 ô", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function topicPairs(w: any): { kr: string; vi: string }[] {
+    return w.eval(
+      `TOPICS.find(x=>x.id==='giadinh').words.map(x=>({kr:x.kr, vi:x.vi}))`,
+    );
+  }
+  function expectAllPairs(doc: Document, pairs: { kr: string; vi: string }[], qMode: string) {
+    const btns = [...doc.querySelectorAll("#opts .option-btn")];
+    expect(btns.length).toBe(4);
+    for (const b of btns) {
+      const label = b.querySelector(".opt-text")?.textContent ?? "";
+      const pair = b.querySelector(".opt-pair")?.textContent ?? "";
+      expect(pair.startsWith("- ")).toBe(true);
+      const other = pair.slice(2);
+      const match =
+        qMode === "vi2kr"
+          ? pairs.some((p) => p.kr === label && p.vi === other)
+          : pairs.some((p) => p.vi === label && p.kr === other);
+      expect(match, `${label} ${pair}`).toBe(true);
+    }
+  }
+
+  it("chủ đề dạng nghe chọn nghĩa: trước chọn không có cặp, chọn xong 4 ô hiện nghĩa - tiếng Hàn", () => {
+    const { window: w, document: doc, errors } = loadApp();
+    const [word] = startTopicMC(w, ["listen"]);
+    expect(doc.querySelectorAll("#opts .opt-pair").length).toBe(0);
+    click(w, optionByText(doc, word.vi));
+    expectAllPairs(doc, topicPairs(w), "listen");
+    // Ô đúng hiện đúng từ của câu hỏi.
+    const correctBtn = doc.querySelector("#opts .option-btn.correct");
+    expect(correctBtn?.querySelector(".opt-pair")?.textContent).toBe(`- ${word.kr}`);
+    expect(doc.getElementById("mcFeedback")?.textContent).toContain("Chính xác!");
+    expect(errors).toEqual([]);
+  }, 30000);
+
+  it("chủ đề dạng nhìn nghĩa chọn từ Hàn, trả lời sai: 4 ô hiện tiếng Hàn - nghĩa", () => {
+    const { window: w, document: doc } = loadApp();
+    const [word] = startTopicMC(w, ["vi2kr"]);
+    expect(doc.querySelectorAll("#opts .opt-pair").length).toBe(0);
+    click(w, wrongOption(doc, word.kr));
+    expectAllPairs(doc, topicPairs(w), "vi2kr");
+    const correctBtn = doc.querySelector("#opts .option-btn.correct");
+    expect(correctBtn?.querySelector(".opt-pair")?.textContent).toBe(`- ${word.vi}`);
+    expect(doc.querySelector("#opts .option-btn.wrong")).toBeTruthy();
+  }, 30000);
+
+  it("ôn tập dạng nhìn từ Hàn chọn nghĩa: chọn xong 4 ô hiện nghĩa - tiếng Hàn", () => {
+    const { window: w, document: doc } = loadApp();
+    const word = w.eval(`(() => {
+      const t = TOPICS.find(x=>x.id==='giadinh');
+      const words = [{...t.words[0], _topicId:t.id, _qMode:'kr2vi'}];
+      reviewSession = {words, idx:0, correct:0, wrong:0};
+      reviewMode='mc'; inReviewTab=true; render();
+      return {kr:words[0].kr, vi:words[0].vi};
+    })()`);
+    expect(doc.querySelectorAll("#opts .opt-pair").length).toBe(0);
+    click(w, optionByText(doc, word.vi));
+    expectAllPairs(doc, topicPairs(w), "kr2vi");
+    const correctBtn = doc.querySelector("#opts .option-btn.correct");
+    expect(correctBtn?.querySelector(".opt-pair")?.textContent).toBe(`- ${word.kr}`);
+  }, 30000);
+});
