@@ -12,6 +12,8 @@ type ExamVocab = {
   vi: string;
   roman: string;
   pron?: string;
+  form?: string;
+  label?: string;
 };
 type ExamQuestion = {
   // Câu Nghe có script (kịch bản ẩn, đọc bằng giọng trình duyệt); câu Đọc không có.
@@ -67,6 +69,21 @@ function loadExamType(id: string): ExamType {
   return type as ExamType;
 }
 
+function loadExamVocabFull(id: string): ExamVocab[][] {
+  const file = `kr-topik-exam-vocab-${id}.js`;
+  expect(existsSync(resolve("public", file)), `thiếu file public/${file}`).toBe(true);
+  const sandbox = vm.createContext({ window: {} });
+  vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, {
+    filename: file,
+  });
+  const globals = sandbox["window"] as {
+    KR_TOPIK_EXAM_VOCAB_FULL?: Record<string, ExamVocab[][]>;
+  };
+  const full = globals.KR_TOPIK_EXAM_VOCAB_FULL?.[id];
+  expect(full, `window.KR_TOPIK_EXAM_VOCAB_FULL["${id}"] không tồn tại`).toBeTruthy();
+  return full as ExamVocab[][];
+}
+
 describe("Luyện đề TOPIK I", () => {
   it("app có nút vào phần luyện đề", () => {
     expect(html).toContain('id="examTabBtn"');
@@ -97,6 +114,60 @@ describe("Luyện đề TOPIK I", () => {
     expect(withVocab).toBe(696);
   });
 
+  it("giải thích từ vựng 100%: supplement đủ 12 dạng × 58 câu, gộp không trùng, hơn hẳn từ trọng tâm", () => {
+    // Tiêu chí 100%: mọi từ nội dung trong kịch bản/đề/câu hỏi + 4 đáp án
+    // có mục nghĩa (trừ tiểu từ/đuôi ngữ pháp thuần và emoji); q.vocab là
+    // từ trọng tâm, file kr-topik-exam-vocab-<id>.js bổ sung phần còn lại
+    // theo đúng thứ tự câu. Độ phủ ngữ nghĩa được rà soát thủ công từng câu
+    // + kiểm chứng độc lập; test này khóa cấu trúc và quy mô để không tụt.
+    let totalQ = 0;
+    let totalKey = 0;
+    let totalFull = 0;
+    for (const id of EXPECTED) {
+      const type = loadExamType(id);
+      const full = loadExamVocabFull(id);
+      expect(full.length, `${id}: supplement đủ 58 mảng`).toBe(58);
+      expect(html, `${id}: supplement được nạp lười`).toContain(
+        "EXAM_VOCAB_FULL_IDS",
+      );
+      type.questions.forEach((question, index) => {
+        const label = `${id} câu ${index + 1}`;
+        const extra = full[index]!;
+        expect(Array.isArray(extra), `${label}: supplement là mảng`).toBe(true);
+        const seen = new Set<string>();
+        for (const word of [...(question.vocab ?? []), ...extra]) {
+          expect(word.kr?.trim(), `${label}: kr không rỗng`).toBeTruthy();
+          expect(word.vi?.trim(), `${label}: vi không rỗng`).toBeTruthy();
+          expect(word.roman?.trim(), `${label}: roman không rỗng`).toBeTruthy();
+          if (word.form !== undefined) {
+            expect(word.form.trim(), `${label}: form không rỗng`).toBeTruthy();
+            expect(word.label?.trim(), `${label}: form phải kèm label`).toBeTruthy();
+          }
+          const identity = `${word.kr}\u0000${word.vi}`;
+          expect(seen.has(identity), `${label}: trùng mục ${word.kr}`).toBe(false);
+          seen.add(identity);
+        }
+        totalQ++;
+        totalKey += question.vocab?.length ?? 0;
+        totalFull += seen.size;
+      });
+    }
+    expect(totalQ).toBe(696);
+    // Trước đợt này chỉ có ~4.144 mục trọng tâm (~6/câu); sau gộp phải đạt
+    // quy mô giải thích toàn bộ câu (trung bình >18 mục/câu).
+    expect(totalFull).toBeGreaterThan(totalKey * 3);
+    expect(totalFull / totalQ).toBeGreaterThan(18);
+  });
+
+  it("giao diện giải thích 100%: từ trọng tâm trước, phần còn lại mở rộng, nút + ở ô đáp án", () => {
+    expect(html).toContain("Giải thích từ vựng 100%");
+    expect(html).toContain("exam-vocab-more");
+    expect(html).toContain("Xem tất cả từ còn lại trong câu");
+    expect(html).toContain("examOptionAddHTML");
+    expect(html).toContain("exam-opt-add");
+    expect(html).toContain("KR_TOPIK_EXAM_VOCAB_FULL");
+  });
+
   it("hộp từ vựng then chốt hiện sau khi trả lời ở cả phần Đọc lẫn phần Nghe", () => {
     // renderExamQuestion dùng chung cho 12 dạng: khối giải thích sau khi trả
     // lời phải gọi examVocabHTML(q) vô điều kiện theo phần (không gate theo
@@ -105,12 +176,12 @@ describe("Luyện đề TOPIK I", () => {
     expect(start, "hàm renderExamQuestion tồn tại").toBeGreaterThanOrEqual(0);
     const end = html.indexOf("function renderExamResult", start);
     const body = html.slice(start, end);
-    expect(body).toContain("${examVocabHTML(q)}");
+    expect(body).toContain("${examVocabHTML(q, type, s.qIdxs[s.idx])}");
     expect(body).not.toMatch(/hasScript \? `[^`]*examVocabHTML/);
     expect(body).not.toMatch(/isRead \? `[^`]*examVocabHTML/);
     // Hộp từ vựng nằm trong khối answered (sau giải thích, trước nút câu tiếp).
     const explainAt = body.indexOf("exam-explain");
-    const vocabAt = body.indexOf("${examVocabHTML(q)}");
+    const vocabAt = body.indexOf("${examVocabHTML(q, type, s.qIdxs[s.idx])}");
     const nextAt = body.indexOf('id="examNext"');
     expect(explainAt).toBeGreaterThanOrEqual(0);
     expect(vocabAt).toBeGreaterThan(explainAt);

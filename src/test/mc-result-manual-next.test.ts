@@ -267,6 +267,33 @@ describe("trắc nghiệm: sau khi chọn hiện cặp Hàn + Việt ở cả 4 
     expect(doc.querySelector("#opts .option-btn.wrong")).toBeTruthy();
   }, 30000);
 
+
+  it("nút + ở ô đáp án: trước chọn không hiện, chọn xong bấm thêm/gỡ hai chiều, tiến độ tăng/giảm", () => {
+    const { window: w, document: doc, errors } = loadApp();
+    const [word] = startTopicMC(w, ["listen"]);
+    expect(doc.querySelectorAll("#opts .opt-add").length).toBe(0);
+    click(w, optionByText(doc, word.vi));
+    const adds = [...doc.querySelectorAll("#opts .opt-add")] as HTMLElement[];
+    expect(adds.length).toBe(4);
+    // Chọn một đáp án nhiễu chưa học để bấm +/✓.
+    const wraps = [...doc.querySelectorAll("#opts .option-wrap")];
+    const targetWrap = wraps.find(
+      (x) => !x.querySelector(".option-btn")?.classList.contains("correct"),
+    )!;
+    const addBtn = targetWrap.querySelector(".opt-add") as HTMLElement;
+    expect(addBtn.textContent).toBe("+");
+    const before = w.eval("learnedCount('giadinh')") as number;
+    click(w, addBtn);
+    expect(addBtn.textContent).toBe("✓");
+    expect(addBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(w.eval("learnedCount('giadinh')")).toBe(before + 1);
+    click(w, addBtn);
+    expect(addBtn.textContent).toBe("+");
+    expect(addBtn.getAttribute("aria-pressed")).toBe("false");
+    expect(w.eval("learnedCount('giadinh')")).toBe(before);
+    expect(errors).toEqual([]);
+  }, 30000);
+
   it("ôn tập dạng nhìn từ Hàn chọn nghĩa: chọn xong 4 ô hiện nghĩa - tiếng Hàn", () => {
     const { window: w, document: doc } = loadApp();
     const word = w.eval(`(() => {

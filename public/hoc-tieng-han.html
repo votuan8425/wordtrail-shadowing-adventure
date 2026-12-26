@@ -1020,6 +1020,23 @@ button.exam-listen-btn.playing .exam-eq{display:flex;}
 .exam-vocab-vi{display:block;margin-top:1px;}
 .exam-vocab-add{min-height:44px;padding:9px 15px;background:var(--card);}
 .exam-vocab-add.done{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 50%,transparent);color:var(--good);opacity:1;}
+.exam-vocab-more{margin-top:10px;}
+.exam-vocab-more>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border:1px dashed var(--border-strong);border-radius:14px;background:var(--accent-softer);cursor:pointer;font-weight:800;list-style:none;}
+.exam-vocab-more>summary::-webkit-details-marker{display:none;}
+.exam-vocab-more>summary::after{content:"＋";font-size:1.05rem;line-height:1;}
+.exam-vocab-more[open]>summary::after{content:"−";}
+.exam-vocab-more .exam-vocab-list{margin-top:9px;}
+.option-wrap{display:flex;gap:8px;align-items:stretch;margin-bottom:10px;}
+#opts .option-wrap .option-btn{flex:1;min-width:0;margin-bottom:0;}
+.opt-add{flex-shrink:0;width:48px;min-height:48px;border-radius:16px;border:1.5px solid var(--border-strong);background:var(--card);color:var(--good);font-size:1.35rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:var(--shadow-card);}
+.opt-add.done{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 55%,transparent);color:var(--good);}
+.exam-opt-wrap{display:flex;gap:8px;align-items:stretch;margin-bottom:10px;}
+#examOpts .exam-opt-wrap .option-btn{flex:1;min-width:0;margin-bottom:0;}
+#examOpts.exam-opts-emoji .exam-opt-wrap{margin-bottom:0;}
+.exam-opt-add{flex-shrink:0;width:48px;min-height:48px;padding:0;border-radius:16px;font-size:1.3rem;font-weight:800;}
+.exam-translation-opt .exam-opt-add{width:44px;min-height:44px;margin-left:auto;}
+.exam-vocab-form{font-weight:700;}
+.exam-vocab-label{color:var(--sub);font-size:.82rem;font-weight:600;}
 /* --- Kết quả: vòng % lớn --- */
 .exam-result-card{border-radius:var(--radius-xl);padding:28px 20px 22px;text-align:center;
   background:linear-gradient(180deg,var(--card),var(--accent-softer));}
@@ -6375,14 +6392,16 @@ function levenshtein(a,b){
 
 // F-29: dữ liệu nặng nạp lười theo màn (luyện đề/nền tảng ~880KB, đồng nghĩa/
 // phiên âm ví dụ ~540KB) thay vì chặn màn đầu. Giữ nguyên ?v= từng file.
+const EXAM_VOCAB_FULL_IDS = ['dien-cho-trong','chon-ngu-phap-dung','chon-chu-de','chon-cau-tra-loi','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van','chon-hinh-anh','xac-dinh-dia-diem','nghe-hoi-thoai-ngan','nghe-tra-loi-cau-hoi'];
 const LAZY_DATA_SCRIPTS = {
-  exam: ['/kr-topik-exam-dien-cho-trong.js?v=6', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=5', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=5', '/kr-topik-exam-y-chinh.js?v=4', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=5', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-foundation.js?v=4'],
+  exam: ['/kr-topik-exam-dien-cho-trong.js?v=7', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=6', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=6', '/kr-topik-exam-y-chinh.js?v=5', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=6', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-exam-vocab-dien-cho-trong.js?v=1', '/kr-topik-exam-vocab-chon-ngu-phap-dung.js?v=1', '/kr-topik-exam-vocab-chon-chu-de.js?v=1', '/kr-topik-exam-vocab-chon-cau-tra-loi.js?v=1', '/kr-topik-exam-vocab-dung-sai-noi-dung.js?v=1', '/kr-topik-exam-vocab-y-chinh.js?v=1', '/kr-topik-exam-vocab-sap-xep-thu-tu.js?v=1', '/kr-topik-exam-vocab-doc-hieu-doan-van.js?v=1', '/kr-topik-exam-vocab-chon-hinh-anh.js?v=1', '/kr-topik-exam-vocab-xac-dinh-dia-diem.js?v=1', '/kr-topik-exam-vocab-nghe-hoi-thoai-ngan.js?v=1', '/kr-topik-exam-vocab-nghe-tra-loi-cau-hoi.js?v=1', '/kr-topik-foundation.js?v=4'],
   study: ['/example-romanization.js?v=10', '/kr-related-examples.js?v=9', '/kr-synonyms.js?v=5', '/kr-homonyms.js?v=4'],
 };
 const _lazyDataState = {};
 function lazyDataReady(kind){
   return kind==='exam'
-    ? !!(window.KR_TOPIK_EXAM && window.KR_TOPIK_FOUNDATION)
+    ? !!(window.KR_TOPIK_EXAM && window.KR_TOPIK_FOUNDATION && window.KR_TOPIK_EXAM_VOCAB_FULL
+        && EXAM_VOCAB_FULL_IDS.every(id=>Array.isArray(window.KR_TOPIK_EXAM_VOCAB_FULL[id]) && window.KR_TOPIK_EXAM_VOCAB_FULL[id].length===58))
     : !!(window.KR_SYN && window.KR_EXAMPLE_ROMANIZATION);
 }
 function ensureLazyData(kind){
@@ -6854,10 +6873,57 @@ function examQuestionHTML(q){
 // --- Từ vựng then chốt trong giải thích: mỗi từ một màu xoay vòng
 // (hồng san hô, xanh lá, xanh dương, vàng hổ phách như phụ đề video),
 // từ Hàn + nghĩa Việt cùng màu, và tô cùng màu khi từ xuất hiện trong đề/đáp án/kịch bản.
-function examVocabOf(q){
+function examKeyVocabOf(q){
   return (q && Array.isArray(q.vocab))
     ? q.vocab.filter(w=>w && String(w.kr||'').trim() && String(w.vi||'').trim())
     : [];
+}
+// Giải thích 100%: q.vocab là các từ trọng tâm (hiện trước + tô màu trong đề),
+// file kr-topik-exam-vocab-<id>.js bổ sung mọi từ nội dung còn lại của đúng
+// câu đó (kịch bản nghe/đề/đáp án). Gộp theo định danh kr+vi để đồng âm
+// khác nghĩa vẫn là hai mục riêng, còn trùng hẳn thì chỉ hiện một lần.
+function examQuestionText(q){
+  if(!q) return '';
+  return [...(Array.isArray(q.script)?q.script.map(l=>l&&l.t):[]), q.q, ...(Array.isArray(q.options)?q.options:[])]
+    .filter(Boolean).join('\n');
+}
+// Mục trọng tâm cũ chỉ ghi dạng gốc; suy dạng chia xuất hiện thật trong câu
+// bằng bộ sinh dạng chia sẵn có để hiện "gốc → dạng chia (nhãn)" đồng nhất
+// với phần bổ sung 100%. Chỉ nhận dạng khớp trọn token (tránh khớp một phần
+// của từ dài hơn); không chắc thì giữ nguyên dạng gốc.
+function examVocabWithForm(w, text){
+  if(!w || w.form || !/다$/.test(String(w.kr||'')) || typeof krGenerateForms!=='function') return w;
+  let adjSet = null;
+  try{ adjSet = krBuildFormMap().adjSet; }catch(e){}
+  const forms = krGenerateForms(w.kr, adjSet)
+    .filter(([form])=>form && form!==w.kr)
+    .sort((a,b)=>b[0].length-a[0].length);
+  for(const [form,label] of forms){
+    let at = text.indexOf(form);
+    while(at>=0){
+      const before = at===0 ? '' : text[at-1];
+      const after = text[at+form.length] || '';
+      if(!/[\uAC00-\uD7A3]/.test(before) && !/[\uAC00-\uD7A3]/.test(after))
+        return {...w, form, label:w.label||label};
+      at = text.indexOf(form, at+1);
+    }
+  }
+  return w;
+}
+function examVocabOf(q, type, qIndex){
+  const key = examKeyVocabOf(q).map(w=>({...w, key:true}));
+  const full = (typeof window!=='undefined' && window.KR_TOPIK_EXAM_VOCAB_FULL) || {};
+  const byType = type && Array.isArray(full[type.id]) ? full[type.id] : [];
+  const extra = Number.isInteger(qIndex) && Array.isArray(byType[qIndex]) ? byType[qIndex] : [];
+  const seen = new Set();
+  const text = examQuestionText(q);
+  return [...key, ...extra].map(w=>examVocabWithForm(w, text)).filter(w=>{
+    if(!w || !String(w.kr||'').trim() || !String(w.vi||'').trim()) return false;
+    const id = String(w.kr).trim() + '\u0000' + String(w.vi).trim();
+    if(seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
 }
 const EXAM_PARTICLES = ['에서는','에서','으로','에게','한테','부터','까지','보다','처럼','이랑','하고','을','를','이','가','은','는','에','로','와','과','도','만','의','랑'];
 // Dạng chia bất quy tắc phổ biến để tô màu cả khi từ đã chia trong đề/kịch bản
@@ -6971,26 +7037,71 @@ function toggleExamVocabLearned(w){
   addExamVocabToLearned(w);
   return examWordIsLearned(w);
 }
-function examVocabHTML(q){
-  const vocab = examVocabOf(q);
+// Đáp án A/B/C/D là một từ/cụm xác định được từ gốc (khớp mục trong phần
+// giải thích 100%: dạng gốc, dạng chia, hoặc gốc + tiểu từ/đuôi ngắn) thì
+// gắn nút + ngay ở ô đáp án sau khi trả lời. Đáp án là câu dài/cấu trúc
+// không khớp một mục duy nhất thì không gắn — người học dùng nút + trong
+// danh sách giải thích từ vựng 100% bên dưới.
+function examOptionVocabIndex(q, type, qIndex, optionText){
+  const opt = String(optionText||'').trim().replace(/[.!?]+$/,'');
+  if(!opt || isEmojiOption(opt)) return -1;
+  const vocab = examVocabOf(q, type, qIndex);
+  let best = -1, bestLen = -1;
+  vocab.forEach((w,i)=>{
+    const heads = [w.form, w.kr].filter(Boolean).map(x=>String(x).trim());
+    for(const head of heads){
+      if(opt===head && head.length>bestLen){ best=i; bestLen=head.length; }
+    }
+  });
+  if(best>=0) return best;
+  if(/\s/.test(opt)) return -1; // cụm/câu dài: chỉ khớp nguyên văn ở trên
+  const SUFFIX = ['에서는','에서','으로','에게','한테','부터','까지','보다','처럼','이랑','하고','입니다','입니까','이에요','예요','을','를','이','가','은','는','에','로','와','과','도','만','의','랑','요','다'];
+  vocab.forEach((w,i)=>{
+    const heads = [w.form, w.kr].filter(Boolean).map(x=>String(x).trim()).filter(h=>!h.startsWith('-'));
+    for(const head of heads){
+      if(opt.length>head.length && opt.startsWith(head) && SUFFIX.includes(opt.slice(head.length)) && head.length>bestLen){
+        best=i; bestLen=head.length;
+      }
+    }
+  });
+  return best;
+}
+function examOptionAddHTML(q, type, qIndex, optionText){
+  const i = examOptionVocabIndex(q, type, qIndex, optionText);
+  if(i<0) return '';
+  const w = examVocabOf(q, type, qIndex)[i];
+  const done = examWordIsLearned(w);
+  return `<button type="button" class="exam-vocab-add exam-opt-add ev-c${i%4}${done?' done':''}" data-vocab-i="${i}" aria-pressed="${done}" aria-label="${done?'Gỡ khỏi danh sách học':'Thêm vào danh sách học'}: ${escHtml(w.kr)}" title="${done?'Bấm để gỡ khỏi danh sách học':'Thêm vào danh sách học'}">${done?'✓':'+'}</button>`;
+}
+function examVocabHTML(q, type, qIndex){
+  const vocab = examVocabOf(q, type, qIndex);
   if(!vocab.length) return '';
+  const keyCount = vocab.filter(w=>w.key).length;
+  const rowHTML = (w,i)=>{
+    const done = examWordIsLearned(w);
+    const form = w.form && String(w.form).trim() && String(w.form).trim()!==String(w.kr).trim()
+      ? ` <span aria-hidden="true">→</span> <span class="exam-vocab-form ev-c${i%4}" lang="ko">${escHtml(w.form)}</span>${w.label?` <span class="exam-vocab-label">(${escHtml(w.label)})</span>`:''}`
+      : (w.label ? ` <span class="exam-vocab-label">(${escHtml(w.label)})</span>` : '');
+    return `<div class="exam-vocab-row">
+        <span class="exam-vocab-dot ev-c${i%4}" aria-hidden="true"></span>
+        <div class="exam-vocab-main"><span class="exam-vocab-kr ev-c${i%4}" lang="ko">${escHtml(w.kr)}</span>${form}${w.pron?` <span class="exam-vocab-pron">${escHtml(w.pron)}</span>`:''}${w.roman?` <span class="exam-vocab-roman">${escHtml(w.roman)}</span>`:''}<span class="exam-vocab-vi ev-c${i%4}">= ${escHtml(w.vi)}</span></div>
+        <button class="exam-vocab-add ev-c${i%4}${done?' done':''}" data-vocab-i="${i}" type="button" aria-pressed="${done}" title="${done?'Bấm để gỡ khỏi danh sách học':'Thêm vào danh sách học'}">${done?'✓ Đã học':'+ Đã học'}</button>
+      </div>`;
+  };
+  const keyRows = vocab.slice(0,keyCount).map(rowHTML).join('');
+  const restRows = vocab.slice(keyCount).map((w,j)=>rowHTML(w,keyCount+j)).join('');
   return `<div class="exam-vocab">
     <div class="exam-card-head">
       <span class="tile-ico" style="--tile-c:#47806f">${icon('bookOpen')}</span>
-      <div><b>Từ vựng then chốt</b><small>Mỗi từ một màu — từ Hàn và nghĩa Việt cùng màu</small></div>
+      <div><b>Giải thích từ vựng 100%</b><small>Mọi từ nội dung trong câu — ${keyCount} từ trọng tâm hiện trước</small></div>
       <span class="exam-sec-count">${vocab.length} mục</span>
     </div>
     <div class="exam-vocab-hint">Bấm <b>+ Đã học</b> để thêm từ vào mục Ôn tập từ đã học; bấm lại <b>✓ Đã học</b> để gỡ ra.</div>
-    <div class="exam-vocab-list">
-    ${vocab.map((w,i)=>{
-      const done = examWordIsLearned(w);
-      return `<div class="exam-vocab-row">
-        <span class="exam-vocab-dot ev-c${i%4}" aria-hidden="true"></span>
-        <div class="exam-vocab-main"><span class="exam-vocab-kr ev-c${i%4}" lang="ko">${escHtml(w.kr)}</span>${w.pron?` <span class="exam-vocab-pron">${escHtml(w.pron)}</span>`:''}${w.roman?` <span class="exam-vocab-roman">${escHtml(w.roman)}</span>`:''}<span class="exam-vocab-vi ev-c${i%4}">= ${escHtml(w.vi)}</span></div>
-        <button class="exam-vocab-add ev-c${i%4}${done?' done':''}" data-vocab-i="${i}" type="button" aria-pressed="${done}" title="${done?'Bấm để gỡ khỏi danh sách học':'Thêm vào danh sách học'}">${done?'✓ Đã học':'+ Đã học'}</button>
-      </div>`;
-    }).join('')}
-    </div>
+    <div class="exam-vocab-list">${keyRows}</div>
+    ${restRows ? `<details class="exam-vocab-more">
+      <summary><span>Xem tất cả từ còn lại trong câu</span><span>${vocab.length-keyCount} mục</span></summary>
+      <div class="exam-vocab-list">${restRows}</div>
+    </details>` : ''}
   </div>`;
 }
 // Dịch toàn bộ câu (phần Đọc): qVi dịch đề bài/đoạn văn nguyên vẹn,
@@ -8097,7 +8208,7 @@ function renderExamQuestion(type){
   const m = examTypeMeta(type);
   const emojiOpts = q.options.length>0 && q.options.every(isEmojiOption);
   const hasKoVoice = examKoVoices().length>0;
-  const vocab = answered ? examVocabOf(q) : [];
+  const vocab = answered ? examKeyVocabOf(q) : [];
   const doneCount = answered ? s.idx+1 : s.idx;
   const pctDone = total ? Math.round(doneCount/total*100) : 0;
   const isPassage = String(q.q||'').length>110 || /\n/.test(String(q.q||''));
@@ -8143,7 +8254,7 @@ function renderExamQuestion(type){
       const body = emojiOpts
         ? `<span class="exam-opt-emoji">${escHtml(o)}</span>`
         : `<span class="exam-opt-text" lang="ko">${highlightExamVocab(escHtml(o), vocab)}</span>`;
-      return `<button type="button" class="${cls}" data-i="${i}"${answered?' disabled':''}><span class="sr-only">Đáp án ${i+1}: </span><span class="exam-mark" aria-hidden="true">${EXAM_OPTION_MARKS[i]}</span>${body}${emojiOpts?mark+tag:tag+mark}</button>`;
+      return `<div class="exam-opt-wrap"><button type="button" class="${cls}" data-i="${i}"${answered?' disabled':''}><span class="sr-only">Đáp án ${i+1}: </span><span class="exam-mark" aria-hidden="true">${EXAM_OPTION_MARKS[i]}</span>${body}${emojiOpts?mark+tag:tag+mark}</button>${answered && !emojiOpts ? examOptionAddHTML(q, type, s.qIdxs[s.idx], o) : ''}</div>`;
     }).join('')}
   </div>
   ${answered ? `<div class="exam-feedback ${pickedCorrect?'good':'bad'}" role="status">
@@ -8168,7 +8279,7 @@ function renderExamQuestion(type){
     <div class="exam-explain-body">${escHtml(q.explain)}</div>
   </div>
   ${examTranslationHTML(q)}
-  ${examVocabHTML(q)}
+  ${examVocabHTML(q, type, s.qIdxs[s.idx])}
   <div class="exam-sticky-bar">
     <button type="button" class="primary" id="examNext">${s.idx>=total-1 ? 'Xem kết quả' : 'Câu tiếp theo'} ${icon('arrowRight')}</button>
   </div>` : ''}
@@ -8201,13 +8312,17 @@ function renderExamQuestion(type){
   });
   app.querySelectorAll('.exam-vocab-add').forEach(btn=>{
     btn.onclick=()=>{
-      const w = examVocabOf(q)[Number(btn.dataset.vocabI)];
+      const w = examVocabOf(q, type, s.qIdxs[s.idx])[Number(btn.dataset.vocabI)];
       if(!w) return;
       const done = toggleExamVocabLearned(w);
-      btn.classList.toggle('done', done);
-      btn.setAttribute('aria-pressed', String(done));
-      btn.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
-      btn.textContent = done ? '✓ Đã học' : '+ Đã học';
+      // Đồng bộ mọi nút của cùng một mục trong cùng câu (ô đáp án + danh
+      // sách giải thích); nút + ở ô đáp án giữ dạng gọn +/✓.
+      (btn.closest('.exam-wrong-item') || app).querySelectorAll(`.exam-vocab-add[data-vocab-i="${btn.dataset.vocabI}"]`).forEach(b=>{
+        b.classList.toggle('done', done);
+        b.setAttribute('aria-pressed', String(done));
+        b.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
+        b.textContent = b.classList.contains('exam-opt-add') ? (done ? '✓' : '+') : (done ? '✓ Đã học' : '+ Đã học');
+      });
       refreshGlossAddButtons(document, wordIdentity(w));
     };
   });
@@ -8264,11 +8379,11 @@ function renderExamResult(type){
         <summary>Câu ${i+1}: bạn chọn ${EXAM_OPTION_MARKS[s.answers[i]]||'—'} · đáp án đúng ${EXAM_OPTION_MARKS[q.answer]}</summary>
         <div class="exam-wrong-body">
           <div class="exam-q" lang="ko">${examQuestionHTML(q.q)}</div>
-          ${q.options.map((o,oi)=>`<div class="exam-translation-opt${oi===q.answer?' is-answer':''}"><span class="exam-mark">${EXAM_OPTION_MARKS[oi]}</span><span lang="ko">${escHtml(o)}</span>${oi===q.answer?'<span class="exam-opt-tag good">Đáp án đúng</span>':(oi===s.answers[i]?'<span class="exam-opt-tag bad">Bạn chọn</span>':'')}</div>`).join('')}
+          ${q.options.map((o,oi)=>`<div class="exam-translation-opt${oi===q.answer?' is-answer':''}"><span class="exam-mark">${EXAM_OPTION_MARKS[oi]}</span><span lang="ko">${escHtml(o)}</span>${oi===q.answer?'<span class="exam-opt-tag good">Đáp án đúng</span>':(oi===s.answers[i]?'<span class="exam-opt-tag bad">Bạn chọn</span>':'')}${examOptionAddHTML(q, type, s.qIdxs[i], o)}</div>`).join('')}
           ${examHasScript(q)?q.script.filter(l=>l&&String(l.t||'').trim()).map(l=>`<div class="exam-script-line${l.s==='B'?' from-b':''}"><span class="exam-speaker ${l.s==='B'?'exam-speaker-b':'exam-speaker-a'}">${l.s==='B'?'B':'A'}</span><span class="exam-bubble" lang="ko">${escHtml(l.t)}</span></div>`).join(''):''}
           <div class="exam-explain-body">${escHtml(q.explain)}</div>
           ${examTranslationHTML(q)}
-          ${examVocabHTML(q)}
+          ${examVocabHTML(q, type, s.qIdxs[i])}
         </div>
       </details>`).join('')}
     </div>` : ''}
@@ -8285,13 +8400,17 @@ function renderExamResult(type){
       const item = btn.closest('.exam-wrong-item');
       const items = [...app.querySelectorAll('.exam-wrong-item')];
       const wrong = wrongItems[items.indexOf(item)];
-      const w = wrong && examVocabOf(wrong.q)[Number(btn.dataset.vocabI)];
+      const w = wrong && examVocabOf(wrong.q, type, s.qIdxs[wrong.i])[Number(btn.dataset.vocabI)];
       if(!w) return;
       const done = toggleExamVocabLearned(w);
-      btn.classList.toggle('done', done);
-      btn.setAttribute('aria-pressed', String(done));
-      btn.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
-      btn.textContent = done ? '✓ Đã học' : '+ Đã học';
+      // Đồng bộ mọi nút của cùng một mục trong cùng câu (ô đáp án + danh
+      // sách giải thích); nút + ở ô đáp án giữ dạng gọn +/✓.
+      (btn.closest('.exam-wrong-item') || app).querySelectorAll(`.exam-vocab-add[data-vocab-i="${btn.dataset.vocabI}"]`).forEach(b=>{
+        b.classList.toggle('done', done);
+        b.setAttribute('aria-pressed', String(done));
+        b.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
+        b.textContent = b.classList.contains('exam-opt-add') ? (done ? '✓' : '+') : (done ? '✓ Đã học' : '+ Đã học');
+      });
       refreshGlossAddButtons(document, wordIdentity(w));
     };
   });
@@ -9120,6 +9239,31 @@ function revealMCOptionPairs(options, qMode){
       pair.textContent = `- ${o.kr}`;
     }
     b.appendChild(pair);
+    // Nút +/✓ ở từng ô đáp án (chỉ hiện sau khi chọn): thêm/gỡ từ của đáp
+    // án đó khỏi danh sách học hai chiều, tiến độ đồng bộ xuyên topic như
+    // nút + ở TỪ VỰNG MỚI. Nằm ngoài nút đáp án (đã disabled) nên bấm được.
+    const wrap = b.closest('.option-wrap') || b.parentElement;
+    if(wrap && !wrap.querySelector('.opt-add')){
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'opt-add';
+      const paint = ()=>{
+        const done = examWordIsLearned(o);
+        add.classList.toggle('done', done);
+        add.textContent = done ? '✓' : '+';
+        add.setAttribute('aria-pressed', String(done));
+        const label = (done ? 'Gỡ khỏi danh sách học: ' : 'Thêm vào danh sách học: ') + o.kr;
+        add.setAttribute('aria-label', label);
+        add.title = label;
+      };
+      paint();
+      add.onclick = ()=>{
+        toggleExamVocabLearned(o);
+        paint();
+        refreshGlossAddButtons(document, wordIdentity(o));
+      };
+      wrap.appendChild(add);
+    }
   });
 }
 function showMCResult(ok, w, pickedLabel, isLast, goNext){
@@ -9156,7 +9300,7 @@ function renderMC(){
   ${sessHeadHTML(`<span class="study-topic-chip" style="--topic-c:${m[1]}">${icon(m[0])}${escHtml(selTopic.name)}</span>`, idx, words.length, 'Câu')}
   <div class="sess-question">${questionHTML}</div>
   <div id="opts">
-    ${options.map((o,i)=>`<button type="button" class="option-btn" data-i="${i}"><span class="opt-mark" aria-hidden="true">${String.fromCharCode(65+i)}</span><span class="opt-text"${qMode==='vi2kr'?' lang="ko"':''}>${escHtml(optionLabel(o))}</span></button>`).join('')}
+    ${options.map((o,i)=>`<div class="option-wrap"><button type="button" class="option-btn" data-i="${i}"><span class="opt-mark" aria-hidden="true">${String.fromCharCode(65+i)}</span><span class="opt-text"${qMode==='vi2kr'?' lang="ko"':''}>${escHtml(optionLabel(o))}</span></button></div>`).join('')}
   </div>
   <div class="mc-feedback" id="mcFeedback" role="status" aria-live="polite"></div>
   <button type="button" class="primary" id="mcNext" style="display:none;">Câu tiếp theo ${icon('arrowRight')}</button>`;
@@ -9647,7 +9791,7 @@ function renderReviewMC(){
   ${sessHeadHTML(topicChipHTML(w._topicId), idx, words.length, 'Câu')}
   <div class="sess-question">${questionHTML}</div>
   <div id="opts">
-    ${options.map((o,i)=>`<button type="button" class="option-btn" data-i="${i}"><span class="opt-mark" aria-hidden="true">${String.fromCharCode(65+i)}</span><span class="opt-text"${qMode==='vi2kr'?' lang="ko"':''}>${escHtml(optionLabel(o))}</span></button>`).join('')}
+    ${options.map((o,i)=>`<div class="option-wrap"><button type="button" class="option-btn" data-i="${i}"><span class="opt-mark" aria-hidden="true">${String.fromCharCode(65+i)}</span><span class="opt-text"${qMode==='vi2kr'?' lang="ko"':''}>${escHtml(optionLabel(o))}</span></button></div>`).join('')}
   </div>
   <div class="mc-feedback" id="mcFeedback" role="status" aria-live="polite"></div>
   <button type="button" class="primary" id="mcNext" style="display:none;">Câu tiếp theo ${icon('arrowRight')}</button>`;
