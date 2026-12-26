@@ -191,7 +191,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
         for (const e of word.ex || []) if (e.g) topicGloss.push(e.g);
     }
     const topicAudit = audit(topicGloss);
-    expect(topicAudit.total).toBe(14256); // +882 ví dụ từ luyện đề bổ sung 26/12
+    expect(topicAudit.total).toBe(14263); // tách cụm ghép 26/12: gỡ ví dụ cụm, thêm ví dụ thành phần + tham chiếu
     expect(topicAudit.derived).toBeGreaterThanOrEqual(2800);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -200,8 +200,8 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
     for (const v of Object.values(rel) as any[])
       for (const e of v.ex || []) if (e.g) relGloss.push(e.g);
     const relAudit = audit(relGloss);
-    expect(relAudit.total).toBe(2867); // sửa đầu mục gloss về dạng gốc 26/12
-    expect(relAudit.derived).toBeGreaterThanOrEqual(890);
+    expect(relAudit.total).toBe(2698); // -169 mục gloss của 27 ví dụ liên quan thuộc cụm đã tách/mồ côi (26/12)
+    expect(relAudit.derived).toBeGreaterThanOrEqual(840); // 852 sau khi gỡ ví dụ liên quan của cụm đã tách
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hom = (w as any).KR_HOM_GLOSS || {};

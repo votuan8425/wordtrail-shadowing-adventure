@@ -166,7 +166,7 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
     expect(seen.has("1인석")).toBe(false);
   });
 
-  it("kho sau tích hợp: 3.519 định danh duy nhất, TOPIK I 1.838, không trùng định danh trong topic", () => {
+  it("kho sau tích hợp: 3.414 định danh duy nhất, TOPIK I 1.845, không trùng định danh trong topic", () => {
     const audit = w.eval(`(()=>{
       const dup = [];
       TOPICS.forEach(t=>{
@@ -185,9 +185,9 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
         dup,
       };
     })()`) as { unique: number; topik1: number; totalEntries: number; extraRefs: number; dup: string[] };
-    expect(audit.unique).toBe(3519); // 2.719 + 800 định danh luyện đề ngoài bảng số (882 mục, 82 bảng số)
-    expect(audit.topik1).toBe(1838); // 1.518 + 320 mục luyện đề vào thẳng TOPIK I
-    expect(audit.totalEntries).toBe(5042); // 4.160 + 882 mục luyện đề bổ sung 26/12
+    expect(audit.unique).toBe(3414); // 3.519 - 123 cụm ghép đã tách + 18 từ thành phần/đồng âm mới
+    expect(audit.topik1).toBe(1845); // 1.838 - 36 cụm đã tách + 43 tham chiếu thành phần
+    expect(audit.totalEntries).toBe(5022); // 5.042 - 143 lượt cụm đã tách + 18 mục mới + 105 tham chiếu
     expect(audit.extraRefs).toBe(1012); // 540 cũ + 455 từ gloss + 17 đợt đồng/trái nghĩa
     expect(audit.dup).toEqual([]);
   });
@@ -216,7 +216,10 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
             if(it.add){
               withAdd++;
               const id = wordIdentity(it.add);
-              if(!khoId.has(id)) targets.set(id, (targets.get(id)||0)+1);
+              const comps = phraseComponents(it.add.kr);
+              const covered = khoId.has(id) ||
+                (!!comps && comps.every(([kr,vi])=>khoId.has(wordIdentity({kr,vi}))));
+              if(!covered) targets.set(id, (targets.get(id)||0)+1);
             }
           }));
       };

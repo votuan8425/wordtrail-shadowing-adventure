@@ -136,9 +136,9 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
     const after = learnedLS();
     expect(after.doan["과일"]).toBeTruthy();
     expect(after.topik1["과일"]).toBeTruthy();
-    expect(after.muasam["싸다"]).toBeTruthy();
-    expect(after.topik1["싸다"]).toBeTruthy();
-    expect(after.tt_dovat["싸다"]).toBeTruthy();
+    expect(after.muasam["싸다\u0000rẻ"]).toBeTruthy();
+    expect(after.topik1["싸다\u0000rẻ"]).toBeTruthy();
+    expect(after.tt_dovat["싸다\u0000rẻ"]).toBeTruthy();
     // Ôn tập thấy các từ vừa thêm.
     const flat = w.eval("allLearnedWordsFlat().map(x=>x.kr)") as string[];
     expect(flat).toContain("시장");

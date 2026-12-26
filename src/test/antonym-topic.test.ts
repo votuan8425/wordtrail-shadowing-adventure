@@ -111,7 +111,7 @@ describe("dữ liệu cặp trái nghĩa", () => {
     expect(audit.words).toBe(384); // tiến độ tính theo từ = cặp x 2
     expect(audit.uniqueIds).toBe(384);
     expect(audit.incomplete).toEqual([]);
-    expect(audit.uniqueKho).toBe(3519); // chỉ tham chiếu từ gốc, không nhân bản (kho đã thêm 882 mục luyện đề 26/12, bảng số không tính)
+    expect(audit.uniqueKho).toBe(3414); // 3.519 - 123 cụm ghép đã tách + 18 từ thành phần/đồng âm mới (26/12, bảng số không tính)
     expect(audit.hasBright).toBe(true);
     expect(audit.hasCheap).toBe(true);
     expect(audit.bitter).toEqual(["đắng"]); // 쓰다 đắng, không lẫn 쓰다 viết
@@ -268,7 +268,7 @@ describe("học 1 được 2 + đồng bộ topic gốc + chấm lại không nh
     const stats = [...app.doc.querySelectorAll(".result-stat b")].map((b) => b.textContent);
     expect(stats).toEqual(["1", "1", "2"]); // Cặp đã nhớ / chưa nhớ / tổng cặp
     expect(app.eval("learnedCount('trainghia')")).toBe(4);
-    expect(app.learned().muasam["싸다"].lvl).toBe(1);
+    expect(app.learned().muasam["싸다\u0000rẻ"].lvl).toBe(1);
     expect(app.learned().muasam["비싸다"].lvl).toBe(1);
 
     // Thống kê hiện chủ đề Trái nghĩa với tiến độ theo từ.

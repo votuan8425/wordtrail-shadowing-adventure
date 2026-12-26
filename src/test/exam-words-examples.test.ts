@@ -116,7 +116,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
       }));
       return { entries, missing, incomplete };
     })()`) as { entries: number; missing: string[]; incomplete: string[] };
-    expect(audit.entries).toBe(5042);
+    expect(audit.entries).toBe(5022); // 5.042 - 143 lượt cụm ghép đã tách + 18 mục mới + 105 tham chiếu thành phần
     expect(audit.missing).toEqual([]);
     expect(audit.incomplete).toEqual([]);
   });
@@ -125,7 +125,13 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
     const audit = w.eval(`(()=>{
       const khoId = new Set();
       TOPICS.forEach(t=>(t.words||[]).forEach(x=>khoId.add(wordIdentity(x))));
-      const outside = (items)=>items.filter(v=>!khoId.has(wordIdentity(v))).length;
+      const covered = (v)=>{
+        if(khoId.has(wordIdentity(v))) return true;
+        // Cụm ghép đã tách: nút + thêm cả hai từ thành phần trong kho.
+        const comps = phraseComponents(v.kr);
+        return !!comps && comps.every(([kr,vi])=>khoId.has(wordIdentity({kr,vi})));
+      };
+      const outside = (items)=>items.filter(v=>!covered(v)).length;
       // Luyện đề: toàn bộ từ vựng giải thích 696 câu (gồm đáp án ABCD).
       const exam = new Map();
       for (const type of examTypes())

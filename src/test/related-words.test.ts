@@ -241,9 +241,9 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
         }
       }
     }
-    expect(Object.keys(globals.KR_SYN)).toHaveLength(1586);
-    expect(synDirected).toBe(1286); // 643 cặp đồng nghĩa không định hướng
-    expect(antDirected).toBe(936); // 468 cặp đối lập/liên quan không định hướng
+    expect(Object.keys(globals.KR_SYN)).toHaveLength(1544); // -42 khóa cụm ghép đã tách thành từng từ (26/12)
+    expect(synDirected).toBe(1236); // 618 cặp đồng nghĩa không định hướng
+    expect(antDirected).toBe(918); // 459 cặp đối lập/liên quan không định hướng
     // 5 từ gloss còn thiếu đã có mục từ; 적어지다 có cặp trái nghĩa 많아지다.
     for (const kr of ["물가", "사고", "휴지통", "노래방", "적어지다"]) {
       expect(knownWords.has(kr), `${kr} phải có mục từ`).toBe(true);

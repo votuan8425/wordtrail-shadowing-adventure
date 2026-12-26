@@ -1322,6 +1322,7 @@ button.ghost{min-height:44px;}
 <script src="/kr-foundation-words.js?v=2"></script>
 <script src="/kr-gloss-words.js?v=2"></script>
 <script src="/kr-exam-words.js?v=1"></script>
+<script src="/kr-phrase-split.js?v=1"></script>
 <script src="/kr-topik1-extra.js?v=3"></script>
 <script src="/kr-antonym-pairs.js?v=1"></script>
 <script>
@@ -3802,6 +3803,31 @@ if(window.KR_EXAM_WORDS) for(const [topicId, words] of Object.entries(window.KR_
   const t = TOPICS.find(topic=>topic.id===topicId);
   if(t) t.words.push(...words);
 }
+// Tách mục cụm ghép thành từng từ riêng (kr-phrase-split.js, 26/12/2026):
+// gỡ 123 cụm gồm hai từ độc lập (돈을 바꾸다...) khỏi mọi topic, thêm mục
+// đầy đủ cho từ thành phần chưa có trong kho và tham chiếu thành phần vào
+// topic phù hợp (돈 -> Tiền/TOPIK I, 바꾸다 -> Động từ/TOPIK I). Cụm cố
+// định/mẫu ngữ pháp/biểu thức số-thời gian giữ nguyên. Làm trước tham
+// chiếu TOPIK I để tham chiếu tới cụm cũ không phân giải nữa.
+if(window.KR_PHRASE_SPLIT){
+  const ps = window.KR_PHRASE_SPLIT;
+  const removeSet = new Set((ps.remove||[]).map(([kr,vi])=>kr+'\u0000'+vi));
+  TOPICS.forEach(t=>{ if(t.words) t.words = t.words.filter(w=>!removeSet.has(w.kr+'\u0000'+w.vi)); });
+  for(const [topicId, rows] of Object.entries(ps.newWords||{})){
+    const t = TOPICS.find(topic=>topic.id===topicId);
+    if(t) rows.forEach(([kr,roman,vi,exKr,exVi,exRoman,g])=>{
+      if(!t.words.some(w=>w.kr===kr && w.vi===vi))
+        t.words.push({kr, roman, vi, ex:[{kr:exKr, vi:exVi, roman:exRoman, g}]});
+    });
+  }
+  for(const [topicId, kr, vi] of ps.addRefs||[]){
+    const t = TOPICS.find(topic=>topic.id===topicId);
+    if(!t || t.words.some(w=>w.kr===kr && w.vi===vi)) continue;
+    let word = null;
+    for(const src of TOPICS){ word = (src.words||[]).find(w=>w.kr===kr && w.vi===vi); if(word) break; }
+    if(word) t.words.push(word);
+  }
+}
 // Bổ sung TOPIK I lên trên 700 từ bằng tham chiếu tới từ TOPIK 1–2 thường gặp
 // đã có ở các topic khác (cùng một object từ gốc, không nhân bản dữ liệu).
 // Đồng âm khác nghĩa (눈 mắt/tuyết…) là hai mục riêng trong TOPIK I.
@@ -3956,6 +3982,12 @@ const HOMONYM_SENSES = {
   '밤': [['đêm','đêm'], ['hạt-dẻ','hạt dẻ']],
   '사과': [['táo','táo'], ['xin-lỗi','xin lỗi']],
   '다리': [['chân','chân'], ['cầu','cầu']],
+  '적다': [['ít','ít'], ['ghi','ghi']],
+  '용기': [['hộp','hộp'], ['dũng-khí','dũng khí']],
+  '싸다': [['rẻ','rẻ'], ['đóng-gói','gói'], ['đóng-gói','xếp'], ['đóng-gói','bọc'], ['đóng-gói','cuốn']],
+  '서비스': [['dịch-vụ','dịch vụ'], ['tặng-kèm','tặng kèm'], ['giao-bóng','giao bóng']],
+  '일': [['việc','việc'], ['ngày','ngày'], ['một','một']],
+  '안': [['không','không'], ['trong','bên trong'], ['trong','trong']],
 };
 function senseKeyOf(kr, vi){
   const senses = HOMONYM_SENSES[kr];
@@ -3970,6 +4002,14 @@ function wordIdentity(w){
   return sense ? w.kr+'\u0000'+sense : w.kr;
 }
 function wordKey(w){ return wordIdentity(w); }
+// Cụm ghép đã tách thành từng từ riêng (kr-phrase-split.js): trả về các từ
+// thành phần [mặt chữ, nghĩa] của một cụm cũ, hoặc null nếu không phải cụm
+// đã tách. Dùng chuyển đổi tiến độ cũ và nút + trỏ tới cụm cũ (luyện đề,
+// gloss, đồng nghĩa) sang các từ thành phần.
+function phraseComponents(kr){
+  const map = window.KR_PHRASE_SPLIT && window.KR_PHRASE_SPLIT.components;
+  return (map && map[kr]) || null;
+}
 
 // ===== Chỉ mục dùng chung (hiệu năng) =====
 // Dựng một lần khi nạp kho từ; mọi tra cứu theo định danh/mặt chữ/topic là
@@ -4207,9 +4247,16 @@ function syncLearnedAcrossTopics(){
         if(!normalized.includes('khác:')) identity = normalized;
       }
       if(identity!==key) changed = true;
-      if(!byIdentity.has(identity)) byIdentity.set(identity, {entries:[], topics:new Set()});
-      byIdentity.get(identity).entries.push(entry);
-      byIdentity.get(identity).topics.add(topicId);
+      // Cụm ghép đã tách (돈을 바꾸다 -> 돈 + 바꾸다): tiến độ của cụm cũ
+      // chuyển sang cả hai từ thành phần, không mất tiến độ.
+      const comps = !key.includes('\u0000') ? phraseComponents(key) : null;
+      const identities = comps ? comps.map(([kr,vi])=>wordIdentity({kr,vi})) : [identity];
+      if(comps) changed = true;
+      identities.forEach(id=>{
+        if(!byIdentity.has(id)) byIdentity.set(id, {entries:[], topics:new Set()});
+        byIdentity.get(id).entries.push(entry);
+        byIdentity.get(id).topics.add(topicId);
+      });
     });
   });
   learned = {};
@@ -4238,8 +4285,13 @@ function syncLearnedAcrossTopics(){
         if(!normalized.includes('khác:')) identity = normalized;
       }
       if(identity!==key) changed = true;
-      if(!hardByIdentity.has(identity)) hardByIdentity.set(identity, new Set());
-      hardByIdentity.get(identity).add(topicId);
+      const comps = !key.includes('\u0000') ? phraseComponents(key) : null;
+      const identities = comps ? comps.map(([kr,vi])=>wordIdentity({kr,vi})) : [identity];
+      if(comps) changed = true;
+      identities.forEach(id=>{
+        if(!hardByIdentity.has(id)) hardByIdentity.set(id, new Set());
+        hardByIdentity.get(id).add(topicId);
+      });
     });
   });
   difficult = {};
@@ -4262,10 +4314,14 @@ function ensureExamTopic(){
   let t = _topicById.get('luyen-de');
   if(!t){
     t = {id:'luyen-de', name:'Luyện đề TOPIK I', words:examStoredWords()};
+    // Cụm ghép đã tách thành từng từ riêng không còn là mục học: gỡ khỏi
+    // bản đã lưu (tiến độ đã chuyển sang từ thành phần ở syncLearned).
+    const beforeSplitLen = t.words.length;
+    t.words = t.words.filter(w=>!phraseComponents(w.kr));
     // Từ đã thêm từ luyện đề trước đây có thể đang trống ví dụ (ex:[]):
     // nay từ đã có mục đầy đủ trong kho thì lấy ví dụ + roman của kho
     // điền vào bản đã lưu trên máy, ghi lại localStorage một lần.
-    let enriched = false;
+    let enriched = t.words.length !== beforeSplitLen;
     t.words.forEach(w=>{
       if(w.ex && w.ex.length) return;
       const occ = wordOccurrences(wordIdentity(w)).find(o=>o.topicId!=='luyen-de');
@@ -6432,7 +6488,7 @@ function levenshtein(a,b){
 const EXAM_VOCAB_FULL_IDS = ['dien-cho-trong','chon-ngu-phap-dung','chon-chu-de','chon-cau-tra-loi','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van','chon-hinh-anh','xac-dinh-dia-diem','nghe-hoi-thoai-ngan','nghe-tra-loi-cau-hoi'];
 const LAZY_DATA_SCRIPTS = {
   exam: ['/kr-topik-exam-dien-cho-trong.js?v=7', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=6', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=6', '/kr-topik-exam-y-chinh.js?v=5', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=6', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-exam-vocab-dien-cho-trong.js?v=1', '/kr-topik-exam-vocab-chon-ngu-phap-dung.js?v=1', '/kr-topik-exam-vocab-chon-chu-de.js?v=1', '/kr-topik-exam-vocab-chon-cau-tra-loi.js?v=1', '/kr-topik-exam-vocab-dung-sai-noi-dung.js?v=1', '/kr-topik-exam-vocab-y-chinh.js?v=1', '/kr-topik-exam-vocab-sap-xep-thu-tu.js?v=1', '/kr-topik-exam-vocab-doc-hieu-doan-van.js?v=1', '/kr-topik-exam-vocab-chon-hinh-anh.js?v=1', '/kr-topik-exam-vocab-xac-dinh-dia-diem.js?v=1', '/kr-topik-exam-vocab-nghe-hoi-thoai-ngan.js?v=1', '/kr-topik-exam-vocab-nghe-tra-loi-cau-hoi.js?v=1', '/kr-topik-foundation.js?v=4'],
-  study: ['/example-romanization.js?v=10', '/kr-related-examples.js?v=10', '/kr-synonyms.js?v=5', '/kr-homonyms.js?v=4'],
+  study: ['/example-romanization.js?v=10', '/kr-related-examples.js?v=11', '/kr-synonyms.js?v=6', '/kr-homonyms.js?v=4'],
 };
 const _lazyDataState = {};
 function lazyDataReady(kind){
@@ -7013,6 +7069,9 @@ function highlightExamVocab(html, vocab){
 }
 function examWordIsLearned(w){
   if(!w || !w.kr) return false;
+  // Cụm cũ đã tách: coi như đã học khi cả hai từ thành phần đều đã học.
+  const comps = phraseComponents(w.kr);
+  if(comps) return comps.every(([kr,vi])=>!!learnedRep(wordIdentity({kr,vi})));
   return !!learnedRep(wordIdentity(w));
 }
 // Thêm từ vựng luyện đề vào mục đã học, dùng chung hệ thống kr_learned:
@@ -7020,6 +7079,13 @@ function examWordIsLearned(w){
 // thì vào topic runtime 'luyen-de' (lưu ở kr_exam_words) để Ôn tập/Thống kê hiện đúng.
 function addExamVocabToLearned(w){
   if(!w || examWordIsLearned(w)) return false;
+  // Cụm cũ đã tách: thêm cả hai từ thành phần vào danh sách học.
+  const comps = phraseComponents(w.kr);
+  if(comps){
+    let added = false;
+    comps.forEach(([kr,vi])=>{ if(addExamVocabToLearned({kr,vi})) added = true; });
+    return added;
+  }
   const today = todayStr();
   const entry = {d:today, lvl:1, next:addDays(today, LEITNER_DAYS[1])};
   // Khớp theo định danh (mặt chữ + nghĩa): đồng âm khác nghĩa không bị
@@ -7065,6 +7131,12 @@ function removeLearnedIdentity(identity){
 }
 function removeExamVocabFromLearned(w){
   if(!w || !w.kr) return false;
+  const comps = phraseComponents(w.kr);
+  if(comps){
+    let removed = false;
+    comps.forEach(([kr,vi])=>{ if(removeLearnedIdentity(wordIdentity({kr,vi}))) removed = true; });
+    return removed;
+  }
   return removeLearnedIdentity(wordIdentity(w));
 }
 // Bấm hai chiều cho mọi nút thêm từ (+ Đã học / ✓): chưa học thì thêm,
