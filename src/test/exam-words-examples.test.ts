@@ -1,0 +1,209 @@
+// Từ lấy từ Luyện đề TOPIK I không có ví dụ (user báo 26/12/2026):
+// 882 định danh từ luyện đề/gloss/đồng nghĩa/đồng âm chưa có trong kho được
+// bổ sung mục đầy đủ (kr-exam-words.js) vào topic phù hợp. Test khóa:
+// 1) mọi mục trong mọi topic có ví dụ đầy đủ (kr/vi/g + phiên âm),
+// 2) mọi đường thêm từ (+ Đã học luyện đề, đáp án ABCD, TỪ VỰNG MỚI,
+//    đồng/trái nghĩa, đồng âm, nền tảng) đều trỏ tới mục có trong kho —
+//    thêm từ không còn tạo mục trống ex:[] ở topic runtime,
+// 3) từ đã lưu trên máy dạng trống ví dụ được điền ví dụ khi nạp app.
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { createRequire } from "node:module";
+import { describe, expect, it } from "vitest";
+
+const require = createRequire(import.meta.url);
+// jsdom không có @types trong repo; dùng any có chủ đích cho harness này.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const { JSDOM, VirtualConsole } = require("jsdom") as any;
+
+const html = readFileSync(resolve("public/hoc-tieng-han.html"), "utf8");
+
+function loadApp(seedExamWords?: unknown) {
+  let page = html.replace(
+    /<script src="\/([^"?]+)(?:\?[^"]*)?"><\/script>/g,
+    (_m: string, f: string) =>
+      `<script>${readFileSync(resolve("public", f), "utf8").replaceAll("</script", "<\\/script")}</script>`,
+  );
+  const lazy = [
+    "example-romanization.js",
+    "kr-related-examples.js",
+    "kr-synonyms.js",
+    "kr-homonyms.js",
+    "kr-topik-foundation.js",
+    ...readdirSync(resolve("public")).filter((f) => f.startsWith("kr-topik-exam-")),
+  ];
+  const lazyCode = lazy
+    .map(
+      (f) =>
+        `<script>${readFileSync(resolve("public", f), "utf8").replaceAll("</script", "<\\/script")}</script>`,
+    )
+    .join("");
+  page = page.replace("<script>\nconst TOPICS", `${lazyCode}<script>\nconst TOPICS`);
+  const errors: string[] = [];
+  const dom = new JSDOM(page, {
+    url: "https://example.test/hoc-tieng-han.html",
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    virtualConsole: new VirtualConsole(),
+    beforeParse(window: Window & typeof globalThis) {
+      window.scrollTo = () => {};
+      window.confirm = () => true;
+      Object.defineProperty(window, "speechSynthesis", {
+        value: { getVoices: () => [], cancel() {}, speak() {}, paused: false, resume() {} },
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (window as any).SpeechSynthesisUtterance = class {
+        text: string;
+        constructor(t: string) {
+          this.text = t;
+        }
+      };
+      if (seedExamWords) {
+        window.localStorage.setItem("kr_exam_words", JSON.stringify(seedExamWords));
+      }
+      window.addEventListener("error", (e) => errors.push(String(e.message)));
+    },
+  });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return { w: dom.window as any, errors };
+}
+
+const { w, errors } = loadApp();
+
+describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
+  it("app nạp không lỗi, gắn script + code gộp", () => {
+    expect(errors).toEqual([]);
+    expect(html).toContain('<script src="/kr-exam-words.js?v=1"></script>');
+    expect(html).toContain("if(window.KR_EXAM_WORDS)");
+  });
+
+  it("879 mục phân bổ topic, mọi mục đủ ví dụ + dịch + phiên âm + phân tích", () => {
+    const audit = w.eval(`(()=>{
+      const byTopic = window.KR_EXAM_WORDS || {};
+      const counts = {};
+      let total = 0; const bad = [];
+      for (const [topicId, words] of Object.entries(byTopic)) {
+        counts[topicId] = words.length;
+        total += words.length;
+        if (!TOPICS.some(t=>t.id===topicId)) bad.push('topic lạ: '+topicId);
+        words.forEach(word=>{
+          if (!word.kr?.trim() || !word.roman?.trim() || !word.vi?.trim() ||
+              !word.ex?.length || word.ex.some(e=>!e.kr?.trim() || !e.vi?.trim() ||
+                !e.roman?.trim() || !e.g?.trim()))
+            bad.push(topicId+':'+word.kr);
+        });
+      }
+      return { total, counts, bad };
+    })()`) as { total: number; counts: Record<string, number>; bad: string[] };
+    expect(audit.total).toBe(882);
+    expect(audit.counts["topik1"]).toBe(320);
+    expect(audit.counts["dongtu"]).toBe(124);
+    expect(audit.bad).toEqual([]);
+  });
+
+  it("100% mục trong mọi topic có ví dụ đầy đủ", () => {
+    const audit = w.eval(`(()=>{
+      const romanMap = window.KR_EXAMPLE_ROMANIZATION || {};
+      let entries = 0; const missing = [], incomplete = [];
+      TOPICS.forEach(t=>(t.words||[]).forEach(word=>{
+        entries++;
+        if (!word.ex || !word.ex.length) { missing.push(t.id+':'+word.kr); return; }
+        word.ex.forEach(e=>{
+          if (!e.kr?.trim() || !e.vi?.trim() || !e.g?.trim() ||
+              !(e.roman?.trim() || romanMap[e.kr]?.trim()))
+            incomplete.push(t.id+':'+word.kr);
+        });
+      }));
+      return { entries, missing, incomplete };
+    })()`) as { entries: number; missing: string[]; incomplete: string[] };
+    expect(audit.entries).toBe(5042);
+    expect(audit.missing).toEqual([]);
+    expect(audit.incomplete).toEqual([]);
+  });
+
+  it("mọi đường thêm từ đều có mục trong kho: luyện đề/gloss/đồng nghĩa/đồng âm/nền tảng = 0 ngoài kho", () => {
+    const audit = w.eval(`(()=>{
+      const khoId = new Set();
+      TOPICS.forEach(t=>(t.words||[]).forEach(x=>khoId.add(wordIdentity(x))));
+      const outside = (items)=>items.filter(v=>!khoId.has(wordIdentity(v))).length;
+      // Luyện đề: toàn bộ từ vựng giải thích 696 câu (gồm đáp án ABCD).
+      const exam = new Map();
+      for (const type of examTypes())
+        type.questions.forEach((q,qi)=>examVocabOf(q,type,qi).forEach(v=>
+          exam.set(v.kr+'\\u0000'+v.vi, v)));
+      // TỪ VỰNG MỚI: đích nút + của mọi câu ví dụ + ví dụ liên quan/đồng âm.
+      const gloss = new Map();
+      const pushGloss = (g)=>{
+        String(g||'').split(/\\.\\s+/).map(x=>x.trim().replace(/\\.$/,'')).filter(Boolean)
+          .forEach(cl=>glossClauseItems(cl,'').forEach(it=>{
+            if (it.add) gloss.set(it.add.kr+'\\u0000'+it.add.vi, it.add);
+          }));
+      };
+      TOPICS.forEach(t=>{ if(t.type==='antonym') return;
+        (t.words||[]).forEach(word=>(word.ex||[]).forEach(e=>pushGloss(e.g))); });
+      Object.values(window.KR_RELATED_EXAMPLES||{}).forEach(v=>(v.ex||[]).forEach(e=>pushGloss(e.g)));
+      Object.values(window.KR_HOM_GLOSS||{}).forEach(g=>pushGloss(g));
+      // Đồng/trái nghĩa + đồng âm.
+      const syn = new Map(), hom = new Map();
+      for (const d of Object.values(window.KR_SYN||{}))
+        [...(d.s||[]),...(d.a||[])].forEach(([k,v,r])=>syn.set(k+'\\u0000'+v,{kr:k,vi:v,roman:r}));
+      for (const [kr,arr] of Object.entries(window.KR_HOM||{}))
+        arr.forEach(([v])=>hom.set(kr+'\\u0000'+v,{kr,vi:v}));
+      // Kiến thức nền tảng: mọi tham chiếu phân giải được.
+      const fdn = window.KR_TOPIK_FOUNDATION;
+      const refs = (fdn?.vocabThemes||[]).flatMap(t=>t.words||[]);
+      const unresolved = refs.filter(r=>!foundationWordOf(r)).length;
+      return {
+        examTotal: exam.size, examOutside: outside([...exam.values()]),
+        glossTotal: gloss.size, glossOutside: outside([...gloss.values()]),
+        synTotal: syn.size, synOutside: outside([...syn.values()]),
+        homTotal: hom.size, homOutside: outside([...hom.values()]),
+        foundationRefs: refs.length, foundationUnresolved: unresolved,
+      };
+    })()`) as { examTotal:number; examOutside:number; glossTotal:number; glossOutside:number; synTotal:number; synOutside:number; homTotal:number; homOutside:number; foundationRefs:number; foundationUnresolved:number };
+    expect(audit.examTotal).toBe(3021);
+    expect(audit.examOutside).toBe(0);
+    expect(audit.glossOutside).toBe(0);
+    expect(audit.synOutside).toBe(0);
+    expect(audit.homOutside).toBe(0);
+    expect(audit.foundationUnresolved).toBe(0);
+  });
+
+  it("thêm từ luyện đề qua nút +: đánh dấu topic gốc, không tạo mục trống ở Luyện đề", () => {
+    // 알맞다 trước đây chưa có trong kho (thêm vào sẽ trống ví dụ).
+    expect(w.eval(`findTopicWord('topik1','알맞다') !== null ||
+      wordOccurrences(wordIdentity({kr:'알맞다',vi:'phù hợp'})).length > 0`)).toBe(true);
+    const before = w.eval(`(TOPICS.find(t=>t.id==='luyen-de')?.words.length) || 0`) as number;
+    w.eval(`addExamVocabToLearned({kr:'알맞다', vi:'phù hợp', roman:'al-mat-da'})`);
+    expect(w.eval(`examWordIsLearned({kr:'알맞다',vi:'phù hợp'})`)).toBe(true);
+    const after = w.eval(`(TOPICS.find(t=>t.id==='luyen-de')?.words.length) || 0`) as number;
+    expect(after).toBe(before);
+    // Thẻ của từ có ví dụ đầy đủ.
+    expect(w.eval(`wordOccurrences(wordIdentity({kr:'알맞다',vi:'phù hợp'}))
+      .every(o=>o.word.ex && o.word.ex.length && o.word.ex[0].vi && o.word.ex[0].g)`)).toBe(true);
+  });
+
+  it("từ đã lưu trên máy dạng trống ví dụ được điền ví dụ khi nạp app", () => {
+    const seeded = loadApp([
+      { kr: "알맞다", vi: "phù hợp", roman: "al-mat-da", ex: [] },
+      { kr: "쓰다", vi: "đội (mũ)", roman: "sseu-da", ex: [] },
+    ]);
+    expect(seeded.errors).toEqual([]);
+    const audit = seeded.w.eval(`(()=>{
+      const t = TOPICS.find(x=>x.id==='luyen-de');
+      const stored = JSON.parse(localStorage.getItem('kr_exam_words') || '[]');
+      return {
+        words: t.words.map(x=>({kr:x.kr, exLen:(x.ex||[]).length,
+          exVi:x.ex?.[0]?.vi||'', exG:x.ex?.[0]?.g||''})),
+        storedExLens: stored.map(x=>(x.ex||[]).length),
+      };
+    })()`) as { words: { kr: string; exLen: number; exVi: string; exG: string }[]; storedExLens: number[] };
+    expect(audit.words).toHaveLength(2);
+    for (const word of audit.words) {
+      expect(word.exLen, word.kr).toBeGreaterThan(0);
+      expect(word.exVi, word.kr).toBeTruthy();
+      expect(word.exG, word.kr).toBeTruthy();
+    }
+    expect(audit.storedExLens.every((n) => n > 0)).toBe(true);
+  });
+});

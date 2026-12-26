@@ -111,7 +111,7 @@ describe("dữ liệu cặp trái nghĩa", () => {
     expect(audit.words).toBe(384); // tiến độ tính theo từ = cặp x 2
     expect(audit.uniqueIds).toBe(384);
     expect(audit.incomplete).toEqual([]);
-    expect(audit.uniqueKho).toBe(2719); // chỉ tham chiếu từ gốc, không nhân bản
+    expect(audit.uniqueKho).toBe(3519); // chỉ tham chiếu từ gốc, không nhân bản (kho đã thêm 882 mục luyện đề 26/12, bảng số không tính)
     expect(audit.hasBright).toBe(true);
     expect(audit.hasCheap).toBe(true);
     expect(audit.bitter).toEqual(["đắng"]); // 쓰다 đắng, không lẫn 쓰다 viết

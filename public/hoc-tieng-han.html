@@ -1321,6 +1321,7 @@ button.ghost{min-height:44px;}
 <script src="/kr-topik-220.js?v=3"></script>
 <script src="/kr-foundation-words.js?v=2"></script>
 <script src="/kr-gloss-words.js?v=2"></script>
+<script src="/kr-exam-words.js?v=1"></script>
 <script src="/kr-topik1-extra.js?v=3"></script>
 <script src="/kr-antonym-pairs.js?v=1"></script>
 <script>
@@ -3794,6 +3795,13 @@ if(window.KR_GLOSS_WORDS) for(const [topicId, words] of Object.entries(window.KR
   const t = TOPICS.find(topic=>topic.id===topicId);
   if(t) t.words.push(...words);
 }
+// Từ lấy từ Luyện đề TOPIK I / gloss / đồng nghĩa chưa có trong kho (868 định
+// danh): mục đầy đủ kèm ví dụ, gộp vào topic phù hợp (Động từ, TOPIK I...)
+// để thêm qua nút + là thẻ học có ví dụ, không tạo mục trống ex:[] nữa.
+if(window.KR_EXAM_WORDS) for(const [topicId, words] of Object.entries(window.KR_EXAM_WORDS)){
+  const t = TOPICS.find(topic=>topic.id===topicId);
+  if(t) t.words.push(...words);
+}
 // Bổ sung TOPIK I lên trên 700 từ bằng tham chiếu tới từ TOPIK 1–2 thường gặp
 // đã có ở các topic khác (cùng một object từ gốc, không nhân bản dữ liệu).
 // Đồng âm khác nghĩa (눈 mắt/tuyết…) là hai mục riêng trong TOPIK I.
@@ -3936,11 +3944,14 @@ function clampPct(n){ return Math.max(0, Math.min(100, Math.round(n||0))); }
 // đếm, 쓰다 viết ≠ 쓰다 đắng) là các định danh khác nhau, không lây trạng thái.
 // Từ không thuộc nhóm đồng âm: định danh = mặt chữ (khớp khóa lưu cũ kr_learned).
 const HOMONYM_SENSES = {
-  '반': [['lớp','lớp'], ['rưỡi','rưỡi']],
-  '개': [['chó','chó'], ['đơn-vị-đếm','đơn vị']],
+  '반': [['lớp','lớp'], ['rưỡi','rưỡi'], ['rưỡi','nửa']],
+  '개': [['chó','chó'], ['đơn-vị-đếm','đơn vị'], ['đơn-vị-đếm','lượng từ'],
+    ['đơn-vị-đếm','quả'], ['đơn-vị-đếm','cái'], ['đơn-vị-đếm','chiếc'], ['đơn-vị-đếm','cây']],
   '눈': [['mắt','mắt'], ['tuyết','tuyết']],
-  '쓰다': [['viết','viết'], ['đắng','đắng']],
-  '배': [['bụng','bụng'], ['lê','quả lê'], ['thuyền','thuyền']],
+  '쓰다': [['viết','viết'], ['đắng','đắng'], ['đội','đội'], ['đội','đeo'], ['đội','che'],
+    ['dùng','dùng'], ['dùng','sử dụng'], ['dùng','tiêu'], ['dùng','quá khứ của 쓰다']],
+  '배': [['bụng','bụng'], ['lê','quả lê'], ['lê','lê'], ['thuyền','thuyền'],
+    ['lần','gấp đôi'], ['lần','lần']],
   '말': [['lời','lời'], ['ngựa','ngựa']],
   '밤': [['đêm','đêm'], ['hạt-dẻ','hạt dẻ']],
   '사과': [['táo','táo'], ['xin-lỗi','xin lỗi']],
@@ -4187,6 +4198,13 @@ function syncLearnedAcrossTopics(){
         const w = findTopicWord(topicId, key);
         if(w) identity = wordIdentity(w);
         else if(topicId==='topik1' && key==='개') identity = '개\u0000chó'; // trước đây TOPIK I chỉ có 개 = chó
+      }else if(key.includes('\u0000khác:')){
+        // Nghĩa đồng âm bổ sung sau (쓰다 đội/dùng, 반 nửa...): khóa cũ
+        // dạng 'khác:<nghĩa>' được chuẩn hóa về định danh nghĩa mới.
+        const kr = key.split('\u0000')[0];
+        const vi = key.split('\u0000khác:')[1] || '';
+        const normalized = wordIdentity({kr, vi});
+        if(!normalized.includes('khác:')) identity = normalized;
       }
       if(identity!==key) changed = true;
       if(!byIdentity.has(identity)) byIdentity.set(identity, {entries:[], topics:new Set()});
@@ -4213,6 +4231,11 @@ function syncLearnedAcrossTopics(){
         const w = findTopicWord(topicId, key);
         if(w) identity = wordIdentity(w);
         else if(topicId==='topik1' && key==='개') identity = '개\u0000chó';
+      }else if(key.includes('\u0000khác:')){
+        const kr = key.split('\u0000')[0];
+        const vi = key.split('\u0000khác:')[1] || '';
+        const normalized = wordIdentity({kr, vi});
+        if(!normalized.includes('khác:')) identity = normalized;
       }
       if(identity!==key) changed = true;
       if(!hardByIdentity.has(identity)) hardByIdentity.set(identity, new Set());
@@ -4239,8 +4262,22 @@ function ensureExamTopic(){
   let t = _topicById.get('luyen-de');
   if(!t){
     t = {id:'luyen-de', name:'Luyện đề TOPIK I', words:examStoredWords()};
+    // Từ đã thêm từ luyện đề trước đây có thể đang trống ví dụ (ex:[]):
+    // nay từ đã có mục đầy đủ trong kho thì lấy ví dụ + roman của kho
+    // điền vào bản đã lưu trên máy, ghi lại localStorage một lần.
+    let enriched = false;
+    t.words.forEach(w=>{
+      if(w.ex && w.ex.length) return;
+      const occ = wordOccurrences(wordIdentity(w)).find(o=>o.topicId!=='luyen-de');
+      if(occ && occ.word.ex && occ.word.ex.length){
+        w.ex = occ.word.ex;
+        if(!w.roman) w.roman = occ.word.roman || '';
+        enriched = true;
+      }
+    });
     TOPICS.push(t);
     indexTopic(t);
+    if(enriched){ try{ localStorage.setItem('kr_exam_words', JSON.stringify(t.words)); }catch(e){} }
   }
   return t;
 }
@@ -6395,7 +6432,7 @@ function levenshtein(a,b){
 const EXAM_VOCAB_FULL_IDS = ['dien-cho-trong','chon-ngu-phap-dung','chon-chu-de','chon-cau-tra-loi','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van','chon-hinh-anh','xac-dinh-dia-diem','nghe-hoi-thoai-ngan','nghe-tra-loi-cau-hoi'];
 const LAZY_DATA_SCRIPTS = {
   exam: ['/kr-topik-exam-dien-cho-trong.js?v=7', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=6', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=6', '/kr-topik-exam-y-chinh.js?v=5', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=6', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-exam-vocab-dien-cho-trong.js?v=1', '/kr-topik-exam-vocab-chon-ngu-phap-dung.js?v=1', '/kr-topik-exam-vocab-chon-chu-de.js?v=1', '/kr-topik-exam-vocab-chon-cau-tra-loi.js?v=1', '/kr-topik-exam-vocab-dung-sai-noi-dung.js?v=1', '/kr-topik-exam-vocab-y-chinh.js?v=1', '/kr-topik-exam-vocab-sap-xep-thu-tu.js?v=1', '/kr-topik-exam-vocab-doc-hieu-doan-van.js?v=1', '/kr-topik-exam-vocab-chon-hinh-anh.js?v=1', '/kr-topik-exam-vocab-xac-dinh-dia-diem.js?v=1', '/kr-topik-exam-vocab-nghe-hoi-thoai-ngan.js?v=1', '/kr-topik-exam-vocab-nghe-tra-loi-cau-hoi.js?v=1', '/kr-topik-foundation.js?v=4'],
-  study: ['/example-romanization.js?v=10', '/kr-related-examples.js?v=9', '/kr-synonyms.js?v=5', '/kr-homonyms.js?v=4'],
+  study: ['/example-romanization.js?v=10', '/kr-related-examples.js?v=10', '/kr-synonyms.js?v=5', '/kr-homonyms.js?v=4'],
 };
 const _lazyDataState = {};
 function lazyDataReady(kind){
@@ -6892,7 +6929,7 @@ function examQuestionText(q){
 // với phần bổ sung 100%. Chỉ nhận dạng khớp trọn token (tránh khớp một phần
 // của từ dài hơn); không chắc thì giữ nguyên dạng gốc.
 function examVocabWithForm(w, text){
-  if(!w || w.form || !/다$/.test(String(w.kr||'')) || typeof krGenerateForms!=='function') return w;
+  if(!w || w.form || String(w.kr||'').length<2 || !/다$/.test(String(w.kr||'')) || typeof krGenerateForms!=='function') return w;
   let adjSet = null;
   try{ adjSet = krBuildFormMap().adjSet; }catch(e){}
   const forms = krGenerateForms(w.kr, adjSet)
@@ -6993,7 +7030,7 @@ function addExamVocabToLearned(w){
   }else{
     const t = ensureExamTopic();
     if(!(_occByIdentity.get(identity) || []).some(o=>o.topicId===t.id)){
-      const newWord = {kr:w.kr, vi:w.vi, roman:w.roman||'', ex:[]};
+      const newWord = {kr:w.kr, vi:w.vi, roman:w.roman||'', ex:Array.isArray(w.ex)?w.ex:[]};
       t.words.push(newWord);
       indexWord(t, newWord);
       try{ localStorage.setItem('kr_exam_words', JSON.stringify(t.words)); }catch(e){}

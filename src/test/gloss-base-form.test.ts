@@ -191,7 +191,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
         for (const e of word.ex || []) if (e.g) topicGloss.push(e.g);
     }
     const topicAudit = audit(topicGloss);
-    expect(topicAudit.total).toBe(11397);
+    expect(topicAudit.total).toBe(14256); // +882 ví dụ từ luyện đề bổ sung 26/12
     expect(topicAudit.derived).toBeGreaterThanOrEqual(2800);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -200,7 +200,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
     for (const v of Object.values(rel) as any[])
       for (const e of v.ex || []) if (e.g) relGloss.push(e.g);
     const relAudit = audit(relGloss);
-    expect(relAudit.total).toBe(2870);
+    expect(relAudit.total).toBe(2867); // sửa đầu mục gloss về dạng gốc 26/12
     expect(relAudit.derived).toBeGreaterThanOrEqual(890);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

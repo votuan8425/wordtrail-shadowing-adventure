@@ -86,7 +86,7 @@ function startTopicFlash(app: ReturnType<typeof loadApp>) {
 }
 
 describe("flashcard mặt đầu chỉ tiếng Hàn, chạm thẻ mới hiện nghĩa", () => {
-  it("không nút Xem nghĩa riêng, không dòng gợi ý chạm thẻ; iframe ?v=60", () => {
+  it("không nút Xem nghĩa riêng, không dòng gợi ý chạm thẻ; iframe ?v=61", () => {
     for (const dead of [
       "Xem mặt trước",
       "study-flip",
@@ -99,7 +99,7 @@ describe("flashcard mặt đầu chỉ tiếng Hàn, chạm thẻ mới hiện n
       expect(html, dead).not.toContain(dead);
     }
     const root = readFileSync(resolve("src/routes/__root.tsx"), "utf8");
-    expect(root).toContain("/hoc-tieng-han.html?v=60");
+    expect(root).toContain("/hoc-tieng-han.html?v=61");
   });
 
   it("mở thẻ chỉ thấy từ Hàn + loa/sao, không dòng gợi ý; chạm thẻ mới thấy nghĩa + ví dụ + nút chấm", () => {

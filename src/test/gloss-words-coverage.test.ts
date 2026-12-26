@@ -166,7 +166,7 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
     expect(seen.has("1인석")).toBe(false);
   });
 
-  it("kho sau tích hợp: 2.719 định danh duy nhất, TOPIK I 1.518, không trùng định danh trong topic", () => {
+  it("kho sau tích hợp: 3.519 định danh duy nhất, TOPIK I 1.838, không trùng định danh trong topic", () => {
     const audit = w.eval(`(()=>{
       const dup = [];
       TOPICS.forEach(t=>{
@@ -185,9 +185,9 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
         dup,
       };
     })()`) as { unique: number; topik1: number; totalEntries: number; extraRefs: number; dup: string[] };
-    expect(audit.unique).toBe(2719);
-    expect(audit.topik1).toBe(1518);
-    expect(audit.totalEntries).toBe(4160); // 2.764 mục gốc + 1.012 tham chiếu TOPIK I + 384 tham chiếu Trái nghĩa (192 cặp)
+    expect(audit.unique).toBe(3519); // 2.719 + 800 định danh luyện đề ngoài bảng số (882 mục, 82 bảng số)
+    expect(audit.topik1).toBe(1838); // 1.518 + 320 mục luyện đề vào thẳng TOPIK I
+    expect(audit.totalEntries).toBe(5042); // 4.160 + 882 mục luyện đề bổ sung 26/12
     expect(audit.extraRefs).toBe(1012); // 540 cũ + 455 từ gloss + 17 đợt đồng/trái nghĩa
     expect(audit.dup).toEqual([]);
   });
@@ -203,7 +203,7 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
     expect(w.eval(`examWordIsLearned({kr:'말',vi:'ngựa'})`)).toBe(false);
   });
 
-  it("độ phủ TỪ VỰNG MỚI: đích gloss còn ngoài kho không vượt ngưỡng 102", () => {
+  it("độ phủ TỪ VỰNG MỚI: đích gloss còn ngoài kho bằng 0", () => {
     const audit = w.eval(`(()=>{
       const khoId = new Set();
       TOPICS.forEach(t=>(t.words||[]).forEach(x=>khoId.add(wordIdentity(x))));
@@ -238,7 +238,7 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
     // 아홉 시, 두 사람, 몇 시…) và nghĩa ngữ cảnh mới (첫/기본/얼마나).
     // Phần còn lại chủ yếu là cụm số + đơn vị không tách được, tên riêng
     // (민수, 하노이) và nghĩa đồng âm phụ (쓰다 dùng/đeo, 반 nửa).
-    expect(audit.uncovered).toBeLessThanOrEqual(102);
-    expect(audit.uncoveredHits).toBeLessThanOrEqual(174);
+    expect(audit.uncovered).toBe(0);
+    expect(audit.uncoveredHits).toBe(0);
   });
 });
