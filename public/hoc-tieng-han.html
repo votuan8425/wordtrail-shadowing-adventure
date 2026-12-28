@@ -248,6 +248,7 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
    span.gloss-add-ic có z-index cao hơn ::before — nếu để ký tự trần, lớp
    ::before (position:absolute, nền đặc) vẽ đè lên và nuốt mất dấu +/✓,
    chỉ còn vòng tròn trống (lỗi user báo 20/12). */
+.vc-grammar{border-left-color:var(--good);}
 .vc-gloss{display:flex; align-items:center; gap:2px; padding:2px 2px 2px 10px;}
 .vc-text{flex:1; min-width:0; padding:5px 0;}
 .gloss-add{position:relative; isolation:isolate; flex-shrink:0; width:44px; height:44px; margin:0; padding:0; border:none; background:transparent; color:var(--accent-ink); -webkit-text-fill-color:currentColor; opacity:1; font-family:inherit; font-size:20px; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent;}
@@ -6196,6 +6197,9 @@ function buildVerbExampleExtra(w, e){
   let html = '';
   if(vocab.length) html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${vocab.map(glossItemHTML).join('')}</div></div>`;
   if(form) html += verbFormula(w.kr, form, e.kr);
+  const exclude = form==='past' ? new Set(['-았/었어요','-았/었습니다'])
+    : form==='formal' ? new Set(['-(스)ㅂ니다','-(스)ㅂ니까?']) : null;
+  if(typeof grammarInSentenceHTML==='function') html += grammarInSentenceHTML(e.kr, e.vi, exclude);
   return html;
 }
 function enhanceVerbExamples(){
@@ -9057,12 +9061,555 @@ function glossMissingItems(e, items){
   });
   return dedupeGlossItems(out);
 }
+// ===== Ngữ pháp trong câu ví dụ =====
+// Nhận diện điểm ngữ pháp thật sự xuất hiện trong câu ví dụ từ dạng chia
+// (krGenerateForms/krDeriveSingle) + tiểu từ mang nghĩa rõ (user báo
+// 28/12/2026: thẻ 외투 thiếu -아/어서 và quá khứ -았/었어요). Mỗi mẫu một
+// mục: mẫu + dạng trong câu + giải thích ngắn. Tiểu từ cơ bản
+// 은/는·이/가·을/를 không liệt kê (câu nào cũng có, tránh ngập mục).
+const GRAMMAR_LABEL_RULES = [
+  [/kính ngữ trang trọng/, '-(으)십니다', 'kính ngữ trang trọng (nói về người được kính trọng)', 'any'],
+  [/mệnh lệnh trang trọng/, '-(으)십시오', 'hãy… (mệnh lệnh trang trọng)', 'any'],
+  [/kính ngữ nối câu -아\/어서/, '-(으)셔서', 'kính ngữ + vì… nên… / rồi…', 'connect'],
+  [/kính ngữ tương lai/, '-(으)실 거예요', 'kính ngữ, sẽ… (tương lai)', 'any'],
+  [/kính ngữ bổ nghĩa \(hiện tại\)/, '-(으)시는 + danh từ', 'kính ngữ, bổ nghĩa cho danh từ đứng sau', 'adn'],
+  [/kính ngữ bổ nghĩa \(quá khứ\)/, '-(으)신 + danh từ', 'kính ngữ, bổ nghĩa cho danh từ đứng sau (quá khứ)', 'adn'],
+  [/kính ngữ bổ nghĩa \(tương lai\)/, '-(으)실 + danh từ', 'kính ngữ, bổ nghĩa cho danh từ đứng sau (tương lai)', 'adn'],
+  [/cảm thán.*군요/, '-군요', '…thì ra là…! (cảm thán)', 'any'],
+  [/cảm thán/, '-네요', '…thật đấy! (cảm thán, nhận ra điều mới)', 'any'],
+  [/xác nhận/, '-지요?', '…đúng không? / …nhỉ (xác nhận, đồng tình)', 'any'],
+  [/hiện tại plain/, '-ㄴ다/는다', 'hiện tại văn viết/thân mật (plain)', 'any'],
+  [/quá khứ plain/, '-았/었다', 'quá khứ văn viết/thân mật (plain)', 'any'],
+  [/tương lai\/phỏng đoán plain/, '-겠다', 'sẽ/chắc là… (plain)', 'any'],
+  [/mệnh lệnh plain/, '-아/어라', 'hãy… (mệnh lệnh thân mật/văn viết)', 'any'],
+  [/đề nghị plain/, '-자', 'hãy cùng… (đề nghị thân mật)', 'any'],
+  // [regex nhãn, mẫu, giải thích, vị trí: connect|any|adn]
+  [/kính ngữ nối câu -지만/, '-(으)시- + -지만', 'kính ngữ, nhưng…', 'connect'],
+  [/kính ngữ nối câu -는데/, '-(으)시- + -는데', 'kính ngữ, nêu bối cảnh/đối lập', 'connect'],
+  [/kính ngữ điều kiện/, '-(으)시- + -(으)면', 'kính ngữ, nếu… thì…', 'connect'],
+  [/kính ngữ nối câu -고/, '-(으)시- + -고', 'kính ngữ, và/rồi…', 'connect'],
+  [/kính ngữ quá khứ/, '-(으)셨어요', 'kính ngữ + quá khứ (nói về người được kính trọng)', 'any'],
+  [/kính ngữ -\(으\)세요/, '-(으)세요', 'đuôi kính ngữ: hãy… (mệnh lệnh/mời) hoặc nói về người được kính trọng', 'any'],
+  [/nối câu -아\/어서/, '-아/어서', 'vì… nên… / rồi mới… (nguyên nhân–kết quả hoặc hành động tiếp nối)', 'connect'],
+  [/nối câu -\(으\)니까/, '-(으)니까', 'vì… nên… (lý do của người nói)', 'connect'],
+  [/nối câu -으니까/, '-(으)니까', 'vì… nên… (lý do của người nói)', 'connect'],
+  [/nối câu -으니/, '-(으)니', 'vì… nên… (văn viết)', 'connect'],
+  [/nối câu -지만/, '-지만', 'nhưng, tuy… nhưng…', 'connect'],
+  [/nối câu -는데/, '-(으)ㄴ데/는데', '…thì / nhưng… (nêu bối cảnh hoặc đối lập nhẹ)', 'connect'],
+  [/nối câu -거나/, '-거나', 'hoặc… hoặc…', 'connect'],
+  [/điều kiện.*-\(으\)면|điều kiện quá khứ/, '-(으)면', 'nếu… thì…', 'connect'],
+  [/định\/để -\(으\)려고/, '-(으)려고', 'định… / để… (ý định, mục đích)', 'connect'],
+  [/để -\(으\)러/, '-(으)러 가다/오다', 'đi/đến để… (mục đích di chuyển)', 'connect'],
+  [/vừa\.\.\. vừa -며/, '-며', 'vừa… vừa… / và…', 'connect'],
+  [/vừa\.\.\. vừa/, '-(으)면서', 'vừa… vừa… (hai việc cùng lúc)', 'connect'],
+  [/đang\.\.\. thì -다가/, '-다가', 'đang… thì chuyển sang…', 'connect'],
+  [/ngay khi -자마자/, '-자마자', 'ngay khi… thì…', 'connect'],
+  [/trước khi/, '-기 전에', 'trước khi…', 'any'],
+  [/sau khi \(quá khứ\)/, '-(으)ㄴ 후에', 'sau khi…', 'any'],
+  [/^sau khi$/, '-고 나서', 'sau khi… rồi mới…', 'any'],
+  [/trong khi/, '-는 동안', 'trong khi… (suốt khoảng thời gian)', 'any'],
+  [/^khi$/, '-(으)ㄹ 때', 'khi…', 'any'],
+  [/vì \(-기 때문에\)/, '-기 때문에', 'vì… nên…', 'any'],
+  [/nối câu -고/, '-고', '…và / rồi… (nối hai hành động/trạng thái)', 'connect'],
+  [/phải/, '-아/어야 하다', 'phải… (nghĩa vụ, cần thiết)', 'any'],
+  [/được phép/, '-아/어도 되다', 'được phép… / …cũng được', 'any'],
+  [/dù -아\/어도/, '-아/어도', 'dù… vẫn…', 'connect'],
+  [/không được/, '-(으)면 안 되다', 'không được… (cấm)', 'any'],
+  [/^đang/, '-고 있다', 'đang… (hành động đang diễn ra)', 'any'],
+  [/^muốn(?!\/)/, '-고 싶다', 'muốn…', 'any'],
+  [/phủ định 안/, '안 + động/tính từ', 'không… (phủ định ngắn)', 'any'],
+  [/phủ định/, '-지 않다', 'không… (phủ định dài)', 'any'],
+  [/^đừng/, '-지 마세요', 'đừng… (cấm đoán lịch sự)', 'any'],
+  [/tương lai trang trọng \/ ý chí/, '-겠-', 'sẽ… / chắc là… (ý chí hoặc phỏng đoán, trang trọng)', 'any'],
+  [/tương lai\/dự định|tương lai trang trọng/, '-(으)ㄹ 거예요', 'sẽ… (tương lai/dự định)', 'any'],
+  [/sẽ \(hứa\/hẹn\)/, '-(으)ㄹ게요', 'tôi sẽ… (hứa/hẹn với người nghe)', 'any'],
+  [/hỏi ý kiến\/đề nghị/, '-(으)ㄹ까요?', '…nhé? / có nên… không? (hỏi ý, đề nghị)', 'any'],
+  [/đề nghị -\(으\)ㅂ시다/, '-(으)ㅂ시다', 'hãy cùng… nào (đề nghị trang trọng)', 'any'],
+  [/chắc là|phỏng đoán/, '-겠어요', 'chắc là… / sẽ… (phỏng đoán hoặc ý chí)', 'any'],
+  [/muốn\/sẽ \(ý muốn\)/, '-(으)ㄹ래요', 'muốn/sẽ… (ý muốn của người nói)', 'any'],
+  [/làm cho|làm giúp|nhờ/, '-아/어 주다', 'làm… cho/giúp ai', 'any'],
+  [/^thử|đã thử/, '-아/어 보다', 'thử… / đã từng…', 'any'],
+  [/trở nên/, '-아/어지다', 'trở nên…', 'any'],
+  [/hiện tại trang trọng \(câu hỏi\)/, '-(스)ㅂ니까?', 'đuôi câu hỏi trang trọng', 'any'],
+  [/hiện tại trang trọng/, '-(스)ㅂ니다', 'đuôi trang trọng (văn viết, thuyết trình)', 'any'],
+  [/hiện tại lịch sự \(câu hỏi -나요\)/, '-나요?', '…không? (câu hỏi lịch sự, nhẹ nhàng)', 'any'],
+  [/hồi tưởng -던/, '-던', '…từng/hồi đó (hồi tưởng, bổ nghĩa danh từ)', 'adn'],
+  [/bổ nghĩa danh từ \(hiện tại\)/, '-는 + danh từ', 'bổ nghĩa cho danh từ đứng sau (hiện tại)', 'adn'],
+  [/bổ nghĩa danh từ \(quá khứ\)/, '-(으)ㄴ + danh từ', 'bổ nghĩa cho danh từ đứng sau (quá khứ)', 'adn'],
+  [/bổ nghĩa danh từ \(tương lai\)/, '-(으)ㄹ + danh từ', 'bổ nghĩa cho danh từ đứng sau (tương lai/dự định)', 'adn'],
+  [/bổ nghĩa danh từ/, '-(으)ㄴ + danh từ', 'bổ nghĩa cho danh từ đứng sau', 'adn'],
+  [/việc\/điều \(danh từ hóa\)/, '-는 것', 'việc… (danh từ hóa động từ)', 'any'],
+  [/danh từ hóa -기/, '-기', 'việc… (danh từ hóa)', 'any'],
+  [/trạng từ hóa -게/, '-게', 'một cách… (biến tính từ thành trạng từ)', 'any'],
+  [/dẫn lời/, '-다고/라고 하다', 'trích dẫn gián tiếp (nói/bảo/hỏi rằng…)', 'connect'],
+  [/quá khứ trang trọng/, '-았/었습니다', 'quá khứ trang trọng (đã…)', 'any'],
+  [/quá khứ/, '-았/었어요', 'quá khứ (đã…)', 'any'],
+  [/hiện tại lịch sự/, '-아/어요', 'hiện tại lịch sự (đuôi câu giao tiếp hằng ngày)', 'any'],
+];
+const GRAMMAR_PARTICLES = {
+  '에서': ['에서', 'nơi hành động diễn ra / từ (điểm xuất phát)'],
+  '에서는': ['에서는', 'ở… thì (nơi + chủ đề)'],
+  '에서도': ['에서도', 'ở… cũng'],
+  '에게': ['에게', 'cho/đến (người)'],
+  '한테': ['한테', 'cho/với (người, văn nói)'],
+  '께': ['께', 'cho/đến (kính ngữ)'],
+  '께서': ['께서', 'chủ ngữ kính ngữ'],
+  '에게서': ['에게서', 'từ (người)'],
+  '한테서': ['한테서', 'từ (người, văn nói)'],
+  '으로': ['(으)로', 'bằng (phương tiện/cách thức) / về phía, sang / với tư cách, theo kiểu'],
+  '로': ['(으)로', 'bằng (phương tiện/cách thức) / về phía, sang / với tư cách, theo kiểu'],
+  '부터': ['부터', 'từ… (điểm bắt đầu)'],
+  '까지': ['까지', 'đến… (điểm kết thúc)'],
+  '보다': ['보다 (더)', 'hơn… (so sánh)'],
+  '처럼': ['처럼', 'như, giống như…'],
+  '만큼': ['만큼', 'bằng, như… (mức độ)'],
+  '마다': ['마다', 'mỗi…'],
+  '밖에': ['밖에', 'chỉ… (đi với phủ định)'],
+  '도': ['도', 'cũng'],
+  '만': ['만', 'chỉ'],
+  '의': ['의', 'của… (sở hữu)'],
+  '에': ['에', 'thời gian / nơi đến, điểm đến (cũng đi kèm thành ngữ: 마음에 들다, 감기에 걸리다…)'],
+  '에는': ['에는', 'vào/ở… thì'],
+  '에도': ['에도', 'vào/ở… cũng'],
+  '이랑': ['(이)랑', 'và, với… (văn nói)'],
+  '랑': ['(이)랑', 'và, với… (văn nói)'],
+  '하고': ['하고', 'và, với…'],
+  '와': ['와/과', 'và, với…'],
+  '과': ['와/과', 'và, với…'],
+  '이나': ['(이)나', 'hoặc… / khoảng…'],
+  '나': ['(이)나', 'hoặc… / khoảng…'],
+};
+const GRAMMAR_GI_LEXICAL = new Set(['크기','더하기','빼기','곱하기','나누기','이야기','경기','공기','전기','인기','용기','세기','학기','일기','고기','저기','여기','거기','어디','뭐기']);
+function grammarRuleForLabel(label, form, base){
+  if(/^dạng -지/.test(label)) return null; // -지 phủ định/cấm, không phải -지요?
+  if(/danh từ hóa -기/.test(label) && GRAMMAR_GI_LEXICAL.has(form)) return null;
+  if(/^안 /.test(form)) return ['안 + động/tính từ', 'không… (phủ định ngắn)', 'any'];
+  if(/지 않/.test(form)) return ['-지 않다', 'không… (phủ định dài)', 'any'];
+  if(/trạng từ hóa -게/.test(label)){
+    return krIsAdj(base, krBuildFormMap().adjSet)
+      ? ['-게', 'một cách… (biến tính từ thành trạng từ)', 'any']
+      : ['-게', 'để… / sao cho… (mục đích, kết quả)', 'any'];
+  }
+  if(/bổ nghĩa danh từ$/.test(label))
+    return /는$/.test(form) ? ['-는 + danh từ', 'bổ nghĩa cho danh từ đứng sau', 'adn']
+                            : ['-(으)ㄴ + danh từ', 'bổ nghĩa cho danh từ đứng sau', 'adn'];
+  if(/kính ngữ ngay khi/.test(label))
+    return /자마자/.test(label) ? ['-(으)시자마자', 'kính ngữ, ngay khi… thì…', 'connect']
+                                : ['-(으)시자', 'kính ngữ, khi… thì…', 'connect'];
+  if(/không thể/.test(label)){
+    if(/수 없/.test(form)) return ['-(으)ㄹ 수 없다', 'không thể…', 'any'];
+    if(/지 못/.test(form)) return ['-지 못하다', 'không thể…', 'any'];
+    if(/^못 /.test(form)) return ['못 + động từ', 'không thể… (vì hoàn cảnh/năng lực)', 'any'];
+    return ['-(으)ㄹ 수 없다', 'không thể…', 'any'];
+  }
+  if(/^có thể/.test(label)) return ['-(으)ㄹ 수 있다', 'có thể…', 'any'];
+  if(base === '아니다') return ['아니에요', 'không phải là…', 'any'];
+  if((base === '계시다' || base === '주무시다' || base === '잡수시다') && /kính ngữ/.test(label))
+    return ['kính ngữ', 'từ kính ngữ (nói về người được kính trọng)', 'any'];
+  for(const [re, pat, desc, pos] of GRAMMAR_LABEL_RULES){
+    if(re.test(label)) return [pat, desc, pos];
+  }
+  return null;
+}
+function detectSentenceGrammar(kr, vi){
+  const rawToks = String(kr||'').replace(/[“”"']/g,'').split(/\s+/).filter(Boolean);
+  const toks = rawToks.map(t=>t.replace(/[,]+$/,'').replace(/[?!.]+$/,''));
+  const items = []; // {pat, form, desc, idx}
+  const seen = new Set();
+  const consumed = new Array(toks.length).fill(false);
+  const add = (pat, form, desc, idx)=>{
+    if(!pat || seen.has(pat)) return;
+    seen.add(pat);
+    items.push({pat, form, desc, idx});
+  };
+  const {formMap} = krBuildFormMap();
+  const isFinal = (i)=> i === toks.length-1;
+  // 1) Cụm nhiều token khớp dạng chia ghép (먹을 수 있어요, 먹고 싶어요,
+  //    안 먹어요, 먹어 주세요, -기 전에...) — ưu tiên cụm dài nhất.
+  for(let i=0;i<toks.length;i++){
+    if(consumed[i]) continue;
+    // Cụm generic cho gốc 하다 chưa có trong kho (유학하고 싶어요,
+    // 조사하고 있어요, 출입할 수 없어요, 늦지 마세요...).
+    const t0 = toks[i], t1 = toks[i+1]||'', t2 = toks[i+2]||'';
+    const generic = (pat, form, desc, len)=>{
+      add(pat, form, desc, i);
+      for(let k=i;k<i+len;k++) consumed[k]=true;
+    };
+    if(/고$/.test(t0) && t0.length>=2 && /^(싶어요|싶습니다|싶었어요)$/.test(t1)){
+      generic('-고 싶다', t0+' '+t1, 'muốn…', 2);
+      if(t1==='싶었어요') add('-았/었어요', t0+' '+t1, 'quá khứ (đã…)', i);
+      continue;
+    }
+    if(/고$/.test(t0) && t0.length>=2 && /^(있어요|있습니다|있었어요)$/.test(t1)){
+      generic('-고 있다', t0+' '+t1, 'đang… (hành động đang diễn ra)', 2);
+      if(t1==='있었어요') add('-았/었어요', t0+' '+t1, 'quá khứ (đã…)', i);
+      continue;
+    }
+    if(/지$/.test(t0) && t0.length>=2 && !/지요$/.test(t0)){
+      const jiMap = {
+        '마세요':['-지 마세요','đừng… (cấm đoán lịch sự)'],
+        '마십시오':['-지 마십시오','đừng… (cấm đoán trang trọng)'],
+        '않아요':['-지 않다','không… (phủ định dài)'],
+        '않습니다':['-지 않다','không… (phủ định dài)'],
+        '않았어요':['-지 않다','không… (phủ định dài)'],
+        '못해요':['-지 못하다','không thể…'],
+        '못합니다':['-지 못하다','không thể…'],
+        '않게':['-지 않게','để không…'],
+        '않고':['-지 않고','không… mà…'],
+        '않으면':['-지 않으면','nếu không… thì…'],
+        '않으려고':['-지 않으려고','định không… / để không…'],
+        '않는':['-지 않다','không… (phủ định dài)'],
+      };
+      if(jiMap[t1]){
+        // 않는 còn thuộc cụm -는 것 phía sau nên chỉ tiêu thụ token -지.
+        generic(jiMap[t1][0], t0+' '+t1, jiMap[t1][1], t1==='않는' ? 1 : 2);
+        if(t1==='않았어요') add('-았/었어요', t0+' '+t1, 'quá khứ (đã…)', i);
+        continue;
+      }
+    }
+    if(t1==='수' && /^(있어요|없어요|있습니다|없습니다|있게|없게)$/.test(t2)
+       && /[가-힣]$/.test(t0) && krDecomp(t0[t0.length-1]) && krDecomp(t0[t0.length-1]).jong===8){
+      const can = /^있/.test(t2);
+      generic(can ? '-(으)ㄹ 수 있다' : '-(으)ㄹ 수 없다', t0+' 수 '+t2,
+        can ? 'có thể…' : 'không thể…', 3);
+      continue;
+    }
+    if(/^(거예요|겁니다)$/.test(t1)){
+      const dd = krDeriveSingle(t0, vi||'');
+      if(dd && /bổ nghĩa/.test(dd.label) && !/tương lai/.test(dd.label)){
+        generic('-는 것이다', t0+' '+t1, 'là việc… / chính là… (danh từ hóa + đuôi là)', 2);
+        continue;
+      }
+    }
+    if(t1==='위해서' && /기$/.test(t0)){
+      generic('-기 위해서', t0+' 위해서', 'để… (mục đích)', 2);
+      continue;
+    }
+    if(t0==='그리고' && t1==='나서'){ consumed[i]=consumed[i+1]=true; continue; }
+    for(let len=3; len>=2; len--){
+      if(i+len > toks.length) continue;
+      let phrase = toks.slice(i,i+len).join(' ');
+      let cands = formMap.get(phrase);
+      if((!cands || !cands.length) && len===2 && /^(후에|동안)$/.test(toks[i+1])){
+        const dd = krDeriveSingle(toks[i], vi||'');
+        if(dd && /bổ nghĩa/.test(dd.label)){
+          add(toks[i+1]==='후에' ? '-(으)ㄴ 후에' : '-는 동안', phrase,
+            toks[i+1]==='후에' ? 'sau khi…' : 'trong khi… (suốt khoảng thời gian)', i);
+          consumed[i]=consumed[i+1]=true; break;
+        }
+      }
+      if(!cands || !cands.length){
+        // Token cuối dính tiểu từ: 키우는 것은/것을, 배우는 게(=것이)
+        const lastTok = toks[i+len-1];
+        const bare = lastTok==='게' || lastTok==='걸' ? '것'
+          : lastTok.replace(/(은|는|이|가|을|를|도|만)$/,'');
+        if(bare && bare!==lastTok){
+          phrase = toks.slice(i,i+len-1).concat(bare).join(' ');
+          cands = formMap.get(phrase);
+          if(cands && cands.length) phrase = toks.slice(i,i+len).join(' ');
+        }
+      }
+      if(!cands || !cands.length) continue;
+      let picked = cands.length===1 ? cands[0] : krPickCandidate(phrase, vi||'', cands);
+      if(!picked){
+        // Nhiều gốc cùng một mẫu (해요 계열): nhãn giống nhau thì vẫn dùng.
+        const labels = [...new Set(cands.map(c=>c.label))];
+        if(labels.length===1) picked = cands[0];
+      }
+      if(!picked) continue;
+      const rule = grammarRuleForLabel(picked.label, phrase, picked.base);
+      if(!rule) continue;
+      if(rule[0]==='-기 때문에' && (glossOccurrences(toks[i]).length || KR_GLOSS[toks[i]])
+         && krOverlap(krMeaningTokens(vi||''), krMeaningTokens(picked.meaning))===0) continue;
+      if(rule[2]==='connect' && isFinal(i+len-1)) continue;
+      add(rule[0], phrase, rule[1], i);
+      if(/quá khứ/.test(picked.label) && rule[2]!=='adn' && !/quá khứ|셨어요|였어요|다고/.test(rule[0]))
+        add(/습니다$/.test(phrase) ? '-았/었습니다' : '-았/었어요', phrase,
+          /습니다$/.test(phrase) ? 'quá khứ trang trọng (đã…)' : 'quá khứ (đã…)', i);
+      for(let k=i;k<i+len;k++) consumed[k]=true;
+      break;
+    }
+  }
+  // 2) Từng token: dạng chia động/tính từ, đuôi là, 있다/없다, -네요/-지요.
+  for(let i=0;i<toks.length;i++){
+    if(consumed[i]) continue;
+    const tok = toks[i];
+    if(!/[가-힣]/.test(tok)) continue;
+    const prev = toks[i-1]||'', next = toks[i+1]||'';
+    // 것 같아요: phỏng đoán
+    if(tok==='같아요' || tok==='같습니다' || tok==='같았어요'){
+      if(/것$/.test(prev) || /(은|는|을)$/.test(prev)){
+        add('-(으)ㄴ/는/-(으)ㄹ 것 같다', prev+' '+tok, 'có vẻ như… (phỏng đoán)', i);
+        consumed[i]=true; continue;
+      }
+    }
+    const partCop = tok.match(/(부터|까지)(예요|이에요|입니다|였어요|이었어요)$/);
+    if(partCop && tok.length>partCop[0].length-2){
+      add(partCop[1], tok, partCop[1]==='부터' ? 'từ… (điểm bắt đầu)' : 'đến… (điểm kết thúc)', i);
+      consumed[i]=true; continue;
+    }
+    if(tok==='안녕하세요' || tok==='안녕하십니까'){ consumed[i]=true; continue; }
+    if(/(셨습니다|셨습니까)$/.test(tok) && tok.length>=4){
+      add('-(으)셨습니다', tok, 'kính ngữ quá khứ trang trọng', i); consumed[i]=true; continue;
+    }
+    if(/려면$/.test(tok) && tok.length>=3){
+      add('-(으)려면', tok, 'nếu muốn… thì…', i); consumed[i]=true; continue;
+    }
+    if(/^(보여요|보입니다|보였어요)$/.test(tok) && prev){
+      const pd4 = krDeriveSingle(prev, vi||'');
+      if(pd4 && /gốc 아\/어/.test(pd4.label)){
+        add('-아/어 보이다', prev+' '+tok, 'trông có vẻ…', i); consumed[i]=true; continue;
+      }
+    }
+    if(/^(때문에|후에|전에|동안)$/.test(tok) && prev){
+      const pd5 = krDeriveSingle(prev, vi||'');
+      if(!pd5 || !/bổ nghĩa/.test(pd5.label)){
+        const nounPat = {'때문에':['때문에','vì… nên… (danh từ + 때문에)'],
+          '후에':['후에','sau… (danh từ + 후에)'],
+          '전에':['전에','trước… (danh từ + 전에)'],
+          '동안':['동안','trong suốt… (danh từ + 동안)']}[tok];
+        add(nounPat[0], prev+' '+tok, nounPat[1], i-1); consumed[i]=true; continue;
+      }
+    }
+    // Trích dẫn gián tiếp: 다고/라고/자고/냐고 + 하다 (달라고 했어요)
+    if(/(다고|라고|자고|냐고)$/.test(tok) && tok.length>=3 && /^(했|해|합|하)/.test(next)){
+      add('-다고/라고 하다', tok+' '+next, 'trích dẫn gián tiếp (nói/bảo/hỏi rằng…)', i);
+      consumed[i]=true; continue;
+    }
+    // Cụm từ vựng hóa chứa -고: hiện mẫu riêng thay vì nối câu -고
+    const lexicalGo = {'불구하고':['에도 불구하고','mặc dù…'],
+      '제외하고':['제외하고','trừ… ra'], '말고':['말고','đừng… / ngoại trừ…'],
+      '가지고':['가지고','mang theo, cầm theo']}[tok];
+    if(lexicalGo){ add(lexicalGo[0], tok, lexicalGo[1], i); consumed[i]=true; continue; }
+    if(tok==='새로운' && next){
+      add('-(으)ㄴ + danh từ', tok, 'bổ nghĩa cho danh từ đứng sau', i); consumed[i]=true; continue;
+    }
+    if(tok==='제일' || tok==='가장'){
+      add('제일/가장', tok, 'nhất… (so sánh nhất)', i); consumed[i]=true; continue;
+    }
+    // -아/어 있다: trạng thái (닫혀 있어요) — token trước là gốc 아/어.
+    if(/^(있어요|있습니다|있었어요|있네요)$/.test(tok) && prev && !/고$/.test(prev)){
+      const pd = krDeriveSingle(prev, vi||'');
+      if(pd && /gốc 아\/어/.test(pd.label)){
+        add('-아/어 있다', prev+' '+tok, 'đang ở trạng thái… (kết quả còn giữ nguyên)', i);
+        consumed[i]=true; continue;
+      }
+    }
+    const preDerive = /(였어요|이었어요)$/.test(tok) ? krDeriveSingle(tok, vi||'') : null;
+    const cop = (preDerive && /quá khứ/.test(preDerive.label)) ? null : krDeriveCopula(tok, vi||'');
+    if(cop){
+      const copMap = {
+        'đuôi “là” lịch sự': ['이에요/예요', 'là… (đuôi lịch sự)'],
+        'đuôi “là” trang trọng': ['입니다', 'là… (đuôi trang trọng)'],
+        'đuôi “là” trang trọng (câu hỏi)': ['입니까?', 'là…? (câu hỏi trang trọng)'],
+        'quá khứ của 이다 (đã là)': ['이었어요/였어요', 'đã là… (quá khứ của 이다)'],
+        'vì là (이다 + 라서)': ['(이)라서', 'vì là… nên…'],
+        'dù là (이다 + 라도)': ['(이)라도', 'dù là… cũng…'],
+      };
+      const m = copMap[cop.label];
+      if(m && !/^(거|것|수|때)$/.test(cop.noun)){ add(m[0], tok, m[1], i); consumed[i]=true; continue; }
+    }
+    // 하고 tiểu từ (동생하고) vs nối câu -고 của X하다 (사랑하고):
+    // gốc + 하다 không có trong kho mà gốc là danh từ đã biết → tiểu từ.
+    if(/하고$/.test(tok) && tok.length>2){
+      const rest = tok.slice(0,-2);
+      const {bases} = krBuildFormMap();
+      if(!bases.has(rest+'하다') && (glossOccurrences(rest).length || KR_GLOSS[rest])
+         && !/^(싶|있)/.test(next)){
+        add('하고', tok, 'và, với…', i); consumed[i]=true; continue;
+      }
+    }
+    // -아/어 주다 viết liền một token: 도와줘요, 사줘요 (줘요 đứng riêng
+    // sau danh từ là hiện tại của 주다, không phải mẫu làm giúp).
+    if(/(줘요|줍니다)$/.test(tok) && tok.length>2){
+      add('-아/어 주다', tok, 'làm… cho/giúp ai', i); consumed[i]=true; continue;
+    }
+    if(/^(줘요|줍니다)$/.test(tok) && prev){
+      const pd2 = krDeriveSingle(prev, vi||'');
+      if(pd2 && /gốc 아\/어/.test(pd2.label)){
+        add('-아/어 주다', prev+' '+tok, 'làm… cho/giúp ai', i); consumed[i]=true; continue;
+      }
+    }
+    // Kính ngữ -(으)실래요/실까요 (하실래요?, 읽으실래요?) — 마실래요 là
+    // 마시다 + -(으)ㄹ래요, không có -시- kính ngữ.
+    if(/(으실래요|으실까요)$/.test(tok) || /^(하|가|오|드|계|주무|잡수)실(래요|까요)$/.test(tok)){
+      add(/래요$/.test(tok) ? '-(으)실래요?' : '-(으)실까요?', tok,
+        'kính ngữ, bạn có muốn… không? (mời/hỏi ý)', i); consumed[i]=true; continue;
+    }
+    // Đuôi là sau danh từ chưa có trong kho: 감동적이에요, 가격인가요?
+    const copFb = tok.match(/^(.{2,}?)(이에요|예요|입니다|입니까|인가요)$/);
+    if(copFb && !/다$/.test(copFb[1]) && !glossOccurrences(tok).length){
+      const copPat = {'이에요':['이에요/예요','là… (đuôi lịch sự)'],
+        '예요':['이에요/예요','là… (đuôi lịch sự)'],
+        '입니다':['입니다','là… (đuôi trang trọng)'],
+        '입니까':['입니까?','là…? (câu hỏi trang trọng)'],
+        '인가요':['인가요?','là…? (câu hỏi lịch sự)']}[copFb[2]];
+      add(copPat[0], tok, copPat[1], i); consumed[i]=true; continue;
+    }
+    // -아/어지다: ưu tiên ứng viên nhãn 'trở nên' (추워져요, 가벼워졌어요)
+    // hơn gốc động từ -지다 hiện tại/quá khứ.
+    let d = null;
+    if(/(져요|졌어요|집니다|졌습니까)$/.test(tok) && tok.length>=3){
+      const cands = formMap.get(tok) || [];
+      const become = cands.find(c=>/trở nên/.test(c.label));
+      if(become) d = {base:become.base, label:become.label, form:tok};
+    }
+    if(!d) d = krDeriveSingle(tok, vi||'');
+    if(d){
+      // 있다/없다 tồn tại (không phải -고 있어요 đang diễn ra).
+      if((d.base==='있다' || d.base==='없다') && /^(있어요|없어요|있습니다|없습니다|있었어요|없었어요)$/.test(tok) && !/고$/.test(prev)){
+        add('있다/없다', tok, 'có, ở… / không có…', i); consumed[i]=true; continue;
+      }
+      const rule = grammarRuleForLabel(d.label, tok, d.base);
+      if(rule){
+        if(rule[2]==='connect' && isFinal(i)){
+          // cuối câu dạng nối: bỏ qua
+        } else if(rule[2]==='adn' && (isFinal(i) || !next || /^(것|거|게|걸|것은|것을|것이|것도)$/.test(next))){
+          // bổ nghĩa phải đứng trước danh từ; trước 것/게 đã có mục
+          // danh từ hóa/phỏng đoán riêng
+        } else if(rule[2]==='adn' && ['열','줄','잘','선','한','대한','어떤'].includes(tok)){
+          // 열 시/두 줄/잘 자요/선 안에/한 번/대한 책/어떤 계절: từ vựng,
+          // không phải bổ nghĩa danh từ
+        } else if(rule[2]==='adn' && (()=>{ const st = glossStripParticleChain(tok, false, vi||'');
+            if(!st || !['을','를','은','는','이','가'].includes(st.particles[0])) return false;
+            const occ = glossOccurrences(st.rest);
+            const restVi = (occ[0] && occ[0].vi) || KR_GLOSS[st.rest] || KR_ADV[st.rest] || '';
+            return !!restVi && krOverlap(krMeaningTokens(vi||''), krMeaningTokens(restVi))>0; })()){
+          // 물을/벗을: danh từ + tiểu từ (nghĩa danh từ khớp câu), không
+          // phải bổ nghĩa; 배우는 (배우 = diễn viên) nghĩa không khớp nên giữ
+        } else if(rule[0]==='-고' && /^(싶|있)/.test(next)){
+          // 먹고 싶어요/있어요 đã có mục cụm riêng
+        } else {
+          add(rule[0], tok, rule[1], i);
+          // Mẫu kèm quá khứ (갔지만, 가벼워졌어요, đã thử...): thêm mục quá khứ.
+          if(/quá khứ/.test(d.label) && rule[2]!=='adn' && !/quá khứ|셨어요|였어요|다고/.test(rule[0]))
+            add(/습니다$/.test(tok) ? '-았/었습니다' : '-았/었어요', tok,
+              /습니다$/.test(tok) ? 'quá khứ trang trọng (đã…)' : 'quá khứ (đã…)', i);
+          consumed[i]=true; continue;
+        }
+      }
+    }
+    if(tok==='마세요'){
+      add('-지 마세요', tok, 'đừng… (cấm đoán lịch sự)', i); consumed[i]=true; continue;
+    }
+    if(/세요$/.test(tok) && tok.length>=3){
+      add('-(으)세요', tok, 'đuôi kính ngữ: hãy… (mệnh lệnh/mời) hoặc nói về người được kính trọng', i);
+      consumed[i]=true; continue;
+    }
+    if(/십시오$/.test(tok) && tok.length>=4){
+      add('-(으)십시오', tok, 'hãy… (mệnh lệnh trang trọng)', i); consumed[i]=true; continue;
+    }
+    // Đuôi cảm thán/xác nhận không có trong bảng chia.
+    if(/네요$/.test(tok) && tok.length>=3){
+      add('-네요', tok, '…thật đấy! (cảm thán, nhận ra điều mới)', i); consumed[i]=true; continue;
+    }
+    if(/(지요|죠)$/.test(tok) && tok.length>=3 && !/^(그죠|맞죠)$/.test(tok)){
+      add('-지요?', tok, '…đúng không? / …nhỉ (xác nhận, đồng tình)', i); consumed[i]=true; continue;
+    }
+    if(/군요$/.test(tok) && tok.length>=3){
+      add('-군요', tok, '…thì ra là…! (cảm thán)', i); consumed[i]=true; continue;
+    }
+  }
+  // 3) Tiểu từ mang nghĩa rõ dính sau danh từ.
+  for(let i=0;i<toks.length;i++){
+    if(consumed[i]) continue;
+    const tok = toks[i];
+    if(!/[가-힣]/.test(tok)) continue;
+    if(tok==='보다' && i>0 && !/(을|를)$/.test(toks[i-1])){
+      const pd3 = krDeriveSingle(toks[i-1], vi||'');
+      if(pd3 && /gốc 아\/어/.test(pd3.label)) add('-아/어 보다', toks[i-1]+' 보다', 'thử… / đã từng…', i-1);
+      else add('보다 (더)', tok, 'hơn… (so sánh)', i);
+      continue;
+    }
+    if(/마다$/.test(tok) && tok.length>=3) add('마다', tok, 'mỗi…', i);
+    // Token là dạng gốc 아/어 của động từ (도와): không tách tiểu từ 와/과.
+    const aeCheck = krDeriveSingle(tok, vi||'');
+    if(aeCheck && /gốc 아\/어/.test(aeCheck.label)) continue;
+    if(tok==='아직도') continue;
+    const stripped = glossStripParticleChain(tok, false, vi||'');
+    if(!stripped){
+      // 누구와/친구와: bộ tách tiểu từ đòi nghĩa 'cùng với' đầu câu.
+      const waM = tok.match(/^(.+?)(와|과)$/);
+      if(waM && (waM[1].length>=2 || ['누구','뭐','어디'].includes(waM[1]))
+         && (glossOccurrences(waM[1]).length || KR_GLOSS[waM[1]] || ['누구','뭐','어디'].includes(waM[1]))
+         && /với|cùng|và/.test(vi||''))
+        add('와/과', tok, 'và, với…', i);
+      continue;
+    }
+    const restKnown = glossOccurrences(stripped.rest).length || KR_GLOSS[stripped.rest]
+      || KR_ADV[stripped.rest] || GLOSS_DIRECTION_NOUNS.has(stripped.rest) || stripped.rest.length>=2;
+    if(!restKnown) continue;
+    for(const p of stripped.particles){
+      if((p==='나' || p==='이나')
+         && !/hoặc|khoảng|tới|đến/.test(vi||'')
+         && !/(명|개|분|시간|원|살|번|잔|병|권|대|마리)$/.test(stripped.rest)) continue;
+      if(p==='하고' && (krBuildFormMap().bases.has(stripped.rest+'하다')
+         || /^(싶|있)/.test(toks[i+1]||''))) continue;
+      if(p==='만' && /^(일|이|삼|사|오|육|칠|팔|구|십|백|천)+만$/.test(tok)) continue;
+      const info = GRAMMAR_PARTICLES[p];
+      if(info) add(info[0], tok, info[1], i);
+    }
+
+  }
+  // Fallback: token cuối câu chưa có mục nào mà đuôi câu rõ thì/thể.
+  const lastIdx = toks.length-1;
+  if(lastIdx>=0 && !consumed[lastIdx] && !items.some(it=>it.idx===lastIdx)){
+    const tok = toks[lastIdx];
+    if(/(았|었|였|했|됐)습니다$/.test(tok)) add('-았/었습니다', tok, 'quá khứ trang trọng (đã…)', lastIdx);
+    else if(/(았|었|였|했|됐)어요$/.test(tok) || /웠어요$/.test(tok)) add('-았/었어요', tok, 'quá khứ (đã…)', lastIdx);
+    else if(/게요$/.test(tok) && tok.length>=3) add('-(으)ㄹ게요', tok, 'tôi sẽ… (hứa/hẹn với người nghe)', lastIdx);
+    else if(/래요$/.test(tok) && tok.length>=3) add('-(으)ㄹ래요', tok, 'muốn/sẽ… (ý muốn của người nói)', lastIdx);
+    else if(/(습니다|ㅂ니다)$/.test(tok)) add('-(스)ㅂ니다', tok, 'đuôi trang trọng (văn viết, thuyết trình)', lastIdx);
+    else if(/요$/.test(tok) && /[가-힣]/.test(tok)) add('-아/어요', tok, 'hiện tại lịch sự (đuôi câu giao tiếp hằng ngày)', lastIdx);
+  }
+  items.sort((a,b)=>a.idx-b.idx);
+  return items;
+}
+function grammarInSentenceHTML(kr, vi, exclude){
+  const items = detectSentenceGrammar(kr, vi).filter(it=>!(exclude && exclude.has(it.pat)));
+  if(!items.length) return '';
+  return `<div class="fx-sec"><div class="fx-h">Ngữ pháp trong câu</div><div class="vc-list">${items.map(it=>
+    `<div class="vc vc-grammar"><span class="vc-text"><b lang="ko">${escHtml(it.pat)}</b> <span lang="ko">(${escHtml(it.form)})</span>: ${escHtml(it.desc)}</span></div>`).join('')}</div></div>`;
+}
+// Mục TỪ VỰNG MỚI ghi dạng gốc trần (춥다: lạnh) phải hiện dạng chia thật
+// trong câu: 춥다 → 추워서 (nối câu -아/어서), 입다 → 입었어요 (quá khứ).
+// Tìm dạng chia của chính từ gốc xuất hiện nguyên token trong câu ví dụ;
+// ưu tiên dạng dài nhất, không chắc thì giữ nguyên.
+function glossItemsWithSurfaceForms(items, e){
+  if(!e || !e.kr) return items;
+  const toks = String(e.kr).replace(/[“”"']/g,'').split(/\s+/).filter(Boolean)
+    .map(t=>t.replace(/[,]+$/,'').replace(/[?!.]+$/,''));
+  const {adjSet} = krBuildFormMap();
+  return items.map(item=>{
+    const base = item && item.add && item.add.kr;
+    if(!base || !/다$/.test(base) || item.html.includes('→')) return item;
+    const head = `<b lang="ko">${escHtml(base)}</b>`;
+    if(!item.html.startsWith(head)) return item;
+    const forms = krGenerateForms(base, adjSet)
+      .filter(([f,label])=>f!==base && f.length>=2 && !f.endsWith('?') && !/gốc 아\/어/.test(label))
+      .sort((a,b)=>b[0].length-a[0].length);
+    for(const [form,label] of forms){
+      const ft = form.replace(/\?$/,'').split(/\s+/);
+      for(let i=0;i+ft.length<=toks.length;i++){
+        if(ft.every((t,k)=>toks[i+k]===t)){
+          return {...item, html: item.html.replace(head,
+            `<b lang="ko">${escHtml(base)} → ${escHtml(form.replace(/\?$/,''))}</b> (${escHtml(label)})`)};
+        }
+      }
+    }
+    return item;
+  });
+}
 function splitGlossHTML(e){
-  if(!e.g) return '';
   if(_splitGlossCache.has(e)) return _splitGlossCache.get(e);
-  const items = glossMissingItems(e, dedupeGlossItems(e.g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
-    .flatMap(cl=>glossClauseItems(cl, ''))));
-  const html = `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${items.map(glossItemHTML).join('')}</div></div>`;
+  let html = '';
+  if(e.g){
+    const items = glossItemsWithSurfaceForms(
+      glossMissingItems(e, dedupeGlossItems(e.g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
+        .flatMap(cl=>glossClauseItems(cl, '')))), e);
+    html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${items.map(glossItemHTML).join('')}</div></div>`;
+  }
+  html += grammarInSentenceHTML(e.kr, e.vi);
   _splitGlossCache.set(e, html);
   return html;
 }
@@ -9111,7 +9658,8 @@ function synBlockHTML(w){
   const hl=h.map(([v,ek,ev,er])=>{
     const g=(window.KR_HOM_GLOSS||{})[ek]||'';
     // Homonyms must retain their own explanation, not the base word's dictionary meaning.
-    const extra=g?`<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${formatGrammar(g)}</div></div>`:'';
+    const extra=(g?`<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${formatGrammar(g)}</div></div>`:'')
+      + (ek && typeof grammarInSentenceHTML==='function' ? grammarInSentenceHTML(ek, ev) : '');
     const ex=ek?[{kr:ek,vi:ev||'',roman:er,g,extra}]:[];
     return `<div class="syn-item"><div class="syn-top"><b lang="ko">${escHtml(w.kr)}</b><span class="syn-vi">= ${escHtml(v)}</span>${synAddBtn({_src:null,_topicId:null,kr:w.kr,vi:v,roman:w.roman,ex})}</div>${ek?`<div class="ex-kr-row" style="margin-top:4px"><div class="syn-vi" lang="ko">${escHtml(ek)}</div><button type="button" class="speak-btn-sm" data-kr="${escHtml(ek)}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button></div>${er?`<div class="syn-roman">${escHtml(er)}</div>`:''}<div class="syn-note">${escHtml(ev||'')}</div>`:''}</div>`;
   }).join('');
