@@ -278,7 +278,7 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
             items++;
             if(it.add){
               withAdd++;
-              if(!it.add.kr || !it.add.vi || /\\d/.test(it.add.kr) ||
+              if(!it.add.kr || !it.add.vi || (/\\d/.test(it.add.kr) && !glossOccurrences(it.add.kr).length) ||
                  /^(은|는|을|를|에|에서|에게|와|과|의|로|으로|가)$/.test(it.add.kr))
                 bad.push(cl+' => '+JSON.stringify(it.add));
             }

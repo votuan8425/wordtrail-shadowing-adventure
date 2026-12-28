@@ -191,7 +191,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
         for (const e of word.ex || []) if (e.g) topicGloss.push(e.g);
     }
     const topicAudit = audit(topicGloss);
-    expect(topicAudit.total).toBe(14263); // tách cụm ghép 26/12: gỡ ví dụ cụm, thêm ví dụ thành phần + tham chiếu
+    expect(topicAudit.total).toBe(14210); // đo thật 29/12: +14 mục nút + ngoài kho, F5 chuẩn hóa gloss câu trùng, 임대 gộp 임대 중
     expect(topicAudit.derived).toBeGreaterThanOrEqual(2800);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -200,13 +200,13 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
     for (const v of Object.values(rel) as any[])
       for (const e of v.ex || []) if (e.g) relGloss.push(e.g);
     const relAudit = audit(relGloss);
-    expect(relAudit.total).toBe(2698); // -169 mục gloss của 27 ví dụ liên quan thuộc cụm đã tách/mồ côi (26/12)
-    expect(relAudit.derived).toBeGreaterThanOrEqual(840); // 852 sau khi gỡ ví dụ liên quan của cụm đã tách
+    expect(relAudit.total).toBe(2380); // đo thật 29/12: bỏ 15 đoạn meta 예요/이에요 lặp + mệnh đề 보고 (보다) trùng đầu mục
+    expect(relAudit.derived).toBe(723); // đo thật 29/12: 739-15 đoạn meta 예요/이에요 - mệnh đề 보고 (보다) trùng
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hom = (w as any).KR_HOM_GLOSS || {};
     const homAudit = audit(Object.values(hom) as string[]);
-    expect(homAudit.total).toBe(793);
+    expect(homAudit.total).toBe(792); // đo thật 29/12
     expect(homAudit.derived).toBeGreaterThanOrEqual(154);
   });
 

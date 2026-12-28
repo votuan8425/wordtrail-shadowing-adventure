@@ -9,6 +9,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    // Nhiều test quét toàn kho trong jsdom; mặc định 5s hay timeout giả
+    // khi máy ít CPU chạy song song, dù assertion vẫn đúng.
+    testTimeout: 60000,
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },

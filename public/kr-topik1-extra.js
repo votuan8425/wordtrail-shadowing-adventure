@@ -142,8 +142,8 @@
     ["truonghoc", "강의를 듣다"], ["truonghoc", "수업 시간"], ["truonghoc", "수업을 받다"],
     // Quán ăn: 23 từ
     ["quanan", "인분"], ["quanan", "밥집"], ["quanan", "식사하다"], ["quanan", "웨이터"], ["quanan", "음식점"], ["quanan", "일인분"],
-    ["quanan", "주인"], ["quanan", "커피숍"], ["quanan", "2인분"], ["quanan", "배달 어플"], ["quanan", "배달시키다"], ["quanan", "외식하다"],
-    ["quanan", "인석"], ["quanan", "차림표"], ["quanan", "창가석"], ["quanan", "첫 손님"], ["quanan", "팬"], ["quanan", "휴무"],
+    ["quanan", "주인"], ["quanan", "커피숍"], ["quanan", "2인분"], ["quanan", "배달시키다"], ["quanan", "외식하다"],
+    ["quanan", "1인석"], ["quanan", "차림표"], ["quanan", "창가석"], ["quanan", "첫 손님"], ["quanan", "팬"], ["quanan", "휴무"],
     ["quanan", "세트 메뉴"], ["quanan", "같이 먹다"], ["quanan", "더 주다"], ["quanan", "먹어 보다"], ["quanan", "혼자 먹다"],
     // Đồ ăn: 33 từ
     ["doan", "국"], ["doan", "요리"], ["doan", "게"], ["doan", "물고기"], ["doan", "면"], ["doan", "야채"],

@@ -106,7 +106,7 @@ describe("ngữ pháp trong câu ví dụ (28/12/2026)", () => {
     expect(pats("비가 올 것 같아요.", "Có vẻ trời sẽ mưa"))
       .toContain("-(으)ㄴ/는/-(으)ㄹ 것 같다");
     expect(pats("할머니께서 주무세요.", "Bà đang ngủ"))
-      .toEqual(expect.arrayContaining(["께서", "kính ngữ"]));
+      .toEqual(expect.arrayContaining(["께서", "-(으)세요 + từ kính ngữ"]));
     expect(pats("날마다 운동해요.", "Ngày nào cũng tập thể dục")).toContain("마다");
     expect(pats("엄마가 저를 도와줘요.", "Mẹ giúp tôi")).toContain("-아/어 주다");
     expect(pats("예쁜 꽃이에요.", "Là bông hoa đẹp"))

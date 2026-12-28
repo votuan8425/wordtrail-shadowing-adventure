@@ -598,7 +598,7 @@ window.KR_PHRASE_SPLIT = {
   "방과 후": [
    [
     "방과",
-    "lúc tan học, sau giờ học"
+    "tan học (방과 후: sau giờ học)"
    ],
    [
     "후",
@@ -608,7 +608,7 @@ window.KR_PHRASE_SPLIT = {
   "보충 수업": [
    [
     "보충",
-    "sự bổ sung; buổi học bù"
+    "sự bổ sung, học bù (보충 수업: buổi học bù)"
    ],
    [
     "수업",
@@ -832,7 +832,7 @@ window.KR_PHRASE_SPLIT = {
   "포장 용기": [
    [
     "포장",
-    "đóng gói, mang về"
+    "việc đóng gói (mang về)"
    ],
    [
     "용기",
@@ -885,7 +885,7 @@ window.KR_PHRASE_SPLIT = {
     "giao hàng (đồ ăn)"
    ],
    [
-    "어플",
+    "앱",
     "ứng dụng (app)"
    ]
   ],
@@ -1586,7 +1586,7 @@ window.KR_PHRASE_SPLIT = {
    ],
    [
     "사무소",
-    "văn phòng, ban quản lý"
+    "văn phòng"
    ]
   ],
   "노래 대회": [
@@ -1612,7 +1612,7 @@ window.KR_PHRASE_SPLIT = {
   "보조 배터리": [
    [
     "보조",
-    "dự phòng, bổ trợ"
+    "bổ trợ, phụ (보조 배터리: pin dự phòng)"
    ],
    [
     "배터리",
@@ -1745,20 +1745,20 @@ window.KR_PHRASE_SPLIT = {
    [
     "방과",
     "bang-gwa",
-    "lúc tan học, sau giờ học",
+    "tan học (방과 후: sau giờ học)",
     "방과 후에 친구와 도서관에 가요.",
     "Sau giờ học tôi đi thư viện với bạn.",
     "bang-goa hu-e chin-gu-oa do-so-gwan-e ga-yo.",
-    "방과: lúc tan học, sau giờ học. 후: sau. 친구: bạn. 도서관: thư viện. 가다: đi."
+    "방과: tan học (방과 후: sau giờ học). 후: sau. 친구: bạn. 도서관: thư viện. 가다: đi."
    ],
    [
     "보충",
     "bo-chung",
-    "sự bổ sung; buổi học bù",
+    "sự bổ sung, học bù (보충 수업: buổi học bù)",
     "오늘 보충 수업을 들었어요.",
     "Hôm nay tôi đã học buổi học bù.",
     "ô-nưl bô-chung su-ơ-bưl đư-rơ-ssơ-yo.",
-    "오늘: hôm nay. 보충: sự bổ sung, học bù. 수업: tiết học/buổi học. 듣다: nghe, học (nghe giảng)."
+    "오늘: hôm nay. 보충: sự bổ sung, học bù (보충 수업: buổi học bù). 수업: tiết học/buổi học. 듣다: nghe, học (nghe giảng)."
    ],
    [
     "언어",
@@ -1778,7 +1778,7 @@ window.KR_PHRASE_SPLIT = {
     "오늘은 손님이 적어요.",
     "Hôm nay khách ít.",
     "ô-nư-rưn son-ni-mi chơ-gơ-yo.",
-    "오늘: hôm nay. 손님: khách. 적다: ít."
+    "오늘: hôm nay. 손님: khách. 적다: ít (đồng âm với 적다 viết, ghi)."
    ]
   ],
   "quanan": [
@@ -1805,20 +1805,20 @@ window.KR_PHRASE_SPLIT = {
    [
     "사무소",
     "sa-mu-so",
-    "văn phòng, ban quản lý",
-    "관리 사무소는 어디에 있어요?",
-    "Ban quản lý ở đâu?",
-    "goan-li sa-mu-so-nưn ơ-đi-ê i-ssơ-yo.",
-    "관리: quản lý. 사무소: văn phòng, ban quản lý. 어디: đâu. 있다: có, ở."
+    "văn phòng",
+    "사무소는 어디에 있어요?",
+    "Văn phòng ở đâu?",
+    "sa-mu-so-nưn ơ-đi-e i-ssơ-yo?",
+    "사무소: văn phòng. 어디: đâu. 있다: có, ở."
    ],
    [
     "보조",
     "bo-jo",
-    "dự phòng, bổ trợ",
+    "bổ trợ, phụ (보조 배터리: pin dự phòng)",
     "보조 배터리를 가지고 왔어요.",
     "Tôi đã mang theo pin dự phòng.",
     "bô-jô be-tơ-ri-rưl ga-ji-gô oa-ssơ-yo.",
-    "보조: dự phòng, bổ trợ. 배터리: pin. 가지다: mang theo, có. 오다: đến."
+    "보조: bổ trợ, phụ (보조 배터리: pin dự phòng). 배터리: pin. 가지다: mang theo, có. 오다: đến."
    ],
    [
     "서비스",
@@ -1896,7 +1896,7 @@ window.KR_PHRASE_SPLIT = {
     "여행 전에 짐을 쌌어요.",
     "Trước chuyến du lịch tôi đã đóng gói hành lý.",
     "yơ-heng chơ-ne chi-mưl ssa-ssơ-yo.",
-    "여행: du lịch. 전: trước. 짐: hành lý. 싸다: đóng gói, gói lại."
+    "여행: du lịch. 전: trước. 짐: hành lý. 싸다: đóng gói, gói lại (đồng âm: còn nghĩa giá thấp)."
    ]
   ],
   "dilam": [
@@ -1937,11 +1937,6 @@ window.KR_PHRASE_SPLIT = {
    "dilam",
    "시간",
    "thời gian/giờ (khoảng)"
-  ],
-  [
-   "dilam",
-   "일",
-   "việc, công việc"
   ],
   [
    "dilam",
@@ -1996,7 +1991,7 @@ window.KR_PHRASE_SPLIT = {
   [
    "dongtu",
    "머리",
-   "đầu"
+   "đầu; tóc (머리를 자르다)"
   ],
   [
    "dongtu",
@@ -2007,11 +2002,6 @@ window.KR_PHRASE_SPLIT = {
    "dongtu",
    "스키",
    "môn trượt tuyết, ván trượt tuyết"
-  ],
-  [
-   "dongtu",
-   "싸다",
-   "đóng gói, gói lại"
   ],
   [
    "dongtu",
@@ -2026,7 +2016,7 @@ window.KR_PHRASE_SPLIT = {
   [
    "dulich",
    "가방",
-   "cặp sách"
+   "túi, cặp"
   ],
   [
    "dulich",
@@ -2047,11 +2037,6 @@ window.KR_PHRASE_SPLIT = {
    "dulich",
    "미술",
    "mỹ thuật; môn mỹ thuật"
-  ],
-  [
-   "dulich",
-   "불꽃",
-   "pháo hoa"
   ],
   [
    "dulich",
@@ -2106,7 +2091,7 @@ window.KR_PHRASE_SPLIT = {
   [
    "muasam",
    "무료",
-   "miễn phí (thân mật hơn là 공짜)"
+   "miễn phí"
   ],
   [
    "muasam",
@@ -2155,11 +2140,6 @@ window.KR_PHRASE_SPLIT = {
   ],
   [
    "quanan",
-   "어플",
-   "ứng dụng (app)"
-  ],
-  [
-   "quanan",
    "예약",
    "đặt trước, đặt chỗ"
   ],
@@ -2167,11 +2147,6 @@ window.KR_PHRASE_SPLIT = {
    "quanan",
    "요리",
    "món ăn; việc nấu ăn"
-  ],
-  [
-   "quanan",
-   "용기",
-   "hộp đựng, đồ chứa"
   ],
   [
    "quanan",
@@ -2195,11 +2170,6 @@ window.KR_PHRASE_SPLIT = {
   ],
   [
    "sukhoe",
-   "기구",
-   "dụng cụ, thiết bị"
-  ],
-  [
-   "sukhoe",
    "정기",
    "định kỳ"
   ],
@@ -2207,11 +2177,6 @@ window.KR_PHRASE_SPLIT = {
    "sukhoe",
    "준비",
    "sự chuẩn bị"
-  ],
-  [
-   "sukhoe",
-   "헬스",
-   "tập gym, thể hình"
   ],
   [
    "thoigian",
@@ -2226,7 +2191,7 @@ window.KR_PHRASE_SPLIT = {
   [
    "topik1",
    "검진",
-   "khám sức khỏe"
+   "khám, kiểm tra sức khỏe (nói tắt của 건강 검진)"
   ],
   [
    "topik1",
@@ -2275,23 +2240,13 @@ window.KR_PHRASE_SPLIT = {
   ],
   [
    "topik1",
-   "반대",
-   "ngược lại, phía đối diện"
-  ],
-  [
-   "topik1",
    "방과",
-   "lúc tan học, sau giờ học"
-  ],
-  [
-   "topik1",
-   "보조",
-   "dự phòng, bổ trợ"
+   "tan học (방과 후: sau giờ học)"
   ],
   [
    "topik1",
    "보충",
-   "sự bổ sung; buổi học bù"
+   "sự bổ sung, học bù (보충 수업: buổi học bù)"
   ],
   [
    "topik1",
@@ -2300,23 +2255,8 @@ window.KR_PHRASE_SPLIT = {
   ],
   [
    "topik1",
-   "사무소",
-   "văn phòng, ban quản lý"
-  ],
-  [
-   "topik1",
-   "서비스",
-   "dịch vụ"
-  ],
-  [
-   "topik1",
    "세트",
    "phần ăn theo bộ (set)"
-  ],
-  [
-   "topik1",
-   "센터",
-   "trung tâm"
   ],
   [
    "topik1",
@@ -2332,11 +2272,6 @@ window.KR_PHRASE_SPLIT = {
    "topik1",
    "싸다",
    "đóng gói, gói lại"
-  ],
-  [
-   "topik1",
-   "안",
-   "không (phó từ phủ định)"
   ],
   [
    "topik1",
@@ -2421,7 +2356,7 @@ window.KR_PHRASE_SPLIT = {
   [
    "topik1",
    "포장",
-   "đóng gói, mang về"
+   "việc đóng gói (mang về)"
   ],
   [
    "topik1",
@@ -2465,18 +2400,8 @@ window.KR_PHRASE_SPLIT = {
   ],
   [
    "truonghoc",
-   "방과",
-   "lúc tan học, sau giờ học"
-  ],
-  [
-   "truonghoc",
    "범위",
    "phạm vi"
-  ],
-  [
-   "truonghoc",
-   "보충",
-   "sự bổ sung; buổi học bù"
   ],
   [
    "truonghoc",
@@ -2500,11 +2425,6 @@ window.KR_PHRASE_SPLIT = {
   ],
   [
    "truonghoc",
-   "언어",
-   "ngôn ngữ"
-  ],
-  [
-   "truonghoc",
    "온라인",
    "trực tuyến, online"
   ],
@@ -2522,11 +2442,6 @@ window.KR_PHRASE_SPLIT = {
    "truonghoc",
    "후",
    "sau (thời điểm)"
-  ],
-  [
-   "tt_trangthai",
-   "적다",
-   "ít"
   ]
  ],
  "keep": [
@@ -2559,11 +2474,6 @@ window.KR_PHRASE_SPLIT = {
    "맵지 않다",
    "không cay",
    "grammar"
-  ],
-  [
-   "영업 시간",
-   "giờ mở cửa (biển hiệu hay viết liền 영업시간)",
-   "lexicalized"
   ],
   [
    "입맛에 맞다",
@@ -3337,7 +3247,7 @@ window.KR_PHRASE_SPLIT = {
   ],
   [
    "먹을 수 있다",
-   "có thể ăn, ăn được",
+   "có thể ăn, ăn được (-(으)ㄹ 수 있다)",
    "grammar"
   ],
   [
@@ -3352,7 +3262,7 @@ window.KR_PHRASE_SPLIT = {
   ],
   [
    "수 있다",
-   "có thể",
+   "có thể (-(으)ㄹ 수 있다)",
    "grammar"
   ],
   [

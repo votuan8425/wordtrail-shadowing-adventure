@@ -99,7 +99,7 @@ describe("flashcard mặt đầu chỉ tiếng Hàn, chạm thẻ mới hiện n
       expect(html, dead).not.toContain(dead);
     }
     const root = readFileSync(resolve("src/routes/__root.tsx"), "utf8");
-    expect(root).toContain("/hoc-tieng-han.html?v=64");
+    expect(root).toContain("/hoc-tieng-han.html?v=66");
   });
 
   it("mở thẻ chỉ thấy từ Hàn + loa/sao, không dòng gợi ý; chạm thẻ mới thấy nghĩa + ví dụ + nút chấm", () => {

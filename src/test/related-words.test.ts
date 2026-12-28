@@ -84,10 +84,13 @@ describe("Từ liên quan được thêm vào buổi học", () => {
     // (kèm nút +); trích cả hai hàm thật, chỉ stub phần suy dạng gốc/thêm từ
     // (đã có test riêng gloss-add-learned).
     const clauseSource = /function glossClauseItems\(clause, suffix\)\{[\s\S]*?\n\}/.exec(html)?.[0];
+    // glossClauseItems dùng GLOSS_GRAMMAR_HEADS (audit 28/12): trích cả
+    // hằng số thật thay vì stub, đúng kiến trúc runtime.
+    const grammarHeadsSource = /const GLOSS_GRAMMAR_HEADS = new Set\([\s\S]*?\);/.exec(html)?.[0];
     const dedupeSource = /function dedupeGlossItems\(items\)\{[\s\S]*?\n\}/.exec(html)?.[0];
     const itemSource = /function glossItemHTML\(item\)\{[\s\S]*?\n\}/.exec(html)?.[0];
     const btnSource = /function glossAddBtnHTML\(add\)\{[\s\S]*?\n\}/.exec(html)?.[0];
-    if (!escSource || !formatSource || !blockSource || !clauseSource || !dedupeSource || !itemSource || !btnSource)
+    if (!escSource || !formatSource || !blockSource || !clauseSource || !grammarHeadsSource || !dedupeSource || !itemSource || !btnSource)
       throw new Error("Không đọc được hàm thêm nghĩa khác");
     const added: { ex: { kr: string; g: string; extra: string }[] }[] = [];
     const context = vm.createContext({
@@ -107,7 +110,7 @@ describe("Từ liên quan được thêm vào buổi học", () => {
       },
     });
     vm.runInContext(
-      `${escSource}\n${btnSource}\n${itemSource}\n${clauseSource}\n${dedupeSource}\n${formatSource}\n${blockSource}\nsynBlockHTML({kr:'고장',roman:'go-jang'});`,
+      `${escSource}\n${grammarHeadsSource}\n${btnSource}\n${itemSource}\n${clauseSource}\n${dedupeSource}\n${formatSource}\n${blockSource}\nsynBlockHTML({kr:'고장',roman:'go-jang'});`,
       context,
     );
     const example = added[0]?.ex[0];
@@ -243,9 +246,9 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
         }
       }
     }
-    expect(Object.keys(globals.KR_SYN)).toHaveLength(1544); // -42 khóa cụm ghép đã tách thành từng từ (26/12)
-    expect(synDirected).toBe(1236); // 618 cặp đồng nghĩa không định hướng
-    expect(antDirected).toBe(918); // 459 cặp đối lập/liên quan không định hướng
+    expect(Object.keys(globals.KR_SYN)).toHaveLength(1540); // audit 28/12: bỏ khóa 어플/알러지/종이돈 gộp sang mục chuẩn
+    expect(synDirected).toBe(1210); // audit 28/12: 9 cặp s sai loại chuyển sang a/bỏ + 3 cặp lemma trùng bỏ
+    expect(antDirected).toBe(926); // audit 28/12: +8 chiều liên quan từ các cặp s chuyển loại, -0 (đã trừ trùng biến thể)
     // 5 từ gloss còn thiếu đã có mục từ; 적어지다 có cặp trái nghĩa 많아지다.
     for (const kr of ["물가", "사고", "휴지통", "노래방", "적어지다"]) {
       expect(knownWords.has(kr), `${kr} phải có mục từ`).toBe(true);

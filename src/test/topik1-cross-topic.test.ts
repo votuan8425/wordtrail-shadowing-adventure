@@ -68,15 +68,15 @@ function loadApp(seed: Record<string, unknown> = {}) {
 const entry = (d: string, lvl: number, next: string) => ({ d, lvl, next });
 
 describe("TOPIK I trên 700 từ bằng tham chiếu từ topic khác", () => {
-  it("TOPIK I có 1.845 từ, vốn từ duy nhất 3.414, không trùng định danh trong topic", () => {
+  it("TOPIK I có 1.842 từ, vốn từ duy nhất 3.431, không trùng định danh trong topic", () => {
     const { w, errors } = loadApp();
     expect(errors).toEqual([]);
     // Đếm qua tiến độ: học hết TOPIK I bằng dữ liệu seed không khả thi ở đây,
     // nên kiểm tra trực tiếp độ dài qua stageProgress của giai đoạn Luyện thi.
     const stage = w.stageProgress({ ids: ["topik1"] });
-    expect(stage.totalN).toBe(1845);
+    expect(stage.totalN).toBe(1842); // audit 28/12: gộp lemma/trùng + 자율적
     expect(stage.totalN).toBeGreaterThan(700);
-    expect(w.uniqueWordCount()).toBe(3414);
+    expect(w.uniqueWordCount()).toBe(3431);
   });
 });
 

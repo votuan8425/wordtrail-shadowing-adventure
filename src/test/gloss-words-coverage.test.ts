@@ -114,22 +114,22 @@ const { w, errors } = loadApp();
 describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
   it("app nạp không lỗi, gắn script + code gộp, tăng ?v= file liên quan", () => {
     expect(errors).toEqual([]);
-    expect(html).toContain('<script src="/kr-gloss-words.js?v=2"></script>');
+    expect(html).toContain('<script src="/kr-gloss-words.js?v=4"></script>');
     expect(html).toContain("if(window.KR_GLOSS_WORDS)");
-    expect(html).toContain('<script src="/kr-topik1-extra.js?v=3"></script>');
-    expect(html).toContain("/example-romanization.js?v=10");
+    expect(html).toContain('<script src="/kr-topik1-extra.js?v=4"></script>');
+    expect(html).toContain("/example-romanization.js?v=12");
   });
 
-  it("1.042 mục phân bổ đúng topic (tính từ vào topic con tt_*)", () => {
-    expect(glossWords).toHaveLength(1042);
+  it("1.038 mục phân bổ đúng topic (tính từ vào topic con tt_*)", () => {
+    expect(glossWords).toHaveLength(1038); // -4 lemma/trùng gộp sang mục chuẩn (어플/알러지/축구하기/종이돈, audit 28/12)
     const counts = Object.fromEntries(
       Object.entries(glossByTopic).map(([id, words]) => [id, words.length]),
     );
     expect(counts).toEqual({
       giadinh: 32, truonghoc: 43, quanan: 41, doan: 55, dilam: 38,
-      muasam: 37, thoitiet: 17, giaothong: 27, sukhoe: 17, dulich: 35,
-      bangso: 35, dongtu: 194, thoigian: 65, tien: 41, mausac: 23,
-      camxuc: 40, cothe: 9, topik1: 241,
+      muasam: 37, thoitiet: 17, giaothong: 27, sukhoe: 16, dulich: 35,
+      bangso: 35, dongtu: 194, thoigian: 65, tien: 40, mausac: 23,
+      camxuc: 40, cothe: 9, topik1: 239,
       tt_tinhcach: 10, tt_ngoaihinh: 2, tt_kichthuoc: 3, tt_muivi: 7,
       tt_trangthai: 23, tt_dovat: 7,
     });
@@ -160,13 +160,18 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
       expect(seen.has(word.kr), `${word.kr} trùng trong đợt mới`).toBe(false);
       seen.add(word.kr);
     }
-    // 게 (con cua) được thêm theo corrections; 인석/1인석 đã gộp một mục.
+    // 게 (con cua) được thêm theo corrections; chuẩn hóa lemma audit
+    // 28/12: 인석 -> 1인석, 싸인 -> 사인, bỏ 어플/알러지/축구하기/종이돈.
     expect(seen.has("게")).toBe(true);
-    expect(seen.has("인석")).toBe(true);
-    expect(seen.has("1인석")).toBe(false);
+    expect(seen.has("1인석")).toBe(true);
+    expect(seen.has("인석")).toBe(false);
+    expect(seen.has("사인")).toBe(true);
+    expect(seen.has("싸인")).toBe(false);
+    for (const old of ["어플", "알러지", "축구하기", "종이돈"])
+      expect(seen.has(old), old).toBe(false);
   });
 
-  it("kho sau tích hợp: 3.414 định danh duy nhất, TOPIK I 1.845, không trùng định danh trong topic", () => {
+  it("kho sau tích hợp: 3.431 định danh duy nhất, TOPIK I 1.842, không trùng định danh trong topic", () => {
     const audit = w.eval(`(()=>{
       const dup = [];
       TOPICS.forEach(t=>{
@@ -185,10 +190,10 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
         dup,
       };
     })()`) as { unique: number; topik1: number; totalEntries: number; extraRefs: number; dup: string[] };
-    expect(audit.unique).toBe(3414); // 3.519 - 123 cụm ghép đã tách + 18 từ thành phần/đồng âm mới
-    expect(audit.topik1).toBe(1845); // 1.838 - 36 cụm đã tách + 43 tham chiếu thành phần
-    expect(audit.totalEntries).toBe(5022); // 5.042 - 143 lượt cụm đã tách + 18 mục mới + 105 tham chiếu
-    expect(audit.extraRefs).toBe(1012); // 540 cũ + 455 từ gloss + 17 đợt đồng/trái nghĩa
+    expect(audit.unique).toBe(3431); // audit 28/12: gộp lemma/trùng + 24 mục gloss còn thiếu
+    expect(audit.topik1).toBe(1842); // audit 28/12: -6 lemma/trùng ở TOPIK I + 자율적
+    expect(audit.totalEntries).toBe(5039); // audit 28/12: -20 lượt lemma/trùng + 24 mục gloss còn thiếu
+    expect(audit.extraRefs).toBe(1011); // bỏ tham chiếu 배달 어플/앱 thừa, 앱 đã ở TOPIK I (audit 28/12)
     expect(audit.dup).toEqual([]);
   });
 

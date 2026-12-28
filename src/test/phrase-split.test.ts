@@ -74,11 +74,11 @@ const { w, errors } = loadApp();
 describe("tách cụm ghép thành từng từ riêng (kr-phrase-split.js)", () => {
   it("app nạp không lỗi, gắn script + code gộp", () => {
     expect(errors).toEqual([]);
-    expect(html).toContain('<script src="/kr-phrase-split.js?v=1"></script>');
+    expect(html).toContain('<script src="/kr-phrase-split.js?v=3"></script>');
     expect(html).toContain("if(window.KR_PHRASE_SPLIT)");
   });
 
-  it("tách 123 cụm, giữ 171; cụm đã tách không còn trong topic, mục dấu cách còn lại đều thuộc danh sách giữ", () => {
+  it("tách 123 cụm, giữ 170; cụm đã tách không còn trong topic, mục dấu cách còn lại đều thuộc danh sách giữ", () => {
     const audit = w.eval(`(()=>{
       const ps = window.KR_PHRASE_SPLIT;
       const removeSet = new Set(ps.remove.map(([kr,vi])=>kr+'\\u0000'+vi));
@@ -112,18 +112,18 @@ describe("tách cụm ghép thành từng từ riêng (kr-phrase-split.js)", () 
       compMissing: string[]; newWords: number; topik1: number; dongtu: number;
     };
     expect(audit.remove).toBe(123);
-    expect(audit.keep).toBe(171);
+    expect(audit.keep).toBe(170); // -1 영업 시간 gộp vào 영업시간 (audit 28/12)
     expect(audit.keepByCat).toEqual({
-      "number-time": 107, grammar: 41, fixed: 18, lexicalized: 5,
+      "number-time": 107, grammar: 41, fixed: 18, lexicalized: 4,
     });
-    expect(audit.entries).toBe(5022);
+    expect(audit.entries).toBe(5039); // audit 28/12: -20 lượt lemma/trùng + 24 mục gloss còn thiếu
     expect(audit.stillThere).toEqual([]);
     expect(audit.spaceNotKeep).toEqual([]);
     expect(audit.missingEx).toEqual([]);
     expect(audit.compMissing).toEqual([]);
     expect(audit.newWords).toBe(18);
-    expect(audit.topik1).toBe(1845);
-    expect(audit.dongtu).toBe(500);
+    expect(audit.topik1).toBe(1842);
+    expect(audit.dongtu).toBe(506); // +7 mục gloss còn thiếu -1 뛰어올랐다 gộp (audit 28/12)
   });
 
   it("돈 ở Tiền + TOPIK I, 바꾸다 ở Động từ + TOPIK I, cụm 돈을 바꾸다 không còn", () => {

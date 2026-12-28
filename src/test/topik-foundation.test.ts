@@ -225,10 +225,10 @@ const khoByTopic = new Map(
 );
 
 describe("Kiến thức nền tảng TOPIK I — từ vựng nền tảng (đợt 2)", () => {
-  it("kho từ vựng: 2.764 mục gốc + 1.012 tham chiếu bổ sung TOPIK I / 25 topic", () => {
+  it("kho từ vựng: 3.770 lượt mục / 25 topic (audit 28/12 gộp lemma/trùng)", () => {
     expect(kho).toHaveLength(25);
-    expect(kho.reduce((n, t) => n + (t.words ?? []).length, 0)).toBe(3776);
-    expect(kho.find((t) => t.id === "topik1")?.words).toHaveLength(1518);
+    expect(kho.reduce((n, t) => n + (t.words ?? []).length, 0)).toBe(3770);
+    expect(kho.find((t) => t.id === "topik1")?.words).toHaveLength(1515);
   });
 
   it("đủ chủ đề hay ra đề, mỗi chủ đề có đủ từ chọn lọc, không trùng trong chủ đề", () => {

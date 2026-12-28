@@ -182,7 +182,7 @@ describe("tách mục TỪ VỰNG MỚI mỗi mục một từ", () => {
             const its=glossClauseItems(part,'');
             items+=its.length;
             its.forEach(it=>{ if(it.add){
-              if(/\\d/.test(it.add.kr)) badDigit.push(part+' => '+it.add.kr);
+              if(/\\d/.test(it.add.kr) && !storeKr.has(it.add.kr)) badDigit.push(part+' => '+it.add.kr);
               if(it.add.kr.includes(' ') && !numPhrase.test(it.add.kr) && !storeKr.has(it.add.kr))
                 badSpace.push(part+' => '+it.add.kr);
             }});
@@ -243,10 +243,10 @@ describe("tách mục TỪ VỰNG MỚI mỗi mục một từ", () => {
       verbItems: number;
       verbWithAdd: number;
     };
-    // Đo 20/12/2026: 15.177 mệnh đề gloss (topic không tính trùng Trái nghĩa
-    // + từ liên quan + đồng âm); 3.495 đầu mục nhiều token.
+    // Audit 28/12 rút gọn gloss trùng/meta + tách cụm số thành từng từ:
+    // đầu mục nhiều token đo thật 3.360, khóa ở mức đo.
     expect(audit.clauses).toBeGreaterThan(15000);
-    expect(audit.multiHeads).toBeGreaterThan(3400);
+    expect(audit.multiHeads).toBeGreaterThanOrEqual(3360);
     // 1.370 mệnh đề gộp tách thành 2.824 mục riêng.
     expect(audit.splitClauses).toBeGreaterThanOrEqual(1300);
     expect(audit.splitItems).toBeGreaterThanOrEqual(2700);
@@ -254,13 +254,13 @@ describe("tách mục TỪ VỰNG MỚI mỗi mục một từ", () => {
     // 2.125 đầu mục nhiều token giữ một mục: 1.640 dạng "form (base)" của một
     // từ (chủ yếu liên quan/đồng âm), 244 cấu trúc một từ nội dung, 69 số +
     // đơn vị đếm, 143 mẫu ngữ pháp/meta, 29 mảnh cụm cố định/mẫu còn lại.
-    expect(audit.keptByKind["paren-base"]).toBeGreaterThanOrEqual(1500);
+    expect(audit.keptByKind["paren-base"]).toBe(1236); // đo thật 29/12: F5 chuẩn hóa gloss câu trùng + bỏ mệnh đề 보고 (보다) trùng đầu mục 보고 싶다
     expect(audit.keptByKind["single-unit:structure"]).toBeGreaterThanOrEqual(200);
     expect(audit.keptByKind["single-unit:number"]).toBeGreaterThanOrEqual(50);
     expect(audit.keptByKind["pattern/meta"]).toBeGreaterThanOrEqual(100);
     expect(audit.keptByKind["unresolved/pattern"]).toBeLessThanOrEqual(51); // đo 26/12 sau 879 ví dụ mới: 51, chủ yếu mẫu ngữ pháp
     expect(audit.keptByKind["units-but-kept"] ?? 0).toBe(0);
-    // Đích nút + không chứa chữ số; chứa khoảng trắng chỉ ở đơn vị số + đơn
+    // Đích nút + chứa chữ số chỉ khi là mục kho thật (1인석/2호선); chứa khoảng trắng chỉ ở đơn vị số + đơn
     // vị đếm hoặc headword kho thật sự có khoảng trắng.
     expect(audit.badDigit).toEqual([]);
     expect(audit.badSpace).toEqual([]);

@@ -8,8 +8,8 @@
       { kr: "다음 주", roman: "da-eum ju", vi: "tuần sau", ex: [
         { kr: "다음 주에 시험이 있어요.", vi: "Tuần sau có kỳ thi.", roman: "đa-ưm chu-e si-hơ-mi i-ssơ-yo.", g: "다음 주에: vào tuần sau (다음 주 + 에). 시험이: kỳ thi (시험 + 이). 있어요: có." },
       ] },
-      { kr: "번", roman: "beon", vi: "lần; số (đơn vị đếm lần/số thứ tự, đi với số Hán)", ex: [
-        { kr: "두 번 읽었어요.", vi: "Tôi đã đọc hai lần.", roman: "đu bơn il-kơ-ssơ-yo.", g: "두 번: hai lần (두 'hai' + 번 'lần'). 읽었어요: đã đọc (읽다 + 었어요)." },
+      { kr: "번", roman: "beon", vi: "lần (đi với số thuần Hàn: 두 번); số thứ tự (đi với số Hán: 삼 번)", ex: [
+        { kr: "두 번 읽었어요.", vi: "Tôi đã đọc hai lần.", roman: "đu bơn il-kơ-ssơ-yo.", g: "두 번: hai lần (두 'hai' + 번 'lần'). 읽었어요: đã đọc (읽다 → 읽었어요)." },
       ] },
     ],
     topik1: [
@@ -35,10 +35,10 @@
         { kr: "의자 아래에 가방이 있어요.", vi: "Dưới ghế có cặp.", roman: "ưi-cha a-re-e ka-bang-i i-ssơ-yo.", g: "의자 아래에: phía dưới ghế (의자 + 아래 + 에). 가방이: cặp (가방 + 이). 있어요: có." },
       ] },
       { kr: "사이", roman: "sa-i", vi: "ở giữa (hai vật/người)", ex: [
-        { kr: "은행과 약국 사이에 카페가 있어요.", vi: "Giữa ngân hàng và hiệu thuốc có quán cà phê.", roman: "ưn-heng-kwa yac-kuc sa-i-e kha-phe-ka i-ssơ-yo.", g: "은행과: ngân hàng và (은행 + 과). 약국 사이에: ở giữa hiệu thuốc (약국 + 사이 + 에). 카페가: quán cà phê (카페 + 가). 있어요: có." },
+        { kr: "은행과 약국 사이에 카페가 있어요.", vi: "Giữa ngân hàng và hiệu thuốc có quán cà phê.", roman: "ưn-heng-kwa yac-kuc sa-i-e kha-phe-ka i-ssơ-yo.", g: "은행과 약국 사이에: giữa ngân hàng và hiệu thuốc (은행 + 과 + 약국 + 사이 + 에). 카페가: quán cà phê (카페 + 가). 있어요: có." },
       ] },
       { kr: "여기", roman: "yeo-gi", vi: "ở đây (gần người nói)", ex: [
-        { kr: "여기에 앉으세요.", vi: "Mời ngồi ở đây.", roman: "yơ-ki-e an-chư-se-yo.", g: "여기에: ở đây (여기 + 에). 앉으세요: mời ngồi (앉다 + 으세요)." },
+        { kr: "여기에 앉으세요.", vi: "Mời ngồi ở đây.", roman: "yơ-gi-e an-jư-se-yo.", g: "여기에: ở đây (여기 + 에). 앉으세요: mời ngồi (앉다 + 으세요)." },
       ] },
       { kr: "거기", roman: "geo-gi", vi: "ở đó (gần người nghe)", ex: [
         { kr: "거기에 누가 있어요?", vi: "Ở đó có ai vậy?", roman: "kơ-ki-e nu-ka i-ssơ-yo?", g: "거기에: ở đó (거기 + 에). 누가: ai (누구 → 누가). 있어요: có." },
@@ -47,10 +47,10 @@
         { kr: "저기가 학교예요.", vi: "Đằng kia là trường học.", roman: "chơ-ki-ka hac-kyo-ye-yo.", g: "저기가: đằng kia (저기 + 가). 학교예요: là trường học (학교 + 예요)." },
       ] },
       { kr: "집", roman: "jip", vi: "nhà", ex: [
-        { kr: "저는 집에 가요.", vi: "Tôi về nhà.", roman: "chơ-nưn chi-be ka-yo.", g: "저는: tôi (저 + 는). 집에: về nhà (집 + 에, đích đến). 가요: đi (가다 → 가요)." },
+        { kr: "저는 집에 가요.", vi: "Tôi đi về nhà.", roman: "chơ-nưn chi-be ka-yo.", g: "저는: tôi (저 + 는). 집에: đến/về nhà (집 + 에, đích đến; về nhà khi là nhà mình). 가요: đi (가다 → 가요)." },
       ] },
       { kr: "방", roman: "bang", vi: "phòng", ex: [
-        { kr: "방이 커요.", vi: "Phòng rộng.", roman: "bang-i khơ-yo.", g: "방이: phòng (방 + 이). 커요: to/rộng (크다 → 커요)." },
+        { kr: "방이 커요.", vi: "Phòng to.", roman: "bang-i khơ-yo.", g: "방이: phòng (방 + 이). 커요: to (크다 → 커요; rộng là 넓어요)." },
       ] },
     ],
     giadinh: [
@@ -73,12 +73,13 @@
     ],
     camxuc: [
       { kr: "좋다", roman: "jo-ta", vi: "tốt, đẹp; thích (đi với 이/가)", ex: [
-        { kr: "오늘 날씨가 좋아요.", vi: "Hôm nay thời tiết đẹp.", roman: "o-nưl nal-ssi-ka cho-a-yo.", g: "오늘: hôm nay. 날씨가: thời tiết (날씨 + 가). 좋아요: đẹp/tốt (좋다 + 아요)." },
+        { kr: "오늘 날씨가 좋아요.", vi: "Hôm nay thời tiết đẹp.", roman: "o-nưl nal-ssi-ka cho-a-yo.", g: "오늘: hôm nay. 날씨가: thời tiết (날씨 + 가). 좋아요: đẹp/tốt (좋다 → 좋아요)." },
+        { kr: "저는 커피가 좋아요.", vi: "Tôi thích cà phê.", roman: "chơ-nưn khơ-phi-ka cho-a-yo.", g: "저는: tôi (저 + 는, chủ đề). 커피가: cà phê (커피 + 가). 좋아요: thích (좋다 → 좋아요, đi với 이/가)." },
       ] },
     ],
     sukhoe: [
       { kr: "퇴원하다", roman: "toe-won-ha-da", vi: "xuất viện", ex: [
-        { kr: "내일 퇴원해요.", vi: "Ngày mai tôi xuất viện.", roman: "ne-il thwe-wơn-he-yo.", g: "내일: ngày mai. 퇴원해요: xuất viện (퇴원하다 + 해요)." },
+        { kr: "내일 퇴원해요.", vi: "Ngày mai tôi xuất viện.", roman: "ne-il thwe-wơn-he-yo.", g: "내일: ngày mai. 퇴원해요: xuất viện (퇴원하다 → 퇴원해요)." },
       ] },
     ],
   };

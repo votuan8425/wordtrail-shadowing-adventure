@@ -1,5 +1,5 @@
 // Từ lấy từ Luyện đề TOPIK I không có ví dụ (user báo 26/12/2026):
-// 882 định danh từ luyện đề/gloss/đồng nghĩa/đồng âm chưa có trong kho được
+// 820 định danh (882 - 85 mục chết - 15 lemma dạng chia/trùng + 24 mục gloss còn thiếu + 14 mục nút + ngoài kho, audit/kiểm chứng 28-29/12/2026) từ luyện đề/gloss/đồng nghĩa/đồng âm chưa có trong kho được
 // bổ sung mục đầy đủ (kr-exam-words.js) vào topic phù hợp. Test khóa:
 // 1) mọi mục trong mọi topic có ví dụ đầy đủ (kr/vi/g + phiên âm),
 // 2) mọi đường thêm từ (+ Đã học luyện đề, đáp án ABCD, TỪ VỰNG MỚI,
@@ -73,11 +73,11 @@ const { w, errors } = loadApp();
 describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
   it("app nạp không lỗi, gắn script + code gộp", () => {
     expect(errors).toEqual([]);
-    expect(html).toContain('<script src="/kr-exam-words.js?v=1"></script>');
+    expect(html).toContain('<script src="/kr-exam-words.js?v=3"></script>');
     expect(html).toContain("if(window.KR_EXAM_WORDS)");
   });
 
-  it("879 mục phân bổ topic, mọi mục đủ ví dụ + dịch + phiên âm + phân tích", () => {
+  it("820 mục phân bổ topic, mọi mục đủ ví dụ + dịch + phiên âm + phân tích", () => {
     const audit = w.eval(`(()=>{
       const byTopic = window.KR_EXAM_WORDS || {};
       const counts = {};
@@ -95,9 +95,9 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
       }
       return { total, counts, bad };
     })()`) as { total: number; counts: Record<string, number>; bad: string[] };
-    expect(audit.total).toBe(882);
-    expect(audit.counts["topik1"]).toBe(320);
-    expect(audit.counts["dongtu"]).toBe(124);
+    expect(audit.total).toBe(820);
+    expect(audit.counts["topik1"]).toBe(303);
+    expect(audit.counts["dongtu"]).toBe(117);
     expect(audit.bad).toEqual([]);
   });
 
@@ -116,7 +116,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
       }));
       return { entries, missing, incomplete };
     })()`) as { entries: number; missing: string[]; incomplete: string[] };
-    expect(audit.entries).toBe(5022); // 5.042 - 143 lượt cụm ghép đã tách + 18 mục mới + 105 tham chiếu thành phần
+    expect(audit.entries).toBe(5039); // audit 28/12: -20 lượt lemma/trùng + 24 mục gloss còn thiếu; kiểm chứng 29/12: +14 mục nút + ngoài kho (5.025 -> 5.039)
     expect(audit.missing).toEqual([]);
     expect(audit.incomplete).toEqual([]);
   });
@@ -175,7 +175,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
     expect(audit.synOutside).toBe(0);
     expect(audit.homOutside).toBe(0);
     expect(audit.foundationUnresolved).toBe(0);
-  });
+  }, 60000);
 
   it("thêm từ luyện đề qua nút +: đánh dấu topic gốc, không tạo mục trống ở Luyện đề", () => {
     // 알맞다 trước đây chưa có trong kho (thêm vào sẽ trống ví dụ).
@@ -222,4 +222,53 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
       expect(word.exG).toBeTruthy();
     }
   });
+
+  it("quét render thật exampleBlocksHTML toàn kho + related/homonym: 0 nút + ngoài kho, bấm + không tạo ex:[]", () => {
+    // Kiểm chứng 29/12/2026: test cũ chỉ quét glossClauseItems nên bỏ qua
+    // glossMissingItems bổ sung runtime và báo 0 ngoài kho sai thực tế
+    // (14 nút + tạo thẻ trống). Quét đường render thật mà người học thấy.
+    const audit = w.eval(`(()=>{
+      const khoId = new Set();
+      TOPICS.forEach(t=>(t.words||[]).forEach(x=>khoId.add(wordIdentity(x))));
+      const covered = (v)=>{
+        if(khoId.has(wordIdentity(v))) return true;
+        const comps = phraseComponents(v.kr);
+        return !!comps && comps.every(([kr,vi])=>khoId.has(wordIdentity({kr,vi})));
+      };
+      const outside = new Map(); let plus = 0;
+      const scan = (html)=>{
+        for(const m of html.matchAll(/data-kr="([^"]*)" data-vi="([^"]*)"/g)){
+          plus++;
+          const v = {kr:m[1], vi:m[2]};
+          if(!covered(v)) outside.set(v.kr+'\\u0000'+v.vi, v);
+        }
+      };
+      const exSet = new Set();
+      TOPICS.forEach(t=>(t.words||[]).forEach(x=>(x.ex||[]).forEach(e=>exSet.add(e))));
+      for(const e of exSet) scan(exampleBlocksHTML([e]));
+      Object.values(window.KR_RELATED_EXAMPLES||{}).forEach(v=>(v.ex||[]).forEach(e=>scan(exampleBlocksHTML([e]))));
+      Object.values(window.KR_HOM_GLOSS||{}).forEach(g=>scan(formatGrammar(g)));
+      return {plus, outside:[...outside.values()]};
+    })()`) as { plus: number; outside: { kr: string; vi: string }[] };
+    expect(audit.plus).toBeGreaterThan(10000);
+    expect(audit.outside).toEqual([]);
+    // 14 định danh từng ngoài kho nay là mục thật đủ ví dụ; dạng chia suy
+    // về gốc trong kho.
+    const fixed = w.eval(`(()=>{
+      const words = ['장모님','개학하다','채용하다','좌회전하다','우회전하다','직진하다',
+        '반대쪽','등산하다','삼월','유학하다','가득하다','삼각형','2호선','급'];
+      return words.map(kr=>{
+        const occ = glossOccurrences(kr);
+        return {kr, n:occ.length, ex:occ[0]?.ex?.length||0, roman:occ[0]?.roman||''};
+      });
+    })()`) as { kr: string; n: number; ex: number; roman: string }[];
+    for (const row of fixed) {
+      expect(row.n, row.kr).toBeGreaterThan(0);
+      expect(row.ex, row.kr).toBeGreaterThan(0);
+      expect(row.roman, row.kr).toBeTruthy();
+    }
+    expect(w.eval(`glossAddTarget('던지지','đừng ném').kr`)).toBe("던지다");
+    expect(w.eval(`glossAddTarget('만지지','đừng chạm').kr`)).toBe("만지다");
+    expect(w.eval(`glossAddTarget('밀어','đẩy').kr`)).toBe("밀다");
+  }, 60000);
 });
