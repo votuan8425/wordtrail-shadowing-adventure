@@ -271,7 +271,7 @@ describe("Kiến thức nền tảng TOPIK I — từ vựng nền tảng (đợ
     // Ghi theo định danh từ và đồng bộ xuyên topic (TOPIK I + topic gốc);
     // đồng âm khác nghĩa là định danh khác nhau nên học riêng.
     expect(html).toContain("if(!topicId || !kr || foundationWordIsLearned(topicId, kr)) return false;");
-    expect(html).toContain("setLearnedEntry(identityOf(topicId, kr),");
+    expect(html).toContain("setLearnedEntry(item ? wordIdentity(item.word) : identityOf(topicId, kr),");
     expect(html).toContain("✓ Đã học");
   });
 });

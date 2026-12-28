@@ -167,7 +167,9 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
         foundationRefs: refs.length, foundationUnresolved: unresolved,
       };
     })()`) as { examTotal:number; examOutside:number; glossTotal:number; glossOutside:number; synTotal:number; synOutside:number; homTotal:number; homOutside:number; foundationRefs:number; foundationUnresolved:number };
-    expect(audit.examTotal).toBe(3021);
+    // 28/12/2026: gộp trùng định danh + tách cụm thành thành phần nên
+    // số mục duy nhất giảm 3021 -> 3014, vẫn 0 ngoài kho.
+    expect(audit.examTotal).toBe(3014);
     expect(audit.examOutside).toBe(0);
     expect(audit.glossOutside).toBe(0);
     expect(audit.synOutside).toBe(0);
@@ -189,7 +191,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
       .every(o=>o.word.ex && o.word.ex.length && o.word.ex[0].vi && o.word.ex[0].g)`)).toBe(true);
   });
 
-  it("từ đã lưu trên máy dạng trống ví dụ được điền ví dụ khi nạp app", () => {
+  it("từ đã lưu dạng trống ví dụ: gỡ mục trùng runtime, thẻ kho có ví dụ đầy đủ", () => {
     const seeded = loadApp([
       { kr: "알맞다", vi: "phù hợp", roman: "al-mat-da", ex: [] },
       { kr: "쓰다", vi: "đội (mũ)", roman: "sseu-da", ex: [] },
@@ -198,18 +200,26 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
     const audit = seeded.w.eval(`(()=>{
       const t = TOPICS.find(x=>x.id==='luyen-de');
       const stored = JSON.parse(localStorage.getItem('kr_exam_words') || '[]');
+      const occEx = (kr,vi)=>wordOccurrences(wordIdentity({kr,vi}))
+        .filter(o=>o.topicId!=='luyen-de')
+        .map(o=>({exLen:(o.word.ex||[]).length, exVi:o.word.ex?.[0]?.vi||'',
+          exG:o.word.ex?.[0]?.g||''}));
       return {
-        words: t.words.map(x=>({kr:x.kr, exLen:(x.ex||[]).length,
-          exVi:x.ex?.[0]?.vi||'', exG:x.ex?.[0]?.g||''})),
-        storedExLens: stored.map(x=>(x.ex||[]).length),
+        words: t ? t.words.map(x=>({kr:x.kr})) : [],
+        stored,
+        storeEx: [...occEx('알맞다','phù hợp'), ...occEx('쓰다','đội, đeo, che (mũ, kính, ô)')],
       };
-    })()`) as { words: { kr: string; exLen: number; exVi: string; exG: string }[]; storedExLens: number[] };
-    expect(audit.words).toHaveLength(2);
-    for (const word of audit.words) {
-      expect(word.exLen, word.kr).toBeGreaterThan(0);
-      expect(word.exVi, word.kr).toBeTruthy();
-      expect(word.exG, word.kr).toBeTruthy();
+    })()`) as { words: { kr: string }[]; stored: unknown[];
+      storeEx: { exLen: number; exVi: string; exG: string }[] };
+    // Hai từ đã có mục đầy đủ trong kho: mục runtime trùng bị gỡ (khử
+    // trùng 28/12/2026), thẻ học lấy từ kho nên vẫn có ví dụ đầy đủ.
+    expect(audit.words).toEqual([]);
+    expect(audit.stored).toEqual([]);
+    expect(audit.storeEx.length).toBeGreaterThan(0);
+    for (const word of audit.storeEx) {
+      expect(word.exLen).toBeGreaterThan(0);
+      expect(word.exVi).toBeTruthy();
+      expect(word.exG).toBeTruthy();
     }
-    expect(audit.storedExLens.every((n) => n > 0)).toBe(true);
   });
 });

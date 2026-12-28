@@ -4058,6 +4058,23 @@ function rebuildWordIndex(){
   _occPos = 0;
   TOPICS.forEach(indexTopic);
 }
+// Chuẩn hóa cách viết nghĩa theo định danh: cùng một từ/nghĩa nằm ở nhiều
+// topic nhưng nghĩa ghi hơi khác nhau (주문하다 "gọi món" / "gọi món, đặt
+// món", 개 lượng từ hai cách ghi...) khiến người học thấy như từ bị lặp
+// trùng. Chọn cách ghi đầy đủ nhất cho mọi mục cùng định danh; đồng âm
+// khác nghĩa (định danh khác) giữ riêng. Tiến độ theo định danh không đổi.
+(function canonicalizeWordMeanings(){
+  const best = new Map();
+  TOPICS.forEach(t=>(t.words||[]).forEach(w=>{
+    const id = wordIdentity(w);
+    const cur = best.get(id);
+    if(!cur || String(w.vi||'').length > String(cur.vi||'').length) best.set(id, w);
+  }));
+  TOPICS.forEach(t=>(t.words||[]).forEach(w=>{
+    const b = best.get(wordIdentity(w));
+    if(b && b.vi) w.vi = b.vi;
+  }));
+})();
 rebuildWordIndex();
 
 let _learnedByIdentity = new Map();   // định danh -> Map<topicId, entry>
@@ -4121,7 +4138,7 @@ function learnedStats(){
   if(_statsCache && _statsCache.version===_dataVersion && _statsCache.today===today)
     return _statsCache.stats;
   const stats = {total:0, due:0, todayNew:0, hard:0, leitner:[0,0,0,0,0,0],
-    rangeCounts:{today:0, today_yesterday:0, week:0, '2weeks':0, all:0, difficult:0},
+    rangeCounts:{due:0, today:0, today_yesterday:0, week:0, '2weeks':0, all:0, difficult:0},
     chartCounts:{}};
   const cutoffs = {today, today_yesterday:addDays(today,-1), week:addDays(today,-6), '2weeks':addDays(today,-13)};
   _learnedByIdentity.forEach((_, identity)=>{
@@ -4141,6 +4158,7 @@ function learnedStats(){
     if(difficultRep(identity)) stats.hard++;
   });
   stats.rangeCounts.difficult = stats.hard;
+  stats.rangeCounts.due = stats.due;
   _statsCache = {version:_dataVersion, today, stats};
   return stats;
 }
@@ -4227,25 +4245,50 @@ function mergeLearnedEntries(entries){
 // Chuẩn hóa + đồng bộ dữ liệu đã học/từ khó cũ: khóa cũ chỉ có mặt chữ được
 // đổi sang định danh theo nghĩa của từ trong topic đó, rồi lan sang mọi topic
 // chứa cùng từ. Không mất tiến độ; đồng âm khác nghĩa không bị gộp.
+// Chuẩn hóa khóa đã học/từ khó cũ về định danh hiện tại: khóa mặt chữ trần
+// của đồng âm (findTopicWord trả null khi topic có nhiều nghĩa) và khóa
+// 'khác:<nghĩa>' không khớp bảng nghĩa đều được phân giải về định danh
+// trong kho — nếu không, từ đã học vẫn hiện nút + ở mục TỪ VỰNG MỚI.
+function resolveLegacyIdentity(topicId, key){
+  if(!key.includes('\u0000')){
+    if(topicId==='topik1' && key==='개') return '개\u0000chó';
+    const w = findTopicWord(topicId, key);
+    if(w) return wordIdentity(w);
+    const inTopic = (_topicWordsByKr.get(topicId) || new Map()).get(key);
+    if(inTopic && inTopic.length) return wordIdentity(inTopic[0]);
+    const occ = _occByKr.get(key) || [];
+    const ids = [...new Set(occ.map(o=>wordIdentity(o.word)))];
+    if(ids.length===1) return ids[0];
+    return key;
+  }
+  if(key.includes('\u0000khác:')){
+    const kr = key.split('\u0000')[0];
+    const vi = key.split('\u0000khác:')[1] || '';
+    const normalized = wordIdentity({kr, vi});
+    if(!normalized.includes('khác:')) return normalized;
+    const occ = _occByKr.get(kr) || [];
+    const byId = new Map();
+    occ.forEach(o=>{ const id = wordIdentity(o.word); if(!byId.has(id)) byId.set(id, o.word); });
+    if(byId.size===1) return [...byId.keys()][0];
+    const toks = x=>new Set(String(x||'').toLowerCase().replace(/\([^)]*\)/g,' ')
+      .split(/[^0-9a-zà-ỹ]+/).filter(t=>t.length>=2));
+    const vt = toks(vi);
+    let best = null, bestScore = 0;
+    for(const [id, w] of byId){
+      const score = [...toks(w.vi)].filter(t=>vt.has(t)).length;
+      if(score>bestScore){ best = id; bestScore = score; }
+    }
+    if(best && bestScore>0) return best;
+  }
+  return key;
+}
 function syncLearnedAcrossTopics(){
   let changed = false;
   const byIdentity = new Map();
   Object.keys(learned).forEach(topicId=>{
     Object.keys(learned[topicId]||{}).forEach(key=>{
       const entry = learned[topicId][key];
-      let identity = key;
-      if(!key.includes('\u0000')){
-        const w = findTopicWord(topicId, key);
-        if(w) identity = wordIdentity(w);
-        else if(topicId==='topik1' && key==='개') identity = '개\u0000chó'; // trước đây TOPIK I chỉ có 개 = chó
-      }else if(key.includes('\u0000khác:')){
-        // Nghĩa đồng âm bổ sung sau (쓰다 đội/dùng, 반 nửa...): khóa cũ
-        // dạng 'khác:<nghĩa>' được chuẩn hóa về định danh nghĩa mới.
-        const kr = key.split('\u0000')[0];
-        const vi = key.split('\u0000khác:')[1] || '';
-        const normalized = wordIdentity({kr, vi});
-        if(!normalized.includes('khác:')) identity = normalized;
-      }
+      const identity = resolveLegacyIdentity(topicId, key);
       if(identity!==key) changed = true;
       // Cụm ghép đã tách (돈을 바꾸다 -> 돈 + 바꾸다): tiến độ của cụm cũ
       // chuyển sang cả hai từ thành phần, không mất tiến độ.
@@ -4273,17 +4316,7 @@ function syncLearnedAcrossTopics(){
   const hardByIdentity = new Map();
   Object.keys(difficult).forEach(topicId=>{
     (difficult[topicId]||[]).forEach(key=>{
-      let identity = key;
-      if(!key.includes('\u0000')){
-        const w = findTopicWord(topicId, key);
-        if(w) identity = wordIdentity(w);
-        else if(topicId==='topik1' && key==='개') identity = '개\u0000chó';
-      }else if(key.includes('\u0000khác:')){
-        const kr = key.split('\u0000')[0];
-        const vi = key.split('\u0000khác:')[1] || '';
-        const normalized = wordIdentity({kr, vi});
-        if(!normalized.includes('khác:')) identity = normalized;
-      }
+      const identity = resolveLegacyIdentity(topicId, key);
       if(identity!==key) changed = true;
       const comps = !key.includes('\u0000') ? phraseComponents(key) : null;
       const identities = comps ? comps.map(([kr,vi])=>wordIdentity({kr,vi})) : [identity];
@@ -4318,6 +4351,22 @@ function ensureExamTopic(){
     // bản đã lưu (tiến độ đã chuyển sang từ thành phần ở syncLearned).
     const beforeSplitLen = t.words.length;
     t.words = t.words.filter(w=>!phraseComponents(w.kr));
+    // Khử trùng bản đã lưu: cùng định danh chỉ giữ một mục; từ nay đã có
+    // mục đầy đủ trong kho topic thì gỡ khỏi topic runtime (tránh lặp
+    // trùng hai mục cùng từ, tiến độ đồng bộ theo định danh ở kho).
+    {
+      const seenIds = new Set();
+      t.words = t.words.filter(w=>{
+        const occ = _occByKr.get(w.kr) || [];
+        const byId = new Map();
+        occ.forEach(o=>{ const id = wordIdentity(o.word); if(!byId.has(id)) byId.set(id, o.word); });
+        if(byId.size===1) w.vi = [...byId.values()][0].vi;
+        const id = wordIdentity(w);
+        if(seenIds.has(id)) return false;
+        seenIds.add(id);
+        return !wordOccurrences(id).length;
+      });
+    }
     // Từ đã thêm từ luyện đề trước đây có thể đang trống ví dụ (ex:[]):
     // nay từ đã có mục đầy đủ trong kho thì lấy ví dụ + roman của kho
     // điền vào bản đã lưu trên máy, ghi lại localStorage một lần.
@@ -5438,6 +5487,37 @@ function refreshGlossAddButtons(root, onlyIdentity){
     b.title = label;
   });
 }
+// Làm mới trạng thái MỌI nút +/✓ đang hiện (gloss TỪ VỰNG MỚI, giải thích
+// luyện đề, đáp án A/B/C/D trắc nghiệm + luyện đề, kiến thức nền tảng) sau
+// mỗi lần thêm/gỡ — trước đây chỉ nút gloss cùng định danh được làm mới nên
+// các nút còn lại của cùng từ vẫn hiện + dù đã học (user báo 28/12/2026).
+function refreshAllAddButtons(root){
+  const scope = root || document;
+  refreshGlossAddButtons(scope);
+  scope.querySelectorAll('.exam-vocab-add[data-kr]').forEach(b=>{
+    const done = examWordIsLearned({kr:b.dataset.kr, vi:b.dataset.vi});
+    b.classList.toggle('done', done);
+    b.setAttribute('aria-pressed', String(done));
+    b.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
+    b.textContent = b.classList.contains('exam-opt-add') ? (done ? '✓' : '+') : (done ? '✓ Đã học' : '+ Đã học');
+  });
+  scope.querySelectorAll('.opt-add[data-kr]').forEach(b=>{
+    const done = examWordIsLearned({kr:b.dataset.kr, vi:b.dataset.vi});
+    b.classList.toggle('done', done);
+    b.setAttribute('aria-pressed', String(done));
+    b.textContent = done ? '✓' : '+';
+    const label = (done ? 'Gỡ khỏi danh sách học: ' : 'Thêm vào danh sách học: ') + b.dataset.kr;
+    b.setAttribute('aria-label', label);
+    b.title = label;
+  });
+  scope.querySelectorAll('[data-fdn-add-kr]').forEach(b=>{
+    const done = foundationWordIsLearned(b.dataset.fdnAddTopic, b.dataset.fdnAddKr);
+    b.classList.toggle('done', done);
+    b.setAttribute('aria-pressed', String(done));
+    b.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
+    b.textContent = done ? '✓ Đã học' : '+ Đã học';
+  });
+}
 function glossAllDict(){
   if(!_allDictCache){
     _allDictCache = {};
@@ -5583,7 +5663,10 @@ function glossUnitItem(htmlHead, vi, add, note){
   return {html:`${htmlHead}: ${escHtml(vi)}${note?` (${escHtml(note)})`:''}`, add:add||null, content:true};
 }
 function glossParticleNote(surface, rest, particles){
-  return `${surface} = ${rest} + ${particles.map(p=>`${p} (${GLOSS_PARTICLE_DESC[p]||'tiểu từ'})`).join(' + ')}`;
+  // User chốt 28/12/2026: mục TỪ VỰNG MỚI chỉ hiện từ gốc trần + nghĩa gốc
+  // (도서관: thư viện), không hiện dạng dính trợ từ (도서관에서: ở thư viện)
+  // hay ghi chú "từ + trợ từ" nữa.
+  return null;
 }
 // Một token = một từ nội dung (hoặc tiểu từ đứng riêng).
 // ctx: {prev, next} token kề để phân biệt bổ nghĩa/danh từ+tiểu từ, chỉ định từ.
@@ -5689,7 +5772,7 @@ function glossSplitUnit(tokRaw, meaning, breakdown, ctx){
   if(copNoun){
     const picked = glossPickDisplayVi(copNoun, hint, bd[copNoun] || bd[tok]);
     if(picked) return {...glossUnitItem(
-      `<b lang="ko">${escHtml(surface)}</b> (${escHtml(copNoun)} + 이다, ${escHtml(qLabel(cop.label))})`,
+      `<b lang="ko">${escHtml(copNoun)}</b>`,
       picked.vi, picked.add), kind:'copula', base:copNoun};
   }
   // Từ nguyên vẹn trong kho/từ điển (đồng âm chọn nghĩa khớp ngữ cảnh).
@@ -5721,7 +5804,7 @@ function glossSplitUnit(tokRaw, meaning, breakdown, ctx){
     const base = timeM[1];
     const vi = base==='전' ? 'trước' : base==='후' ? 'sau' : 'vì, nguyên nhân';
     const add = glossCanonical(base, vi) || {kr:base, vi, roman:''};
-    return {...glossUnitItem(`<b lang="ko">${escHtml(surface)}</b>`, vi, add, `${base} + 에`),
+    return {...glossUnitItem(`<b lang="ko">${escHtml(base)}</b>`, vi, add),
       kind:'time', base};
   }
   // Nghĩa phân bổ ghi sẵn trong ngoặc của mệnh đề gốc.
@@ -5988,8 +6071,42 @@ function glossClauseItems(clause, suffix){
     const parts = head.split(/\s+/).map(t=>glossTokenInfo(t, glossAllDict(), meaning));
     if(parts.every(Boolean)) return parts;
   }
-  return [{html:`<b lang="ko">${escHtml(head)}</b>: ${escHtml(meaning)}${suffix||''}`,
-           add:glossAddTarget(head, meaning)}];
+  const add = glossAddTarget(head, meaning);
+  // Đầu mục một token dính trợ từ/đuôi "là" (도서관에서: ở thư viện,
+  // 날씨가: thời tiết (chủ ngữ), 얼마예요?: bao nhiêu tiền?): hiện từ gốc
+  // trần + nghĩa gốc, đúng từ được thêm bằng nút +.
+  if(add && !/\s/.test(head) && add.kr!==head && head.startsWith(add.kr)
+     && !phraseComponents(add.kr)){
+    const rest = head.slice(add.kr.length).replace(/[?!.]+$/,'');
+    const particleLike = GLOSS_PARTICLE_SUFFIXES.includes(rest)
+      || ['이에요','예요','입니다','입니까','이었어요','였어요','인가요','일까요','들','이에요?'].includes(rest)
+      || glossStripParticleChain(head, false, meaning)?.rest===add.kr;
+    if(particleLike)
+      return [{html:`<b lang="ko">${escHtml(add.kr)}</b>: ${escHtml(add.vi)}${suffix||''}`, add}];
+  }
+  return [{html:`<b lang="ko">${escHtml(head)}</b>: ${escHtml(meaning)}${suffix||''}`, add}];
+}
+// Khử trùng mục TỪ VỰNG MỚI trong cùng một câu ví dụ: cùng một từ xuất hiện
+// hai lần (một mục nghĩa + một mục ghi chú chia dạng "quá khứ -았/었어요",
+// 것 + 을 rồi 것 + 이...) chỉ giữ một mục — ưu tiên mục có nghĩa thật, bỏ
+// mục ghi chú ngữ pháp thuần của cùng từ.
+function dedupeGlossItems(items){
+  const seen = new Map();
+  const out = [];
+  const isMeta = (it)=>{
+    const text = it.html.replace(/<[^>]+>/g,'');
+    const meaning = text.slice(text.indexOf(':')+1).trim();
+    return /^(quá khứ|hiện tại|tương lai|chia |dạng |đuôi|tiểu từ|trợ từ|kính ngữ|bổ nghĩa|định ngữ|danh từ hóa|nối câu|phủ định|mẫu|cấu trúc)/.test(meaning)
+      || /[가-힣]\s*chia\s/.test(meaning);
+  };
+  for(const it of items){
+    if(!it.add){ out.push(it); continue; }
+    const id = wordIdentity(it.add);
+    const prevIdx = seen.get(id);
+    if(prevIdx===undefined){ seen.set(id, out.length); out.push(it); continue; }
+    if(isMeta(out[prevIdx]) && !isMeta(it)) out[prevIdx] = it;
+  }
+  return out;
 }
 function glossTokenInfoInner(tok, allDict){
   if(KR_ADV[tok])
@@ -6324,6 +6441,50 @@ function freshSessionWords(words){
   words.forEach(w=>{ const k=wordKey(w); if(seen.has(k)) return; seen.add(k); const c={...w}; delete c._qMode; out.push(c); });
   return shuffleInPlace(out);
 }
+// Thứ tự phiên Ôn tập (user chốt 28/12/2026): KHÔNG ưu tiên từ học gần
+// đây. Từ được chia nhóm theo tuổi kể từ ngày học đầu (entry.d): học càng
+// lâu nhóm càng đứng trước (>30 ngày, 15–30, 8–14, 4–7, 2–3, hôm qua,
+// hôm nay), trong mỗi nhóm xáo trộn ngẫu nhiên — mỗi lần vào phiên thứ tự
+// khác nhau, nhưng từ cũ luôn được đưa lên đầu thay vì chìm cuối khi chọn
+// khoảng "Tất cả". Áp dụng mọi chế độ ôn (thẻ/trắc nghiệm/gõ/ghép cặp).
+function reviewAgeBucket(entry){
+  if(!entry || !entry.d) return 3; // từ khó chưa học: nhóm giữa
+  const age = Math.round((Date.parse(todayStr()) - Date.parse(entry.d)) / 86400000);
+  if(age>30) return 0;
+  if(age>14) return 1;
+  if(age>7) return 2;
+  if(age>3) return 3;
+  if(age>1) return 4;
+  if(age===1) return 5;
+  return 6;
+}
+function reviewDueBucket(entry){
+  if(!entry || !entry.next) return 6;
+  const overdue = Math.round((Date.parse(todayStr()) - Date.parse(entry.next)) / 86400000);
+  if(overdue>30) return 0;
+  if(overdue>14) return 1;
+  if(overdue>7) return 2;
+  if(overdue>3) return 3;
+  if(overdue>1) return 4;
+  if(overdue===1) return 5;
+  return 6;
+}
+function orderReviewWords(words, byDue){
+  const seen = new Set(); const uniq = [];
+  words.forEach(w=>{
+    const k = wordKey(w);
+    if(seen.has(k)) return;
+    seen.add(k);
+    const c = {...w}; delete c._qMode; uniq.push(c);
+  });
+  const buckets = [[],[],[],[],[],[],[]];
+  uniq.forEach(w=>{
+    const entry = (w._topicId && learnedEntryOf(w._topicId, w))
+      || (learnedRep(wordIdentity(w)) || {}).entry || null;
+    buckets[byDue ? reviewDueBucket(entry) : reviewAgeBucket(entry)].push(w);
+  });
+  return buckets.flatMap(b=>shuffleInPlace(b));
+}
 function uniqueCount(words){ return new Set(words.map(wordKey)).size; }
 function missedCount(words){ return words._rq ? words._rq.size : 0; }
 let _lastUtterance = null; // keep a reference alive - prevents early cutoff in some browsers
@@ -6435,11 +6596,15 @@ function allLearnedWordsFlat(){
 const REVIEW_RANGE_DAYS = {today:0, today_yesterday:1, week:6, '2weeks':13}; // gồm hôm nay: 7 / 14 ngày
 function wordsInRange(range){
   if(range==='difficult') return difficultWordsFlat();
-  const cutoff = range==='all' ? null : addDays(todayStr(), -REVIEW_RANGE_DAYS[range]);
+  const today = todayStr();
+  const cutoff = range==='all' || range==='due' ? null : addDays(today, -REVIEW_RANGE_DAYS[range]);
   const reps = [];
   _learnedByIdentity.forEach((_, identity)=>{
     const rep = learnedRep(identity);
-    if(rep && (!cutoff || rep.entry.d>=cutoff)) reps.push(rep);
+    if(!rep) return;
+    // "Đến hạn học lại": ngày ôn Leitner <= hôm nay (gồm quá hạn).
+    if(range==='due'){ if(rep.entry.next<=today) reps.push(rep); return; }
+    if(!cutoff || rep.entry.d>=cutoff) reps.push(rep);
   });
   reps.sort((a,b)=>a.pos-b.pos);
   return reps.map(r=>({...r.word, _topicId:r.topicId}));
@@ -7008,15 +7173,41 @@ function examVocabOf(q, type, qIndex){
   const full = (typeof window!=='undefined' && window.KR_TOPIK_EXAM_VOCAB_FULL) || {};
   const byType = type && Array.isArray(full[type.id]) ? full[type.id] : [];
   const extra = Number.isInteger(qIndex) && Array.isArray(byType[qIndex]) ? byType[qIndex] : [];
-  const seen = new Set();
   const text = examQuestionText(q);
-  return [...key, ...extra].map(w=>examVocabWithForm(w, text)).filter(w=>{
-    if(!w || !String(w.kr||'').trim() || !String(w.vi||'').trim()) return false;
-    const id = String(w.kr).trim() + '\u0000' + String(w.vi).trim();
-    if(seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
+  // Cụm ghép đã tách (봉사 활동, 돈을 바꾸다...) hiện thành từng từ thành
+  // phần riêng như kho từ, không còn một mục cụm; cùng một từ xuất hiện
+  // hai lần trong một câu (하다 "làm" + 하다 "quyết định (-기로 하다)")
+  // gộp thành một mục, nghĩa nối nhau, nút +/✓ duy nhất theo định danh.
+  const expanded = [];
+  for(const w of [...key, ...extra]){
+    const comps = w && phraseComponents(String(w.kr||'').trim());
+    if(comps){
+      comps.forEach(([kr, vi])=>{
+        const occ = wordOccurrences(wordIdentity({kr, vi}))[0];
+        expanded.push({kr, vi, roman:occ?occ.word.roman||'':'', key:!!w.key});
+      });
+    }else expanded.push(w);
+  }
+  const byIdentity = new Map();
+  const out = [];
+  for(const raw of expanded){
+    const w = examVocabWithForm(raw, text);
+    if(!w || !String(w.kr||'').trim() || !String(w.vi||'').trim()) continue;
+    const id = wordIdentity(w);
+    const prev = byIdentity.get(id);
+    if(!prev){ byIdentity.set(id, w); out.push(w); continue; }
+    const viParts = String(prev.vi).split(';').map(x=>x.trim()).filter(Boolean);
+    String(w.vi).split(';').map(x=>x.trim()).filter(Boolean).forEach(part=>{
+      if(!viParts.some(x=>x===part || x.includes(part) || part.includes(x))) viParts.push(part);
+    });
+    prev.vi = viParts.join('; ');
+    prev.key = prev.key || w.key;
+    if(!prev.form && w.form){ prev.form = w.form; prev.label = w.label; }
+    if(!prev.roman && w.roman) prev.roman = w.roman;
+    if(!prev.pron && w.pron) prev.pron = w.pron;
+  }
+  // Từ trọng tâm vẫn hiện trước phần mở rộng như cũ.
+  return [...out.filter(w=>w.key), ...out.filter(w=>!w.key)];
 }
 const EXAM_PARTICLES = ['에서는','에서','으로','에게','한테','부터','까지','보다','처럼','이랑','하고','을','를','이','가','은','는','에','로','와','과','도','만','의','랑'];
 // Dạng chia bất quy tắc phổ biến để tô màu cả khi từ đã chia trong đề/kịch bản
@@ -7067,12 +7258,23 @@ function highlightExamVocab(html, vocab){
     return pre + '<span class="ev-hl ev-c' + info.color + '">' + escHtml(w) + '</span>';
   });
 }
+function identityIsLearned(identity, kr){
+  const byTopic = _learnedByIdentity.get(identity);
+  if(byTopic && byTopic.size) return true;
+  // Khóa cũ chỉ có mặt chữ (đồng âm chưa phân nghĩa được lúc đồng bộ):
+  // vẫn coi là đã học để nút hiện ✓ thay vì + như user báo 28/12/2026.
+  if(kr && identity!==kr){
+    const bare = _learnedByIdentity.get(kr);
+    if(bare && bare.size) return true;
+  }
+  return false;
+}
 function examWordIsLearned(w){
   if(!w || !w.kr) return false;
   // Cụm cũ đã tách: coi như đã học khi cả hai từ thành phần đều đã học.
   const comps = phraseComponents(w.kr);
-  if(comps) return comps.every(([kr,vi])=>!!learnedRep(wordIdentity({kr,vi})));
-  return !!learnedRep(wordIdentity(w));
+  if(comps) return comps.every(([kr,vi])=>identityIsLearned(wordIdentity({kr,vi}), kr));
+  return identityIsLearned(wordIdentity(w), w.kr);
 }
 // Thêm từ vựng luyện đề vào mục đã học, dùng chung hệ thống kr_learned:
 // từ đã có trong một topic thì đánh dấu theo topic đó; từ chưa có topic nào
@@ -7180,7 +7382,7 @@ function examOptionAddHTML(q, type, qIndex, optionText){
   if(i<0) return '';
   const w = examVocabOf(q, type, qIndex)[i];
   const done = examWordIsLearned(w);
-  return `<button type="button" class="exam-vocab-add exam-opt-add ev-c${i%4}${done?' done':''}" data-vocab-i="${i}" aria-pressed="${done}" aria-label="${done?'Gỡ khỏi danh sách học':'Thêm vào danh sách học'}: ${escHtml(w.kr)}" title="${done?'Bấm để gỡ khỏi danh sách học':'Thêm vào danh sách học'}">${done?'✓':'+'}</button>`;
+  return `<button type="button" class="exam-vocab-add exam-opt-add ev-c${i%4}${done?' done':''}" data-vocab-i="${i}" data-kr="${escHtml(w.kr)}" data-vi="${escHtml(w.vi)}" aria-pressed="${done}" aria-label="${done?'Gỡ khỏi danh sách học':'Thêm vào danh sách học'}: ${escHtml(w.kr)}" title="${done?'Bấm để gỡ khỏi danh sách học':'Thêm vào danh sách học'}">${done?'✓':'+'}</button>`;
 }
 function examVocabHTML(q, type, qIndex){
   const vocab = examVocabOf(q, type, qIndex);
@@ -7194,7 +7396,7 @@ function examVocabHTML(q, type, qIndex){
     return `<div class="exam-vocab-row">
         <span class="exam-vocab-dot ev-c${i%4}" aria-hidden="true"></span>
         <div class="exam-vocab-main"><span class="exam-vocab-kr ev-c${i%4}" lang="ko">${escHtml(w.kr)}</span>${form}${w.pron?` <span class="exam-vocab-pron">${escHtml(w.pron)}</span>`:''}${w.roman?` <span class="exam-vocab-roman">${escHtml(w.roman)}</span>`:''}<span class="exam-vocab-vi ev-c${i%4}">= ${escHtml(w.vi)}</span></div>
-        <button class="exam-vocab-add ev-c${i%4}${done?' done':''}" data-vocab-i="${i}" type="button" aria-pressed="${done}" title="${done?'Bấm để gỡ khỏi danh sách học':'Thêm vào danh sách học'}">${done?'✓ Đã học':'+ Đã học'}</button>
+        <button class="exam-vocab-add ev-c${i%4}${done?' done':''}" data-vocab-i="${i}" data-kr="${escHtml(w.kr)}" data-vi="${escHtml(w.vi)}" type="button" aria-pressed="${done}" title="${done?'Bấm để gỡ khỏi danh sách học':'Thêm vào danh sách học'}">${done?'✓ Đã học':'+ Đã học'}</button>
       </div>`;
   };
   const keyRows = vocab.slice(0,keyCount).map(rowHTML).join('');
@@ -7817,13 +8019,16 @@ function foundationWordOf(ref){
 // đồng âm khác nghĩa (눈 mắt/tuyết) học riêng, không ghi trùng cùng một mục.
 function foundationWordIsLearned(topicId, kr){
   if(!topicId || !kr) return false;
-  const w = findTopicWord(topicId, kr);
-  return !!(w && learnedEntryOf(topicId, w));
+  // Dùng đúng mục đang hiển thị (foundationWordOf): topic chứa đồng âm
+  // nhiều nghĩa thì findTopicWord trả null khiến nút luôn hiện + dù đã học.
+  const item = foundationWordOf([topicId, kr]);
+  return !!(item && identityIsLearned(wordIdentity(item.word), kr));
 }
 function addFoundationWordToLearned(topicId, kr){
   if(!topicId || !kr || foundationWordIsLearned(topicId, kr)) return false;
+  const item = foundationWordOf([topicId, kr]);
   const today = todayStr();
-  setLearnedEntry(identityOf(topicId, kr),
+  setLearnedEntry(item ? wordIdentity(item.word) : identityOf(topicId, kr),
     {d:today, lvl:1, next:addDays(today, LEITNER_DAYS[1])}, topicId);
   saveLearned();
   return true;
@@ -7917,7 +8122,7 @@ function bindFoundationVocabList(refreshList){
       const topicId = b.dataset.fdnAddTopic, kr = b.dataset.fdnAddKr;
       let done;
       if(foundationWordIsLearned(topicId, kr)){
-        removeLearnedIdentity(identityOf(topicId, kr));
+        removeLearnedIdentity(wordIdentity((foundationWordOf([topicId, kr])||{}).word || {kr}));
         done = false;
       }else{
         addFoundationWordToLearned(topicId, kr);
@@ -7927,7 +8132,7 @@ function bindFoundationVocabList(refreshList){
       b.setAttribute('aria-pressed', String(done));
       b.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
       b.textContent = done ? '✓ Đã học' : '+ Đã học';
-      refreshGlossAddButtons(document, identityOf(topicId, kr));
+      refreshAllAddButtons();
       const now = foundationVocabStats();
       const count = document.getElementById('fdnVocabCount');
       if(count) count.textContent = count.textContent.replace(/đã học \d+\/\d+/, `đã học ${now.learned}/${now.unique}`);
@@ -8432,7 +8637,7 @@ function renderExamQuestion(type){
         b.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
         b.textContent = b.classList.contains('exam-opt-add') ? (done ? '✓' : '+') : (done ? '✓ Đã học' : '+ Đã học');
       });
-      refreshGlossAddButtons(document, wordIdentity(w));
+      refreshAllAddButtons();
     };
   });
   const nextBtn = document.getElementById('examNext');
@@ -8520,7 +8725,7 @@ function renderExamResult(type){
         b.title = done ? 'Bấm để gỡ khỏi danh sách học' : 'Thêm vào danh sách học';
         b.textContent = b.classList.contains('exam-opt-add') ? (done ? '✓' : '+') : (done ? '✓ Đã học' : '+ Đã học');
       });
-      refreshGlossAddButtons(document, wordIdentity(w));
+      refreshAllAddButtons();
     };
   });
   document.getElementById('examTypes').onclick=()=>{ stopExamSpeech(); examTypeId=null; examSession=null; render(); };
@@ -8659,7 +8864,7 @@ function renderHome(){
   document.getElementById('statsTabBtn').onclick = goStats;
   bindBottomNav();
   const dueBadge = document.getElementById('dueBadge');
-  if(dueBadge) dueBadge.onclick = ()=>{ reviewRange='all'; inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
+  if(dueBadge) dueBadge.onclick = ()=>{ reviewRange='due'; inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
   const continueBtn = document.getElementById('continueBtn');
   continueBtn.onclick = ()=>{
     if(continueBtn.dataset.action==='review'){ goReview(); return; }
@@ -8777,8 +8982,8 @@ function formatGrammar(g){
   if(_formatGrammarCache.has(g)) return _formatGrammarCache.get(g);
   // Mỗi mệnh đề "từ: giải thích." là một mục TỪ VỰNG MỚI riêng (kèm nút +
   // nếu là từ vựng thật), dạng chia hiện dạng gốc → dạng chia kèm nhãn.
-  const html = g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
-    .flatMap(cl=>glossClauseItems(cl, '.'))
+  const html = dedupeGlossItems(g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
+    .flatMap(cl=>glossClauseItems(cl, '.')))
     .map(glossItemHTML)
     .join('');
   if(_formatGrammarCache.size>4000) _formatGrammarCache.clear();
@@ -8788,11 +8993,75 @@ function formatGrammar(g){
 // Tách giải thích gộp ("신선한 재료로: ...") thành từng mục từ vựng riêng,
 // mỗi mục kèm nút + thêm dạng gốc vào danh sách học (nếu là từ vựng thật).
 const _splitGlossCache = new WeakMap();
+// Bổ sung mục TỪ VỰNG MỚI còn thiếu so với câu ví dụ (user báo 28/12/2026:
+// 여행객이 많아요 chỉ có 여행객, thiếu 많다): dữ liệu gloss của nhiều mục
+// bổ sung chỉ ghi từ chính. Phân giải từng token của câu ví dụ; từ nội
+// dung nào chưa có mục (định danh/mặt chữ/dạng bề mặt đều chưa xuất hiện
+// trong gloss) thì thêm mục riêng dạng gốc → dạng chia + nghĩa kho + nút +.
+// Trợ động từ cấu trúc (-아/어 주다, -고 있다/싶다, -지 마세요/않다,
+// -아야 하다...) không tách mục riêng vì mục động từ chính đã phủ.
+function glossMissingItems(e, items){
+  if(!e || !e.kr || !e.g) return items;
+  const coveredIds = new Set(items.filter(i=>i.add).map(i=>wordIdentity(i.add)));
+  const coveredKr = new Set(items.filter(i=>i.add).map(i=>i.add.kr));
+  const toks = String(e.kr).replace(/[“”"']/g,'').split(/\s+/).filter(Boolean);
+  const out = [...items];
+  toks.forEach((tokRaw, i)=>{
+    const tok = tokRaw.replace(/[,]+$/,'');
+    const surface = tok.replace(/[?!.]+$/,'');
+    if(!/[가-힣]/.test(surface)) return;
+    const prev = (toks[i-1]||'').replace(/[?!.]+$/,'');
+    // Trợ động từ/đuôi cấu trúc đứng sau dạng nối của động từ chính.
+    if(/^(주세요|줘요|줬어요|주셨어요|주다)$/.test(surface) && /(아|어|해|줘|다)$/.test(prev)) return;
+    if(/^(있어요|있습니다|있었어요|있다|없어요|없습니다)$/.test(surface) && /(고|수)$/.test(prev)) return;
+    if(/^(싶어요|싶습니다|싶다|싶었어요)$/.test(surface) && /고$/.test(prev)) return;
+    if(/^(마세요|마십시오|않아요|않습니다|않다|않았어요|못해요|못합니다)$/.test(surface) && /지$/.test(prev)) return;
+    if(/^(해요|합니다|했어요|하다|돼요|됩니다)$/.test(surface) && /(아야|어야|해도|해야|하면|하고)$/.test(prev)) return;
+    let unit = null;
+    try{ unit = glossSplitUnit(tok, e.vi||'', {}, {prev:toks[i-1]||'', next:toks[i+1]||''}); }catch(err){}
+    if(!unit || !unit.content || !unit.add){
+      // Token chưa phân giải (đồng âm 써요/눈이/사과를...): thử tách trợ từ
+      // hoặc dạng chia đã biết; nghĩa nào đã có mục thì coi như đã phủ.
+      const stripped = glossStripParticleChain(surface, false, e.vi||'');
+      const candidates = [];
+      if(stripped) candidates.push(stripped.rest);
+      (krBuildFormMap().formMap.get(surface)||[]).forEach(c=>candidates.push(c.base));
+      const rev = glossReverseBase(surface);
+      if(rev) candidates.push(rev);
+      for(const base of [...new Set(candidates)]){
+        const occ = glossOccurrences(base);
+        if(!occ.length) continue;
+        const byId = new Map();
+        occ.forEach(w=>{ const id = wordIdentity(w); if(!byId.has(id)) byId.set(id, w); });
+        if([...byId.keys()].some(id=>coveredIds.has(id)) || coveredKr.has(base)) return;
+        if(e.g.includes(base)) return;
+        const w = [...byId.values()][0];
+        const add = {kr:base, vi:w.vi, roman:w.roman||''};
+        out.push(glossUnitItem(`<b lang="ko">${escHtml(base)}</b>`, w.vi, add));
+        coveredIds.add(wordIdentity(add)); coveredKr.add(base);
+        return;
+      }
+      return;
+    }
+    const id = wordIdentity(unit.add);
+    if(coveredIds.has(id) || coveredKr.has(unit.add.kr)) return;
+    if(e.g.includes(surface) || e.g.includes(unit.add.kr)) return;
+    // Token đã được một mục khác phủ bằng gốc khác (걸었어요 đã có 걷다,
+    // 들었어요 đã có 듣다...): không thêm mục sai gốc đồng âm (걸다/들다).
+    const candBases = (krBuildFormMap().formMap.get(surface)||[]).map(c=>c.base);
+    const strippedCand = glossStripParticleChain(surface, false, e.vi||'');
+    if(strippedCand) candBases.push(strippedCand.rest);
+    if(candBases.some(b=>coveredKr.has(b))) return;
+    out.push(unit);
+    coveredIds.add(id); coveredKr.add(unit.add.kr);
+  });
+  return dedupeGlossItems(out);
+}
 function splitGlossHTML(e){
   if(!e.g) return '';
   if(_splitGlossCache.has(e)) return _splitGlossCache.get(e);
-  const items = e.g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
-    .flatMap(cl=>glossClauseItems(cl, ''));
+  const items = glossMissingItems(e, dedupeGlossItems(e.g.split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)
+    .flatMap(cl=>glossClauseItems(cl, ''))));
   const html = `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${items.map(glossItemHTML).join('')}</div></div>`;
   _splitGlossCache.set(e, html);
   return html;
@@ -8810,7 +9079,8 @@ function synAddBtn(o){
     }
     inS = S._wordKeySet.has(o.kr+'\u0000'+o.vi);
   }
-  return `<button class="syn-add${inS?' done':''}" data-i="${i}" type="button" title="Thêm vào phiên học">${inS?'✓':'+'}</button>`;
+  const learnedDone = examWordIsLearned(o);
+  return `<button class="syn-add${inS||learnedDone?' done':''}" data-i="${i}" data-in-session="${inS?'1':''}" type="button" title="${learnedDone?'Đã học — bấm để thêm vào phiên học':'Thêm vào phiên học'}">${inS||learnedDone?'✓':'+'}</button>`;
 }
 function relatedContent(k){ return (window.KR_RELATED_EXAMPLES||{})[k]||null; }
 function synFindWord(k,v,r){
@@ -8884,12 +9154,12 @@ function bindExampleSpeakButtons(container){
   refreshGlossAddButtons(container);
   container.querySelectorAll('.gloss-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation();
     toggleExamVocabLearned({kr:b.dataset.kr, vi:b.dataset.vi, roman:b.dataset.roman||''});
-    refreshGlossAddButtons(document, wordIdentity({kr:b.dataset.kr, vi:b.dataset.vi}));
+    refreshAllAddButtons();
   }; });
   container.querySelectorAll('.syn-btn').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const root=container; const t=b.dataset.t;
     root.querySelectorAll('.syn-btn').forEach(x=>{ const on=x===b && !b.classList.contains('on'); x.classList.toggle('on', on); x.setAttribute('aria-pressed',String(on)); });
     root.querySelectorAll('.syn-panel').forEach(p=>{ const open=p.dataset.p===t && b.classList.contains('on'); p.classList.toggle('open', open); p.inert=!open; }); }; });
-  container.querySelectorAll('.syn-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const S=activeSess(); if(b.classList.contains('done')||!S||!S.words) return; const o=window._synAdd[+b.dataset.i]; if(!o) return;
+  container.querySelectorAll('.syn-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const S=activeSess(); if(b.dataset.inSession||!S||!S.words) return; const o=window._synAdd[+b.dataset.i]; if(!o) return; b.dataset.inSession='1';
     if(!S.words.some(x=>x.kr===o.kr&&x.vi===o.vi)) S.words.push(o);
     b.classList.add('done'); b.textContent='✓'; const sub=document.querySelector('.topbar .sub'); if(sub) sub.textContent=(S.idx+1)+'/'+S.words.length; const fill=document.querySelector('.study-progress-fill'); if(fill) fill.style.width=(S.idx/S.words.length*100)+'%'; const rem=document.querySelector('.study-remaining'); if(rem) rem.textContent='còn '+(S.words.length-S.idx-1)+' thẻ'; }; });
   container.querySelectorAll('.speak-btn-sm').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); speak(b.dataset.kr); }; });
@@ -9356,6 +9626,8 @@ function revealMCOptionPairs(options, qMode){
       const add = document.createElement('button');
       add.type = 'button';
       add.className = 'opt-add';
+      add.dataset.kr = o.kr;
+      add.dataset.vi = o.vi;
       const paint = ()=>{
         const done = examWordIsLearned(o);
         add.classList.toggle('done', done);
@@ -9369,7 +9641,7 @@ function revealMCOptionPairs(options, qMode){
       add.onclick = ()=>{
         toggleExamVocabLearned(o);
         paint();
-        refreshGlossAddButtons(document, wordIdentity(o));
+        refreshAllAddButtons();
       };
       wrap.appendChild(add);
     }
@@ -9694,7 +9966,7 @@ function resultCardHTML(title, sub, words){
 }
 
 const REVIEW_RANGE_LABELS = {
-  today:'Hôm nay', today_yesterday:'Hôm nay + hôm qua', week:'7 ngày qua', '2weeks':'14 ngày qua', all:'Tất cả', difficult:'Từ khó'
+  due:'Đến hạn học lại', today:'Hôm nay', today_yesterday:'Hôm nay + hôm qua', week:'7 ngày qua', '2weeks':'14 ngày qua', all:'Tất cả', difficult:'Từ khó'
 };
 function renderReviewScreen(){
   // Số liệu lấy từ cache một vòng (learnedStats); bấm chip khoảng chỉ thay
@@ -9737,9 +10009,11 @@ function renderReviewScreen(){
     const sorted = words
       .map(w=>({w, e:wordEntry(w)}))
       .sort((a,b)=>{
-        const da = a.e && a.e.next<=today ? 0 : 1, db = b.e && b.e.next<=today ? 0 : 1;
-        return da-db || ((a.e?a.e.lvl:0)-(b.e?b.e.lvl:0)) ||
-          String(a.e?a.e.next:'').localeCompare(String(b.e?b.e.next:''));
+        // Học lâu nhất lên trước (cùng cơ chế thứ tự phiên ôn), đến hạn
+        // sớm hơn đứng trước trong cùng ngày học.
+        return String(a.e?a.e.d:'9999').localeCompare(String(b.e?b.e.d:'9999')) ||
+          String(a.e?a.e.next:'').localeCompare(String(b.e?b.e.next:'')) ||
+          ((a.e?a.e.lvl:0)-(b.e?b.e.lvl:0));
       });
     shown = sorted.slice(0,30);
     return `${words.length>0 ? `
@@ -9750,14 +10024,17 @@ function renderReviewScreen(){
     ${modeTile('rMcBtn','listChecks','#3563a6','Trắc nghiệm',`Chọn đáp án đúng cho ${words.length} từ`)}
     ${modeTile('rMatchBtn','grid','#b5546d','Ghép cặp','Nối từ tiếng Hàn với nghĩa tiếng Việt', words.length<4, 'Cần ít nhất 4 từ')}
   </div>
-  <div class="section-head"><h2>Từ trong khoảng này</h2><span>Đến hạn lên trước</span></div>
+  <div class="section-head"><h2>Từ trong khoảng này</h2><span>Học lâu nhất lên trước, xáo trộn trong nhóm</span></div>
   <div class="rv-word-list">${shown.map(wordRow).join('')}</div>
   ${sorted.length>shown.length ? `<div class="rv-more">… và ${sorted.length-shown.length} từ nữa trong phiên ôn</div>` : ''}
   ` : `
   <div class="empty-state" style="margin-top:16px;">
     <div class="empty-ico">${icon(totalLearned?'checkCircle':'bookOpen')}</div>
-    <h2>${totalLearned ? 'Khoảng này chưa có từ nào' : 'Chưa có từ nào để ôn'}</h2>
-    <p>${totalLearned
+    <h2>${reviewRange==='due' && totalLearned ? 'Không có từ nào đến hạn học lại'
+      : totalLearned ? 'Khoảng này chưa có từ nào' : 'Chưa có từ nào để ôn'}</h2>
+    <p>${reviewRange==='due' && totalLearned
+      ? 'Mọi từ đã học đều chưa tới ngày ôn lại. Bạn có thể chọn khoảng khác ở trên để ôn trước.'
+      : totalLearned
       ? 'Thử chọn khoảng thời gian rộng hơn ở trên, hoặc học thêm từ mới để có thêm từ ôn tập.'
       : 'Học vài từ đầu tiên ở trang chủ, chúng sẽ tự xuất hiện ở đây khi đến lúc ôn.'}</p>
     <div class="empty-actions">
@@ -9781,7 +10058,7 @@ function renderReviewScreen(){
     </div>
     ${totalLearned ? leitnerBarHTML([...stats.leitner]) : ''}
     <div class="rv-hero-note">${due>0
-      ? `Có <b>${due} từ</b> đã đến hạn ôn. Chọn khoảng <b>Tất cả</b> rồi bắt đầu một cách ôn bên dưới để xử lý chúng trước.`
+      ? `Có <b>${due} từ</b> đã đến hạn ôn. Chọn <b>Đến hạn học lại</b> rồi bắt đầu một cách ôn bên dưới để xử lý chúng trước.`
       : totalLearned
         ? 'Không có từ nào đến hạn hôm nay — trí nhớ đang được giữ tốt. Bạn vẫn có thể ôn trước bất cứ lúc nào.'
         : 'Bạn chưa học từ nào. Học vài từ ở trang chủ trước, rồi quay lại đây để ôn nhé.'}</div>
@@ -9825,7 +10102,7 @@ function renderReviewScreen(){
     const startMode = (id, mode, extra)=>{
       const btn = document.getElementById(id);
       if(btn) btn.onclick=()=>{
-        reviewSession = {words:freshSessionWords(words), idx:0, correct:0, wrong:0, ...(extra||{})};
+        reviewSession = {words:orderReviewWords(words, reviewRange==='due'), idx:0, correct:0, wrong:0, ...(extra||{})};
         reviewMode = mode;
         render();
       };
@@ -9844,7 +10121,7 @@ function renderReviewFlashcard(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML(`Đã ôn xong ${uniqueCount(words)} từ!`, 'Trí nhớ vừa được củng cố thêm một vòng.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=orderReviewWords(reviewSession.words, reviewRange==='due'); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
@@ -9881,7 +10158,7 @@ function renderReviewMC(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML('Hoàn thành!', 'Bạn vừa ôn xong một vòng trắc nghiệm.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=orderReviewWords(reviewSession.words, reviewRange==='due'); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
@@ -9935,7 +10212,7 @@ function renderReviewType(){
   const {words, idx} = reviewSession;
   if(idx>=words.length){
     app.innerHTML = resultCardHTML('Hoàn thành!', 'Gõ đúng từ theo trí nhớ là cách nhớ sâu nhất.', words);
-    document.getElementById('again').onclick=()=>{ reviewSession.words=freshSessionWords(reviewSession.words); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
+    document.getElementById('again').onclick=()=>{ reviewSession.words=orderReviewWords(reviewSession.words, reviewRange==='due'); reviewSession.idx=0; reviewSession.correct=0; reviewSession.wrong=0; reviewSession._graded={}; reviewSession._revealed={}; reviewSession._face={}; reviewSession._furthest=0; reviewSession._lastTypeIdx=-1; render(); };
     document.getElementById('menu').onclick=()=>{ reviewMode=null; reviewSession=null; render(); };
     return;
   }
@@ -10034,7 +10311,11 @@ function startMatchRound(){
   // _mid CHỈ là chỉ số cặp: đưa định danh chứa ký tự NUL vào data-mid khiến
   // parser HTML thay NUL bằng U+FFFD, thẻ ghép đúng không bao giờ khớp
   // matched/reviewWord (lỗi "ghép cặp không hoạt động").
-  const chosen = samplePartial(pool, n).map((w,i)=>({...w, _mid:String(i)}));
+  // Ưu tiên từ học lâu: lấy nhóm ứng viên đầu danh sách đã xếp cũ→mới
+  // (gấp 3 số cặp) rồi bốc ngẫu nhiên trong đó, mỗi vòng khác nhau.
+  const ordered = orderReviewWords(pool, reviewRange==='due');
+  const candidates = ordered.slice(0, Math.min(ordered.length, Math.max(n, n*3)));
+  const chosen = samplePartial(candidates, n).map((w,i)=>({...w, _mid:String(i)}));
   matchSession = {
     pairs: chosen,
     left: shuffleInPlace([...chosen]),
