@@ -20,6 +20,23 @@ describe("responsive CSS", () => {
     expect(html).toMatch(/\.bottom-nav\{position:fixed;left:50%;transform:translateX\(-50%\);/);
   });
 
+  it("màn có bottom nav nổi có padding đáy đủ lớn + safe-area, thẻ cuối không bị che", () => {
+    for (const cls of ["page-wrap", "home-wrap", "exam-wrap", "conj-wrap"]) {
+      const rule = html.match(new RegExp(`\\.${cls}\\{padding-bottom:[^}]+\\}`))?.[0] ?? "";
+      expect(rule, cls).toContain("140px");
+      expect(rule, cls).toContain("env(safe-area-inset-bottom");
+    }
+    expect(html).toContain("scroll-padding-bottom:calc(116px + env(safe-area-inset-bottom");
+  });
+
+  it("thẻ luyện chia: nút Lý thuyết/Luyện xếp dọc full-width, không vỡ dòng chữ", () => {
+    const actions = html.match(/\.conj-form-actions\{[^}]+\}/)?.[0] ?? "";
+    expect(actions).toContain("flex-direction:column");
+    const btn = html.match(/\.conj-form-actions button\{[^}]+\}/)?.[0] ?? "";
+    expect(btn).toContain("width:100%");
+    expect(btn).toContain("white-space:nowrap");
+  });
+
   it("pill phạm vi luyện đề co/wrap được trong thẻ 2 cột màn hẹp", () => {
     const pill = html.match(/\.exam-range-pill\{[^}]+\}/)?.[0] ?? "";
     expect(pill).toContain("min-width:0");
