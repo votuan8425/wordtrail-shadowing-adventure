@@ -88,7 +88,7 @@ function startPairSession(app: ReturnType<typeof loadApp>) {
 
 describe("dữ liệu cặp trái nghĩa", () => {
   it("192 cặp / 384 từ, mỗi từ một cặp duy nhất, đủ nghĩa + phiên âm + ví dụ, không thêm từ mới vào kho", () => {
-    expect(html).toContain("/kr-antonym-pairs.js?v=3");
+    expect(html).toContain("/kr-antonym-pairs.js?v=4");
     const app = loadApp();
     expect(app.errors).toEqual([]);
     const audit = app.eval(`(()=>{
@@ -111,7 +111,7 @@ describe("dữ liệu cặp trái nghĩa", () => {
     expect(audit.words).toBe(384); // tiến độ tính theo từ = cặp x 2
     expect(audit.uniqueIds).toBe(384);
     expect(audit.incomplete).toEqual([]);
-    expect(audit.uniqueKho).toBe(3410); // 29/12: gộp 21 định danh trùng do dính trợ từ; bảng số không tính
+    expect(audit.uniqueKho).toBe(3362); // 29/12: gộp 21 định danh trùng do dính trợ từ; bảng số không tính
     expect(audit.hasBright).toBe(true);
     expect(audit.hasCheap).toBe(true);
     expect(audit.bitter).toEqual(["đắng"]); // 쓰다 đắng, không lẫn 쓰다 viết

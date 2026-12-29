@@ -94,7 +94,7 @@ describe("tách mục TỪ VỰNG MỚI mỗi mục một từ", () => {
     w.eval("bindExampleSpeakButtons")(container);
     const text = container.textContent.replace(/\s+/g, " ");
     expect(text).toContain("불: đèn");
-    expect(text).toContain("켜다 → 켜세요 (kính ngữ -(으)세요): bật");
+    expect(text).toContain("켜다 → 켜세요 (kính ngữ): bật (điện, máy)"); // nhãn ngắn, mẫu -(으)세요 nằm ở mục ngữ pháp
     expect(text).not.toContain("불을 켜세요 (켜다");
     const btns = [...container.querySelectorAll(".gloss-add")];
     const krs = btns.map((b) => (b as HTMLElement).dataset["kr"]);

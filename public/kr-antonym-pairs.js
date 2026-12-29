@@ -32,7 +32,7 @@ window.KR_ANTONYM_PAIRS = [
   ["나누다", "chia sẻ", "모으다", "thu thập, gom lại"],
   ["나쁘다", "xấu, tệ", "좋다", "tốt, đẹp; thích (đi với 이/가)"],
   ["나오다", "ra, được mang ra", "들어가다", "đi vào, bước vào"],
-  ["나중에", "sau này, lúc khác", "먼저", "trước tiên"],
+  ["나중", "sau này, lúc khác", "먼저", "trước tiên"],
   ["남다", "còn thừa, còn lại", "모자라다", "thiếu, không đủ"],
   ["남자", "đàn ông, nam", "여자", "phụ nữ, nữ"],
   ["낮다", "thấp", "높다", "cao"],

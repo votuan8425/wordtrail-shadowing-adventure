@@ -201,3 +201,138 @@ describe("tách bạch từ vựng và ngữ pháp trong câu ví dụ", () => {
     expect(audit.examKr).not.toContain("그다음에");
   });
 });
+
+describe("rà lại 29/12/2026: nhãn/dạng/đầu mục còn sót", () => {
+  it("nhãn không chứa mẫu ngữ pháp, dạng chia không phải cả cấu trúc, nghĩa không dịch cấu trúc", () => {
+    const cases = [
+      { kr: "친구를 만나서 밥을 먹었어요.", vi: "Gặp bạn rồi ăn cơm.", g: "만나다: gặp. 만나서: gặp rồi (만나다 → 만나서 (nối câu -아/어서 (vì/rồi)))." },
+      { kr: "내일 학교에 갈 거예요.", vi: "Ngày mai tôi sẽ đi học.", g: "가다: đi. 갈 거예요: sẽ đi (가다 → 갈 거예요 (tương lai/dự định (-을 거예요)))." },
+      { kr: "아침을 안 먹었어요.", vi: "Tôi không ăn sáng.", g: "먹다: ăn. 안 먹었어요: đã không ăn (먹다 → 안 먹었어요 (phủ định 안 + quá khứ))." },
+      { kr: "운동하세요.", vi: "Hãy tập thể dục.", g: "운동하세요: hãy tập thể dục (운동하다 → 운동하세요 (kính ngữ -(으)세요))." },
+      { kr: "버스로 학교에 가요.", vi: "Đi học bằng xe buýt.", g: "버스: xe buýt. 으로/로: bằng (phương tiện); về phía. 학교: trường học." },
+      { kr: "산 정상에서 바다가 보여요.", vi: "Từ đỉnh núi nhìn thấy biển.", g: "바다: biển. 바다가: biển (바다 → 바다가 (đang... thì -다가))." },
+    ];
+    for (const e of cases) {
+      const vocab = vocabTexts(glossOf(e)).join(" | ");
+      expect(vocab).not.toMatch(/-[가-힣(]/);
+      expect(vocab).not.toContain("갈 거예요");
+      expect(vocab).not.toContain("안 먹었어요");
+      expect(vocab).not.toContain("으로/로");
+      expect(vocab).not.toContain("바다가");
+      expect(vocab).not.toMatch(/: (hãy|vì|đã) /);
+    }
+  });
+
+  it("đầu mục số + đơn vị bỏ trợ từ/đuôi là, dạng chia trần hiện gốc → dạng", () => {
+    const c = glossOf({
+      kr: "두 사람은 아홉 시에 왔어요.",
+      vi: "Hai người đến lúc chín giờ.",
+      g: "두 사람은: hai người. 아홉 시에: chín giờ. 목말라요: khát nước.",
+    });
+    const vocab = vocabTexts(c);
+    expect(vocab.some((t: string) => t.startsWith("두 사람:"))).toBe(true);
+    expect(vocab.some((t: string) => t.startsWith("아홉 시:"))).toBe(true);
+    expect(vocab.some((t: string) => t.startsWith("목마르다 → 목말라요"))).toBe(true);
+    expect(vocab.join(" ")).not.toContain("두 사람은:");
+    expect(vocab.join(" ")).not.toContain("아홉 시에:");
+  });
+
+  it("đồng âm: nghĩa thuần đúng nghĩa, nút + không trỏ nghĩa kho mặc định", () => {
+    const out = w.eval(`(() => {
+      window._synAdd = [];
+      const word = TOPICS.flatMap(t=>t.words||[]).find(x=>x.kr==='형');
+      synBlockHTML(word);
+      const item = window._synAdd.find(o=>o.kr==='형' && /hình phạt/.test(o.vi));
+      return item ? item.ex[0].extra : '';
+    })()`) as string;
+    const c = render(out);
+    const vocab = vocabTexts(c).join(" | ");
+    expect(vocab).toContain("형: hình phạt");
+    expect(vocab).not.toContain("trong câu này mang nghĩa");
+    const btn = [...c.querySelectorAll(".gloss-add")].find(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (b: any) => b.dataset.kr === "형",
+    ) as HTMLButtonElement | undefined;
+    expect(btn?.dataset["vi"]).toBe("hình phạt");
+  });
+
+  it("luyện đề toàn bộ: không mẫu ngữ pháp/trợ động từ trong danh sách từ, nhãn ngắn, data-vi thuần", () => {
+    const audit = w.eval(`(() => {
+      let rows = 0; const bad = [];
+      examTypes().forEach(type=>type.questions.forEach((q,qi)=>{
+        examVocabOf(q,type,qi).filter(x=>!examEntryIsGrammar(x)).forEach(x=>{
+          rows++;
+          if(/^[-~]/.test(x.kr) || x.kr.includes('...') || x.kr.includes('/')) bad.push('kr:'+x.kr);
+          if(['수 있다','먹을 수 있다','사용해도 되다','이다'].includes(x.kr)) bad.push('structure:'+x.kr);
+          if(x.kr==='보다' && /^(hơn|so với)/.test(x.vi)) bad.push('structure:보다 hơn');
+          if(x.kr==='수' && /^khả năng/.test(x.vi)) bad.push('structure:수 khả năng');
+          if(x.form && /\\s/.test(x.form)) bad.push('form:'+x.kr+' '+x.form);
+          if(x.form && x.form.startsWith(x.kr) && GLOSS_PARTICLE_SUFFIXES.includes(x.form.slice(x.kr.length))) bad.push('particle:'+x.form);
+          if(x.label && (/-[가-힣(]/.test(x.label) || x.label.includes('('))) bad.push('label:'+x.kr+' '+x.label);
+          if(/-[가-힣]|~/.test(x.vi)) bad.push('vi:'+x.kr+' '+x.vi);
+        });
+      }));
+      const kept = { bodaXem: 0, anTrong: 0 };
+      examTypes().forEach(type=>type.questions.forEach((q,qi)=>{
+        examVocabOf(q,type,qi).filter(x=>!examEntryIsGrammar(x)).forEach(x=>{
+          if(x.kr==='보다' && /^(xem|thử|làm)/.test(x.vi)) kept.bodaXem++;
+          if(x.kr==='안' && /bên trong|^trong/.test(x.vi)) kept.anTrong++;
+        });
+      }));
+      return { rows, bad: bad.slice(0,20), badCount: bad.length, kept };
+    })()`) as { rows: number; bad: string[]; badCount: number; kept: { bodaXem: number; anTrong: number } };
+    expect(audit.rows).toBeGreaterThan(12000);
+    expect(audit.bad).toEqual([]);
+    expect(audit.badCount).toBe(0);
+    // 보다 "xem/thử" và 안 "bên trong" là từ vựng thật, không bị loại nhầm.
+    expect(audit.kept.bodaXem).toBeGreaterThan(0);
+    expect(audit.kept.anTrong).toBeGreaterThan(0);
+  });
+
+  it("luyện chia: giải thích bất quy tắc ㅂ đúng họ đuôi, ví dụ lý thuyết ngoài pool vẫn có nghĩa", () => {
+    const audit = w.eval(`(() => ({
+      dop: conjExplain({kr:'돕다',pos:'verb'}, CONJ_FORM_BY_ID['eumyeon']),
+      gop: conjExplain({kr:'곱다',pos:'verb'}, CONJ_FORM_BY_ID['future']),
+      gongbuVi: (conjFindWord('공부하다','verb') || {}).vi || '',
+    }))()`) as { dop: string; gop: string; gongbuVi: string };
+    expect(audit.dop).toContain("도우면");
+    expect(audit.dop).not.toContain("đổi thành 와");
+    expect(audit.gop).toContain("고울 거예요");
+    expect(audit.gop).not.toContain("đổi thành 와");
+    expect(audit.gongbuVi).not.toBe("");
+  });
+
+  it("kho từ vựng không còn mục ngữ pháp thuần, nền tảng không tham chiếu dạng dính trợ từ, luyện chia không trùng mặt chữ", () => {
+    const audit = w.eval(`(() => {
+      const grammarHeads = [];
+      TOPICS.forEach(t=>{ if(t.id==='trainghia') return;
+        (t.words||[]).forEach(x=>{ if(/^[-~]/.test(x.kr) || x.kr.includes('...')) grammarHeads.push(t.id+':'+x.kr); }); });
+      const refs = (foundationData().vocabThemes||[]).flatMap(t=>t.words||[]);
+      const pool = conjPool();
+      return {
+        grammarHeads,
+        particleRefs: refs.filter(r=>aliasKr(r[1])!==r[1]).length,
+        unresolved: refs.filter(r=>!foundationWordOf(r)).length,
+        conjVerbDup: pool.verb.length - new Set(pool.verb.map(x=>x.kr)).size,
+        conjAdjDup: pool.adj.length - new Set(pool.adj.map(x=>x.kr)).size,
+        entries: TOPICS.reduce((a,t)=>a+(t.words||[]).length,0),
+        topik: TOPICS.find(t=>t.id==='topik1').words.length,
+      };
+    })()`) as {
+      grammarHeads: string[];
+      particleRefs: number;
+      unresolved: number;
+      conjVerbDup: number;
+      conjAdjDup: number;
+      entries: number;
+      topik: number;
+    };
+    expect(audit.grammarHeads).toEqual([]);
+    expect(audit.particleRefs).toBeLessThanOrEqual(1); // tham chiếu alias 나중에 -> 나중, hiển thị từ gốc
+    expect(audit.unresolved).toBe(0);
+    expect(audit.conjVerbDup).toBe(0);
+    expect(audit.conjAdjDup).toBe(0);
+    expect(audit.entries).toBe(4962);
+    expect(audit.topik).toBe(1778);
+  });
+});

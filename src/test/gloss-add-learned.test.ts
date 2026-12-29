@@ -168,7 +168,6 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
       "예요: là (đuôi lịch sự)",
       "을: tiểu từ tân ngữ",
       "에서: ở, tại (nơi diễn ra hành động)",
-      "8시에: vào lúc 8 giờ",
     ];
     for (const g of cases) {
       const out = w.eval(`splitGlossHTML({g:${JSON.stringify(g)}})`) as string;
@@ -182,6 +181,9 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
     ) as string;
     const patContainer = renderGloss(patOut);
     expect(buttonsIn(patContainer).map((b) => b.dataset.kr)).toEqual(["가다"]);
+    // Số + đơn vị giờ dính tiểu từ thời gian: hiện 8시, nút + ghi đơn vị 시.
+    const timeOut = w.eval(`splitGlossHTML({g:"8시에: vào lúc 8 giờ"})`) as string;
+    expect(buttonsIn(renderGloss(timeOut)).map((b) => b.dataset.kr)).toEqual(["시"]);
     // Cụm nhiều từ tách từng token: 이 과일은 → 이 (này) + 과일.
     const out = w.eval(`splitGlossHTML({g:"이 과일은: trái cây này"})`) as string;
     const container = renderGloss(out);

@@ -116,7 +116,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
       }));
       return { entries, missing, incomplete };
     })()`) as { entries: number; missing: string[]; incomplete: string[] };
-    expect(audit.entries).toBe(5010); // 29/12: gộp 29 lượt mục trùng do dính trợ từ về từ gốc trần
+    expect(audit.entries).toBe(4962); // 29/12: gộp 29 lượt mục trùng do dính trợ từ về từ gốc trần
     expect(audit.missing).toEqual([]);
     expect(audit.incomplete).toEqual([]);
   });
@@ -135,7 +135,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
       // Luyện đề: toàn bộ từ vựng giải thích 696 câu (gồm đáp án ABCD).
       const exam = new Map();
       for (const type of examTypes())
-        type.questions.forEach((q,qi)=>examVocabOf(q,type,qi).forEach(v=>
+        type.questions.forEach((q,qi)=>examVocabOf(q,type,qi).filter(v=>!examEntryIsGrammar(v)).forEach(v=>
           exam.set(v.kr+'\\u0000'+v.vi, v)));
       // TỪ VỰNG MỚI: đích nút + của mọi câu ví dụ + ví dụ liên quan/đồng âm.
       const gloss = new Map();
@@ -169,7 +169,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
     })()`) as { examTotal:number; examOutside:number; glossTotal:number; glossOutside:number; synTotal:number; synOutside:number; homTotal:number; homOutside:number; foundationRefs:number; foundationUnresolved:number };
     // 28/12/2026: gộp trùng định danh + tách cụm thành thành phần nên
     // số mục duy nhất giảm 3021 -> 3014, vẫn 0 ngoài kho.
-    expect(audit.examTotal).toBe(2998); // 29/12: đích dính trợ từ gộp về từ gốc
+    expect(audit.examTotal).toBe(2794); // 29/12 rà lại: bỏ trợ động từ cấu trúc + mục ngữ pháp khỏi danh sách từ, nghĩa thuần khử trùng
     expect(audit.examOutside).toBe(0);
     expect(audit.glossOutside).toBe(0);
     expect(audit.synOutside).toBe(0);

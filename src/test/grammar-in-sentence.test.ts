@@ -198,7 +198,7 @@ describe("ngữ pháp trong câu ví dụ (28/12/2026)", () => {
       }
       return { total, withG, items, none };
     })()`) as { total: number; withG: number; items: number; none: string[] };
-    expect(audit.total).toBeGreaterThan(4400);
+    expect(audit.total).toBeGreaterThan(4300); // 29/12: gỡ 48 thẻ ngữ pháp khỏi kho từ vựng
     // Chỉ biển cấm cụm danh từ + câu chào 안녕하세요 là không có mục ngữ pháp.
     expect(audit.none.length).toBeLessThanOrEqual(3);
     expect(audit.withG).toBeGreaterThanOrEqual(audit.total - 3);

@@ -218,7 +218,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-topik1-extra.js": "85015215747a5640",
     "kr-gloss-words.js": "21028f41f69cf3a9",
     "kr-exam-words.js": "c463cbc17759fe0c",
-    "kr-antonym-pairs.js": "21cd6e53f4287bd2",
+    "kr-antonym-pairs.js": "86dec3a8b683d45c",
     "kr-phrase-split.js": "3e90b8975378c437",
     "kr-topik-exam-vocab-y-chinh.js": "bba4bb669a972fd2",
     "kr-topik-exam-vocab-xac-dinh-dia-diem.js": "25973a60c6200605",
