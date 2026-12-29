@@ -99,7 +99,7 @@ describe("flashcard mặt đầu chỉ tiếng Hàn, chạm thẻ mới hiện n
       expect(html, dead).not.toContain(dead);
     }
     const root = readFileSync(resolve("src/routes/__root.tsx"), "utf8");
-    expect(root).toContain("/hoc-tieng-han.html?v=67");
+    expect(root).toContain("/hoc-tieng-han.html?v=68");
   });
 
   it("mở thẻ chỉ thấy từ Hàn + loa/sao, không dòng gợi ý; chạm thẻ mới thấy nghĩa + ví dụ + nút chấm", () => {
@@ -141,14 +141,36 @@ describe("flashcard mặt đầu chỉ tiếng Hàn, chạm thẻ mới hiện n
     expect(app.doc.getElementById("evalNo")).toBeTruthy();
   }, 30000);
 
-  it("nút + TỪ VỰNG MỚI và panel Giải thích hoạt động sau khi chạm thẻ", () => {
+  it("mặt nghĩa ẩn dịch câu ví dụ; bấm Giải thích mới hiện dịch + phân tích, Thu gọn ẩn lại; nút + hoạt động", () => {
     const app = loadApp();
     startTopicFlash(app);
     app.reveal();
+    // Nghĩa của từ chính vẫn hiện; câu ví dụ tiếng Hàn hiện nhưng bản dịch
+    // của câu chỉ nằm trong panel Giải thích đang đóng (inert, chưa .open).
+    expect(app.doc.querySelector(".meaning")?.textContent).toBe("gia đình");
+    const example = app.doc.querySelector(".example")!;
+    expect(example.querySelector(".ex-kr")?.textContent).toContain("우리 가족은 네 명입니다.");
+    expect(example.querySelector(":scope > .ex-vi")).toBeNull();
+    const more = example.querySelector(".ex-more")! as HTMLElement & { inert: boolean };
+    expect(example.classList.contains("open")).toBe(false);
+    expect(more.hasAttribute("inert")).toBe(true);
+    expect(more.querySelector(".ex-vi")?.textContent).toBe("Gia đình tôi có 4 người.");
     const toggle = app.doc.querySelector(".ex-toggle") as HTMLElement;
+    expect(toggle.textContent).toContain("Giải thích");
     toggle.click();
-    const more = app.doc.querySelector(".example .ex-more")!;
+    expect(example.classList.contains("open")).toBe(true);
+    expect(more.inert).toBe(false);
+    expect(toggle.textContent).toContain("Thu gọn");
+    expect(more.textContent).toContain("Gia đình tôi có 4 người.");
+    expect(more.textContent).toContain("Phiên âm (đọc gần giống tiếng Việt)");
     expect(more.textContent).toContain("Từ vựng mới");
+    expect(more.textContent).toContain("Ngữ pháp trong câu");
+    // Thu gọn: dịch câu ẩn lại cùng panel.
+    toggle.click();
+    expect(example.classList.contains("open")).toBe(false);
+    expect(more.inert).toBe(true);
+    expect(toggle.textContent).toContain("Giải thích");
+    toggle.click();
     const addBtn = [...app.doc.querySelectorAll(".gloss-add")].find(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (b: any) => !b.disabled,

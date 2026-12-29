@@ -183,16 +183,33 @@ describe("thẻ cặp: hai từ + ví dụ đầy đủ từng từ", () => {
     // Loa + sao từ khó cho từng từ.
     expect(card.querySelectorAll("[data-speak-kr]").length).toBe(2);
     expect(card.querySelectorAll("[data-hard-kr]").length).toBe(2);
-    // Ví dụ đầy đủ của CẢ hai từ (câu + dịch), loa từng câu.
-    const ex = app.eval(`session.words[0].a.ex[0].kr + '|' + session.words[0].b.ex[0].kr`) as string;
-    const [exA, exB] = ex.split("|");
+    // Ví dụ của CẢ hai từ: câu tiếng Hàn hiện, bản dịch ẩn trong panel
+    // Giải thích đang đóng cho tới khi bấm Giải thích (user 29/12).
+    const ex = app.eval(
+      `session.words[0].a.ex[0].kr + '|' + session.words[0].b.ex[0].kr + '|' + session.words[0].a.ex[0].vi + '|' + session.words[0].b.ex[0].vi`,
+    ) as string;
+    const [exA, exB, exViA, exViB] = ex.split("|");
     expect(card.textContent).toContain(exA);
     expect(card.textContent).toContain(exB);
     expect(card.querySelectorAll(".pair-side .example").length).toBeGreaterThanOrEqual(2);
     expect(card.querySelectorAll(".example .speak-btn-sm").length).toBeGreaterThanOrEqual(2);
-    // Mở Giải thích của ví dụ đầu: phiên âm + TỪ VỰNG MỚI + nút + thêm học.
+    const firstExamples = [...card.querySelectorAll(".pair-side")].map(
+      (side) => side.querySelector(".example")!,
+    );
+    expect(firstExamples.length).toBe(2);
+    firstExamples.forEach((example, i) => {
+      expect(example.querySelector(":scope > .ex-vi")).toBeNull();
+      expect(example.classList.contains("open")).toBe(false);
+      const panel = example.querySelector(".ex-more")! as HTMLElement & { inert: boolean };
+      expect(panel.hasAttribute("inert")).toBe(true);
+      expect(panel.querySelector(".ex-vi")?.textContent).toBe(i === 0 ? exViA : exViB);
+    });
+    // Mở Giải thích của ví dụ đầu: dịch câu + phiên âm + TỪ VỰNG MỚI + nút +.
     (card.querySelector(".ex-toggle") as HTMLElement).click();
-    const more = card.querySelector(".example .ex-more")!;
+    expect(firstExamples[0].classList.contains("open")).toBe(true);
+    const more = card.querySelector(".example .ex-more")! as HTMLElement & { inert: boolean };
+    expect(more.inert).toBe(false);
+    expect(more.textContent).toContain(exViA);
     expect(more.textContent).toContain("Phiên âm (đọc gần giống tiếng Việt)");
     expect(more.textContent).toContain("Từ vựng mới");
     expect(more.querySelector(".gloss-add")).toBeTruthy();

@@ -278,6 +278,7 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
 .fx-arr{color:var(--sub); font-size:.8rem;}
 .fx-rule{font-size:.8rem; font-weight:600; margin-bottom:3px;}
 .fx-note{font-size:.75rem; color:var(--sub); line-height:1.45;}
+.ex-more-in .ex-vi{margin-bottom:8px;}
 .ex-roman{color:var(--sub); font-size:.85rem; line-height:1.6; overflow-wrap:anywhere;}
 .ex-roman b{display:block; color:var(--accent-ink); font-size:.75rem; margin-bottom:2px;}
 .home-link{display:block; width:100%; margin-bottom:10px; text-align:left; text-decoration:none; background:var(--card); color:var(--accent-ink); border:1px solid var(--border); border-radius:14px; padding:13px 16px; min-height:46px; font-size:.95rem; font-weight:600; box-shadow:var(--shadow-card); transition:transform var(--dur) var(--ease), border-color var(--dur) var(--ease);}
@@ -10053,12 +10054,17 @@ function exampleRomanization(e){
   }
   return _exampleRomanNormCache[norm(e.kr)]||'';
 }
-function exampleBlocksHTML(examples){
+// Flashcard (học topic/ôn tập/Trái nghĩa): mặt nghĩa chỉ hiện câu ví dụ
+// tiếng Hàn; bản dịch của câu nằm trong panel Giải thích cùng phiên âm +
+// TỪ VỰNG MỚI + NGỮ PHÁP TRONG CÂU, bấm Giải thích mới hiện, Thu gọn ẩn lại
+// (user 29/12). Nơi khác dùng khối ví dụ (gõ từ ôn tập) giữ dịch hiện sẵn.
+function exampleBlocksHTML(examples, hideViUntilExplain){
   return examples.map(e=>{ const roman=exampleRomanization(e); return `<div class="example">
     <div class="ex-kr-row"><div class="ex-kr" lang="ko">${escHtml(e.kr)}</div><button type="button" class="speak-btn-sm" data-kr="${escHtml(e.kr)}" aria-label="Nghe phát âm">${icon('volume')}</button></div>
-    <div class="ex-vi">${escHtml(e.vi)}</div>
+    ${hideViUntilExplain ? '' : `<div class="ex-vi">${escHtml(e.vi)}</div>`}
     <button class="ex-toggle" type="button" aria-expanded="false"><span>Giải thích</span><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ex-more" inert><div class="ex-more-in">
+      ${hideViUntilExplain && e.vi ? `<div class="ex-vi">${escHtml(e.vi)}</div>` : ''}
       ${roman ? `<div class="ex-roman"><b lang="vi">Phiên âm (đọc gần giống tiếng Việt)</b>${escHtml(roman)}</div>` : ''}
       ${e.extra ? e.extra : splitGlossHTML(e)}
     </div></div>
@@ -10110,7 +10116,7 @@ function flashCardFaceHTML(eyebrow, w, revealed){
       <div class="roman-pill">${escHtml(w.roman)}</div>
       <div class="study-meaning-label">Nghĩa</div>
       <div class="meaning">${escHtml(w.vi)}</div>
-      ${exampleBlocksHTML(w.ex)}
+      ${exampleBlocksHTML(w.ex, true)}
       ${synBlockHTML(w)}
     </div>`;
 }
@@ -10396,7 +10402,7 @@ function antonymWordBlockHTML(w, side, revealed, displayVi){
 function antonymSideExamplesHTML(w, side, displayVi){
   return `<div class="pair-side side-${side}">
     <div class="pair-side-head"><b lang="ko">${escHtml(w.kr)}</b><span>${escHtml(displayVi||w.vi)}</span><span class="pair-side-tag">Ví dụ</span></div>
-    ${exampleBlocksHTML(w.ex)}
+    ${exampleBlocksHTML(w.ex, true)}
   </div>`;
 }
 function renderAntonymCard(){
