@@ -116,13 +116,13 @@ describe("tách cụm ghép thành từng từ riêng (kr-phrase-split.js)", () 
     expect(audit.keepByCat).toEqual({
       "number-time": 107, grammar: 41, fixed: 18, lexicalized: 4,
     });
-    expect(audit.entries).toBe(5039); // audit 28/12: -20 lượt lemma/trùng + 24 mục gloss còn thiếu
+    expect(audit.entries).toBe(5010); // 29/12: gộp 29 lượt mục trùng do dính trợ từ
     expect(audit.stillThere).toEqual([]);
     expect(audit.spaceNotKeep).toEqual([]);
     expect(audit.missingEx).toEqual([]);
     expect(audit.compMissing).toEqual([]);
     expect(audit.newWords).toBe(18);
-    expect(audit.topik1).toBe(1842);
+    expect(audit.topik1).toBe(1826);
     expect(audit.dongtu).toBe(506); // +7 mục gloss còn thiếu -1 뛰어올랐다 gộp (audit 28/12)
   });
 

@@ -116,7 +116,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
       }));
       return { entries, missing, incomplete };
     })()`) as { entries: number; missing: string[]; incomplete: string[] };
-    expect(audit.entries).toBe(5039); // audit 28/12: -20 lượt lemma/trùng + 24 mục gloss còn thiếu; kiểm chứng 29/12: +14 mục nút + ngoài kho (5.025 -> 5.039)
+    expect(audit.entries).toBe(5010); // 29/12: gộp 29 lượt mục trùng do dính trợ từ về từ gốc trần
     expect(audit.missing).toEqual([]);
     expect(audit.incomplete).toEqual([]);
   });
@@ -169,7 +169,7 @@ describe("từ luyện đề bổ sung ví dụ (kr-exam-words.js)", () => {
     })()`) as { examTotal:number; examOutside:number; glossTotal:number; glossOutside:number; synTotal:number; synOutside:number; homTotal:number; homOutside:number; foundationRefs:number; foundationUnresolved:number };
     // 28/12/2026: gộp trùng định danh + tách cụm thành thành phần nên
     // số mục duy nhất giảm 3021 -> 3014, vẫn 0 ngoài kho.
-    expect(audit.examTotal).toBe(3014);
+    expect(audit.examTotal).toBe(2998); // 29/12: đích dính trợ từ gộp về từ gốc
     expect(audit.examOutside).toBe(0);
     expect(audit.glossOutside).toBe(0);
     expect(audit.synOutside).toBe(0);

@@ -147,12 +147,14 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
 
   it("cụm ghép, cụm nhiều từ, copula và dạng ghi sẵn trong ngoặc", () => {
     expect(plain(head("갈 거예요", "sẽ đi"))).toContain("가다 → 갈 거예요");
-    expect(plain(head("보고 있어요", "đang xem"))).toContain("보다 → 보고 있어요, đang");
+    expect(plain(head("보고 있어요", "đang xem"))).toContain("보다 → 보고 있어요 (đang)");
     expect(plain(head("계산해 주세요", "tính tiền giúp tôi"))).toContain("계산하다 →");
-    expect(plain(head("시장에 갔어요", "đã đi chợ"))).toContain("가다 → 갔어요, quá khứ");
+    expect(plain(head("시장에 갔어요", "đã đi chợ"))).toContain("가다 → 갔어요 (quá khứ)");
     expect(plain(head("맛있는 음식", "món ăn ngon"))).toContain("맛있다 → 맛있는");
-    expect(plain(head("명소예요", "là danh lam thắng cảnh"))).toContain("명소 + 이다");
-    expect(plain(head("쌍둥이라서", "vì là sinh đôi"))).toContain("쌍둥이 + 이다");
+    // Tách bạch từ vựng/ngữ pháp (29/12/2026): danh từ + đuôi "là" chỉ
+    // hiện danh từ trần ở mục từ vựng, đuôi 이다 nằm ở mục ngữ pháp.
+    expect(plain(head("명소예요", "là danh lam thắng cảnh"))).toBe("명소");
+    expect(plain(head("쌍둥이라서", "vì là sinh đôi"))).toBe("쌍둥이");
     expect(plain(head("놓았어요 (놓다)", "đặt xuống"))).toBe("놓다 → 놓았어요 (quá khứ)");
     expect(plain(head("마세요 (말다)", "đừng"))).toBe("말다 → 마세요 (kính ngữ -(으)세요)");
   });
@@ -191,7 +193,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
         for (const e of word.ex || []) if (e.g) topicGloss.push(e.g);
     }
     const topicAudit = audit(topicGloss);
-    expect(topicAudit.total).toBe(14210); // đo thật 29/12: +14 mục nút + ngoài kho, F5 chuẩn hóa gloss câu trùng, 임대 gộp 임대 중
+    expect(topicAudit.total).toBe(14123); // 29/12: tách bạch từ vựng/ngữ pháp + gộp mục dính trợ từ
     expect(topicAudit.derived).toBeGreaterThanOrEqual(2800);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -206,7 +208,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hom = (w as any).KR_HOM_GLOSS || {};
     const homAudit = audit(Object.values(hom) as string[]);
-    expect(homAudit.total).toBe(792); // đo thật 29/12
+    expect(homAudit.total).toBe(791); // 29/12: khử 1 mệnh đề gloss trùng 나이테
     expect(homAudit.derived).toBeGreaterThanOrEqual(154);
   });
 

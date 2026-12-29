@@ -114,7 +114,7 @@ describe("tách mục TỪ VỰNG MỚI mỗi mục một từ", () => {
     ["맛있는 음식: món ăn ngon", ["맛있다", "음식"]],
     ["기본 안주: đồ nhắm cơ bản", ["기본", "안주"]],
     ["첫 손님: khách đầu tiên", ["첫", "손님"]],
-    ["감기 때문에: vì cảm", ["감기", "때문에"]],
+    ["감기 때문에: vì cảm", ["감기", "때문"]],
     ["한 명 있습니다: có một người", ["한 명", "있다"]],
     ["저보다 두 살 많아요: nhiều hơn tôi 2 tuổi", ["저", "두 살", "많다"]],
     ["음식을 만들어 주셨어요: đã làm đồ ăn cho", ["음식", "만들다"]],
@@ -254,12 +254,14 @@ describe("tách mục TỪ VỰNG MỚI mỗi mục một từ", () => {
     // 2.125 đầu mục nhiều token giữ một mục: 1.640 dạng "form (base)" của một
     // từ (chủ yếu liên quan/đồng âm), 244 cấu trúc một từ nội dung, 69 số +
     // đơn vị đếm, 143 mẫu ngữ pháp/meta, 29 mảnh cụm cố định/mẫu còn lại.
-    expect(audit.keptByKind["paren-base"]).toBe(1236); // đo thật 29/12: F5 chuẩn hóa gloss câu trùng + bỏ mệnh đề 보고 (보다) trùng đầu mục 보고 싶다
+    expect(audit.keptByKind["paren-base"]).toBe(1235); // đo thật 29/12 sau tách bạch từ vựng/ngữ pháp: mệnh đề ngữ pháp thuần không còn là mục từ vựng
     expect(audit.keptByKind["single-unit:structure"]).toBeGreaterThanOrEqual(200);
     expect(audit.keptByKind["single-unit:number"]).toBeGreaterThanOrEqual(50);
     expect(audit.keptByKind["pattern/meta"]).toBeGreaterThanOrEqual(100);
     expect(audit.keptByKind["unresolved/pattern"]).toBeLessThanOrEqual(51); // đo 26/12 sau 879 ví dụ mới: 51, chủ yếu mẫu ngữ pháp
-    expect(audit.keptByKind["units-but-kept"] ?? 0).toBe(0);
+    // 3 cụm còn 1 mục nội dung sau khi loại đơn vị ngữ pháp thuần khỏi
+    // TỪ VỰNG MỚI (tách bạch 29/12/2026) — không phải cụm chưa tách.
+    expect(audit.keptByKind["units-but-kept"] ?? 0).toBeLessThanOrEqual(3);
     // Đích nút + chứa chữ số chỉ khi là mục kho thật (1인석/2호선); chứa khoảng trắng chỉ ở đơn vị số + đơn
     // vị đếm hoặc headword kho thật sự có khoảng trắng.
     expect(audit.badDigit).toEqual([]);

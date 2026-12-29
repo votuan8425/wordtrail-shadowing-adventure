@@ -100,6 +100,17 @@ describe("Từ liên quan được thêm vào buổi học", () => {
       glossAddTarget: () => null,
       glossTokenInfo: () => null,
       glossAllDict: () => ({}),
+      // Helper tách bạch từ vựng/ngữ pháp (29/12/2026): stub đúng hành vi
+      // cần cho ca này — bỏ ghi chú vai trò tiểu từ khỏi nghĩa mục từ.
+      glossMeaningIsGrammarOnly: () => false,
+      glossPureMeaning: (m: string) =>
+        String(m).replace(/\s*\((chủ đề|chủ ngữ|tân ngữ)\)/g, ""),
+      glossCanonical: () => null,
+      glossStripParticleChain: () => null,
+      glossKnownWord: () => false,
+      glossPhraseUnits: () => null,
+      krDeriveCopula: () => null,
+      krDeriveHead: () => null,
       examWordIsLearned: () => false,
       wordIdentity: (x: { kr: string }) => x.kr,
       relatedContent: () => null,
@@ -115,7 +126,8 @@ describe("Từ liên quan được thêm vào buổi học", () => {
     );
     const example = added[0]?.ex[0];
     expect(example?.kr).toBe("이 고장은 사과로 유명해요.");
-    expect(example?.extra).toContain("vùng này (chủ đề)");
+    expect(example?.extra).toContain("vùng này");
+    expect(example?.extra).not.toContain("(chủ đề)");
     expect(example?.extra).not.toContain("고장 (hư hỏng) + 은");
   });
 
@@ -194,6 +206,7 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
       window: globals,
       TOPICS: stubTopics,
       _occByKr: occByKr,
+      aliasKr: (kr: string) => kr,
     });
     vm.runInContext(`${fnSource}\n${findSource}`, context);
     const find = (context as { synFindWord: (k: string, v: string, r: string) => { vi: string; ex: unknown[] } }).synFindWord;

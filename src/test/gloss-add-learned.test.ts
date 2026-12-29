@@ -164,7 +164,6 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
 
   it("ngữ pháp thuần/ghi chú meta không gắn nút +", () => {
     const cases = [
-      "-에 가요: đi đến (nơi chốn)",
       "이에요: là (đuôi câu hỏi)",
       "예요: là (đuôi lịch sự)",
       "을: tiểu từ tân ngữ",
@@ -176,6 +175,13 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
       const container = renderGloss(out);
       expect(buttonsIn(container), g).toEqual([]);
     }
+    // Mẫu chứa động từ nội dung (-에 가요) thành mục động từ thuần 가다
+    // kèm nút + (tách bạch từ vựng/ngữ pháp 29/12/2026).
+    const patOut = w.eval(
+      `splitGlossHTML({g:"-에 가요: đi đến (nơi chốn)"})`,
+    ) as string;
+    const patContainer = renderGloss(patOut);
+    expect(buttonsIn(patContainer).map((b) => b.dataset.kr)).toEqual(["가다"]);
     // Cụm nhiều từ tách từng token: 이 과일은 → 이 (này) + 과일.
     const out = w.eval(`splitGlossHTML({g:"이 과일은: trái cây này"})`) as string;
     const container = renderGloss(out);
@@ -187,7 +193,8 @@ describe("nút + mục TỪ VỰNG MỚI thêm vào danh sách học", () => {
     const container = renderGloss(`<div class="vc-list">${out}</div>`);
     const btns = buttonsIn(container);
     expect(btns.map((b) => b.dataset.kr)).toEqual(["슬프다", "크다"]);
-    expect(container.querySelectorAll(".vc-gloss").length).toBe(3);
+    // Mục tiểu từ thuần 은 không còn nằm trong TỪ VỰNG MỚI (29/12/2026).
+    expect(container.querySelectorAll(".vc-gloss").length).toBe(2);
   });
 
   it("từ luyện đề nay có mục đầy đủ trong kho: thêm vào topic gốc, không tạo mục trống", () => {

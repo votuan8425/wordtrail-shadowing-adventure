@@ -171,7 +171,7 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
       expect(seen.has(old), old).toBe(false);
   });
 
-  it("kho sau tích hợp: 3.431 định danh duy nhất, TOPIK I 1.842, không trùng định danh trong topic", () => {
+  it("kho sau tích hợp: 3.410 định danh duy nhất, TOPIK I 1.826, không trùng định danh trong topic", () => {
     const audit = w.eval(`(()=>{
       const dup = [];
       TOPICS.forEach(t=>{
@@ -190,9 +190,9 @@ describe("từ gốc TỪ VỰNG MỚI (kr-gloss-words.js)", () => {
         dup,
       };
     })()`) as { unique: number; topik1: number; totalEntries: number; extraRefs: number; dup: string[] };
-    expect(audit.unique).toBe(3431); // audit 28/12: gộp lemma/trùng + 24 mục gloss còn thiếu
-    expect(audit.topik1).toBe(1842); // audit 28/12: -6 lemma/trùng ở TOPIK I + 자율적
-    expect(audit.totalEntries).toBe(5039); // audit 28/12: -20 lượt lemma/trùng + 24 mục gloss còn thiếu
+    expect(audit.unique).toBe(3410); // 29/12: gộp 21 định danh trùng do dính trợ từ về từ gốc
+    expect(audit.topik1).toBe(1826); // 29/12: -16 lượt mục dính trợ từ ở TOPIK I
+    expect(audit.totalEntries).toBe(5010); // 29/12: -29 lượt mục trùng do dính trợ từ
     expect(audit.extraRefs).toBe(1011); // bỏ tham chiếu 배달 어플/앱 thừa, 앱 đã ở TOPIK I (audit 28/12)
     expect(audit.dup).toEqual([]);
   });

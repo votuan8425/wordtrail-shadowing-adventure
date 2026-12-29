@@ -138,7 +138,7 @@ describe("khử trùng + đầu mục trần + trạng thái ✓ (28/12/2026)", 
     })()`) as { entries: number; dupTopic: number; multiVi: number; identities: number };
     expect(audit.dupTopic).toBe(0);
     expect(audit.multiVi).toBe(0);
-    expect(audit.entries).toBe(5039); // audit 28/12: -20 lượt lemma/trùng + 24 mục gloss còn thiếu
+    expect(audit.entries).toBe(5010); // 29/12: gộp 29 lượt mục trùng do dính trợ từ về từ gốc trần
   });
 
   it("luyện đề: không trùng định danh trong câu, không còn mục cụm đã tách", () => {
@@ -344,9 +344,9 @@ describe("khử trùng + đầu mục trần + trạng thái ✓ (28/12/2026)", 
     })()`) as { sentences: number; before: number; after: number;
       added: number; travel: string };
     expect(audit.sentences).toBeGreaterThan(4500);
-    // Đo thật 29/12: F5 chuẩn hóa gloss câu trùng chọn bản đầy đủ nhất nên
-    // mục bổ sung tự động còn 522 (gloss gốc phủ nhiều hơn, không mất từ).
-    expect(audit.added).toBe(522);
+    // Đo thật 29/12 sau tách bạch từ vựng/ngữ pháp: mục bổ sung tự động
+    // còn 504 (mục trùng do dính trợ từ đã gộp, gloss gốc phủ nhiều hơn).
+    expect(audit.added).toBe(504);
     expect(audit.travel).toContain("여행객");
     expect(audit.travel).toContain("많다 → 많아요");
     expect(audit.travel).toContain("nhiều");
