@@ -332,7 +332,44 @@ describe("rà lại 29/12/2026: nhãn/dạng/đầu mục còn sót", () => {
     expect(audit.unresolved).toBe(0);
     expect(audit.conjVerbDup).toBe(0);
     expect(audit.conjAdjDup).toBe(0);
-    expect(audit.entries).toBe(4962);
-    expect(audit.topik).toBe(1778);
+    expect(audit.entries).toBe(4932);
+    expect(audit.topik).toBe(1760);
   });
+  it("audit độc lập: gộp biến thể trùng, panel liên quan theo nghĩa, pool chia có 공부하다", () => {
+    const audit = w.eval(`(() => {
+      const removed = ['누가','혼자서','걸어서','다른','달라고','말씀하시다','위해','위해서','대해','대한','가져다주다','고장나다','삼 월','휴대 전화','1인분','한번','에','에게','에서','수 있다','먹을 수 있다','사용해도 되다'];
+      const inStore = [];
+      TOPICS.forEach(t=>{ if(t.id==='trainghia') return;
+        (t.words||[]).forEach(x=>{ if(removed.includes(x.kr)) inStore.push(t.id+':'+x.kr); }); });
+      const dongtu = TOPICS.find(t=>t.id==='dongtu').words.map(x=>x.kr);
+      const chestnut = synBlockHTML({kr:'밤', vi:'quả hạt dẻ', roman:'bam'});
+      const pear = synBlockHTML({kr:'배', vi:'quả lê', roman:'bae'});
+      const aunt = synBlockHTML({kr:'이모', vi:'dì (em/chị mẹ)', roman:'i-mo'});
+      const pool = conjPool();
+      return {
+        inStore,
+        dongtuBad: dongtu.filter(k=>['기타','노래','머리','문','스키','일찍','잘','짠하다'].includes(k)),
+        chestnutHasNight: /야간|ban ngày/.test(chestnut),
+        pearHasBack: /cánh tay/.test(pear),
+        auntHasRestaurantSense: /quán ăn/.test(aunt),
+        poolHasGongbu: pool.verb.some(x=>x.kr==='공부하다'),
+        poolVerb: pool.verb.length,
+        poolAdj: pool.adj.length,
+        explainPast: conjExplain({kr:'먹다',pos:'verb'}, CONJ_FORM_BY_ID['past-yo']),
+        explainSseuda: conjExplain({kr:'쓰다',pos:'verb'}, CONJ_FORM_BY_ID['ae-yo']),
+      };
+    })()`) as Record<string, unknown>;
+    expect(audit["inStore"]).toEqual([]);
+    expect(audit["dongtuBad"]).toEqual([]);
+    expect(audit["chestnutHasNight"]).toBe(false);
+    expect(audit["pearHasBack"]).toBe(false);
+    expect(audit["auntHasRestaurantSense"]).toBe(true);
+    expect(audit["poolHasGongbu"]).toBe(true);
+    expect(audit["poolVerb"]).toBe(637);
+    expect(audit["poolAdj"]).toBe(223);
+    expect(String(audit["explainPast"])).toContain("었어요");
+    expect(String(audit["explainPast"])).not.toContain("thêm 어요");
+    expect(String(audit["explainSseuda"])).toContain("một âm tiết");
+  });
+
 });

@@ -306,7 +306,7 @@ describe("bảng vàng dạng chia + audit kho/đáp án nhiễu", () => {
       const verbSide = pool.verb.filter(i => i.kr === '짠하다');
       const adjSide = pool.adj.filter(i => i.kr === '짠하다');
       const item = adjSide[0] || null;
-      const dongWord = TOPICS.find(t => t.id === 'dongtu').words.find(x => x.kr === '짠하다');
+      const dongWord = TOPICS.find(t => t.id === 'camxuc').words.find(x => x.kr === '짠하다');
       const verbOnly = ['seyo','eupsida','eulkka','go-sipeoyo','juseyo','ji-maseyo',
         'bo-seyo','ryeogo','giro','gi-jeone','eun-hue','neun-dongan','go-isseoyo'];
       const seyo = CONJ_FORM_BY_ID['seyo'], eulkka = CONJ_FORM_BY_ID['eulkka'];
@@ -335,7 +335,7 @@ describe("bảng vàng dạng chia + audit kho/đáp án nhiễu", () => {
     expect(result.adjCount).toBe(1);
     expect(result.item).toMatchObject({
       pos: "adj", vi: "xót xa, thương cảm", roman: "jjan-ha-da",
-      topicId: "dongtu", ex0: "마음이 짠해요.",
+      topicId: "camxuc", ex0: "마음이 짠해요.",
     });
     expect(result.sameIdentity).toBe(true);
     expect(result.chips).toContain("study-topic-chip");

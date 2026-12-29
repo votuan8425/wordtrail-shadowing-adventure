@@ -323,10 +323,10 @@
           {
             id: "numbers",
             title: "Số đếm & đơn vị đếm (명 · 개 · 살 · 시 · 분…)",
-            form: "Số thuần Hàn + 명/개/병/잔/살/시 · Số Hán + 분/원/층/번",
+            form: "Số thuần Hàn + 명/개/병/잔/살/시/번(lần) · Số Hán + 분/원/층/번(số thứ tự)",
             use: [
               "Số thuần Hàn: 하나 둘 셋 넷 다섯 여섯 일곱 여덟 아홉 열, 스물 (20), 서른 (30)… dùng đếm người, đồ vật, tuổi và giờ (시).",
-              "Số Hán Hàn: 일 이 삼 사 오 육 칠 팔 구 십, 백 (100), 천 (1.000), 만 (10.000) dùng cho phút (분), tiền (원), tầng (층), số thứ tự/lần (번), ngày tháng, số điện thoại.",
+              "Số Hán Hàn: 일 이 삼 사 오 육 칠 팔 구 십, 백 (100), 천 (1.000), 만 (10.000) dùng cho phút (분), tiền (원), tầng (층), số thứ tự (삼 번 = số 3), ngày tháng, số điện thoại. Riêng 번 nghĩa “lần” dùng số thuần Hàn: 한 번, 두 번.",
               "Đơn vị hay gặp: 명 (người), 개 (cái/quả), 병 (chai), 잔 (ly/cốc), 살 (tuổi), 시 (giờ), 분 (phút), 원 (won), 층 (tầng), 번 (lần/số). Hỏi số lượng: 몇 + đơn vị (몇 명, 몇 개, 몇 시).",
               "Trước đơn vị đếm, 하나 → 한, 둘 → 두, 셋 → 세, 넷 → 네, 스물 → 스무: 한 명, 두 개, 세 시, 네 살, 스무 살.",
               "Giờ dùng số thuần Hàn + 시, phút dùng số Hán + 분: 세 시 십 분 (3 giờ 10 phút); 반 = rưỡi: 세 시 반 (3 giờ rưỡi).",
@@ -1115,7 +1115,7 @@
             use: [
               "Lựa chọn danh từ: 커피나 차를 마셔요 (uống cà phê hoặc trà).",
               "Số lượng/thời gian xấp xỉ: 한 시간쯤 걸려요 (mất khoảng một tiếng), 세 시쯤 만나요.",
-              "Nghĩa thứ ba của (이)나 sau số lượng là “đến tận” (nhấn mạnh nhiều hơn dự kiến): 열 명이나 왔어요 = đến tận mười người, KHÔNG phải “khoảng mười người”. Nói “khoảng” dùng 쯤 hoặc số + (이)나 trong ngữ cảnh ước lượng nhẹ.",
+              "Nghĩa thứ ba của (이)나 sau số lượng là “đến tận” (nhấn mạnh nhiều hơn dự kiến): 열 명이나 왔어요 = đến tận mười người, KHÔNG phải “khoảng mười người”. Nói “khoảng” dùng 쯤: 열 명쯤 = khoảng mười người.",
             ],
             examples: [
               { kr: "점심에 김밥이나 떡볶이를 먹을까요?", ro: "chơm-xi-mê kim-ba-bi-na ttơc-ppô-ki-rưl mơ-gưl-kka-yo?", vi: "Trưa nay mình ăn kimbap hoặc tokbokki nhé?" },

@@ -205,7 +205,7 @@ describe("ngữ pháp trong câu ví dụ (28/12/2026)", () => {
     expect(audit.items).toBeGreaterThan(6500);
   });
 
-  it("topic Động từ: có mục ngữ pháp, không trùng công thức quá khứ/trang trọng", () => {
+  it("topic Động từ: có mục ngữ pháp, không trùng công thức quá khứ/trang trọng/thân mật", () => {
     const audit = w.eval(`(()=>{
       const vt = TOPICS.find(t=>t.id==='dongtu');
       let total=0, withG=0, dup=0;
@@ -215,11 +215,12 @@ describe("ngữ pháp trong câu ví dụ (28/12/2026)", () => {
         if(h.includes('Ngữ pháp trong câu')) withG++;
         if(h.includes('Thì quá khứ') && h.includes('-았/었어요')) dup++;
         if(h.includes('Đuôi trang trọng') && h.includes('-(스)ㅂ니다)')) dup++;
+        if(h.includes('Đuôi thân mật lịch sự') && h.includes('-아/어요 (')) dup++;
       }
       return { total, withG, dup };
     })()`) as { total: number; withG: number; dup: number };
     expect(audit.total).toBeGreaterThan(600);
-    expect(audit.withG).toBeGreaterThan(400);
+    expect(audit.withG).toBeGreaterThan(300); // đuôi thân mật đã có khung công thức, không lặp mục ngữ pháp
     expect(audit.dup).toBe(0);
   });
 });

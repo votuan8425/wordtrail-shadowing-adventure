@@ -117,6 +117,8 @@ describe("Từ liên quan được thêm vào buổi học", () => {
       synFindWord: () => ({}),
       cleanVocabItem: (it: unknown) => it,
       aliasKr: (kr: string) => kr,
+      HOMONYM_SENSES: {},
+      senseKeyOf: () => "",
       splitGlossHTML: (e: { g: string }) =>
         (context as unknown as { formatGrammar: (g: string) => string }).formatGrammar(e.g),
       synAddBtn: (word: { ex?: { kr: string; g: string; extra: string }[] }) => {

@@ -3987,6 +3987,15 @@ const PARTICLE_DUPLICATE_MERGE = {
   '나중에':'나중', '마지막으로':'마지막', '후에':'후', '전에':'전',
   '예전에':'예전', '끝으로':'끝', '처음으로':'처음', '다음에':'다음',
   '오랜만에':'오랜만', '절대로':'절대', '때문에':'때문',
+  // Rà lại độc lập 29/12: dạng chia/dính trợ từ và biến thể cách viết trùng
+  // nghĩa với mục chuẩn (누가=누구+가, 걸어서 là dạng của 걷다, 다른 là dạng
+  // bổ nghĩa của 다르다, 위해/위해서 là dạng của 위하다, 대해/대한 là dạng
+  // của 대하다...) không còn là thẻ riêng; tiến độ chuyển về mục chuẩn.
+  '누가':'누구', '혼자서':'혼자', '걸어서':'걷다', '다른':'다르다',
+  '말씀하시다':'말씀하다', '위해':'위하다', '위해서':'위하다',
+  '대해':'대하다', '대한':'대하다',
+  '가져다주다':'가져다 주다', '고장나다':'고장 나다', '삼 월':'삼월',
+  '휴대 전화':'휴대전화', '1인분':'일인분', '한번':'한 번',
 };
 TOPICS.forEach(t=>{
   if(t.id!=='trainghia' && t.words)
@@ -3996,12 +4005,24 @@ TOPICS.forEach(t=>{
 // (-(으)면, -고 싶다, 은/는, 을/를, 께서, 부터 ... 까지, 님/께...) không còn
 // là thẻ trong topic từ vựng TOPIK I nữa. Ngữ pháp vẫn học ở Kiến thức nền
 // tảng (63 điểm ngữ pháp) và mục Ngữ pháp trong câu của từng ví dụ/luyện đề.
-const GRAMMAR_STORE_HEAD = /^(은\/는|을\/를|이\/가|와\/과|로\/으로|으로\/로|에게\/한테|께서|께|님)$/;
+const GRAMMAR_STORE_HEAD = /^(은\/는|을\/를|이\/가|와\/과|로\/으로|으로\/로|에게\/한테|께서|께|님|에|에게|에서|달라고|수 있다|먹을 수 있다|사용해도 되다)$/;
 TOPICS.forEach(t=>{
   if(t.id!=='trainghia' && t.words)
     t.words = t.words.filter(w=>!/^[-~]/.test(w.kr) && !w.kr.includes('...')
       && !GRAMMAR_STORE_HEAD.test(w.kr));
 });
+// Topic Động từ chỉ giữ động từ (있다/없다 là từ tồn tại học như động từ):
+// danh/trạng/tính từ lọt vào (기타, 노래, 머리, 문, 스키, 일찍, 잘, 짠하다)
+// vẫn còn ở topic gốc/TOPIK I, chỉ gỡ khỏi danh sách Động từ.
+{
+  const dongtuTopic = TOPICS.find(t=>t.id==='dongtu');
+  const camxucTopic = TOPICS.find(t=>t.id==='camxuc');
+  const jjan = dongtuTopic?.words?.find(w=>w.kr==='짠하다');
+  if(jjan && camxucTopic && !camxucTopic.words.some(w=>w.kr==='짠하다'))
+    camxucTopic.words.push(jjan);
+  if(dongtuTopic?.words)
+    dongtuTopic.words = dongtuTopic.words.filter(w=>!['기타','노래','머리','문','스키','일찍','잘','짠하다'].includes(w.kr));
+}
 // Từ vựng người dùng tự thêm từ phần Luyện đề TOPIK I vào mục đã học:
 // lưu ở localStorage 'kr_exam_words' [{kr,vi,roman,ex:[]}], hiện thành topic riêng
 // để Ôn tập/Thống kê dùng chung hệ thống kr_learned như mọi topic khác.
@@ -5345,7 +5366,7 @@ window.__krGlossDerivation = {krDeriveHead, krDeriveSingle, krDeriveCopula, krGl
 // (addExamVocabToLearned: khớp định danh mặt chữ+nghĩa, đồng bộ xuyên topic,
 // từ chưa có topic nào vào topic runtime 'luyen-de'). Mục ngữ pháp thuần
 // (tiểu từ, đuôi câu, ghi chú meta, mẫu "-에 가요"...) không gắn nút.
-const GLOSS_GRAMMAR_HEADS = new Set(('은 는 을 를 에 에서 에게 한테 께 께서 와 과 의 로 으로 부터 까지 보다 처럼 만큼 조차 마저 밖에 이나 나 라도 이라도 에는 대해 든 든지 고 며 면 지만 아서 어서 니까 는데 은데 지 게 수 안 못 들 님 가 이에요 예요 입니다 입니까 어요 아요 요 습니다 ㅂ니다 거예요 겁니다 래요 까요 네요 지요 죠 군요 잖아요 거든요 인데요 은데요 고요 면서 자마자 기 음 ㅁ 에서는 에게는 한테는 께서는 로는 으로는 부터는 까지는 보다는 처럼은 만큼은 밖에는 에도 에서도 에게도 한테도 께서도 로도 으로도 부터도 까지도 보다도 처럼도 만큼도 조차도 마저도 밖에도').split(' '));
+const GLOSS_GRAMMAR_HEADS = new Set(('은 는 을 를 에 에서 에게 한테 께 께서 와 과 의 로 으로 부터 까지 보다 처럼 만큼 조차 마저 밖에 이나 나 라도 이라도 에는 대해 든 든지 고 며 면 지만 아서 어서 니까 는데 은데 지 게 수 안 못 들 님 가 이에요 예요 입니다 입니까 어요 아요 요 습니다 ㅂ니다 거예요 겁니다 래요 까요 네요 지요 죠 군요 잖아요 거든요 인데요 은데요 고요 면서 자마자 기 음 ㅁ 에서는 에게는 한테는 께서는 로는 으로는 부터는 까지는 보다는 처럼은 만큼은 밖에는 에도 에서도 에게도 한테도 께서도 로도 으로도 부터도 까지도 보다도 처럼도 만큼도 조차도 마저도 밖에도 달라고').split(' '));
 // Trạng từ đứng độc lập dễ bị suy nhầm thành dạng bổ nghĩa của động từ
 // (늘 → 늘다): giữ nguyên dạng trạng từ khi thêm vào danh sách học.
 const GLOSS_PLAIN_ADVERBS = new Set(['늘','곧','참','좀','꼭','또','즉','푹']);
@@ -6089,6 +6110,14 @@ function refreshAllAddButtons(root){
     const label = (done ? 'Gỡ khỏi danh sách học: ' : 'Thêm vào danh sách học: ') + b.dataset.kr;
     b.setAttribute('aria-label', label);
     b.title = label;
+  });
+  scope.querySelectorAll('.syn-add[data-kr]').forEach(b=>{
+    const S = typeof activeSess==='function' ? activeSess() : null;
+    const inS = b.dataset.inSession==='1' || !!(S && S.words && S.words.some(x=>x.kr===b.dataset.kr && x.vi===b.dataset.vi));
+    b.classList.toggle('done', inS);
+    b.dataset.inSession = inS ? '1' : '';
+    b.textContent = inS ? '✓' : '+';
+    b.title = inS ? 'Đã thêm vào phiên học' : 'Thêm vào phiên học';
   });
   scope.querySelectorAll('[data-fdn-add-kr]').forEach(b=>{
     const done = foundationWordIsLearned(b.dataset.fdnAddTopic, b.dataset.fdnAddKr);
@@ -6970,13 +6999,16 @@ function buildVerbExampleExtra(w, e){
       else if(/요$/.test(lastTok)) form = 'polite';
     }
   }
-  const vocab = toks.slice(0,-1).map(t=>glossTokenInfo(t, allDict, e.vi)).filter(Boolean);
+  const vocab = toks.slice(0,-1).map(t=>glossTokenInfo(t, allDict, e.vi)).filter(Boolean)
+    // Token là chính động từ trên thẻ (던지지, 고치고...) không phải từ mới.
+    .filter(it=>!(it.add && it.add.kr===w.kr));
   let html = '';
   const cleanVocab = dedupeGlossItems(vocab);
   if(cleanVocab.length) html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${cleanVocab.map(glossItemHTML).join('')}</div></div>`;
   if(form) html += verbFormula(w.kr, form, e.kr);
   const exclude = form==='past' ? new Set(['-았/었어요','-았/었습니다'])
-    : form==='formal' ? new Set(['-(스)ㅂ니다','-(스)ㅂ니까?']) : null;
+    : form==='formal' ? new Set(['-(스)ㅂ니다','-(스)ㅂ니까?'])
+    : form==='polite' ? new Set(['-아/어요']) : null;
   if(typeof grammarInSentenceHTML==='function') html += grammarInSentenceHTML(e.kr, e.vi, exclude);
   return html;
 }
@@ -7404,6 +7436,10 @@ function pickDistractors(w, pool){
   const topic = _topicById.get(w._topicId);
   const out = [];
   const used = new Set([w.kr]);
+  // Đồng nghĩa của từ đích không làm đáp án nhiễu: câu chọn nghĩa/từ sẽ có
+  // hai đáp án bảo vệ được (공책/노트, 숙제/과제, 시험/테스트...).
+  const synData = (window.KR_SYN || {})[w.kr] || (window.KR_SYN || {})[aliasKr(w.kr)];
+  (synData?.s || []).forEach(([k])=>used.add(aliasKr(k)));
   // Khử trùng NGHĨA: đáp án nhiễu có nghĩa giống hệt/chứa nghĩa đúng
   // (교사/선생님 'giáo viên', 메뉴/차림표 'thực đơn'...) làm câu hỏi có
   // hai đáp án đúng (audit F6).
@@ -7420,7 +7456,7 @@ function pickDistractors(w, pool){
     let guard = arr.length*3;
     while(out.length<3 && guard-->0){
       const x = arr[Math.floor(Math.random()*arr.length)];
-      if(used.has(x.kr) || viClash(x)) continue;
+      if(used.has(aliasKr(x.kr)) || viClash(x)) continue;
       used.add(x.kr);
       usedVi.push(normVi(x.vi));
       out.push(x);
@@ -7432,7 +7468,7 @@ function pickDistractors(w, pool){
     const all = [...(topic?topic.words:[]), ...(pool||[])];
     for(const x of all){
       if(out.length>=3) break;
-      if(!used.has(x.kr) && !viClash(x)){ used.add(x.kr); usedVi.push(normVi(x.vi)); out.push(x); }
+      if(!used.has(aliasKr(x.kr)) && !viClash(x)){ used.add(aliasKr(x.kr)); usedVi.push(normVi(x.vi)); out.push(x); }
     }
   }
   return out;
@@ -7453,7 +7489,7 @@ function levenshtein(a,b){
 // phiên âm ví dụ ~540KB) thay vì chặn màn đầu. Giữ nguyên ?v= từng file.
 const EXAM_VOCAB_FULL_IDS = ['dien-cho-trong','chon-ngu-phap-dung','chon-chu-de','chon-cau-tra-loi','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van','chon-hinh-anh','xac-dinh-dia-diem','nghe-hoi-thoai-ngan','nghe-tra-loi-cau-hoi'];
 const LAZY_DATA_SCRIPTS = {
-  exam: ['/kr-topik-exam-dien-cho-trong.js?v=7', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=6', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=6', '/kr-topik-exam-y-chinh.js?v=5', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=6', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-exam-vocab-dien-cho-trong.js?v=1', '/kr-topik-exam-vocab-chon-ngu-phap-dung.js?v=1', '/kr-topik-exam-vocab-chon-chu-de.js?v=1', '/kr-topik-exam-vocab-chon-cau-tra-loi.js?v=1', '/kr-topik-exam-vocab-dung-sai-noi-dung.js?v=1', '/kr-topik-exam-vocab-y-chinh.js?v=1', '/kr-topik-exam-vocab-sap-xep-thu-tu.js?v=1', '/kr-topik-exam-vocab-doc-hieu-doan-van.js?v=1', '/kr-topik-exam-vocab-chon-hinh-anh.js?v=1', '/kr-topik-exam-vocab-xac-dinh-dia-diem.js?v=1', '/kr-topik-exam-vocab-nghe-hoi-thoai-ngan.js?v=1', '/kr-topik-exam-vocab-nghe-tra-loi-cau-hoi.js?v=1', '/kr-topik-foundation.js?v=4'],
+  exam: ['/kr-topik-exam-dien-cho-trong.js?v=7', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=6', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=6', '/kr-topik-exam-y-chinh.js?v=5', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=6', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-exam-vocab-dien-cho-trong.js?v=1', '/kr-topik-exam-vocab-chon-ngu-phap-dung.js?v=1', '/kr-topik-exam-vocab-chon-chu-de.js?v=1', '/kr-topik-exam-vocab-chon-cau-tra-loi.js?v=1', '/kr-topik-exam-vocab-dung-sai-noi-dung.js?v=1', '/kr-topik-exam-vocab-y-chinh.js?v=1', '/kr-topik-exam-vocab-sap-xep-thu-tu.js?v=1', '/kr-topik-exam-vocab-doc-hieu-doan-van.js?v=1', '/kr-topik-exam-vocab-chon-hinh-anh.js?v=1', '/kr-topik-exam-vocab-xac-dinh-dia-diem.js?v=1', '/kr-topik-exam-vocab-nghe-hoi-thoai-ngan.js?v=1', '/kr-topik-exam-vocab-nghe-tra-loi-cau-hoi.js?v=1', '/kr-topik-foundation.js?v=5'],
   study: ['/example-romanization.js?v=12', '/kr-related-examples.js?v=14', '/kr-synonyms.js?v=8', '/kr-homonyms.js?v=5'],
 };
 const _lazyDataState = {};
@@ -8210,6 +8246,17 @@ function examOptionVocabIndex(q, type, qIndex, optionText){
   });
   if(best>=0) return best;
   if(/\s/.test(opt)) return -1; // cụm/câu dài: chỉ khớp nguyên văn ở trên
+  // Đáp án là dạng chia của một mục từ vựng trong giải thích (볼, 봅니다,
+  // 봐야 của 보다; 슬퍼, 기뻐, 피곤해 là gốc -아/어): gắn nút + cho gốc.
+  try{
+    const {adjSet} = krBuildFormMap();
+    vocab.forEach((w,i)=>{
+      if(examEntryIsGrammar(w) || !/다$/.test(w.kr)) return;
+      const forms = krGenerateForms(w.kr, adjSet).map(([f])=>String(f).replace(/\?$/,''));
+      if(forms.includes(opt) && w.kr.length>bestLen){ best=i; bestLen=w.kr.length; }
+    });
+  }catch(e){}
+  if(best>=0) return best;
   const SUFFIX = ['에서는','에서','으로','에게','한테','부터','까지','보다','처럼','이랑','하고','입니다','입니까','이에요','예요','을','를','이','가','은','는','에','로','와','과','도','만','의','랑','요','다'];
   vocab.forEach((w,i)=>{
     const heads = [w.form, w.kr].filter(Boolean).map(x=>String(x).trim()).filter(h=>!h.startsWith('-'));
@@ -8289,12 +8336,18 @@ function examGrammarItems(q, vocab){
   const items = [], seen = new Set();
   const norm = (pat)=>String(pat||'').replace(/^[-~]\s*/,'').replace(/\(으\)/g,'')
     .replace(/\s+/g,' ').trim();
+  const vocabKr = new Set((vocab||[]).filter(w=>!examEntryIsGrammar(w)).map(w=>w.kr));
   const push = (pat, form, desc)=>{
     const key = norm(pat);
     const formKey = `${form||''}\u0000${desc||''}`;
-    if(!key || seen.has(key) || (form && seen.has(formKey))) return;
+    const descKey = 'desc\u0000' + String(desc||'').toLowerCase().replace(/\s+/g,' ').trim();
+    // 동안/마다/말고 đã là mục từ vựng có nút + thì không lặp ở mục ngữ pháp.
+    if(['동안','-는 동안','마다','말고'].includes(pat) &&
+       [...vocabKr].some(k=>['동안','마다','말고'].includes(k) && pat.includes(k))) return;
+    if(!key || seen.has(key) || (form && seen.has(formKey)) || (desc && seen.has(descKey))) return;
     seen.add(key);
     if(form) seen.add(formKey);
+    if(desc) seen.add(descKey);
     items.push({pat, form:form||'', desc});
   };
   (vocab||[]).filter(examEntryIsGrammar).forEach(w=>{
@@ -10628,10 +10681,28 @@ function splitGlossHTML(e){
         // Nút + không bao giờ mang nghĩa nguyên câu dịch (gloss cụm chưa tách).
         .filter(it=>!(it.add && e.vi && normVi(e.vi).split(/\s+/).length>=3
           && normVi(it.add.vi)===normVi(e.vi))), e));
-    if(items.length)
-      html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${items.map(glossItemHTML).join('')}</div></div>`;
+    // Ngữ cảnh đồng âm: 다음 주로 là 주 (tuần) + 로, không phải 주로
+    // "chủ yếu"; 화가 풀렸어요 là 화 (cơn giận) + 가, không phải 화가 họa sĩ.
+    let shownItems = items;
+    if(/(다음|이번|지난) 주로/.test(e.kr)){
+      shownItems = shownItems.map(it=>it.add && it.add.kr==='주로'
+        ? glossUnitItem('<b lang="ko">주</b>', 'tuần', {kr:'주', vi:'tuần', roman:'chu'})
+        : it);
+      shownItems = dedupeGlossItems(shownItems);
+    }
+    if(/화가 (풀|나)/.test(e.kr))
+      shownItems = shownItems.filter(it=>!(it.add && it.add.kr==='화가' && /họa sĩ/.test(it.add.vi||'')));
+    if(shownItems.length)
+      html += `<div class="fx-sec"><div class="fx-h">Từ vựng mới</div><div class="vc-list">${shownItems.map(glossItemHTML).join('')}</div></div>`;
+    const vocabKr = new Set(shownItems.filter(it=>it.add).map(it=>it.add.kr));
+    const exclude = new Set();
+    if(vocabKr.has('동안')){ exclude.add('동안'); exclude.add('-는 동안'); }
+    if(vocabKr.has('마다')) exclude.add('마다');
+    if(vocabKr.has('말고')) exclude.add('말고');
+    html += grammarInSentenceHTML(e.kr, e.vi, exclude.size ? exclude : null);
+  } else {
+    html += grammarInSentenceHTML(e.kr, e.vi);
   }
-  html += grammarInSentenceHTML(e.kr, e.vi);
   _splitGlossCache.set(e, html);
   return html;
 }
@@ -10648,8 +10719,9 @@ function synAddBtn(o){
     }
     inS = S._wordKeySet.has(o.kr+'\u0000'+o.vi);
   }
-  const learnedDone = examWordIsLearned(o);
-  return `<button class="syn-add${inS||learnedDone?' done':''}" data-i="${i}" data-in-session="${inS?'1':''}" type="button" title="${learnedDone?'Đã học — bấm để thêm vào phiên học':'Thêm vào phiên học'}">${inS||learnedDone?'✓':'+'}</button>`;
+  // Nút này chỉ thêm vào phiên học hiện tại, không phải nút đã học:
+  // đã học ở nơi khác vẫn hiện + để thêm vào phiên, tránh hiểu nhầm ✓.
+  return `<button class="syn-add${inS?' done':''}" data-i="${i}" data-in-session="${inS?'1':''}" data-kr="${escHtml(o.kr)}" data-vi="${escHtml(o.vi)}" type="button" title="${inS?'Đã thêm vào phiên học':'Thêm vào phiên học'}">${inS?'✓':'+'}</button>`;
 }
 function relatedContent(k){ return (window.KR_RELATED_EXAMPLES||{})[k]||null; }
 function synFindWord(k,v,r){
@@ -10695,10 +10767,49 @@ function synBlockHTML(w){
       seen.add(key); return true;
     });
   };
-  const s=dedupeSyn(d.s), a=dedupeSyn(d.a);
-  const _toks=x=>new Set(String(x||'').toLowerCase().replace(/\([^)]*\)/g,' ').split(/[^0-9a-zà-ỹ]+/).filter(y=>y.length>=2));
-  const _wt=_toks(w.vi);
-  const h=((window.KR_HOM||{})[w.kr]||[]).filter(([v])=>![..._toks(v)].some(x=>_wt.has(x))); if(!s.length&&!a.length&&!h.length) return '';
+  // Panel liên quan tra theo mặt chữ: với đồng âm, chỉ hiện dòng thuộc đúng
+  // nghĩa của thẻ (밤 hạt dẻ không hiện 야간/낮 của nghĩa đêm; 배 lê không
+  // hiện 등 lưng của nghĩa bụng; 쓰다/싸다/적다/반 lọc theo ghi chú nghĩa).
+  const cardVi = String(w.vi||'').toLowerCase();
+  const synEntryAllowed = ([rawK,v,r,n])=>{
+    const target = aliasKr(rawK), note = String(n||'') + ' ' + String(v||'');
+    switch(w.kr){
+      case '밤': return /đêm/.test(cardVi);
+      case '배': return /bụng/.test(cardVi);
+      case '안': return /trong/.test(cardVi);
+      case '다리': return /chân/.test(cardVi);
+      case '일': return /ngày/.test(cardVi);
+      case '쓰다':
+        if(['적다','작성하다'].includes(target)) return /viết/.test(cardVi);
+        if(target==='사용하다') return /dùng|sử dụng|tiêu/.test(cardVi);
+        if(target==='달다') return /đắng/.test(cardVi);
+        if(target==='벗다') return /đội|đeo|che/.test(cardVi);
+        if(target==='저금하다') return /tiêu/.test(cardVi);
+        return true;
+      case '싸다':
+        if(['저렴하다','비싸다'].includes(target)) return /rẻ/.test(cardVi);
+        if(target==='포장하다') return /gói|bọc/.test(cardVi);
+        return true;
+      case '적다':
+        if(target==='많다') return /ít/.test(cardVi);
+        return /ghi/.test(cardVi);
+      case '반':
+        if(target==='학급') return /lớp/.test(cardVi);
+        if(target==='절반') return /nửa|rưỡi/.test(cardVi);
+        return true;
+      default: return true;
+    }
+  };
+  const s=dedupeSyn(d.s).filter(synEntryAllowed), a=dedupeSyn(d.a).filter(synEntryAllowed);
+  // Nghĩa khác: chỉ ẩn dòng đúng nghĩa hiện tại (theo khóa nghĩa đồng âm
+  // hoặc trùng nguyên văn), không ẩn vì trùng một token chung (이모 dì ở
+  // quán ăn, 수입 nhập khẩu, 은행 quả ngân hạnh... vẫn phải hiện).
+  const normSense = x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
+  const h=((window.KR_HOM||{})[w.kr]||[]).filter(([v])=>{
+    if(normSense(v)===normSense(w.vi)) return false;
+    if(HOMONYM_SENSES[w.kr]) return senseKeyOf(w.kr,v)!==senseKeyOf(w.kr,w.vi);
+    return true;
+  }); if(!s.length&&!a.length&&!h.length) return '';
   const hl=h.map(([v,ek,ev,er])=>{
     const g=(window.KR_HOM_GLOSS||{})[ek]||'';
     // Homonyms must retain their own explanation, not the base word's dictionary meaning.
@@ -12355,6 +12466,24 @@ function conjPool(){
     // chỉ giữ một mục luyện chia, tránh câu trùng chỉ khác nghĩa.
     if(!seenVerb.has(item.kr)){ seenVerb.add(item.kr); verb.push(item); }
   });
+  // Động/tính từ -하다 cốt lõi nằm ở topic chủ đề (공부하다, 결혼하다,
+  // 이해하다, 예약하다...) cũng vào pool luyện chia, không chỉ topic Động từ.
+  const HADA_ADJ = new Set(['화목하다','불화하다','매콤달콤하다','저렴하다','진하다','연하다',
+    '알록달록하다','투명하다','지루하다','편안하다','불안하다','답답하다','우울하다','상쾌하다',
+    '억울하다','섭섭하다','뿌듯하다','속상하다','서운하다','궁금하다','개운하다','고독하다',
+    '불쾌하다','불행하다','쓸쓸하다','유쾌하다','후련하다','무관심하다','친하다','안녕하다','짠하다']);
+  const HADA_SKIP = new Set(['불구하다','못하다','위하다','대하다']);
+  TOPICS.forEach(t=>{
+    if(['trainghia','luyen-de','dongtu'].includes(t.id) || t.parent==='tinhtu') return;
+    (t.words||[]).forEach(w=>{
+      if(!okBase(w) || !w.kr.endsWith('하다') || HADA_SKIP.has(w.kr)) return;
+      const pos = HADA_ADJ.has(w.kr) ? 'adj' : 'verb';
+      const seen = pos==='adj' ? seenAdj : seenVerb;
+      if(seen.has(w.kr)) return;
+      seen.add(w.kr);
+      (pos==='adj' ? adj : verb).push({kr:w.kr, vi:w.vi, roman:w.roman||'', ex:w.ex||[], pos, topicId:t.id});
+    });
+  });
   TOPICS.filter(t=>t.parent==='tinhtu').forEach(t=>{
     (t.words||[]).forEach(w=>{
       if(!okBase(w) || w.kr.endsWith('적이다') || /(?:해|워|아|어)지다$/.test(w.kr)) return;
@@ -12375,14 +12504,27 @@ function conjPool(){
   _conjPoolCache = {verb, adj};
   return _conjPoolCache;
 }
-function conjFindWord(kr, pos){
+function conjFindWord(kr, pos, vi){
   const pool = conjPool();
   const list = pos==='adj' ? pool.adj : pool.verb;
-  const inPool = list.find(w=>w.kr===kr) || pool.verb.find(w=>w.kr===kr) || pool.adj.find(w=>w.kr===kr);
-  if(inPool) return inPool;
-  // Ví dụ lý thuyết có thể là từ ngoài pool luyện chia (공부하다): lấy mục
-  // thật trong kho để hiện nghĩa + nút + đúng, không tạo mục nghĩa trống.
-  const occ = (_occByKr.get(kr) || []).find(o=>o.topicId!=='luyen-de' && o.topicId!=='trainghia');
+  const cands = [...list.filter(w=>w.kr===kr), ...pool.verb.filter(w=>w.kr===kr), ...pool.adj.filter(w=>w.kr===kr)];
+  if(cands.length){
+    if(vi){
+      const exact = cands.find(w=>w.vi===vi);
+      if(exact) return exact;
+      const toks = x=>new Set(String(x||'').toLowerCase().split(/[^0-9a-zà-ỹ]+/).filter(y=>y.length>=2));
+      const vt = toks(vi);
+      let best=null,bestScore=0;
+      cands.forEach(w=>{ const score=[...toks(w.vi)].filter(x=>vt.has(x)).length;
+        if(score>bestScore){ bestScore=score; best=w; } });
+      if(best) return best;
+    }
+    return cands[0];
+  }
+  // Ví dụ lý thuyết có thể là từ ngoài pool luyện chia: lấy mục thật trong
+  // kho đúng nghĩa (nếu có) để hiện nghĩa + nút + đúng, không tạo mục trống.
+  const occs = (_occByKr.get(kr) || []).filter(o=>o.topicId!=='luyen-de' && o.topicId!=='trainghia');
+  const occ = (vi && occs.find(o=>o.word.vi===vi)) || occs[0];
   return occ ? {kr, vi:occ.word.vi, roman:occ.word.roman||'', ex:occ.word.ex||[], pos, topicId:occ.topicId} : null;
 }
 // Mọi dạng đúng của từ (để đáp án nhiễu điền câu không trùng một dạng đúng khác).
@@ -12474,11 +12616,25 @@ function conjExplain(item, form){
   else if(KR_IRREG_H.has(base) && euFamily)
     notes.push('bất quy tắc ㅎ: ㅎ rụng trước nguyên âm (그러면, 그럴, 그런), nguyên âm không đổi thành ㅐ ở họ đuôi này');
   else if(aeFamily && P.jong===0 && krDecomp(P.last) && krDecomp(P.last).jung===18)
-    notes.push('nguyên âm ㅡ ở cuối gốc rụng, chọn 아/어 theo nguyên âm của âm tiết phía trước');
+    notes.push(P.stem.length===1
+      ? 'gốc một âm tiết có nguyên âm ㅡ: ㅡ rụng và dùng 어 (써요, 커요)'
+      : 'nguyên âm ㅡ ở cuối gốc rụng, chọn 아/어 theo nguyên âm của âm tiết phía trước');
   else if(aeFamily && P.jong===0 && P.ae!==P.stem + (P.bright?'아':'어'))
     notes.push('không có patchim nên hai nguyên âm rút gọn/kết hợp với nhau');
-  else if(aeFamily && P.jong!==0)
-    notes.push(`gốc có patchim nên thêm ${P.bright?'아요 (nguyên âm sáng ㅏ/ㅗ)':'어요'}`);
+  else if(aeFamily && P.jong!==0){
+    const aeSuffix = {
+      'ae-yo': P.bright?'아요':'어요',
+      'past-yo': P.bright?'았어요':'었어요',
+      'past-seumnida': P.bright?'았습니다':'었습니다',
+      'juseyo': (P.bright?'아':'어')+' 주세요',
+      'ya-haeyo': (P.bright?'아야':'어야')+' 해요',
+      'do-dwaeyo': (P.bright?'아도':'어도')+' 돼요',
+      'bo-seyo': (P.bright?'아':'어')+' 보세요',
+      'jyeoyo': P.bright?'아져요':'어져요',
+      'ae-seo': P.bright?'아서':'어서',
+    }[form.id] || (P.bright?'아요':'어요');
+    notes.push(`gốc có patchim, nguyên âm ${P.bright?'sáng ㅏ/ㅗ nên chọn 아':'không phải ㅏ/ㅗ nên chọn 어'} rồi gắn thành ${aeSuffix}`);
+  }
   else if(aeFamily)
     notes.push(`nguyên âm cuối ${P.bright?'là ㅏ/ㅗ (sáng) nên dùng 아요':'không phải ㅏ/ㅗ nên dùng 어요'}`);
   if(P.jong===8 && ['seyo','eupsida','seumnida','eunikka','neun-dongan','eun-hue'].includes(form.id))
@@ -12993,7 +13149,7 @@ function conjFeedbackHTML(q, form, cur){
   const item = {...q.word, pos:q.pos};
   const example = q.sentence
     ? {kr:q.sentence, vi:q.sentenceVi||''}
-    : (conjFindWord(q.word.kr, q.pos) || {}).ex && (conjFindWord(q.word.kr, q.pos).ex[0] || null);
+    : (conjFindWord(q.word.kr, q.pos, q.word.vi) || {}).ex && (conjFindWord(q.word.kr, q.pos, q.word.vi).ex[0] || null);
   return `<div class="mc-result">
     <div class="mc-result-head">${icon(cur.ok?'checkCircle':'x')}<span>${cur.ok?'Chính xác!':'Chưa đúng'}</span>${q.isRetry?'<span class="conj-retry-tag">Câu làm lại</span>':''}</div>
     <div class="mc-result-word"><span lang="ko">${escHtml(q.word.kr)} → ${escHtml(q.answer)}</span>

@@ -193,7 +193,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
         for (const e of word.ex || []) if (e.g) topicGloss.push(e.g);
     }
     const topicAudit = audit(topicGloss);
-    expect(topicAudit.total).toBe(13930); // rà lại 29/12: bỏ 48 thẻ ngữ pháp thuần khỏi kho + khử trùng/meta khi render
+    expect(topicAudit.total).toBe(13833); // rà lại 29/12: bỏ 48 thẻ ngữ pháp thuần khỏi kho + khử trùng/meta khi render
     expect(topicAudit.derived).toBeGreaterThanOrEqual(2800);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -203,7 +203,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
       for (const e of v.ex || []) if (e.g) relGloss.push(e.g);
     const relAudit = audit(relGloss);
     expect(relAudit.total).toBe(2380); // đo thật 29/12: bỏ 15 đoạn meta 예요/이에요 lặp + mệnh đề 보고 (보다) trùng đầu mục
-    expect(relAudit.derived).toBe(723); // đo thật 29/12: 739-15 đoạn meta 예요/이에요 - mệnh đề 보고 (보다) trùng
+    expect(relAudit.derived).toBe(727); // đo thật 29/12: 739-15 đoạn meta 예요/이에요 - mệnh đề 보고 (보다) trùng
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hom = (w as any).KR_HOM_GLOSS || {};

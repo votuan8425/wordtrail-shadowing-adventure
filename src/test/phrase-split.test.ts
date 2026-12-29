@@ -116,14 +116,14 @@ describe("tách cụm ghép thành từng từ riêng (kr-phrase-split.js)", () 
     expect(audit.keepByCat).toEqual({
       "number-time": 107, grammar: 41, fixed: 18, lexicalized: 4,
     });
-    expect(audit.entries).toBe(4962); // 29/12: gộp 29 lượt mục trùng do dính trợ từ
+    expect(audit.entries).toBe(4932); // 29/12: gộp 29 lượt mục trùng do dính trợ từ
     expect(audit.stillThere).toEqual([]);
     expect(audit.spaceNotKeep).toEqual([]);
     expect(audit.missingEx).toEqual([]);
     expect(audit.compMissing).toEqual([]);
     expect(audit.newWords).toBe(18);
-    expect(audit.topik1).toBe(1778);
-    expect(audit.dongtu).toBe(506); // +7 mục gloss còn thiếu -1 뛰어올랐다 gộp (audit 28/12)
+    expect(audit.topik1).toBe(1760);
+    expect(audit.dongtu).toBe(496); // +7 mục gloss còn thiếu -1 뛰어올랐다 gộp (audit 28/12)
   });
 
   it("돈 ở Tiền + TOPIK I, 바꾸다 ở Động từ + TOPIK I, cụm 돈을 바꾸다 không còn", () => {
