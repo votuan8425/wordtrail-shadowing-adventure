@@ -1311,6 +1311,89 @@ button.ghost{min-height:44px;}
 .section-head{flex-wrap:wrap;}
 .section-head span{white-space:normal;text-align:right;}
 @media (prefers-reduced-motion:reduce){.app-toast{transition:none;}}
+/* ===== Luyện tập chia động từ/tính từ ===== */
+.conj-wrap{padding-bottom:118px;}
+.conj-grid{align-items:stretch;}
+.conj-form-card{display:flex;flex-direction:column;gap:7px;padding:15px;min-width:0;
+  background:var(--card);border:1px solid var(--border);border-radius:21px;color:var(--ink);
+  box-shadow:var(--shadow-card);}
+.conj-form-card.weak{border-color:color-mix(in srgb,var(--bad) 45%,transparent);}
+.conj-form-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.conj-pos-pill{flex-shrink:0;background:var(--info-soft);color:var(--info);border:1px solid color-mix(in srgb,var(--info) 30%,transparent);
+  border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:800;white-space:nowrap;}
+.conj-form-card>b{font-size:1.01rem;font-weight:750;line-height:1.35;overflow-wrap:anywhere;}
+.conj-form-card>small{color:var(--sub);font-size:.84rem;line-height:1.5;overflow-wrap:anywhere;}
+.conj-form-stats{color:var(--sub);font-size:.83rem;font-weight:650;font-variant-numeric:tabular-nums;}
+.conj-weak-tag{background:var(--bad-soft);color:var(--bad);border-radius:999px;padding:2px 8px;font-size:.74rem;font-weight:800;}
+.conj-form-actions{margin-top:auto;display:flex;gap:8px;padding-top:9px;border-top:1px dashed var(--border);}
+.conj-form-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:46px;padding:10px 8px;font-size:.9rem;}
+.conj-form-actions button .ic{width:17px;height:17px;flex-shrink:0;}
+.conj-resume{border-color:color-mix(in srgb,var(--accent) 45%,transparent);}
+.conj-theory-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;}
+.conj-theory-card p{margin:6px 0 0;color:var(--sub);line-height:1.65;overflow-wrap:anywhere;}
+.conj-example{background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:13px 15px;margin-bottom:10px;box-shadow:var(--shadow-card);}
+.conj-example-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px;font-size:1.02rem;}
+.conj-answer-text{color:var(--accent-ink);}
+.conj-example-vi{color:var(--sub);font-size:.88rem;}
+.conj-example-head .gloss-add{margin-left:auto;}
+.conj-irreg{display:flex;flex-direction:column;gap:0;padding-top:6px;padding-bottom:6px;}
+.conj-irreg>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed var(--border);}
+.conj-irreg>div:last-child{border-bottom:none;}
+.conj-irreg>b{flex-shrink:0;min-width:34px;text-align:center;background:var(--accent-soft);color:var(--accent-ink);
+  border-radius:9px;padding:3px 7px;font-size:.85rem;}
+.conj-irreg>div>span{font-weight:700;}
+.conj-irreg small{color:var(--sub);flex:1 1 160px;line-height:1.5;}
+.conj-play-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 12px;}
+.conj-theory-btn{display:inline-flex;align-items:center;gap:7px;min-height:46px;}
+.conj-theory-btn .ic{width:18px;height:18px;}
+.conj-question{text-align:left;}
+.conj-word-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.conj-word-line .mc-question{margin:0;}
+.conj-word-vi{font-size:1.05rem;font-weight:700;color:var(--sub);overflow-wrap:anywhere;}
+.conj-topic-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.conj-topic-row:empty{display:none;}
+.conj-target{margin-top:12px;font-size:1rem;line-height:1.6;}
+.conj-target b{color:var(--accent-ink);font-size:1.12rem;}
+.conj-sentence{margin-top:14px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent);
+  border-radius:16px;padding:15px 16px;font-size:1.14rem;line-height:1.85;overflow-wrap:anywhere;box-shadow:var(--shadow-card);}
+.conj-transform{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;background:var(--card);
+  border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-card);font-size:1.16rem;}
+.conj-transform small{color:var(--sub);font-size:.8rem;font-weight:650;}
+.conj-transform .ic{width:20px;height:20px;color:var(--accent-ink);flex-shrink:0;}
+.conj-transform b{color:var(--accent-ink);}
+.conj-explain{margin-top:9px;line-height:1.65;overflow-wrap:anywhere;}
+.conj-retry-tag{background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;
+  padding:2px 9px;font-size:.74rem;font-weight:800;}
+.conj-overlay{position:fixed;inset:0;z-index:70;background:rgba(20,18,12,.52);
+  display:flex;align-items:flex-end;justify-content:center;padding:0;}
+.conj-overlay-card{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;
+  border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px));
+  box-shadow:var(--shadow-pop);}
+.conj-overlay-close{display:inline-flex;align-items:center;gap:7px;min-height:46px;margin-bottom:12px;}
+.conj-overlay-close .ic{width:17px;height:17px;}
+.conj-result-card{margin-bottom:14px;}
+.conj-ring{margin:10px auto 4px;}
+.conj-form-table{display:flex;flex-direction:column;gap:0;padding-top:8px;padding-bottom:8px;}
+.conj-form-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--border);flex-wrap:wrap;}
+.conj-form-row:last-child{border-bottom:none;}
+.conj-form-row-main{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.conj-form-row-main b{overflow-wrap:anywhere;}
+.conj-form-row-main span{color:var(--sub);font-size:.83rem;overflow-wrap:anywhere;}
+.conj-form-row.weak .conj-form-row-main span{color:var(--bad);font-weight:700;}
+.conj-bar{flex:1 1 90px;height:9px;background:var(--border);border-radius:999px;overflow:hidden;min-width:70px;}
+.conj-bar i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 62%,var(--good)));}
+.conj-form-row.weak .conj-bar i{background:var(--bad);}
+.conj-form-row-score{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.conj-wrong-item{padding:15px 16px;}
+.conj-wrong-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:1.05rem;}
+.conj-wrong-head .gloss-add{margin-left:auto;}
+.conj-result-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.conj-result-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;}
+.conj-result-actions button .ic{width:19px;height:19px;flex-shrink:0;}
+@media (prefers-reduced-motion:reduce){.conj-bar i{transition:none;}}
 </style>
 </head>
 <body>
@@ -6744,6 +6827,13 @@ let inExamTab = false;
 let examTypeId = null; // id dạng câu hỏi TOPIK đang chọn
 let examSession = null; // {questions (đã xáo trộn), idx, correct, picked, done}
 let foundationView = null; // null | 'menu' | 'exam' | 'grammar' | 'vocab' | 'phrases' | 'strategy'
+let inConjTab = false; // mục Luyện tập chia động từ/tính từ
+let conjView = 'list'; // 'list' | 'theory' | 'setup' | 'play' | 'result'
+let conjFormId = null; // null = luyện hỗn hợp
+let conjSession = null;
+let conjSetup = {count:10, mode:'mixed', scope:'all'};
+let conjTheoryFrom = 'list'; // 'list' | 'setup'
+let conjTheoryOverlay = null; // formId đang mở lý thuyết đè lên màn làm bài
 let foundationGroupId = 'all'; // nhóm ngữ pháp đang lọc
 let foundationQuery = ''; // từ khóa tìm ngữ pháp
 let foundationOpen = new Set(); // id điểm ngữ pháp đang mở
@@ -6898,6 +6988,7 @@ let _lastScreenSig = null;
 let _lastEnterSig = null;
 // F-31: hash màn hiện tại để shell ghi vào history (Back/deep-link).
 function currentScreenHash(){
+  if(inConjTab) return 'chia-dong-tu';
   if(inExamTab) return 'luyen-de';
   if(inStatsTab) return 'thong-ke';
   if(inReviewTab) return 'on-tap';
@@ -6909,9 +7000,11 @@ window.addEventListener('message', (e)=>{
   if(e.origin!==location.origin || !e.data || typeof e.data.krGoto!=='string') return;
   const target = e.data.krGoto;
   if(target===currentScreenHash()) return;
+  inConjTab = target==='chia-dong-tu';
   inExamTab = target==='luyen-de';
   inStatsTab = target==='thong-ke';
   inReviewTab = target==='on-tap';
+  if(inConjTab){ conjView='list'; conjTheoryOverlay=null; }
   if(inReviewTab){ reviewMode=null; reviewSession=null; }
   if(inExamTab){ examTypeId=null; examSession=null; foundationView=null; }
   if(target.startsWith('chu-de/')){
@@ -6919,13 +7012,14 @@ window.addEventListener('message', (e)=>{
     selTopic = t || null; selGroup = null; selMode=null; session=null;
   }else if(target.startsWith('nhom/')){
     selTopic=null; selGroup=target.slice(5); selMode=null; session=null;
-  }else if(!inExamTab && !inStatsTab && !inReviewTab){
+  }else if(!inExamTab && !inStatsTab && !inReviewTab && !inConjTab){
     selTopic=null; selGroup=null; selMode=null; session=null;
   }
   render();
 });
 function screenSignature(){
-  return [inExamTab, foundationView, examTypeId, examSession?examSession.idx+':'+examSession.done:'',
+  return [inConjTab, conjView, conjFormId, conjSession?conjSession.idx+':'+conjSession.finished:'',
+    inExamTab, foundationView, examTypeId, examSession?examSession.idx+':'+examSession.done:'',
     inStatsTab, inReviewTab, reviewMode, reviewSession?reviewSession.idx:'',
     selGroup, selTopic?selTopic.id:'', selMode, session?session.idx:''].join('|');
 }
@@ -6933,7 +7027,9 @@ function screenSignature(){
 // (thẻ/câu tiếp theo, gõ sai, đổi chip…) không chạy lại animation toàn màn.
 function screenEnterSignature(){
   const sessDone = (sess)=> sess && sess.words && sess.idx>=sess.words.length ? 'done' : '';
-  return [inExamTab, foundationView, examTypeId,
+  return [inConjTab, conjView,
+    conjSession ? (conjSession.finished?'done':'play') : '',
+    inExamTab, foundationView, examTypeId,
     examSession ? (examSession.done?'done':'play') : '',
     inStatsTab, inReviewTab, reviewMode,
     reviewSession ? sessDone(reviewSession) : '',
@@ -6965,6 +7061,7 @@ function renderScreen(){
   if(inExamTab && !lazyDataReady('exam')) return renderLazyGate('exam','Đang tải luyện đề…');
   const needsStudy = (session && (session.mode==='flash' || session.mode==='antonym')) || (inReviewTab && (reviewMode==='flash' || reviewMode==='type'));
   if(needsStudy && !lazyDataReady('study')) return renderLazyGate('study','Đang tải thẻ học…');
+  if(inConjTab) return renderConj();
   if(inExamTab) return renderExam();
   if(inStatsTab) return renderTopicStats();
   if(inReviewTab){
@@ -8950,6 +9047,7 @@ function bindBottomNav(){
   app.querySelectorAll('[data-nav]').forEach(b=>{
     b.onclick=()=>{
       stopExamSpeech();
+      inConjTab = false; conjView='list'; conjTheoryOverlay=null;
       inReviewTab = b.dataset.nav==='review';
       inExamTab = b.dataset.nav==='exam';
       inStatsTab = b.dataset.nav==='stats';
@@ -9016,6 +9114,11 @@ function renderHome(){
     ${due>0?`<span class="tile-badge">${due} từ</span>`:''}
     <span class="tile-chev">${icon('chevronRight')}</span>
   </button>
+  <button type="button" class="feature-wide" id="conjTabBtn" style="--tile-c:#7463ad">
+    <span class="tile-ico">${icon('type')}</span>
+    <span class="tile-text"><b>Luyện tập chia động từ/tính từ</b><small>32 dạng TOPIK I cấp 2 · lý thuyết + bài tập, thêm từ mới ngay khi luyện</small></span>
+    <span class="tile-chev">${icon('chevronRight')}</span>
+  </button>
   <div class="feature-grid">
     <button type="button" class="feature-tile" id="examTabBtn" style="--tile-c:#b04e43">
       <span class="tile-ico">${icon('fileText')}</span>
@@ -9055,10 +9158,12 @@ function renderHome(){
   </div>
   </div>
   ${bottomNavHTML('home')}`;
-  const goReview = ()=>{ inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
-  const goExam = ()=>{ inExamTab=true; examTypeId=null; examSession=null; foundationView=null; render(); };
-  const goStats = ()=>{ inStatsTab=true; render(); };
+  const goReview = ()=>{ inConjTab=false; inReviewTab=true; reviewMode=null; reviewSession=null; render(); };
+  const goExam = ()=>{ inConjTab=false; inExamTab=true; examTypeId=null; examSession=null; foundationView=null; render(); };
+  const goStats = ()=>{ inConjTab=false; inStatsTab=true; render(); };
+  const goConj = ()=>{ inConjTab=true; inReviewTab=false; inExamTab=false; inStatsTab=false; conjView='list'; conjTheoryOverlay=null; render(); window.scrollTo(0,0); };
   document.getElementById('reviewTabBtn').onclick = goReview;
+  document.getElementById('conjTabBtn').onclick = goConj;
   document.getElementById('examTabBtn').onclick = goExam;
   document.getElementById('statsTabBtn').onclick = goStats;
   bindBottomNav();
@@ -10635,6 +10740,9 @@ function exportBackup(){
     shadowingFavorites: readLS('kr_shadowing_favorites', [], sanitizeStringArray),
     examProgress: readLS('kr_exam_progress', null, v=>(v===null||isPlainObject(v))?v:null),
     examHistory: readLS('kr_exam_history', [], v=>Array.isArray(v)?v:null),
+    conjStats: conjStats(),
+    conjHistory: conjHistory(),
+    conjProgress: conjLoadProgress(),
   };
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -10662,6 +10770,12 @@ function parseBackup(data){
   take('examWords', sanitizeExamWords);
   take('shadowingFavorites', sanitizeStringArray);
   take('examHistory', v=>Array.isArray(v)?v.filter(h=>isPlainObject(h)&&typeof h.typeId==='string').slice(-100):null);
+  take('conjStats', sanitizeConjStats);
+  take('conjHistory', sanitizeConjHistory);
+  if('conjProgress' in data){
+    if(data.conjProgress!==null && !sanitizeConjProgress(data.conjProgress)) throw new Error('bad conjProgress');
+    out.conjProgress = data.conjProgress===null ? null : sanitizeConjProgress(data.conjProgress); recognized++;
+  }
   if('examProgress' in data){
     if(data.examProgress!==null && !isPlainObject(data.examProgress)) throw new Error('bad examProgress');
     out.examProgress = data.examProgress; recognized++;
@@ -10672,8 +10786,10 @@ function parseBackup(data){
     ? new Set(Object.values(out.learned).flatMap(o=>Object.keys(o))).size : 0;
   const difficultWords = out.difficult
     ? new Set(Object.values(out.difficult).flat()).size : 0;
+  const conjTotal = out.conjStats ? Object.values(out.conjStats).reduce((n,s)=>n+(s.total||0),0) : 0;
   if(!learnedWords && !difficultWords && !(out.examWords||[]).length && !(out.studyLog||[]).length
-     && !(out.favTopics||[]).length && !(out.shadowingFavorites||[]).length) return null;
+     && !(out.favTopics||[]).length && !(out.shadowingFavorites||[]).length
+     && !conjTotal && !(out.conjHistory||[]).length && !out.conjProgress) return null;
   out._summary = {learnedWords, difficultWords};
   return out;
 }
@@ -10709,10 +10825,17 @@ function importBackup(file){
       if(parsed.shadowingFavorites){ try{ localStorage.setItem('kr_shadowing_favorites', JSON.stringify(parsed.shadowingFavorites)); }catch(err){} }
       if('examProgress' in parsed){ try{ localStorage.setItem('kr_exam_progress', JSON.stringify(parsed.examProgress)); }catch(err){} }
       if(parsed.examHistory){ try{ localStorage.setItem('kr_exam_history', JSON.stringify(parsed.examHistory)); }catch(err){} }
+      if(parsed.conjStats) conjSaveStats(parsed.conjStats);
+      if(parsed.conjHistory){ try{ localStorage.setItem('kr_conj_history', JSON.stringify(parsed.conjHistory)); }catch(err){} }
+      if('conjProgress' in parsed){
+        if(parsed.conjProgress){ try{ localStorage.setItem('kr_conj_progress', JSON.stringify(parsed.conjProgress)); }catch(err){} }
+        else conjClearProgress();
+      }
       saveLearned(); // ghi kr_learned + phái sinh kr_learned_vi nhất quán
       // Reset mọi phiên/màn cũ để không giữ trạng thái của dữ liệu trước khi nhập.
       selTopic=null; selGroup=null; selMode=null; session=null; matchSession=null;
       inReviewTab=false; inStatsTab=false; inExamTab=false; examTypeId=null; examSession=null;
+      inConjTab=false; conjView='list'; conjFormId=null; conjSession=null; conjTheoryOverlay=null;
       foundationView=null; reviewMode=null; reviewSession=null;
       render();
       showToast('Đã khôi phục dữ liệu thành công!');
@@ -11115,6 +11238,1278 @@ function renderReviewType(){
   const nextBtn = document.getElementById('nextBtn');
   if(nextBtn) nextBtn.onclick=()=>{ reviewSession.idx++; render(); };
 }
+
+// ===== Luyện tập chia động từ/tính từ (TOPIK I, mục tiêu cấp 2) =====
+// Danh mục dạng chia + lý thuyết nhúng ngay trong file này (không sửa file
+// dữ liệu public/*.js). Dạng chia dựng bằng lớp ánh xạ formId ổn định trên
+// nền krAeStem/krPastStem/krEuStem — KHÔNG dùng nhãn của krGenerateForms
+// (nhãn 'sau khi (quá khứ)' của nó sinh sai 먹었 후에; đúng là 먹은 후에).
+// 있다/없다 xếp phía tính từ: không bao giờ vào dạng chỉ-động-từ.
+const CONJ_GROUPS = [
+  {id:'ending', name:'Đuôi câu', sub:'Hiện tại · quá khứ · tương lai · kính ngữ', icon:'message', color:'#b04e43'},
+  {id:'pattern', name:'Mẫu câu', sub:'Muốn, có thể, phải, được phép, đang…', icon:'layers', color:'#47806f'},
+  {id:'connect', name:'Nối câu & bổ nghĩa', sub:'Nối hai vế, bổ nghĩa danh từ, trạng từ', icon:'link', color:'#6478ad'},
+];
+// [id, nhóm, mẫu đuôi, tên, loại từ (both|verb|adj), mô tả ngắn, công thức,
+//  khi dùng, lưu ý, ví dụ [dạng gốc, loại từ, câu Hàn, dịch]]
+const CONJ_FORMS = [
+  ['ae-yo','ending','-아/어요','Hiện tại lịch sự','both','Đuôi câu giao tiếp hằng ngày',
+   'Gốc + 아요 nếu nguyên âm cuối là ㅏ/ㅗ, + 어요 với các nguyên âm còn lại. 하다 → 해요.',
+   'Nói về hiện tại, thói quen, sự thật chung trong giao tiếp lịch sự hằng ngày. Thêm dấu ? là câu hỏi.',
+   'Không patchim thì rút gọn nguyên âm: 가다 → 가요, 오다 → 와요, 마시다 → 마셔요. Bất quy tắc: 춥다 → 추워요, 듣다 → 들어요, 모르다 → 몰라요, 예쁘다 → 예뻐요. Một số từ dạng không rút gọn cũng đúng: 주다 → 줘요/주어요, 보다 → 봐요/보아요, 되다 → 돼요/되어요, 지다 → 져요/지어요.',
+   [['먹다','verb','저는 밥을 먹어요.','Tôi ăn cơm.'],['무겁다','adj','짐이 무거워요.','Hành lý nặng.']]],
+  ['seumnida','ending','-(스)ㅂ니다','Hiện tại trang trọng','both','Văn viết, thuyết trình, phục vụ',
+   'Gốc không patchim (hoặc patchim ㄹ bỏ ㄹ) + ㅂ니다; gốc có patchim khác + 습니다.',
+   'Trang trọng hơn -아/어요: thuyết trình, tin tức, văn viết, nhân viên phục vụ khách.',
+   'Patchim ㄹ rụng trước ㅂ니다: 살다 → 삽니다, 알다 → 압니다, 만들다 → 만듭니다. Bất quy tắc ㅂ/ㄷ/ㅅ giữ nguyên trước phụ âm: 춥습니다, 듣습니다.',
+   [['가다','verb','저는 학교에 갑니다.','Tôi đi đến trường.'],['춥다','adj','오늘은 춥습니다.','Hôm nay trời lạnh.']]],
+  ['past-yo','ending','-았/었어요','Quá khứ lịch sự','both','Việc đã xảy ra, trạng thái đã qua',
+   'Lấy gốc -아/어 rồi gắn ㅆ어요: 먹어 + ㅆ어요 → 먹었어요. 하다 → 했어요.',
+   'Kể việc đã làm xong hoặc trạng thái trong quá khứ, giọng lịch sự hằng ngày.',
+   'Chia đúng gốc -아/어 trước rồi mới thêm quá khứ: 춥다 → 추워요 → 추웠어요; 모르다 → 몰라요 → 몰랐어요; 바쁘다 → 바빠요 → 바빴어요.',
+   [['공부하다','verb','어제 한국어를 공부했어요.','Hôm qua tôi đã học tiếng Hàn.'],['바쁘다','adj','어제 바빴어요.','Hôm qua tôi bận.']]],
+  ['past-seumnida','ending','-았/었습니다','Quá khứ trang trọng','both','Quá khứ trong văn trang trọng',
+   'Gốc quá khứ (-았/었-) + 습니다: 먹었 + 습니다 → 먹었습니다.',
+   'Như -았/었어요 nhưng trang trọng: báo cáo, thuyết trình, văn viết.',
+   'Vẫn phải chia gốc -아/어 cho đúng trước: 춥다 → 추웠습니다, 하다 → 했습니다, 가다 → 갔습니다.',
+   [['먹다','verb','아침을 먹었습니다.','Tôi đã ăn sáng.'],['춥다','adj','어제는 추웠습니다.','Hôm qua trời lạnh.']]],
+  ['future','ending','-(으)ㄹ 거예요','Tương lai / dự định','both','Sẽ làm, sẽ như thế',
+   'Dạng bổ nghĩa tương lai -(으)ㄹ + 거예요: 갈 거예요, 먹을 거예요, 추울 거예요.',
+   'Dự định của người nói hoặc dự đoán về tương lai. Viết cách một khoảng: 갈 거예요.',
+   'Patchim ㄹ giữ nguyên: 살다 → 살 거예요. Bất quy tắc đổi trước nguyên âm: 듣다 → 들을 거예요, 춥다 → 추울 거예요.',
+   [['가다','verb','내일 학교에 갈 거예요.','Ngày mai tôi sẽ đi học.'],['춥다','adj','내일은 추울 거예요.','Ngày mai trời sẽ lạnh.']]],
+  ['seyo','ending','-(으)세요','Kính ngữ / mời, yêu cầu lịch sự','verb','Luyện với động từ · mời, yêu cầu lịch sự',
+   'Gốc có patchim + 으세요; không patchim (hoặc ㄹ bỏ ㄹ) + 세요: 먹으세요, 가세요, 사세요.',
+   'Mời hoặc yêu cầu lịch sự, và nói về hành động của người đáng kính (thầy cô, bố mẹ…).',
+   'Bài tập dạng này luyện mệnh lệnh/đề nghị với động từ. Tính từ vẫn dùng -(으)세요 khi nói kính ngữ về người khác (바쁘세요?, 예쁘세요) — đó không phải mệnh lệnh. Một số động từ có dạng kính ngữ riêng: 먹다 → 드세요, 자다 → 주무세요, 있다 → 계세요.',
+   [['가다','verb','조심히 가세요.','Anh/chị đi cẩn thận nhé.']]],
+  ['eupsida','ending','-(으)ㅂ시다','Đề nghị cùng làm','verb','Chỉ động từ · “chúng ta hãy…”',
+   'Như -(스)ㅂ니다 nhưng đuôi là 시다: 갑시다, 먹읍시다, 합시다.',
+   'Rủ người nghe cùng làm một việc, giọng trang trọng. Không dùng khi rủ người lớn tuổi/chức vụ cao hơn.',
+   'Chỉ động từ. Patchim ㄹ rụng: 살다 → 삽시다. Bất quy tắc: 듣다 → 들읍시다, 돕다 → 도웁시다.',
+   [['시작하다','verb','이제 시작합시다.','Bây giờ chúng ta bắt đầu nào.']]],
+  ['eulkka','ending','-(으)ㄹ까요?','Hỏi ý kiến / đề nghị','verb','Luyện với động từ · “…nhé?”',
+   'Dạng bổ nghĩa tương lai -(으)ㄹ + 까요?: 갈까요?, 먹을까요?',
+   'Hỏi ý người nghe hoặc đề nghị cùng làm: “Chúng ta … nhé?”; cũng hỏi “Tôi … nhé?” khi đề nghị giúp.',
+   'Bài tập dạng này tập trung động từ (đề nghị/ý định); tính từ dùng -(으)ㄹ까요? để đoán: 추울까요? (Liệu có lạnh không?). Nghe nhẹ và thân thiện hơn -(으)ㅂ시다, dùng tốt với bạn bè, đồng nghiệp ngang hàng.',
+   [['가다','verb','같이 갈까요?','Chúng ta cùng đi nhé?'],['마시다','verb','커피를 마실까요?','Chúng ta uống cà phê nhé?']]],
+  ['go-sipeoyo','pattern','-고 싶어요','Muốn làm','verb','Chỉ động từ · mong muốn',
+   'Gốc động từ + 고 싶어요: 먹고 싶어요, 가고 싶어요.',
+   'Nói mong muốn của chính người nói (hoặc hỏi mong muốn của người nghe).',
+   'Chỉ động từ — muốn nói “muốn trở nên…” dùng tính từ + -아/어지고 싶어요. Nói về người thứ ba: -고 싶어해요.',
+   [['먹다','verb','김치를 먹고 싶어요.','Tôi muốn ăn kim chi.']]],
+  ['can','pattern','-(으)ㄹ 수 있어요','Có thể','both','Khả năng, điều kiện cho phép',
+   'Dạng bổ nghĩa tương lai -(으)ㄹ + 수 있어요: 읽을 수 있어요, 갈 수 있어요.',
+   'Có khả năng làm được, hoặc hoàn cảnh cho phép. 수 là danh từ “khả năng/cách”.',
+   'Patchim ㄹ giữ nguyên: 살다 → 살 수 있어요. Bất quy tắc: 듣다 → 들을 수 있어요, 춥다 → 추울 수 있어요.',
+   [['읽다','verb','한국어를 읽을 수 있어요.','Tôi có thể đọc tiếng Hàn.'],['바쁘다','adj','내일은 바쁠 수 있어요.','Ngày mai có thể tôi sẽ bận.']]],
+  ['cannot','pattern','-(으)ㄹ 수 없어요','Không thể','both','Không có khả năng / không được phép về hoàn cảnh',
+   'Dạng bổ nghĩa tương lai -(으)ㄹ + 수 없어요: 갈 수 없어요.',
+   'Không thể làm được vì khả năng hoặc hoàn cảnh. Khác -(으)면 안 돼요 là cấm theo quy định.',
+   'Đổi 있어요 thành 없어요, phần -(으)ㄹ giữ nguyên: 먹을 수 없어요, 추울 수 없어요.',
+   [['가다','verb','오늘은 갈 수 없어요.','Hôm nay tôi không thể đi.'],['비싸다','adj','더 비쌀 수 없어요.','Không thể đắt hơn nữa.']]],
+  ['juseyo','pattern','-아/어 주세요','Nhờ làm giúp','verb','Chỉ động từ · yêu cầu lịch sự',
+   'Gốc -아/어 + 주세요: 열어 주세요, 가르쳐 주세요. Viết cách một khoảng.',
+   'Nhờ người nghe làm việc gì giúp mình, lịch sự và mềm hơn mệnh lệnh -(으)세요 đơn thuần.',
+   'Chỉ động từ. Phải chia gốc -아/어 đúng trước: 돕다 → 도와 주세요, 듣다 → 들어 주세요.',
+   [['열다','verb','문을 열어 주세요.','Hãy mở cửa giúp tôi.']]],
+  ['ji-maseyo','pattern','-지 마세요','Đừng làm','verb','Chỉ động từ · cấm đoán lịch sự',
+   'Gốc động từ + 지 마세요: 먹지 마세요, 가지 마세요.',
+   'Dặn đừng làm một việc, lịch sự. Thường thấy trên biển báo, lời nhắc.',
+   'Chỉ động từ — tính từ không dùng dạng này. Phủ định thường: -지 않아요.',
+   [['먹다','verb','이 음식을 먹지 마세요.','Đừng ăn món này.']]],
+  ['ya-haeyo','pattern','-아/어야 해요','Phải làm / phải như thế','both','Nghĩa vụ, điều cần thiết',
+   'Gốc -아/어 + 야 해요: 공부해야 해요, 가야 해요. Cũng nói -아/어야 돼요.',
+   'Việc bắt buộc phải làm hoặc trạng thái bắt buộc phải có.',
+   'Chia gốc -아/어 trước: 춥다 → 추워야 해요, 모르다 → 몰라야 해요, 예쁘다 → 예뻐야 해요.',
+   [['공부하다','verb','오늘 공부해야 해요.','Hôm nay tôi phải học.'],['조용하다','adj','도서관에서는 조용해야 해요.','Ở thư viện phải yên lặng.']]],
+  ['do-dwaeyo','pattern','-아/어도 돼요','Được phép / cũng được','both','Cho phép, chấp nhận',
+   'Gốc -아/어 + 도 돼요: 가도 돼요, 먹어도 돼요.',
+   'Hỏi/xin phép hoặc nói một việc làm cũng không sao. Câu hỏi: 가도 돼요? (Đi được không?)',
+   'Chia gốc -아/어 trước: 듣다 → 들어도 돼요, 크다 → 커도 돼요.',
+   [['가다','verb','이제 가도 돼요.','Bây giờ đi được rồi.'],['크다','adj','조금 커도 돼요.','To một chút cũng được.']]],
+  ['myeon-an','pattern','-(으)면 안 돼요','Không được','both','Cấm theo quy định, lẽ thường',
+   'Gốc -(으)면 + 안 돼요: 먹으면 안 돼요, 가면 안 돼요.',
+   'Việc bị cấm hoặc không nên làm theo quy định/lẽ thường. Đối lập với -아/어도 돼요.',
+   'Patchim ㄹ giữ nguyên trước 면: 살면 안 돼요. Bất quy tắc: 춥다 → 추우면 안 돼요.',
+   [['먹다','verb','여기서 먹으면 안 돼요.','Không được ăn ở đây.'],['늦다','verb','늦으면 안 돼요.','Không được đến muộn.']]],
+  ['go-isseoyo','pattern','-고 있어요','Đang làm','verb','Chỉ động từ · hành động đang diễn ra',
+   'Gốc động từ + 고 있어요: 읽고 있어요, 먹고 있어요.',
+   'Hành động đang diễn ra ngay lúc nói; với động từ mặc/đeo/đi giày còn chỉ trạng thái đang mang trên người.',
+   'Chỉ động từ. 알다 → 알고 있어요 (đang biết = đã biết), 살다 → 살고 있어요 (đang sống ở…).',
+   [['읽다','verb','책을 읽고 있어요.','Tôi đang đọc sách.']]],
+  ['bo-seyo','pattern','-아/어 보세요','Hãy thử làm','verb','Chỉ động từ · mời thử',
+   'Gốc -아/어 + 보세요: 먹어 보세요, 입어 보세요.',
+   'Mời người nghe thử làm một việc; quá khứ -아/어 봤어요 nghĩa là “đã từng thử/đã từng…”.',
+   'Chỉ động từ. Chia gốc -아/어 trước: 마시다 → 마셔 보세요, 돕다 → 도와 보세요.',
+   [['먹다','verb','이 김치를 먹어 보세요.','Hãy ăn thử kim chi này.']]],
+  ['ryeogo','pattern','-(으)려고 해요','Định / sắp làm','verb','Chỉ động từ · ý định',
+   'Gốc -(으)려고 + 해요: 사려고 해요, 먹으려고 해요.',
+   'Ý định sắp làm một việc trong tương lai gần, đã có kế hoạch trong đầu.',
+   'Chỉ động từ. Patchim ㄹ giữ nguyên: 살려고 해요. Bất quy tắc: 듣다 → 들으려고 해요.',
+   [['사다','verb','새 신발을 사려고 해요.','Tôi định mua giày mới.']]],
+  ['giro','pattern','-기로 했어요','Đã quyết định làm','verb','Chỉ động từ · quyết định/hẹn ước',
+   'Gốc động từ + 기로 했어요: 가기로 했어요, 만나기로 했어요.',
+   'Đã quyết định hoặc đã hẹn sẽ làm một việc (quyết định đã xong, việc ở tương lai).',
+   'Chỉ động từ. Khác -(으)려고 해요 là mới định trong đầu, chưa chốt.',
+   [['가다','verb','내일 병원에 가기로 했어요.','Tôi đã quyết định ngày mai đi bệnh viện.']]],
+  ['jyeoyo','pattern','-아/어져요','Trở nên','adj','Chỉ tính từ · thay đổi trạng thái',
+   'Gốc -아/어 của tính từ + 져요: 추워져요, 커져요, 예뻐져요.',
+   'Trạng thái dần thay đổi: trở nên lạnh hơn, to hơn, đẹp hơn…',
+   'Chỉ tính từ — động từ không dùng dạng này. Bất quy tắc ㅂ: 무겁다 → 무거워져요, 쉬워져요 (쉽다).',
+   [['춥다','adj','날씨가 추워져요.','Thời tiết trở lạnh.'],['무겁다','adj','짐이 무거워져요.','Hành lý trở nên nặng hơn.']]],
+  ['ji-anayo','pattern','-지 않아요','Phủ định lịch sự','both','Không làm / không như thế',
+   'Gốc + 지 않아요: 가지 않아요, 춥지 않아요. Trang trọng: -지 않습니다.',
+   'Phủ định lịch sự, rõ ràng và trang trọng hơn 안 + động/tính từ.',
+   'Gốc giữ nguyên, không đổi bất quy tắc: 듣다 → 듣지 않아요, 춥다 → 춥지 않아요.',
+   [['가다','verb','오늘은 학교에 가지 않아요.','Hôm nay tôi không đi học.'],['춥다','adj','오늘은 춥지 않아요.','Hôm nay trời không lạnh.']]],
+  ['go','connect','-고','Và / rồi','both','Nối hai vế ngang hàng',
+   'Gốc + 고: 먹고, 가고, 춥고. Hai vế cùng chủ ngữ thường lược chủ ngữ ở vế sau.',
+   'Liệt kê hai việc/trạng thái, hoặc việc này xong rồi đến việc kia.',
+   'Gốc giữ nguyên kể cả bất quy tắc và patchim ㄹ: 듣고, 춥고, 살고.',
+   [['먹다','verb','밥을 먹고 커피를 마셔요.','Tôi ăn cơm và uống cà phê.'],['춥다','adj','오늘은 춥고 바람이 불어요.','Hôm nay trời lạnh và gió thổi.']]],
+  ['ae-seo','connect','-아/어서','Vì / rồi','both','Lý do, trình tự, cách thức',
+   'Gốc -아/어 + 서: 바빠서, 가서, 먹어서.',
+   'Vế trước là lý do của vế sau, hoặc làm việc trước rồi mới làm việc sau (cùng chủ ngữ).',
+   'Khi nghĩa “vì”, vế sau không dùng mệnh lệnh/đề nghị — trường hợp đó dùng -(으)니까. Chia gốc -아/어 trước: 춥다 → 추워서.',
+   [['바쁘다','adj','바빠서 못 갔어요.','Vì bận nên tôi không đi được.'],['가다','verb','집에 가서 쉬었어요.','Tôi về nhà rồi nghỉ.']]],
+  ['eunikka','connect','-(으)니까','Vì (nên hãy…)','both','Lý do, dùng được với mệnh lệnh',
+   'Gốc có patchim + 으니까; không patchim (hoặc ㄹ bỏ ㄹ) + 니까: 먹으니까, 가니까, 사니까.',
+   'Nêu lý do, đặc biệt khi vế sau là mệnh lệnh, đề nghị hoặc rủ rê.',
+   'Patchim ㄹ rụng: 알다 → 아니까, 살다 → 사니까. Bất quy tắc: 춥다 → 추우니까, 듣다 → 들으니까.',
+   [['춥다','adj','추우니까 옷을 입으세요.','Vì lạnh nên hãy mặc áo vào.'],['없다','adj','시간이 없으니까 빨리 가요.','Vì không có thời gian nên đi nhanh thôi.']]],
+  ['jiman','connect','-지만','Nhưng','both','Đối lập hai vế',
+   'Gốc + 지만: 공부하지만, 비싸지만, 가지만.',
+   'Vế sau trái ngược hoặc không như mong đợi so với vế trước.',
+   'Gốc giữ nguyên: 듣지만, 춥지만, 살지만. Quá khứ: -았/었지만.',
+   [['공부하다','verb','열심히 공부하지만 한국어가 어려워요.','Tôi học chăm chỉ nhưng tiếng Hàn khó.'],['비싸다','adj','비싸지만 맛있어요.','Đắt nhưng ngon.']]],
+  ['eumyeon','connect','-(으)면','Nếu','both','Điều kiện, giả định',
+   'Gốc có patchim + 으면; không patchim + 면: 먹으면, 가면, 추우면.',
+   'Giả định một điều kiện và kết quả đi kèm; cũng dùng cho quy luật chung.',
+   'Patchim ㄹ giữ nguyên: 살면, 알면. Bất quy tắc: 듣다 → 들으면, 낫다 → 나으면, 춥다 → 추우면.',
+   [['오다','verb','비가 오면 집에 있을 거예요.','Nếu trời mưa tôi sẽ ở nhà.'],['춥다','adj','추우면 창문을 닫으세요.','Nếu lạnh thì hãy đóng cửa sổ.']]],
+  ['gi-jeone','connect','-기 전에','Trước khi làm','verb','Chỉ động từ',
+   'Gốc động từ + 기 전에: 자기 전에, 먹기 전에. Viết cách: 전에 là từ riêng.',
+   'Một việc xảy ra trước một việc khác. Danh từ + 전에: 수업 전에 (trước giờ học).',
+   'Chỉ động từ. Đối lập: -(으)ㄴ 후에 (sau khi).',
+   [['자다','verb','자기 전에 책을 읽어요.','Trước khi ngủ tôi đọc sách.']]],
+  ['eun-hue','connect','-(으)ㄴ 후에','Sau khi làm xong','verb','Chỉ động từ',
+   'Dạng bổ nghĩa quá khứ -(으)ㄴ + 후에: 먹은 후에, 간 후에, 들은 후에.',
+   'Làm xong việc trước rồi mới làm việc sau. Cũng nói -고 나서.',
+   'Chỉ động từ. Không nói 먹었 후에 — phải là 먹은 후에. Patchim ㄹ: 살다 → 산 후에, 알다 → 안 후에.',
+   [['먹다','verb','밥을 먹은 후에 커피를 마셔요.','Sau khi ăn cơm tôi uống cà phê.']]],
+  ['neun-dongan','connect','-는 동안','Trong khi / trong lúc','verb','Chỉ động từ',
+   'Dạng bổ nghĩa hiện tại -는 + 동안: 자는 동안, 공부하는 동안.',
+   'Hai việc diễn ra cùng một khoảng thời gian. Danh từ + 동안: 방학 동안 (trong kỳ nghỉ).',
+   'Chỉ động từ. Patchim ㄹ rụng trước 는: 살다 → 사는 동안, 알다 → 아는 동안, 만들다 → 만드는 동안.',
+   [['자다','verb','제가 자는 동안 전화가 왔어요.','Trong lúc tôi ngủ thì điện thoại reo.']]],
+  ['adnominal','connect','-(으)ㄴ/는','Bổ nghĩa danh từ','both','Đứng trước danh từ: “người/việc…”',
+   'Động từ hiện tại -는, quá khứ -(으)ㄴ; tính từ -(으)ㄴ: 먹는 사람, 큰 가방, 무거운 짐.',
+   'Biến động/tính từ thành cụm bổ nghĩa đứng ngay trước danh từ.',
+   '있다/없다 và 맛있다, 재미있다 dùng -는: 맛있는 음식. Bất quy tắc: 춥다 → 추운 날, 듣다 → 들은 이야기, 길다 → 긴 머리.',
+   [['먹다','verb','밥을 먹는 사람','Người đang ăn cơm'],['크다','adj','큰 가방','Cái túi to'],['무겁다','adj','무거운 짐','Hành lý nặng']]],
+  ['ge','connect','-게','Trạng từ (một cách…)','adj','Chỉ tính từ',
+   'Gốc tính từ + 게: 크게, 예쁘게, 조용하게, 솔직하게.',
+   'Biến tính từ thành trạng từ bổ nghĩa cho động từ phía sau: nói to, cười xinh, nói thẳng thắn.',
+   'Chỉ tính từ. Gốc giữ nguyên kể cả bất quy tắc ㅂ: 무겁다 → 무겁게, 춥다 → 춥게, 그렇다 → 그렇게.',
+   [['크다','adj','크게 말해 주세요.','Hãy nói to lên.'],['예쁘다','adj','예쁘게 웃어요.','Cô ấy cười rất xinh.']]],
+].map(a=>({id:a[0], group:a[1], pattern:a[2], name:a[3], pos:a[4], short:a[5],
+  formula:a[6], use:a[7], note:a[8],
+  examples:a[9].map(e=>({base:e[0], pos:e[1], kr:e[2], vi:e[3]}))}));
+const CONJ_FORM_BY_ID = {};
+CONJ_FORMS.forEach(f=>{ CONJ_FORM_BY_ID[f.id]=f; });
+// -(으)세요/-(으)ㄹ까요? vẫn dùng được với tính từ (kính ngữ 바쁘세요?,
+// đoán 추울까요?) nên nhãn ghi phạm vi luyện, không khẳng định chỉ động từ.
+function conjPosLabel(pos, formId){
+  if(formId==='seyo' || formId==='eulkka') return 'Luyện với động từ';
+  return pos==='verb' ? 'Chỉ động từ' : pos==='adj' ? 'Chỉ tính từ' : 'Động từ + Tính từ';
+}
+// Từ loại trừ khỏi kho luyện: biến thể đúng song song (피어요/펴요…), kính ngữ
+// gốc -시다 (드세요…), 되다 (돼요/되어요) — tránh câu có hai đáp án đúng.
+const CONJ_EXCLUDE_BASES = new Set(['피다','지다','비다','묻다','꿔다','베다','세다','내다','보내다','깨다',
+  '되다','이다','아니다','드시다','계시다','주시다','말씀하시다','오시다','주무시다','괜찮으시다']);
+// KR_ADJ_EXTRA chứa cả từ đồng âm phía động từ — không lấy các từ này làm tính từ.
+const CONJ_EXTRA_ADJ_SKIP = new Set(['쓰다','싸다','적다','감사하다']);
+// Nằm ở topic Động từ nhưng là tính từ: 있다/없다 (bổ nghĩa -는) và 짠하다
+// (xót xa, thương cảm; bổ nghĩa 짠한) — pool luyện chia xếp phía tính từ,
+// giữ topicId thật để chip chủ đề và nút +/✓ (định danh kr+vi) không đổi.
+const CONJ_VERB_TOPIC_ADJ = new Set(['있다','없다','짠하다']);
+// Bảng bất quy tắc ㅂ của bộ sinh chung thiếu 14 từ có trong kho (새롭다 →
+// 새로워요 chứ không phải 새롭아요); tầng bài tập bổ sung tại đây, không sửa
+// bộ sinh dùng cho gloss. Tương tự 르 ghép 뛰어오르다 → 뛰어올라요,
+// 목마르다 → 목말라요.
+const CONJ_IRREG_B_EXTRA = new Set(['뵙다','찾아뵙다','어지럽다','여유롭다','굽다','줍다',
+  '무섭다','자연스럽다','자유롭다','미끄럽다','까다롭다','더럽다','새롭다','두껍다']);
+const CONJ_IRREG_REU_EXTRA = new Set(['뛰어오르다','목마르다']);
+function conjIsIrregB(base){ return KR_IRREG_B.has(base) || CONJ_IRREG_B_EXTRA.has(base); }
+function conjIsIrregReu(base){ return KR_IRREG_REU.has(base) || CONJ_IRREG_REU_EXTRA.has(base); }
+
+// --- Dựng dạng chia theo formId. variant: 'correct' | 'naive' (quên bất quy
+// tắc/rút gọn) | 'harmony' (sai hài hòa nguyên âm) — hai variant sau chỉ để
+// sinh đáp án nhiễu sai rõ ràng nhưng hợp lý.
+function conjParts(base, pos, variant){
+  const stem = base.slice(0,-1);
+  const last = stem[stem.length-1];
+  const d = krDecomp(last) || {cho:0,jung:0,jong:0};
+  const bright = d.jung===0 || d.jung===8; // ㅏ, ㅗ
+  const attachJong = (s, jong)=> s.slice(0,-1) + krSetJong(s[s.length-1], jong);
+  let ae, eu, euDrop, fut, pastAdn, presAdn, formal;
+  if(variant==='naive' || variant==='harmony'){
+    const v = variant==='naive' ? (bright?'아':'어') : (bright?'어':'아');
+    ae = stem + v;
+    eu = stem + (d.jong ? '으' : '');
+    euDrop = eu;
+    fut = d.jong ? stem + '을' : attachJong(stem, 8);
+    pastAdn = d.jong ? stem + '은' : attachJong(stem, 4);
+    presAdn = pos==='adj' && !base.endsWith('있다') && !base.endsWith('없다') ? pastAdn : stem + '는';
+    formal = stem + '습니다';
+  }else if(base.endsWith('하다')){
+    // 하다 luôn theo 해/하 (뿌듯하다 nằm trong set ㅂ của bộ sinh chung
+    // nhưng không phải bất quy tắc ㅂ: 뿌듯하면, không phải 뿌듯하우면).
+    ae = krAeStem(base);
+    eu = stem;
+    euDrop = stem;
+  }else if(base.endsWith('뵙다')){
+    // 뵙다/찾아뵙다: ㅂ rụng thành 뵈어/뵈면, không phải 뵈워요.
+    ae = stem.slice(0,-1) + krSetJong(last, 0) + '어';
+    eu = stem.slice(0,-1) + krSetJong(last, 0);
+    euDrop = eu;
+  }else if(conjIsIrregB(base)){
+    const wo = (base==='돕다' || base==='곱다') ? '와' : '워';
+    ae = stem.slice(0,-1) + krSetJong(last, 0) + wo;
+    eu = stem.slice(0,-1) + krSetJong(last, 0) + '우';
+    euDrop = eu;
+  }else if(conjIsIrregReu(base) && last==='르'){
+    const prev = stem[stem.length-2];
+    const pd = prev ? krDecomp(prev) : null;
+    const pBright = pd && (pd.jung===0 || pd.jung===8);
+    ae = stem.slice(0,-2) + krSetJong(prev, 8) + (pBright ? '라' : '러');
+    eu = krEuStem(base, false);
+    euDrop = krEuStem(base, true);
+  }else{
+    ae = krAeStem(base);
+    eu = krEuStem(base, false);
+    euDrop = krEuStem(base, true);
+  }
+  if(variant!=='naive' && variant!=='harmony'){
+    fut = d.jong===8 ? stem : attachJong(eu, 8);
+    pastAdn = attachJong(eu, 4);
+    presAdn = (pos==='adj' && !base.endsWith('있다') && !base.endsWith('없다'))
+      ? pastAdn
+      : (d.jong===8 ? euDrop + '는' : stem + '는');
+    formal = d.jong===8 ? attachJong(euDrop, 17) + '니다'
+      : d.jong ? stem + '습니다'
+      : attachJong(stem, 17) + '니다';
+  }
+  // variant 'alt': biến thể đúng song song (주어요/되어요/지어요…) — cùng
+  // mọi phần khác, chỉ gốc -아/어 không rút gọn (hoặc rút gọn ngược 뵈어→봬).
+  if(variant==='alt'){
+    const alt = conjAltAeStem(base);
+    if(alt) ae = alt;
+  }
+  const past = ae.slice(0,-1) + krSetJong(ae[ae.length-1], 20);
+  return {stem, last, jong:d.jong, bright, ae, past, eu, euDrop, fut, pastAdn, presAdn, formal, attachJong};
+}
+function conjBuild(base, pos, formId, variant){
+  const P = conjParts(base, pos, variant || 'correct');
+  const bSidaBase = P.jong===8 ? P.euDrop : P.eu;
+  switch(formId){
+    case 'ae-yo': return P.ae + '요';
+    case 'seumnida': return P.formal;
+    case 'past-yo': return P.past + '어요';
+    case 'past-seumnida': return P.past + '습니다';
+    case 'future': return P.fut + ' 거예요';
+    case 'seyo': return P.euDrop + '세요';
+    case 'eupsida': return P.attachJong(bSidaBase, 17) + '시다';
+    case 'eulkka': return P.fut + '까요?';
+    case 'go-sipeoyo': return P.stem + '고 싶어요';
+    case 'can': return P.fut + ' 수 있어요';
+    case 'cannot': return P.fut + ' 수 없어요';
+    case 'juseyo': return P.ae + ' 주세요';
+    case 'ji-maseyo': return P.stem + '지 마세요';
+    case 'ya-haeyo': return P.ae + '야 해요';
+    case 'do-dwaeyo': return P.ae + '도 돼요';
+    case 'myeon-an': return P.eu + '면 안 돼요';
+    case 'go-isseoyo': return P.stem + '고 있어요';
+    case 'bo-seyo': return P.ae + ' 보세요';
+    case 'ryeogo': return P.eu + '려고 해요';
+    case 'giro': return P.stem + '기로 했어요';
+    case 'jyeoyo': return P.ae + '져요';
+    case 'ji-anayo': return P.stem + '지 않아요';
+    case 'go': return P.stem + '고';
+    case 'ae-seo': return P.ae + '서';
+    case 'eunikka': return P.euDrop + '니까';
+    case 'jiman': return P.stem + '지만';
+    case 'eumyeon': return P.eu + '면';
+    case 'gi-jeone': return P.stem + '기 전에';
+    case 'eun-hue': return P.pastAdn + ' 후에';
+    case 'neun-dongan': return P.presAdn + ' 동안';
+    case 'adnominal': return P.presAdn;
+    case 'ge': return P.stem + '게';
+    default: return '';
+  }
+}
+function conjForm(base, pos, formId){ return conjBuild(base, pos, formId, 'correct'); }
+function conjNormalize(s){ return String(s||'').replace(/\s+/g,'').replace(/[.!?]+$/,''); }
+// --- Biến thể đúng song song của gốc -아/어: dạng không rút gọn cũng đúng
+// tiếng Hàn nên KHÔNG được làm đáp án nhiễu và bài gõ phải chấp nhận.
+// Họ: 되다 (돼요/되어요), 지다 (져요/지어요), gốc một âm tiết ㅐ/ㅗ/ㅚ/ㅜ/ㅣ
+// (매요/매어요, 봐요/보아요, 줘요/주어요, 쳐요/치어요, 셔요/시어요) kể cả
+// ghép đầu 보다/주다/두다/추다/내다 (가보아요, 보여주어요, 그만두어요,
+// 꺼내어요), 이루다 (이루어요), 하다 → 하여 (chỉ dạng nối/trang trọng:
+// 하여서/하여야/하여도/하였어요, không lấy 하여요), 뵙다 뵈어/봬,
+// 놓다 놓아요/놔요. KHÔNG gồm 오다 (오아요 sai), gốc ㅏ/ㅓ/ㅕ (가아요/
+// 서어요/켜어요/펴어요 sai — rút gọn bắt buộc), gốc ㅡ (크어요 sai).
+const CONJ_AE_FORM_IDS = new Set(['ae-yo','past-yo','past-seumnida','juseyo',
+  'ya-haeyo','do-dwaeyo','bo-seyo','jyeoyo','ae-seo']);
+function conjAltAeStem(base){
+  const stem = base.slice(0,-1);
+  const last = stem[stem.length-1];
+  const d = krDecomp(last);
+  if(!d) return null;
+  if(base.endsWith('뵙다')) return stem.slice(0,-1) + '봬';
+  if(base==='놓다') return '놔';
+  if(base.endsWith('하다')) return stem.slice(0,-1) + '하여';
+  const bright = d.jung===0 || d.jung===8;
+  const uncontracted = stem + (bright ? '아' : '어');
+  if(/(?:되다|지다|보다|주다|두다|추다|내다)$/.test(base) || base==='이루다')
+    return uncontracted;
+  if(stem.length===1 && d.jong===0 && [1,8,11,13,20].includes(d.jung) && base!=='오다')
+    return uncontracted;
+  return null;
+}
+// Mọi dạng đúng song song của một từ×dạng (rỗng nếu không có).
+function conjAltForms(item, formId){
+  if(!CONJ_AE_FORM_IDS.has(formId)) return [];
+  const alt = conjAltAeStem(item.kr);
+  if(!alt) return [];
+  // 하다: 하여요 không dùng ở hiện tại lịch sự; các dạng còn lại (하여서,
+  // 하여야, 하여도, 하여 주세요, 하여 보세요, 하여져요, 하였어요) đều đúng.
+  if(item.kr.endsWith('하다') && formId==='ae-yo') return [];
+  const built = conjBuild(item.kr, item.pos, formId, 'alt');
+  return built && built!==conjForm(item.kr, item.pos, formId) ? [built] : [];
+}
+function conjAcceptedAnswers(item, formId){
+  return [conjForm(item.kr, item.pos, formId), ...conjAltForms(item, formId)];
+}
+function conjIsAccepted(item, formId, val){
+  const v = conjNormalize(val);
+  return !!v && conjAcceptedAnswers(item, formId).some(a=>conjNormalize(a)===v);
+}
+// Dạng naive (không rút gọn) của gốc nhiều âm tiết ㅐ/ㅔ/ㅗ/ㅚ/ㅜ/ㅣ
+// (마시어요, 배우어요, 꺼내어요…) là dạng viết trang trọng/cổ có thật trong
+// văn viết nên cũng không dùng làm đáp án nhiễu, dù bài gõ chỉ chấp nhận
+// dạng rút gọn chuẩn hiện đại cho các từ này. 오다-họ (오아요) và 하다
+// (하아요) thì sai hẳn, vẫn làm nhiễu được.
+function conjNaiveMayBeValid(base){
+  if(base.endsWith('오다') || base.endsWith('하다')) return false;
+  const stem = base.slice(0,-1);
+  const d = krDecomp(stem[stem.length-1]);
+  return !!d && d.jong===0 && [1,5,8,11,13,20].includes(d.jung);
+}
+// Từ có được dùng cho dạng này không (loại từ + vài kết hợp gượng).
+function conjWordAllowed(form, item){
+  if(!form || !item) return false;
+  if(form.pos==='verb' && item.pos!=='verb') return false;
+  if(form.pos==='adj' && item.pos!=='adj') return false;
+  const kr = item.kr;
+  if((kr==='있다' || kr==='없다') && (form.id==='jyeoyo' || form.id==='ge')) return false;
+  if(kr==='없다' && form.id==='cannot') return false;
+  if(form.id==='jyeoyo' && ['그렇다','어떻다','이렇다','저렇다','잘생기다','못생기다','늙다','마르다','졸리다','목마르다'].includes(kr)) return false;
+  if(form.id==='ge' && ['잘생기다','못생기다','늙다','마르다','졸리다','목마르다'].includes(kr)) return false;
+  if(form.id==='ryeogo' && (kr==='알다' || kr==='모르다')) return false;
+  // Tính từ đã chứa 지다/되다 (비싸지다, 멋지다, 오래되다) + -아/어져요 sinh
+  // dạng kép sai/gượng (비싸져져요, 멋져져요, 오래돼져요); -게 cũng gượng
+  // với 오래되다/비싸지다 (멋지게 thì thông dụng, giữ lại).
+  if(item.pos==='adj' && form.id==='jyeoyo' && /(?:지다|되다)$/.test(kr)) return false;
+  if(form.id==='ge' && (kr==='오래되다' || kr==='비싸지다')) return false;
+  // Động từ 되다 (시작되다, 진행되다…) là bị động/không chủ ý: dạng mệnh
+  // lệnh/đề nghị/ý định gượng (시작되세요, 시작됩시다, 시작돼 주세요,
+  // 시작되려고 해요, 시작되기로 했어요, 시작되지 마세요, 시작되고 싶어요).
+  // -(으)ㄹ까요?/có thể/tương lai/đang thì tự nhiên (시작될까요?) nên giữ.
+  if(item.pos==='verb' && kr.endsWith('되다') &&
+     ['seyo','eupsida','juseyo','bo-seyo','ryeogo','giro','ji-maseyo','go-sipeoyo'].includes(form.id))
+    return false;
+  // Động từ thay đổi -아/어지다 (좋아지다, 깨지다, 사라지다, 넘어지다…) cũng
+  // không chủ ý: loại dạng mệnh lệnh/đề nghị/ý định tương tự (좋아지세요,
+  // 깨져 주세요, 사라지려고 해요). -고 싶어요 giữ (좋아지고 싶어요 tự nhiên),
+  // -기로 했어요 chỉ giữ 헤어지다 (quyết định chia tay). 던지다/만지다/가지다
+  // là ngoại động từ thường, không thuộc họ này.
+  if(item.pos==='verb' && /(?:해|워|아|어)지다$|^(?:깨지다|켜지다|꺼지다|세지다|우거지다|사라지다|넘어지다|헤어지다|찢어지다|느껴지다|정해지다)$/.test(kr)){
+    if(['seyo','eupsida','juseyo','bo-seyo','ryeogo','ji-maseyo'].includes(form.id)) return false;
+    if(form.id==='giro' && kr!=='헤어지다') return false;
+  }
+  return true;
+}
+// Kho luyện: động từ từ topic Động từ; tính từ từ 7 topic con Tính từ +
+// KR_ADJ_EXTRA tra trong kho (chỉ lấy mục có thật kèm nghĩa/ví dụ/chủ đề).
+let _conjPoolCache = null;
+function conjPool(){
+  if(_conjPoolCache) return _conjPoolCache;
+  const okBase = (w)=> w && /다$/.test(w.kr) && !w.kr.includes(' ') && !CONJ_EXCLUDE_BASES.has(w.kr);
+  const verb = [], adj = [];
+  const seenVerb = new Set(), seenAdj = new Set();
+  const dong = TOPICS.find(t=>t.id==='dongtu');
+  (dong ? dong.words : []).forEach(w=>{
+    if(!okBase(w)) return;
+    const item = {kr:w.kr, vi:w.vi, roman:w.roman||'', ex:w.ex||[], pos:'verb', topicId:'dongtu'};
+    if(CONJ_VERB_TOPIC_ADJ.has(w.kr)){
+      item.pos = 'adj';
+      const id = wordIdentity(item);
+      if(!seenAdj.has(id)){ seenAdj.add(id); adj.push(item); }
+      return;
+    }
+    const id = wordIdentity(item);
+    if(!seenVerb.has(id)){ seenVerb.add(id); verb.push(item); }
+  });
+  TOPICS.filter(t=>t.parent==='tinhtu').forEach(t=>{
+    (t.words||[]).forEach(w=>{
+      if(!okBase(w) || w.kr.endsWith('적이다') || /(?:해|워|아|어)지다$/.test(w.kr)) return;
+      const item = {kr:w.kr, vi:w.vi, roman:w.roman||'', ex:w.ex||[], pos:'adj', topicId:t.id};
+      const id = wordIdentity(item);
+      if(!seenAdj.has(id)){ seenAdj.add(id); adj.push(item); }
+    });
+  });
+  KR_ADJ_EXTRA.forEach(kr=>{
+    if(CONJ_EXTRA_ADJ_SKIP.has(kr) || CONJ_EXCLUDE_BASES.has(kr) || kr.endsWith('적이다')) return;
+    const occ = (_occByKr.get(kr) || []).filter(o=>o.topicId!=='dongtu' && o.topicId!=='luyen-de' && o.topicId!=='trainghia');
+    const found = occ.find(o=>!seenAdj.has(wordIdentity(o.word)));
+    if(!found) return;
+    const w = found.word;
+    if(!okBase(w)) return;
+    const item = {kr:w.kr, vi:w.vi, roman:w.roman||'', ex:w.ex||[], pos:'adj', topicId:found.topicId};
+    const id = wordIdentity(item);
+    if(!seenAdj.has(id)){ seenAdj.add(id); adj.push(item); }
+  });
+  _conjPoolCache = {verb, adj};
+  return _conjPoolCache;
+}
+function conjFindWord(kr, pos){
+  const pool = conjPool();
+  const list = pos==='adj' ? pool.adj : pool.verb;
+  return list.find(w=>w.kr===kr) || pool.verb.find(w=>w.kr===kr) || pool.adj.find(w=>w.kr===kr) || null;
+}
+// Mọi dạng đúng của từ (để đáp án nhiễu điền câu không trùng một dạng đúng khác).
+const _conjValidCache = new Map();
+function conjValidForms(item){
+  const cacheKey = item.kr + '|' + item.pos;
+  if(_conjValidCache.has(cacheKey)) return _conjValidCache.get(cacheKey);
+  const set = new Set([item.kr]);
+  CONJ_FORMS.forEach(f=>{
+    if(!conjWordAllowed(f, item)) return;
+    set.add(conjForm(item.kr, item.pos, f.id));
+    // Biến thể đúng song song của mọi dạng (주어요, 되어요, 지어요…) cũng là
+    // dạng đúng — không được đứng làm đáp án nhiễu điền câu ở bất kỳ dạng nào.
+    conjAltForms(item, f.id).forEach(a=>set.add(a));
+    // Dạng không rút gọn viết trang trọng (마시어요…) cũng tránh làm nhiễu điền câu.
+    if(CONJ_AE_FORM_IDS.has(f.id) && conjNaiveMayBeValid(item.kr))
+      set.add(conjBuild(item.kr, item.pos, f.id, 'naive'));
+  });
+  const P = conjParts(item.kr, item.pos, 'correct');
+  set.add(P.ae); set.add(P.ae + '요?'); set.add(P.past + '어요?');
+  const altAe = conjAltAeStem(item.kr);
+  if(altAe){ set.add(altAe); set.add(altAe + '요'); set.add(altAe + '요?'); }
+  _conjValidCache.set(cacheKey, set);
+  return set;
+}
+function conjDistractors(item, formId, kind){
+  const form = CONJ_FORM_BY_ID[formId];
+  const answer = conjForm(item.kr, item.pos, formId);
+  const P = conjParts(item.kr, item.pos, 'correct');
+  const out = [];
+  const valid = kind==='fill' ? conjValidForms(item) : null;
+  // Biến thể đúng song song của chính dạng đang hỏi (주어요 khi đáp án 줘요,
+  // 되어요 khi đáp án 돼요, 지어요 khi đáp án 져요) không bao giờ làm nhiễu,
+  // kể cả trắc nghiệm — nếu không câu sẽ có hai đáp án đúng. Dạng naive
+  // không rút gọn có thể đúng trong văn viết (마시어요) cũng loại ở dạng -아/어.
+  const altNorm = new Set(conjAltForms(item, formId).map(conjNormalize));
+  const naiveNorm = CONJ_AE_FORM_IDS.has(formId) && conjNaiveMayBeValid(item.kr)
+    ? conjNormalize(conjBuild(item.kr, item.pos, formId, 'naive')) : null;
+  const push = (s)=>{
+    if(!s || s===answer || out.includes(s)) return;
+    const n = conjNormalize(s);
+    if(n===conjNormalize(answer)) return;
+    if(altNorm.has(n) || n===naiveNorm) return;
+    if(valid && valid.has(s)) return;
+    out.push(s);
+  };
+  // 1) Quên bất quy tắc/rút gọn + sai hài hòa nguyên âm.
+  push(conjBuild(item.kr, item.pos, formId, 'naive'));
+  push(conjBuild(item.kr, item.pos, formId, 'harmony'));
+  if(kind==='fill'){
+    // Điền vào câu: chỉ đáp án nhiễu sai hình thức, không dùng dạng đúng khác
+    // (먹습니다/먹어 cũng đứng được trong câu → sẽ thành hai đáp án đúng).
+    [P.stem + '요', P.ae + '다', P.past + '요', P.fut + '요', P.eu + '요',
+     P.ae + '어요', P.stem + '어요', P.stem + '아요', item.kr,
+     P.stem + '읍니다', P.ae + '습니다', P.pastAdn + '요', P.presAdn + '요',
+     P.stem + '지요', P.euDrop + '요'].forEach(push);
+    return out.slice(0,3);
+  }
+  // 2) Nhầm thì/dạng khác của cùng từ (ưu tiên cùng nhóm).
+  const others = CONJ_FORMS.filter(f=>f.id!==formId && conjWordAllowed(f, item));
+  const sameGroup = shuffleInPlace(others.filter(f=>f.group===form.group));
+  const rest = shuffleInPlace(others.filter(f=>f.group!==form.group));
+  [...sameGroup, ...rest].forEach(f=>{ if(out.length<3) push(conjForm(item.kr, item.pos, f.id)); });
+  // 3) Dự phòng hình thức.
+  [item.kr, P.stem + '요', P.ae + '다', P.past + '요'].forEach(s=>{ if(out.length<3) push(s); });
+  return out.slice(0,3);
+}
+// Giải thích quy tắc áp dụng cho đúng từ đang hỏi.
+function conjExplain(item, form){
+  const base = item.kr;
+  const answer = conjForm(base, item.pos, form.id);
+  const P = conjParts(base, item.pos, 'correct');
+  const notes = [];
+  const aeFamily = ['ae-yo','past-yo','past-seumnida','juseyo','ya-haeyo','do-dwaeyo','bo-seyo','jyeoyo','ae-seo'].includes(form.id);
+  const euFamily = ['future','seyo','eupsida','eulkka','can','cannot','myeon-an','ryeogo','eunikka','eumyeon','eun-hue','adnominal'].includes(form.id);
+  if(base.endsWith('뵙다') && (aeFamily || euFamily))
+    notes.push('bất quy tắc ㅂ đặc biệt: ㅂ rụng thành 뵈 trước nguyên âm (찾아뵈어요, 찾아뵈면), không đổi thành 우');
+  else if(base.endsWith('하다') && aeFamily) notes.push('하다 đổi thành 해 trước đuôi -아/어');
+  else if(conjIsIrregB(base) && (aeFamily || euFamily))
+    notes.push(`bất quy tắc ㅂ: trước nguyên âm, ㅂ đổi thành ${(base==='돕다'||base==='곱다')?'와':'우'}${aeFamily && base!=='돕다' && base!=='곱다' ? ' rồi kết hợp thành 워' : ''}`);
+  else if(KR_IRREG_D.has(base) && (aeFamily || euFamily))
+    notes.push('bất quy tắc ㄷ: trước nguyên âm, ㄷ đổi thành ㄹ');
+  else if(KR_IRREG_S.has(base) && (aeFamily || euFamily))
+    notes.push('bất quy tắc ㅅ: ㅅ rụng trước nguyên âm');
+  else if(conjIsIrregReu(base) && aeFamily)
+    notes.push('bất quy tắc 르: 르 đổi thành ㄹㄹ rồi thêm 아/어 theo nguyên âm phía trước');
+  else if(KR_IRREG_H.has(base) && aeFamily)
+    notes.push('bất quy tắc ㅎ: ㅎ rụng và nguyên âm đổi thành ㅐ');
+  else if(KR_IRREG_H.has(base) && euFamily)
+    notes.push('bất quy tắc ㅎ: ㅎ rụng trước nguyên âm (그러면, 그럴, 그런), nguyên âm không đổi thành ㅐ ở họ đuôi này');
+  else if(aeFamily && P.jong===0 && krDecomp(P.last) && krDecomp(P.last).jung===18)
+    notes.push('nguyên âm ㅡ ở cuối gốc rụng, chọn 아/어 theo nguyên âm của âm tiết phía trước');
+  else if(aeFamily && P.jong===0 && P.ae!==P.stem + (P.bright?'아':'어'))
+    notes.push('không có patchim nên hai nguyên âm rút gọn/kết hợp với nhau');
+  else if(aeFamily && P.jong!==0)
+    notes.push(`gốc có patchim nên thêm ${P.bright?'아요 (nguyên âm sáng ㅏ/ㅗ)':'어요'}`);
+  else if(aeFamily)
+    notes.push(`nguyên âm cuối ${P.bright?'là ㅏ/ㅗ (sáng) nên dùng 아요':'không phải ㅏ/ㅗ nên dùng 어요'}`);
+  if(P.jong===8 && ['seyo','eupsida','seumnida','eunikka','neun-dongan','eun-hue'].includes(form.id))
+    notes.push('patchim ㄹ rụng trước đuôi này');
+  if(P.jong===8 && form.id==='adnominal')
+    notes.push('patchim ㄹ rụng trước đuôi bổ nghĩa này');
+  if(P.jong===8 && ['future','can','cannot','eulkka','eumyeon','myeon-an','ryeogo'].includes(form.id))
+    notes.push('patchim ㄹ giữ nguyên trước đuôi này');
+  const altForms = conjAltForms(item, form.id);
+  if(altForms.length)
+    notes.push(`dạng song song ${altForms.join(', ')} cũng đúng, bài gõ chấp nhận cả hai`);
+  if(form.id==='adnominal')
+    notes.push(item.pos==='adj'
+      ? (base.endsWith('있다') || base.endsWith('없다') ? '있다/없다 bổ nghĩa danh từ bằng -는' : 'tính từ bổ nghĩa danh từ bằng -(으)ㄴ')
+      : 'động từ ở hiện tại bổ nghĩa danh từ bằng -는');
+  if(form.id==='eun-hue') notes.push('dùng dạng bổ nghĩa quá khứ -(으)ㄴ + 후에, không dùng -았/었- ở đây');
+  if(form.id==='seumnida' && P.jong!==0 && P.jong!==8) notes.push('gốc có patchim nên dùng -습니다');
+  if(form.id==='seumnida' && P.jong===0) notes.push('gốc không patchim nên gắn ㅂ니다 vào âm tiết cuối');
+  const why = notes.length ? ` Vì ${notes.join('; ')}.` : '';
+  return `${base} → ${answer}.${why} ${form.formula}`;
+}
+function conjTopicChipsHTML(item){
+  const occ = wordOccurrences(wordIdentity(item)).filter(o=>o.topicId!=='luyen-de');
+  const ids = [...new Set(occ.map(o=>o.topicId))];
+  if(!ids.length && item.topicId) ids.push(item.topicId);
+  return ids.map(id=>topicChipHTML(id)).join('');
+}
+
+// --- Lưu trữ: kr_conj_stats / kr_conj_history / kr_conj_progress ---
+function sanitizeConjStats(v){
+  if(!isPlainObject(v)) return null;
+  const out = {};
+  Object.keys(v).forEach(id=>{
+    const s = v[id];
+    if(!CONJ_FORM_BY_ID[id] || !isPlainObject(s)) return;
+    const total = Math.max(0, Math.floor(Number(s.total)||0));
+    const correct = Math.min(total, Math.max(0, Math.floor(Number(s.correct)||0)));
+    out[id] = {total, correct, lastAt: typeof s.lastAt==='string' ? s.lastAt : ''};
+  });
+  return out;
+}
+function sanitizeConjHistory(v){
+  if(!Array.isArray(v)) return null;
+  return v.filter(h=>isPlainObject(h) && typeof h.at==='string')
+    .map(h=>({at:h.at, formId:typeof h.formId==='string'?h.formId:null,
+      mode:typeof h.mode==='string'?h.mode:'mixed', scope:typeof h.scope==='string'?h.scope:'all',
+      total:Math.max(0,Math.floor(Number(h.total)||0)),
+      correct:Math.max(0,Math.floor(Number(h.correct)||0))}))
+    .slice(-50);
+}
+function sanitizeConjProgress(v){
+  if(v===null) return null;
+  if(!isPlainObject(v) || !isPlainObject(v.config) || !Array.isArray(v.questions) || !v.questions.length) return null;
+  const questions = v.questions.filter(q=>isPlainObject(q) && CONJ_FORM_BY_ID[q.formId] &&
+    isPlainObject(q.word) && typeof q.word.kr==='string' && typeof q.answer==='string' &&
+    (q.pos==='verb' || q.pos==='adj'));
+  if(!questions.length) return null;
+  const idx = Math.min(questions.length-1, Math.max(0, Math.floor(Number(v.idx)||0)));
+  return {config:{formId:CONJ_FORM_BY_ID[v.config.formId]?v.config.formId:null,
+      count:Math.max(1,Math.floor(Number(v.config.count)||questions.length)),
+      mode:typeof v.config.mode==='string'?v.config.mode:'mixed',
+      scope:typeof v.config.scope==='string'?v.config.scope:'all'},
+    questions, idx,
+    correct:Math.max(0,Math.floor(Number(v.correct)||0)),
+    wrong:Math.max(0,Math.floor(Number(v.wrong)||0)),
+    results:Array.isArray(v.results)?v.results.filter(r=>isPlainObject(r)&&CONJ_FORM_BY_ID[r.formId]):[],
+    current:isPlainObject(v.current)?v.current:null,
+    savedAt:typeof v.savedAt==='string'?v.savedAt:''};
+}
+function conjStats(){ return readLS('kr_conj_stats', {}, sanitizeConjStats); }
+function conjSaveStats(stats){ try{ localStorage.setItem('kr_conj_stats', JSON.stringify(stats)); }catch(e){} }
+function conjHistory(){ return readLS('kr_conj_history', [], sanitizeConjHistory); }
+function conjLoadProgress(){ return readLS('kr_conj_progress', null, v=>v===null?null:sanitizeConjProgress(v)); }
+function conjClearProgress(){ try{ localStorage.removeItem('kr_conj_progress'); }catch(e){} }
+function conjSaveProgress(){
+  if(!conjSession || conjSession.finished) return;
+  const data = {config:conjSession.config, questions:conjSession.questions, idx:conjSession.idx,
+    correct:conjSession.correct, wrong:conjSession.wrong, results:conjSession.results,
+    current:conjSession.current, savedAt:new Date().toISOString()};
+  try{ localStorage.setItem('kr_conj_progress', JSON.stringify(data)); }catch(e){}
+}
+function conjWeakestFormId(stats, minTotal){
+  let best = null, bestPct = 101, bestTotal = -1;
+  CONJ_FORMS.forEach(f=>{
+    const s = stats[f.id];
+    if(!s || s.total < (minTotal||5)) return;
+    const pct = s.total ? s.correct/s.total*100 : 100;
+    if(pct < bestPct || (pct===bestPct && s.total > bestTotal)){ best = f.id; bestPct = pct; bestTotal = s.total; }
+  });
+  return best;
+}
+// --- Sinh câu hỏi ---
+function conjFindFillSentence(item, answer){
+  const seen = new Set();
+  const examples = [];
+  const addEx = (list)=> (list||[]).forEach(e=>{
+    if(e && e.kr && !seen.has(e.kr)){ seen.add(e.kr); examples.push(e); }
+  });
+  addEx(item.ex);
+  wordOccurrences(wordIdentity(item)).forEach(o=>addEx(o.word.ex));
+  for(const e of examples){
+    let at = e.kr.indexOf(answer);
+    while(at>=0){
+      const before = at===0 ? '' : e.kr[at-1];
+      const after = e.kr[at+answer.length] || '';
+      if(!/[\uAC00-\uD7A3]/.test(before) && !/[\uAC00-\uD7A3]/.test(after))
+        return {kr:e.kr, vi:e.vi||'', blank:e.kr.slice(0,at) + '____' + e.kr.slice(at+answer.length)};
+      at = e.kr.indexOf(answer, at+1);
+    }
+  }
+  return null;
+}
+const _conjFillCache = {};
+function conjFillCandidates(formId, scope){
+  const key = formId + '|' + scope;
+  if(_conjFillCache[key]) return _conjFillCache[key];
+  const form = CONJ_FORM_BY_ID[formId];
+  const pool = conjPool();
+  const items = [...pool.verb, ...pool.adj].filter(item=>
+    conjWordAllowed(form, item) &&
+    (scope==='verb' ? item.pos==='verb' : scope==='adj' ? item.pos==='adj' : true));
+  const out = [];
+  items.forEach(item=>{
+    const answer = conjForm(item.kr, item.pos, formId);
+    const sentence = conjFindFillSentence(item, answer);
+    if(sentence && conjDistractors(item, formId, 'fill').length>=3) out.push({item, answer, sentence});
+  });
+  _conjFillCache[key] = out;
+  return out;
+}
+function conjPickFormId(config, stats){
+  const forms = CONJ_FORMS.filter(f=>
+    config.scope==='verb' ? f.pos!=='adj' : config.scope==='adj' ? f.pos!=='verb' : true);
+  // Luyện hỗn hợp ưu tiên dạng yếu (đúng <70% và đã làm ≥5 câu) gấp 3 lần.
+  const bag = [];
+  forms.forEach(f=>{
+    const s = stats[f.id];
+    const weak = s && s.total>=5 && s.correct/s.total < 0.7;
+    const weight = weak ? 3 : 1;
+    for(let i=0;i<weight;i++) bag.push(f.id);
+  });
+  return bag[Math.floor(Math.random()*bag.length)];
+}
+function conjMakeQuestion(config, kindWanted, usedKeys, stats){
+  const pool = conjPool();
+  // Điền vào câu: bốc từ danh sách ứng viên đã có câu ví dụ thật chứa dạng
+  // chia; hết ứng viên thì thay bằng trắc nghiệm (không bịa câu).
+  if(kindWanted==='fill'){
+    let formIds = config.formId ? [config.formId]
+      : CONJ_FORMS.filter(f=>config.scope==='verb' ? f.pos!=='adj' : config.scope==='adj' ? f.pos!=='verb' : true)
+          .filter(f=>conjFillCandidates(f.id, config.scope).length>0).map(f=>f.id);
+    // Ưu tiên dạng yếu trong các dạng có câu điền được.
+    const bag = [];
+    formIds.forEach(id=>{
+      const st = stats[id];
+      const weight = st && st.total>=5 && st.correct/st.total<0.7 ? 3 : 1;
+      for(let i=0;i<weight;i++) bag.push(id);
+    });
+    formIds = bag;
+    for(let attempt=0; attempt<40 && formIds.length; attempt++){
+      const formId = formIds[Math.floor(Math.random()*formIds.length)];
+      const cands = conjFillCandidates(formId, config.scope)
+        .filter(c=>!usedKeys.has(c.item.kr + '|' + formId));
+      if(!cands.length) continue;
+      const c = cands[Math.floor(Math.random()*cands.length)];
+      usedKeys.add(c.item.kr + '|' + formId);
+      return {formId, kind:'fill', pos:c.item.pos,
+        word:{kr:c.item.kr, vi:c.item.vi, roman:c.item.roman||'', topicId:c.item.topicId||''},
+        answer:c.answer, isRetry:false,
+        options:shuffleInPlace([c.answer, ...conjDistractors(c.item, formId, 'fill')]),
+        sentence:c.sentence.kr, sentenceVi:c.sentence.vi, blank:c.sentence.blank};
+    }
+    kindWanted = 'mc';
+  }
+  for(let attempt=0; attempt<80; attempt++){
+    const formId = config.formId || conjPickFormId(config, stats);
+    const form = CONJ_FORM_BY_ID[formId];
+    let pos = form.pos==='verb' ? 'verb' : form.pos==='adj' ? 'adj'
+      : config.scope==='verb' ? 'verb' : config.scope==='adj' ? 'adj'
+      : (Math.random()<0.5 ? 'verb' : 'adj');
+    const list = pool[pos].filter(w=>conjWordAllowed(form, w));
+    if(!list.length) continue;
+    const item = list[Math.floor(Math.random()*list.length)];
+    const key = item.kr + '|' + formId;
+    if(usedKeys.has(key) && attempt<50) continue;
+    const answer = conjForm(item.kr, item.pos, formId);
+    let kind = kindWanted;
+    let sentence = null;
+    usedKeys.add(key);
+    const q = {formId, kind, pos:item.pos,
+      word:{kr:item.kr, vi:item.vi, roman:item.roman||'', topicId:item.topicId||''},
+      answer, isRetry:false};
+    if(kind==='mc' || kind==='fill' || kind==='transform-mc'){
+      const distractors = conjDistractors(item, formId, kind==='fill' ? 'fill' : 'mc');
+      q.options = shuffleInPlace([answer, ...distractors]);
+    }
+    if(kind==='transform-mc' || kind==='transform-type'){
+      const sources = ['ae-yo','past-yo','seumnida','future','ji-anayo']
+        .filter(id=>id!==formId && conjWordAllowed(CONJ_FORM_BY_ID[id], item));
+      const sourceId = sources[Math.floor(Math.random()*sources.length)];
+      q.sourceFormId = sourceId;
+      q.sourceText = conjForm(item.kr, item.pos, sourceId);
+    }
+    if(kind==='fill' && sentence){ q.sentence = sentence.kr; q.sentenceVi = sentence.vi; q.blank = sentence.blank; }
+    return q;
+  }
+  return null;
+}
+function conjStartSession(config){
+  const stats = conjStats();
+  const usedKeys = new Set();
+  const questions = [];
+  let kindBag = [];
+  const nextKind = (i)=>{
+    if(config.mode==='mc') return 'mc';
+    if(config.mode==='type') return 'type';
+    if(config.mode==='fill') return 'fill';
+    if(config.mode==='transform') return i%2===0 ? 'transform-mc' : 'transform-type';
+    if(!kindBag.length) kindBag = shuffleInPlace(['mc','type','transform','fill']);
+    const k = kindBag.pop();
+    return k==='transform' ? (i%2===0 ? 'transform-mc' : 'transform-type') : k;
+  };
+  for(let i=0;i<config.count;i++){
+    const q = conjMakeQuestion(config, nextKind(i), usedKeys, stats);
+    if(q) questions.push(q);
+  }
+  conjSession = {config, questions, idx:0, correct:0, wrong:0, results:[],
+    current:{answered:false, ok:false, picked:'', attempts:0, hint:'', revealed:false},
+    finished:false, historyRecorded:false};
+  conjView = 'play';
+  conjTheoryOverlay = null;
+  conjSaveProgress();
+}
+function conjRecordAnswer(q, ok, picked){
+  if(q.isRetry) return;
+  const stats = conjStats();
+  const s = stats[q.formId] || {total:0, correct:0, lastAt:''};
+  s.total += 1;
+  if(ok) s.correct += 1;
+  s.lastAt = new Date().toISOString();
+  stats[q.formId] = s;
+  conjSaveStats(stats);
+  if(ok) conjSession.correct += 1; else conjSession.wrong += 1;
+  conjSession.results.push({formId:q.formId, kind:q.kind, pos:q.pos, word:q.word,
+    answer:q.answer, picked:picked||'', ok,
+    sentence:q.sentence||'', sentenceVi:q.sentenceVi||''});
+  if(!ok){
+    // Câu sai xếp lại cuối phiên một lần; thống kê chỉ tính lần đầu.
+    conjSession.questions.push({...q, isRetry:true,
+      options:q.options ? shuffleInPlace([...q.options]) : q.options});
+  }
+}
+function conjFinishSession(){
+  conjSession.finished = true;
+  conjClearProgress();
+  if(!conjSession.historyRecorded){
+    conjSession.historyRecorded = true;
+    const total = conjSession.correct + conjSession.wrong;
+    const history = conjHistory();
+    history.push({at:new Date().toISOString(), formId:conjSession.config.formId,
+      mode:conjSession.config.mode, scope:conjSession.config.scope,
+      total, correct:conjSession.correct});
+    try{ localStorage.setItem('kr_conj_history', JSON.stringify(history.slice(-50))); }catch(e){}
+  }
+  conjView = 'result';
+}
+
+// --- Màn hình ---
+function conjFormStatsText(stats, formId){
+  const s = stats[formId];
+  if(!s || !s.total) return 'Chưa luyện';
+  return `Đúng ${s.correct}/${s.total} · ${Math.round(s.correct/s.total*100)}%`;
+}
+function renderConj(){
+  if(conjView==='theory' && conjFormId) return renderConjTheory();
+  if(conjView==='setup') return renderConjSetup();
+  if(conjView==='play' && conjSession) return renderConjPlay();
+  if(conjView==='result' && conjSession) return renderConjResult();
+  return renderConjList();
+}
+function renderConjList(){
+  const stats = conjStats();
+  const totals = CONJ_FORMS.reduce((a,f)=>{
+    const s = stats[f.id];
+    if(s){ a.total += s.total; a.correct += s.correct; }
+    return a;
+  }, {total:0, correct:0});
+  const pct = totals.total ? Math.round(totals.correct/totals.total*100) : 0;
+  const weakId = conjWeakestFormId(stats, 5);
+  const progress = conjLoadProgress();
+  const cardHTML = (f)=>{
+    const s = stats[f.id];
+    const weak = s && s.total>=5 && s.correct/s.total<0.7;
+    return `<div class="conj-form-card${weak?' weak':''}">
+      <div class="conj-form-top"><span class="exam-range-pill" lang="ko">${escHtml(f.pattern)}</span>
+      <span class="conj-pos-pill">${conjPosLabel(f.pos, f.id)}</span></div>
+      <b>${escHtml(f.name)}</b>
+      <small>${escHtml(f.short)}</small>
+      <div class="conj-form-stats">${weak?'<span class="conj-weak-tag">Dạng yếu</span> ':''}${conjFormStatsText(stats, f.id)}</div>
+      <div class="conj-form-actions">
+        <button type="button" class="secondary" data-conj-theory="${f.id}">${icon('bookOpen')} Lý thuyết</button>
+        <button type="button" class="primary" data-conj-practice="${f.id}">${icon('play')} Luyện</button>
+      </div>
+    </div>`;
+  };
+  app.innerHTML = `
+  <div class="page-wrap conj-wrap">
+  <div class="topbar"><button type="button" class="ghost back-pill" id="conjBack">${icon('arrowLeft')} Quay lại</button></div>
+  ${pageHeadHTML('type','#7463ad','TOPIK I · Mục tiêu cấp 2','Luyện tập chia động từ/tính từ','32 dạng chia cốt lõi: đuôi câu, mẫu câu, nối câu — kèm lý thuyết và từ vựng thật trong kho')}
+  <div class="exam-overview">
+    <div class="exam-ov-stats">
+      <div class="exam-ov-stat"><b>${totals.total}</b><span>câu đã làm</span></div>
+      <div class="exam-ov-stat"><b>${totals.total?pct+'%':'—'}</b><span>tỉ lệ đúng</span></div>
+      <div class="exam-ov-stat"><b>${weakId?escHtml(CONJ_FORM_BY_ID[weakId].pattern):'—'}</b><span>${weakId?'dạng yếu nhất':'dạng yếu nhất (cần ≥5 câu/dạng)'}</span></div>
+    </div>
+  </div>
+  ${progress ? `<div class="card conj-resume">
+    <b>Bạn có phiên đang làm dở</b>
+    <div class="sub" style="margin:4px 0 0;">${progress.config.formId?escHtml(CONJ_FORM_BY_ID[progress.config.formId].pattern+' · '+CONJ_FORM_BY_ID[progress.config.formId].name):'Luyện hỗn hợp'} · câu ${Math.min(progress.idx+1, progress.questions.length)}/${progress.questions.length} · đúng ${progress.correct}, sai ${progress.wrong}</div>
+    <div class="exam-resume-actions">
+      <button type="button" class="primary" id="conjResume" style="width:auto;">${icon('play')} Làm tiếp</button>
+      <button type="button" class="secondary" id="conjDiscard">Bỏ phiên</button>
+    </div>
+  </div>` : ''}
+  <button type="button" class="feature-wide" id="conjMixed" style="--tile-c:#7463ad">
+    <span class="tile-ico">${icon('swap')}</span>
+    <span class="tile-text"><b>Luyện hỗn hợp</b><small>Trộn mọi dạng TOPIK I cấp 2, ưu tiên dạng bạn còn yếu</small></span>
+    <span class="tile-chev">${icon('chevronRight')}</span>
+  </button>
+  ${CONJ_GROUPS.map(g=>`
+    <div class="exam-sec-head">
+      <span class="tile-ico" style="--tile-c:${g.color}">${icon(g.icon)}</span>
+      <div><h2>${g.name}</h2><p>${g.sub}</p></div>
+      <span class="exam-sec-count">${CONJ_FORMS.filter(f=>f.group===g.id).length} dạng</span>
+    </div>
+    <div class="exam-type-grid conj-grid">${CONJ_FORMS.filter(f=>f.group===g.id).map(cardHTML).join('')}</div>
+  `).join('')}
+  </div>
+  ${bottomNavHTML('')}`;
+  document.getElementById('conjBack').onclick=()=>{ inConjTab=false; conjView='list'; render(); window.scrollTo(0,0); };
+  document.getElementById('conjMixed').onclick=()=>{
+    conjFormId = null;
+    conjSetup = {count:10, mode:'mixed', scope:'all'};
+    conjView = 'setup'; render(); window.scrollTo(0,0);
+  };
+  app.querySelectorAll('[data-conj-theory]').forEach(b=>{
+    b.onclick=()=>{ conjFormId=b.dataset.conjTheory; conjTheoryFrom='list'; conjView='theory'; render(); window.scrollTo(0,0); };
+  });
+  app.querySelectorAll('[data-conj-practice]').forEach(b=>{
+    b.onclick=()=>{
+      conjFormId = b.dataset.conjPractice;
+      const form = CONJ_FORM_BY_ID[conjFormId];
+      conjSetup = {count:10, mode:'mixed', scope:form.pos==='verb'?'verb':form.pos==='adj'?'adj':'all'};
+      conjView = 'setup'; render(); window.scrollTo(0,0);
+    };
+  });
+  const resume = document.getElementById('conjResume');
+  if(resume) resume.onclick=()=>{
+    const p = conjLoadProgress();
+    if(!p){ render(); return; }
+    conjSession = {config:p.config, questions:p.questions, idx:p.idx, correct:p.correct,
+      wrong:p.wrong, results:p.results,
+      current:p.current || {answered:false, ok:false, picked:'', attempts:0, hint:'', revealed:false},
+      finished:false, historyRecorded:false};
+    conjView = 'play'; render(); window.scrollTo(0,0);
+  };
+  const discard = document.getElementById('conjDiscard');
+  if(discard) discard.onclick=()=>{ conjClearProgress(); render(); };
+  bindBottomNav();
+}
+function conjTheoryHTML(form){
+  const examples = form.examples.map(e=>{
+    const item = conjFindWord(e.base, e.pos) || {kr:e.base, vi:'', roman:'', pos:e.pos};
+    const formed = conjForm(e.base, e.pos, form.id);
+    return `<div class="conj-example">
+      <div class="conj-example-head">
+        <span lang="ko"><b>${escHtml(e.base)}</b> → <b class="conj-answer-text">${escHtml(formed)}</b></span>
+        ${item.vi?`<span class="conj-example-vi">${escHtml(item.vi)}</span>`:''}
+        ${glossAddBtnHTML({kr:item.kr, vi:item.vi, roman:item.roman||''})}
+      </div>
+      <div class="ex-kr-row"><div class="ex-kr" lang="ko">${escHtml(e.kr)}</div>
+      <button type="button" class="speak-btn-sm" data-kr="${escHtml(e.kr)}" aria-label="Nghe phát âm câu ví dụ">${icon('volume')}</button></div>
+      <div class="ex-vi">${escHtml(e.vi)}</div>
+    </div>`;
+  }).join('');
+  return `
+  <div class="conj-theory-head">
+    <span class="exam-range-pill" lang="ko">${escHtml(form.pattern)}</span>
+    <span class="conj-pos-pill">${conjPosLabel(form.pos, form.id)}</span>
+  </div>
+  <h1>${escHtml(form.name)}</h1>
+  <div class="sub">${escHtml(form.short)}</div>
+  <div class="formula-box"><div class="fx-title">Công thức</div><div>${escHtml(form.formula)}</div></div>
+  <div class="card conj-theory-card"><b>Khi nào dùng</b><p>${escHtml(form.use)}</p></div>
+  <div class="insight-card"><span class="tile-ico" style="--tile-c:#c99322">${icon('bulb')}</span>
+    <div><b>Lưu ý</b><p>${escHtml(form.note)}</p></div></div>
+  <div class="section-head"><h2>Ví dụ mẫu</h2></div>
+  ${examples}
+  <div class="section-head"><h2>Bất quy tắc cần nhớ</h2></div>
+  <div class="card conj-irreg">
+    <div><b>ㅂ</b><span lang="ko">무겁다 → 무거워요</span><small>ㅂ đổi thành 우 trước nguyên âm (돕다 → 도와요)</small></div>
+    <div><b>ㄷ</b><span lang="ko">듣다 → 들어요</span><small>ㄷ đổi thành ㄹ trước nguyên âm</small></div>
+    <div><b>ㅅ</b><span lang="ko">낫다 → 나아요</span><small>ㅅ rụng trước nguyên âm</small></div>
+    <div><b>르</b><span lang="ko">모르다 → 몰라요</span><small>르 đổi thành ㄹㄹ + 아/어</small></div>
+    <div><b>ㅎ</b><span lang="ko">그렇다 → 그래요</span><small>ㅎ rụng, nguyên âm thành ㅐ</small></div>
+    <div><b>으</b><span lang="ko">예쁘다 → 예뻐요</span><small>으 cuối gốc rụng</small></div>
+    <div><b>ㄹ</b><span lang="ko">살다 → 사세요 · 삽니다</span><small>ㄹ rụng trước 세요/ㅂ니다/니까/는, giữ trước 면/려고</small></div>
+  </div>`;
+}
+function renderConjTheory(){
+  const form = CONJ_FORM_BY_ID[conjFormId];
+  const stats = conjStats();
+  app.innerHTML = `
+  <div class="page-wrap conj-wrap">
+  <div class="topbar"><button type="button" class="ghost back-pill" id="conjBack">${icon('arrowLeft')} Quay lại</button></div>
+  ${conjTheoryHTML(form)}
+  <div class="sub" style="margin-top:14px;">Thống kê của bạn với dạng này: <b>${conjFormStatsText(stats, form.id)}</b></div>
+  <button type="button" class="primary" id="conjTheoryPractice">${icon('play')} Luyện dạng này</button>
+  </div>`;
+  document.getElementById('conjBack').onclick=()=>{
+    conjView = conjTheoryFrom==='setup' ? 'setup' : 'list';
+    render(); window.scrollTo(0,0);
+  };
+  document.getElementById('conjTheoryPractice').onclick=()=>{
+    conjSetup = {count:10, mode:'mixed', scope:form.pos==='verb'?'verb':form.pos==='adj'?'adj':'all'};
+    conjView = 'setup'; render(); window.scrollTo(0,0);
+  };
+  bindExampleSpeakButtons(app);
+}
+function renderConjSetup(){
+  const form = conjFormId ? CONJ_FORM_BY_ID[conjFormId] : null;
+  const stats = conjStats();
+  const weakId = conjWeakestFormId(stats, 5);
+  const scopeFixed = form && form.pos!=='both';
+  const chip = (group, value, label, disabled)=>
+    `<button type="button" class="count-chip${conjSetup[group]===value?' selected':''}" data-conj-setup="${group}:${value}" aria-pressed="${conjSetup[group]===value}"${disabled?' disabled':''}>${label}</button>`;
+  app.innerHTML = `
+  <div class="page-wrap conj-wrap">
+  <div class="topbar"><button type="button" class="ghost back-pill" id="conjBack">${icon('arrowLeft')} Quay lại</button></div>
+  ${pageHeadHTML(form?'type':'sparkles', '#7463ad', 'TOPIK I · Mục tiêu cấp 2',
+    form ? escHtml(form.pattern + ' · ' + form.name) : 'Luyện hỗn hợp',
+    form ? escHtml(form.short + ' · ' + conjPosLabel(form.pos, form.id) + ' · ' + conjFormStatsText(stats, form.id))
+         : 'Trộn mọi dạng chia, ưu tiên dạng yếu' + (weakId ? ` (yếu nhất hiện tại: ${escHtml(CONJ_FORM_BY_ID[weakId].pattern)})` : ''))}
+  <div class="card">
+    <div style="font-weight:700; margin-bottom:8px;">Số câu</div>
+    <div class="count-row">${chip('count',10,'10 câu')}${chip('count',20,'20 câu')}</div>
+    <div style="font-weight:700; margin:16px 0 8px;">Cách làm bài</div>
+    <div class="count-row">
+      ${chip('mode','mixed','Hỗn hợp')}${chip('mode','mc','Trắc nghiệm')}${chip('mode','type','Gõ đáp án')}
+      ${chip('mode','transform','Đổi đuôi câu')}${chip('mode','fill','Điền vào câu')}
+    </div>
+    <div class="sub" style="margin:8px 0 0;">Hỗn hợp trộn trắc nghiệm, gõ đáp án, đổi đuôi câu và điền vào câu ví dụ thật. Câu sai sẽ quay lại cuối phiên.</div>
+    ${form && conjSetup.mode==='fill' ? `<div class="sub" style="margin:8px 0 0;">Dạng này có ${conjFillCandidates(form.id, conjSetup.scope).length} câu ví dụ thật trong kho để điền; nếu ít hơn số câu đã chọn, phần còn lại tự chuyển thành trắc nghiệm.</div>` : ''}
+    <div style="font-weight:700; margin:16px 0 8px;">Phạm vi từ</div>
+    ${scopeFixed
+      ? `<div class="sub" style="margin:0;">Dạng này ${form.pos==='verb'?'luyện với động từ':'chỉ dùng với tính từ'} nên phạm vi đã cố định.</div>`
+      : `<div class="count-row">${chip('scope','all','Tất cả')}${chip('scope','verb','Động từ')}${chip('scope','adj','Tính từ')}</div>`}
+  </div>
+  ${form ? `<button type="button" class="secondary" id="conjSetupTheory" style="width:100%; margin-bottom:10px;">${icon('bookOpen')} Xem lý thuyết trước khi luyện</button>` : ''}
+  <button type="button" class="primary" id="conjStart">${icon('play')} Bắt đầu luyện</button>
+  </div>`;
+  document.getElementById('conjBack').onclick=()=>{ conjView='list'; render(); window.scrollTo(0,0); };
+  app.querySelectorAll('[data-conj-setup]').forEach(b=>{
+    b.onclick=()=>{
+      const [group, value] = b.dataset.conjSetup.split(':');
+      conjSetup[group] = group==='count' ? Number(value) : value;
+      render();
+    };
+  });
+  const theoryBtn = document.getElementById('conjSetupTheory');
+  if(theoryBtn) theoryBtn.onclick=()=>{ conjTheoryFrom='setup'; conjView='theory'; render(); window.scrollTo(0,0); };
+  document.getElementById('conjStart').onclick=()=>{
+    conjStartSession({formId:conjFormId, count:conjSetup.count, mode:conjSetup.mode, scope:conjSetup.scope});
+    render(); window.scrollTo(0,0);
+  };
+}
+
+function conjQuestionPromptHTML(q, form){
+  const item = {...q.word, pos:q.pos};
+  const wordLine = `<div class="conj-word-line">
+      <span class="mc-question" lang="ko">${escHtml(q.word.kr)}</span>
+      ${q.word.roman?`<span class="roman-pill">${escHtml(q.word.roman)}</span>`:''}
+      <span class="conj-word-vi">${escHtml(q.word.vi)}</span>
+      <span class="conj-pos-pill">${q.pos==='verb'?'Động từ':'Tính từ'}</span>
+    </div>
+    <div class="conj-topic-row">${conjTopicChipsHTML(item)}</div>`;
+  if(q.kind==='fill'){
+    return `<div class="sess-eyebrow">Điền dạng chia đúng vào câu</div>
+      ${wordLine}
+      <div class="conj-target">Dạng cần điền: <b lang="ko">${escHtml(form.pattern)}</b> · ${escHtml(form.name)}</div>
+      <div class="conj-sentence" lang="ko">${escHtml(q.blank).replace('____','<span class="exam-blank">____</span>')}</div>
+      ${q.sentenceVi?`<div class="mc-sub">${escHtml(q.sentenceVi)}</div>`:''}`;
+  }
+  if(q.kind==='transform-mc' || q.kind==='transform-type'){
+    const source = CONJ_FORM_BY_ID[q.sourceFormId];
+    return `<div class="sess-eyebrow">Đổi đuôi câu</div>
+      ${wordLine}
+      <div class="conj-transform">
+        <span lang="ko">${escHtml(q.sourceText)}</span>
+        <small>${escHtml(source.pattern)} · ${escHtml(source.name)}</small>
+        ${icon('arrowRight')}
+        <b lang="ko">${escHtml(form.pattern)}</b>
+        <small>${escHtml(form.name)}</small>
+      </div>
+      <div class="mc-sub">${q.kind==='transform-type'?'Gõ dạng chia mới':'Chọn dạng chia mới'} của ${escHtml(q.word.kr)}</div>`;
+  }
+  return `<div class="sess-eyebrow">${q.kind==='type'?'Gõ dạng chia đúng':'Chọn dạng chia đúng'}</div>
+    ${wordLine}
+    <div class="conj-target">Dạng cần chia: <b lang="ko">${escHtml(form.pattern)}</b> · ${escHtml(form.name)}</div>`;
+}
+function conjFeedbackHTML(q, form, cur){
+  const item = {...q.word, pos:q.pos};
+  const example = q.sentence
+    ? {kr:q.sentence, vi:q.sentenceVi||''}
+    : (conjFindWord(q.word.kr, q.pos) || {}).ex && (conjFindWord(q.word.kr, q.pos).ex[0] || null);
+  return `<div class="mc-result">
+    <div class="mc-result-head">${icon(cur.ok?'checkCircle':'x')}<span>${cur.ok?'Chính xác!':'Chưa đúng'}</span>${q.isRetry?'<span class="conj-retry-tag">Câu làm lại</span>':''}</div>
+    <div class="mc-result-word"><span lang="ko">${escHtml(q.word.kr)} → ${escHtml(q.answer)}</span>
+      <button type="button" class="speak-btn-sm" data-kr="${escHtml(q.answer)}" aria-label="Nghe phát âm dạng chia ${escHtml(q.answer)}">${icon('volume')}</button>
+      ${glossAddBtnHTML({kr:q.word.kr, vi:q.word.vi, roman:q.word.roman||''})}
+    </div>
+    <div class="mc-result-vi">Nghĩa: <b>${escHtml(q.word.vi)}</b> · ${q.pos==='verb'?'Động từ':'Tính từ'}</div>
+    ${!cur.ok && cur.picked ? `<div class="mc-result-picked">Bạn đã trả lời: <span lang="ko">${escHtml(cur.picked)}</span></div>` : ''}
+    <div class="conj-explain">${escHtml(conjExplain(item, form))}</div>
+    <div class="conj-topic-row">${conjTopicChipsHTML(item)}</div>
+    ${example ? `<div class="example">
+      <div class="ex-kr-row"><div class="ex-kr" lang="ko">${escHtml(example.kr)}</div>
+      <button type="button" class="speak-btn-sm" data-kr="${escHtml(example.kr)}" aria-label="Nghe phát âm câu ví dụ">${icon('volume')}</button></div>
+      ${example.vi?`<div class="ex-vi">${escHtml(example.vi)}</div>`:''}
+    </div>` : ''}
+  </div>`;
+}
+function renderConjPlay(){
+  const sess = conjSession;
+  if(sess.idx >= sess.questions.length){ conjFinishSession(); return renderConjResult(); }
+  const q = sess.questions[sess.idx];
+  const form = CONJ_FORM_BY_ID[q.formId];
+  const cur = sess.current;
+  const isType = q.kind==='type' || q.kind==='transform-type';
+  const isLast = sess.idx >= sess.questions.length-1;
+  app.innerHTML = `
+  ${sessHeadHTML(`<span class="study-topic-chip" style="--topic-c:#7463ad">${icon('type')}${escHtml(form.pattern)}</span>`, sess.idx, sess.questions.length, 'Câu')}
+  <div class="conj-play-tools">
+    <span class="sub" style="margin:0;">Đúng ${sess.correct} · Sai ${sess.wrong}${q.isRetry?' · Câu làm lại (không tính thống kê)':''}</span>
+    <button type="button" class="secondary conj-theory-btn" id="conjOpenTheory">${icon('bookOpen')} Lý thuyết dạng này</button>
+  </div>
+  <div class="sess-question conj-question">${conjQuestionPromptHTML(q, form)}</div>
+  ${isType ? `
+    <input type="text" class="type-input" id="conjTypeInput" placeholder="Gõ dạng chia…" value="${escHtml(cur.picked && !cur.answered ? cur.picked : '')}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ dạng chia tiếng Hàn" lang="ko" ${cur.answered?'disabled':''}>
+    ${cur.hint && !cur.answered ? `<div class="type-feedback close" role="status" aria-live="polite">${icon('sparkles')}<span>${escHtml(cur.hint)}</span></div>` : ''}
+    ${!cur.answered ? `<div class="type-actions">
+      <button type="button" class="primary" id="conjCheck">Kiểm tra</button>
+      <button type="button" class="secondary" id="conjGiveUp">Hiện đáp án</button>
+    </div>` : ''}
+  ` : `
+    <div id="opts">
+      ${(q.options||[]).map((o,i)=>{
+        const cls = cur.answered ? (o===q.answer ? ' correct' : (o===cur.picked ? ' wrong' : '')) : '';
+        return `<div class="option-wrap"><button type="button" class="option-btn${cls}" data-conj-opt="${i}" ${cur.answered?'disabled':''}><span class="opt-mark" aria-hidden="true">${String.fromCharCode(65+i)}</span><span class="opt-text" lang="ko">${escHtml(o)}</span></button></div>`;
+      }).join('')}
+    </div>
+  `}
+  <div class="mc-feedback ${cur.answered?(cur.ok?'good':'bad'):''}" id="conjFeedback" role="status" aria-live="polite">
+    ${cur.answered ? conjFeedbackHTML(q, form, cur) : ''}
+  </div>
+  ${cur.answered ? `<button type="button" class="primary" id="conjNext">${isLast?'Xem kết quả':'Câu tiếp theo'} ${icon('arrowRight')}</button>` : ''}
+  ${conjTheoryOverlay ? `<div class="conj-overlay" role="dialog" aria-modal="true" aria-label="Lý thuyết ${escHtml(form.pattern)}">
+    <div class="conj-overlay-card">
+      <button type="button" class="secondary conj-overlay-close" id="conjCloseTheory">${icon('x')} Đóng lý thuyết</button>
+      ${conjTheoryHTML(CONJ_FORM_BY_ID[conjTheoryOverlay])}
+      <button type="button" class="primary" id="conjCloseTheory2">Quay lại câu hỏi</button>
+    </div>
+  </div>` : ''}`;
+  document.getElementById('exit').onclick=()=>{
+    conjSaveProgress();
+    conjView = 'list'; conjTheoryOverlay = null;
+    render(); window.scrollTo(0,0);
+  };
+  document.getElementById('conjOpenTheory').onclick=()=>{ conjTheoryOverlay = q.formId; render(); };
+  const closeTheory = ()=>{ conjTheoryOverlay = null; render(); };
+  const close1 = document.getElementById('conjCloseTheory');
+  if(close1) close1.onclick = closeTheory;
+  const close2 = document.getElementById('conjCloseTheory2');
+  if(close2) close2.onclick = closeTheory;
+  const answerQuestion = (ok, picked)=>{
+    if(cur.answered) return;
+    cur.answered = true; cur.ok = ok; cur.picked = picked; cur.revealed = true;
+    conjRecordAnswer(q, ok, picked);
+    conjSaveProgress();
+    render();
+  };
+  app.querySelectorAll('[data-conj-opt]').forEach(btn=>{
+    btn.onclick=()=>{
+      const picked = q.options[Number(btn.dataset.conjOpt)];
+      answerQuestion(picked===q.answer, picked);
+    };
+  });
+  const input = document.getElementById('conjTypeInput');
+  if(input && !cur.answered){
+    input.focus();
+    try{ input.setSelectionRange(input.value.length, input.value.length); }catch(e){}
+    input.addEventListener('keydown', (ev)=>{ if(ev.key==='Enter') document.getElementById('conjCheck').click(); });
+    document.getElementById('conjCheck').onclick=()=>{
+      const val = input.value.trim();
+      if(!val){
+        cur.hint = 'Bạn chưa gõ gì cả — hãy gõ dạng chia rồi bấm Kiểm tra, hoặc bấm “Hiện đáp án”.';
+        render(); return;
+      }
+      // Chấp nhận cả biến thể đúng song song (주어요, 되어요, 지어요…).
+      if(conjIsAccepted({kr:q.word.kr, pos:q.pos}, q.formId, val)){ answerQuestion(true, val); return; }
+      cur.attempts += 1;
+      cur.picked = val;
+      if(cur.attempts>=2){ answerQuestion(false, val); return; }
+      const dist = levenshtein(conjNormalize(val), conjNormalize(q.answer));
+      cur.hint = dist<=2
+        ? `Gần đúng rồi! Bạn viết “${val}” — kiểm tra lại chính tả/bất quy tắc nhé. Còn 1 lần thử.`
+        : `Chưa đúng. Gợi ý: đáp án bắt đầu bằng “${q.answer[0]}”, thuộc dạng ${form.pattern}. Còn 1 lần thử.`;
+      conjSaveProgress();
+      render();
+    };
+    document.getElementById('conjGiveUp').onclick=()=>answerQuestion(false, input.value.trim());
+  }
+  const next = document.getElementById('conjNext');
+  if(next) next.onclick=()=>{
+    if(next.disabled) return;
+    next.disabled = true;
+    sess.idx += 1;
+    sess.current = {answered:false, ok:false, picked:'', attempts:0, hint:'', revealed:false};
+    conjTheoryOverlay = null;
+    if(sess.idx >= sess.questions.length){ conjFinishSession(); }
+    else conjSaveProgress();
+    render(); window.scrollTo(0,0);
+  };
+  bindExampleSpeakButtons(app);
+}
+function renderConjResult(){
+  const sess = conjSession;
+  const total = sess.correct + sess.wrong;
+  const pct = total ? Math.round(sess.correct/total*100) : 0;
+  const ringC = 2*Math.PI*44;
+  const byForm = {};
+  sess.results.forEach(r=>{
+    if(!byForm[r.formId]) byForm[r.formId] = {total:0, correct:0};
+    byForm[r.formId].total += 1;
+    if(r.ok) byForm[r.formId].correct += 1;
+  });
+  const formIds = Object.keys(byForm).sort((a,b)=>{
+    const pa = byForm[a].correct/byForm[a].total, pb = byForm[b].correct/byForm[b].total;
+    return pa-pb || byForm[b].total-byForm[a].total;
+  });
+  const weakId = formIds.length && byForm[formIds[0]].correct < byForm[formIds[0]].total ? formIds[0] : null;
+  const wrongs = sess.results.filter(r=>!r.ok);
+  app.innerHTML = `
+  <div class="page-wrap conj-wrap">
+  <div class="result-card conj-result-card">
+    <div class="result-ico">${icon('checkCircle')}</div>
+    <h1>Hoàn thành phiên luyện chia!</h1>
+    <div class="sub">${sess.config.formId?escHtml(CONJ_FORM_BY_ID[sess.config.formId].pattern+' · '+CONJ_FORM_BY_ID[sess.config.formId].name):'Luyện hỗn hợp'} · thống kê tính lần trả lời đầu tiên</div>
+    <div class="ring-wrap conj-ring" role="img" aria-label="Đúng ${sess.correct} trên ${total} câu, ${pct} phần trăm">
+      <svg viewBox="0 0 108 108"><circle class="ring-track" cx="54" cy="54" r="44"/><circle class="ring-fill" cx="54" cy="54" r="44" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${(ringC*(1-pct/100)).toFixed(1)}"/></svg>
+      <div class="ring-center"><b>${pct}%</b><span>đúng</span></div>
+    </div>
+    <div class="result-stats">
+      <div class="result-stat good"><b>${sess.correct}</b><span>Câu đúng</span></div>
+      <div class="result-stat bad"><b>${sess.wrong}</b><span>Câu sai</span></div>
+      <div class="result-stat"><b>${total}</b><span>Tổng số câu</span></div>
+    </div>
+  </div>
+  <div class="section-head"><h2>Thống kê theo dạng trong phiên</h2></div>
+  <div class="card conj-form-table">
+    ${formIds.map(id=>{
+      const s = byForm[id];
+      const p = Math.round(s.correct/s.total*100);
+      const weak = id===weakId;
+      return `<div class="conj-form-row${weak?' weak':''}">
+        <div class="conj-form-row-main"><b lang="ko">${escHtml(CONJ_FORM_BY_ID[id].pattern)}</b><span>${escHtml(CONJ_FORM_BY_ID[id].name)}${weak?' · yếu nhất phiên này':''}</span></div>
+        <div class="conj-bar" role="img" aria-label="${escHtml(CONJ_FORM_BY_ID[id].pattern)} đúng ${s.correct} trên ${s.total}"><i style="width:${p}%"></i></div>
+        <b class="conj-form-row-score">${s.correct}/${s.total} · ${p}%</b>
+      </div>`;
+    }).join('')}
+  </div>
+  ${wrongs.length ? `<div class="section-head"><h2>Câu sai cần xem lại (${wrongs.length})</h2></div>
+  ${wrongs.map(r=>{
+    const form = CONJ_FORM_BY_ID[r.formId];
+    const item = {...r.word, pos:r.pos};
+    return `<div class="card conj-wrong-item">
+      <div class="conj-wrong-head">
+        <span lang="ko"><b>${escHtml(r.word.kr)} → ${escHtml(r.answer)}</b></span>
+        <span class="exam-range-pill" lang="ko">${escHtml(form.pattern)}</span>
+        <button type="button" class="speak-btn-sm" data-kr="${escHtml(r.answer)}" aria-label="Nghe phát âm dạng chia ${escHtml(r.answer)}">${icon('volume')}</button>
+        ${glossAddBtnHTML({kr:r.word.kr, vi:r.word.vi, roman:r.word.roman||''})}
+      </div>
+      <div class="mc-result-vi">Nghĩa: <b>${escHtml(r.word.vi)}</b>${r.picked?` · Bạn đã trả lời: <span lang="ko">${escHtml(r.picked)}</span>`:''}</div>
+      <div class="conj-explain">${escHtml(conjExplain(item, form))}</div>
+      <div class="conj-topic-row">${conjTopicChipsHTML(item)}</div>
+      ${r.sentence?`<div class="example"><div class="ex-kr" lang="ko">${escHtml(r.sentence)}</div>${r.sentenceVi?`<div class="ex-vi">${escHtml(r.sentenceVi)}</div>`:''}</div>`:''}
+    </div>`;
+  }).join('')}` : '<div class="insight-card"><span class="tile-ico" style="--tile-c:#47806f">'+icon('award')+'</span><div><b>Không có câu sai</b><p>Bạn chia đúng toàn bộ phiên này. Hãy thử luyện hỗn hợp 20 câu để giữ phong độ.</p></div></div>'}
+  <div class="result-actions conj-result-actions">
+    ${weakId?`<button type="button" class="primary" id="conjRetryWeak">${icon('target')} Luyện lại dạng yếu nhất (${escHtml(CONJ_FORM_BY_ID[weakId].pattern)})</button>`:''}
+    <button type="button" class="${weakId?'secondary':'primary'}" id="conjRetryMixed">${icon('sparkles')} Luyện hỗn hợp</button>
+    <button type="button" class="secondary" id="conjChooseOther">${icon('layers')} Chọn dạng khác</button>
+    <button type="button" class="secondary" id="conjHome">${icon('home')} Về trang chủ</button>
+  </div>
+  </div>`;
+  const retryWeak = document.getElementById('conjRetryWeak');
+  if(retryWeak) retryWeak.onclick=()=>{
+    conjFormId = weakId;
+    const form = CONJ_FORM_BY_ID[weakId];
+    conjStartSession({formId:weakId, count:sess.config.count, mode:sess.config.mode,
+      scope:form.pos==='verb'?'verb':form.pos==='adj'?'adj':sess.config.scope});
+    render(); window.scrollTo(0,0);
+  };
+  document.getElementById('conjRetryMixed').onclick=()=>{
+    conjFormId = null;
+    conjStartSession({formId:null, count:sess.config.count, mode:'mixed', scope:sess.config.scope});
+    render(); window.scrollTo(0,0);
+  };
+  document.getElementById('conjChooseOther').onclick=()=>{ conjView='list'; conjSession=null; render(); window.scrollTo(0,0); };
+  document.getElementById('conjHome').onclick=()=>{
+    inConjTab = false; conjView='list'; conjSession=null;
+    selTopic=null; selGroup=null; selMode=null; session=null;
+    render(); window.scrollTo(0,0);
+  };
+  bindExampleSpeakButtons(app);
+}
+
 
 let matchPairCount = 6;
 function startMatchRound(){
