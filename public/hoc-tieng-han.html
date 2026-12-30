@@ -284,7 +284,7 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
 .home-link{display:block; width:100%; margin-bottom:10px; text-align:left; text-decoration:none; background:var(--card); color:var(--accent-ink); border:1px solid var(--border); border-radius:14px; padding:13px 16px; min-height:46px; font-size:.95rem; font-weight:600; box-shadow:var(--shadow-card); transition:transform var(--dur) var(--ease), border-color var(--dur) var(--ease);}
 @media (prefers-reduced-motion:reduce){.ex-more,.ex-toggle svg{transition:none;}}
 .syn-add{margin-left:auto;width:32px;height:32px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--border-strong);background:var(--card);color:var(--accent-ink);font-weight:700;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur) var(--ease)}
-.syn-add.done{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+.syn-add.done{background:var(--good-soft);color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent);}
 .syn-top{display:flex;align-items:center;gap:6px}
 
 /* Phản hồi chạm/hover tinh tế, dùng chung toàn app */
@@ -6112,12 +6112,16 @@ function refreshAllAddButtons(root){
     b.title = label;
   });
   scope.querySelectorAll('.syn-add[data-kr]').forEach(b=>{
-    const S = typeof activeSess==='function' ? activeSess() : null;
-    const inS = b.dataset.inSession==='1' || !!(S && S.words && S.words.some(x=>x.kr===b.dataset.kr && x.vi===b.dataset.vi));
-    b.classList.toggle('done', inS);
-    b.dataset.inSession = inS ? '1' : '';
-    b.textContent = inS ? '✓' : '+';
-    b.title = inS ? 'Đã thêm vào phiên học' : 'Thêm vào phiên học';
+    // Từ liên quan dùng CHUNG trạng thái đã học bền vững như mọi nút + khác:
+    // đã học ở bất cứ đâu/hôm trước đều ✓, chưa học đều +.
+    const done = examWordIsLearned({kr:b.dataset.kr, vi:b.dataset.vi});
+    b.classList.toggle('done', done);
+    b.removeAttribute('data-in-session');
+    b.setAttribute('aria-pressed', String(done));
+    b.textContent = done ? '✓' : '+';
+    const label = (done ? 'Gỡ khỏi danh sách học: ' : 'Thêm vào danh sách học: ') + b.dataset.kr;
+    b.setAttribute('aria-label', label);
+    b.title = label;
   });
   scope.querySelectorAll('[data-fdn-add-kr]').forEach(b=>{
     const done = foundationWordIsLearned(b.dataset.fdnAddTopic, b.dataset.fdnAddKr);
@@ -8195,7 +8199,14 @@ function addExamVocabToLearned(w){
 function removeLearnedIdentity(identity){
   if(!identity) return false;
   const byTopic = _learnedByIdentity.get(identity);
-  if(!byTopic || !byTopic.size) return false;
+  if(!byTopic || !byTopic.size){
+    // Khóa cũ chỉ có mặt chữ của đồng âm khiến identityIsLearned trả true
+    // (nút hiện ✓) nhưng định danh theo nghĩa chưa tồn tại: gỡ phải gỡ
+    // khóa trần đó, nếu không bấm ✓ không bao giờ về + được.
+    const bare = identity.split('\u0000')[0];
+    if(bare && bare!==identity) return removeLearnedIdentity(bare);
+    return false;
+  }
   const topics = new Set([...byTopic.keys(),
     ...wordOccurrences(identity).map(o=>o.topicId)]);
   topics.forEach(topicId=>{
@@ -8223,7 +8234,7 @@ function removeExamVocabFromLearned(w){
 // Bấm hai chiều cho mọi nút thêm từ (+ Đã học / ✓): chưa học thì thêm,
 // đã học thì gỡ. Trả về trạng thái đã học sau khi bấm.
 function toggleExamVocabLearned(w){
-  if(examWordIsLearned(w)){ removeExamVocabFromLearned(w); return false; }
+  if(examWordIsLearned(w)){ removeExamVocabFromLearned(w); return examWordIsLearned(w); }
   addExamVocabToLearned(w);
   return examWordIsLearned(w);
 }
@@ -10710,18 +10721,14 @@ window._synAdd=[];
 function activeSess(){ return inReviewTab ? reviewSession : session; }
 function synAddBtn(o){
   const i = window._synAdd.push(o)-1;
-  const S = activeSess();
-  let inS = false;
-  if(S && S.words){
-    if(!S._wordKeySet || S._wordKeySetSize!==S.words.length){
-      S._wordKeySet = new Set(S.words.map(x=>x.kr+'\u0000'+x.vi));
-      S._wordKeySetSize = S.words.length;
-    }
-    inS = S._wordKeySet.has(o.kr+'\u0000'+o.vi);
-  }
-  // Nút này chỉ thêm vào phiên học hiện tại, không phải nút đã học:
-  // đã học ở nơi khác vẫn hiện + để thêm vào phiên, tránh hiểu nhầm ✓.
-  return `<button class="syn-add${inS?' done':''}" data-i="${i}" data-in-session="${inS?'1':''}" data-kr="${escHtml(o.kr)}" data-vi="${escHtml(o.vi)}" type="button" title="${inS?'Đã thêm vào phiên học':'Thêm vào phiên học'}">${inS?'✓':'+'}</button>`;
+  // Từ liên quan dùng CHUNG nút +/✓ đã học bền vững như TỪ VỰNG MỚI,
+  // luyện đề, kiến thức nền tảng... (user báo 30/12/2026: trước đây nút
+  // này chỉ thêm vào phiên học nên hôm sau vào ôn đến hạn lại hiện +,
+  // dù từ đã được cộng/đã học). Trạng thái lấy từ kr_learned qua
+  // examWordIsLearned — đã học ở bất cứ đâu, bất cứ hôm nào đều ✓.
+  const done = examWordIsLearned(o);
+  const label = (done ? 'Gỡ khỏi danh sách học: ' : 'Thêm vào danh sách học: ') + o.kr;
+  return `<button class="syn-add${done?' done':''}" data-i="${i}" data-kr="${escHtml(o.kr)}" data-vi="${escHtml(o.vi)}" type="button" aria-pressed="${done}" aria-label="${escHtml(label)}" title="${escHtml(label)}">${done?'✓':'+'}</button>`;
 }
 function relatedContent(k){ return (window.KR_RELATED_EXAMPLES||{})[k]||null; }
 function synFindWord(k,v,r){
@@ -10873,6 +10880,7 @@ function bindExampleSpeakButtons(container){
   // bấm + thêm dạng gốc vào danh sách học, bấm ✓ gỡ khỏi danh sách học —
   // cả hai chiều đồng bộ mọi nút cùng từ trên màn hình; không đóng panel.
   refreshGlossAddButtons(container);
+  refreshAllAddButtons(container);
   container.querySelectorAll('.gloss-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation();
     toggleExamVocabLearned({kr:b.dataset.kr, vi:b.dataset.vi, roman:b.dataset.roman||''});
     refreshAllAddButtons();
@@ -10880,9 +10888,14 @@ function bindExampleSpeakButtons(container){
   container.querySelectorAll('.syn-btn').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const root=container; const t=b.dataset.t;
     root.querySelectorAll('.syn-btn').forEach(x=>{ const on=x===b && !b.classList.contains('on'); x.classList.toggle('on', on); x.setAttribute('aria-pressed',String(on)); });
     root.querySelectorAll('.syn-panel').forEach(p=>{ const open=p.dataset.p===t && b.classList.contains('on'); p.classList.toggle('open', open); p.inert=!open; }); }; });
-  container.querySelectorAll('.syn-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const S=activeSess(); if(b.dataset.inSession||!S||!S.words) return; const o=window._synAdd[+b.dataset.i]; if(!o) return; b.dataset.inSession='1';
-    if(!S.words.some(x=>x.kr===o.kr&&x.vi===o.vi)) S.words.push(o);
-    b.classList.add('done'); b.textContent='✓'; const sub=document.querySelector('.topbar .sub'); if(sub) sub.textContent=(S.idx+1)+'/'+S.words.length; const fill=document.querySelector('.study-progress-fill'); if(fill) fill.style.width=(S.idx/S.words.length*100)+'%'; const rem=document.querySelector('.study-remaining'); if(rem) rem.textContent='còn '+(S.words.length-S.idx-1)+' thẻ'; }; });
+  // Nút +/✓ từ liên quan: thêm/gỡ khỏi danh sách học bền vững (kr_learned)
+  // như mọi bề mặt khác — không còn chỉ thêm vào phiên học hiện tại.
+  // refreshAllAddButtons đồng bộ mọi nút cùng từ trên màn hình.
+  container.querySelectorAll('.syn-add').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation();
+    const o=window._synAdd[+b.dataset.i] || {kr:b.dataset.kr, vi:b.dataset.vi};
+    toggleExamVocabLearned(o);
+    refreshAllAddButtons();
+  }; });
   container.querySelectorAll('.speak-btn-sm').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); speak(b.dataset.kr); }; });
   container.querySelectorAll('.ex-toggle').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const ex=b.closest('.example'); const o=ex.classList.toggle('open'); b.setAttribute('aria-expanded',o); b.querySelector('span').textContent=o?'Thu gọn':'Giải thích'; const more=ex.querySelector('.ex-more'); if(more) more.inert=!o; }; });
 }
