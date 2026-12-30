@@ -220,6 +220,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-exam-words.js": "c463cbc17759fe0c",
     "kr-antonym-pairs.js": "86dec3a8b683d45c",
     "kr-phrase-split.js": "3e90b8975378c437",
+    "kr-multi-sense-examples.js": "34c139a62236bdd1",
     "kr-topik-exam-vocab-y-chinh.js": "bba4bb669a972fd2",
     "kr-topik-exam-vocab-xac-dinh-dia-diem.js": "25973a60c6200605",
     "kr-topik-exam-vocab-sap-xep-thu-tu.js": "6048b9bc35bf5081",

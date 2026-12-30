@@ -193,7 +193,7 @@ describe("dạng gốc → dạng chia trong TỪ VỰNG MỚI", () => {
         for (const e of word.ex || []) if (e.g) topicGloss.push(e.g);
     }
     const topicAudit = audit(topicGloss);
-    expect(topicAudit.total).toBe(13833); // rà lại 29/12: bỏ 48 thẻ ngữ pháp thuần khỏi kho + khử trùng/meta khi render
+    expect(topicAudit.total).toBe(14339); // 30/12: +506 mệnh đề gloss từ 105 ví dụ theo nghĩa (theo lượt xuất hiện topic)
     expect(topicAudit.derived).toBeGreaterThanOrEqual(2800);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

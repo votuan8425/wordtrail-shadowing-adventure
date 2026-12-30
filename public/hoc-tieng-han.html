@@ -107,6 +107,7 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
 .example{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-top:8px; text-align:left; font-size:.92rem; line-height:1.6;}
 .example .ex-kr{font-weight:600; margin-bottom:2px;}
 .example .ex-vi{color:var(--sub);}
+.example .ex-sense{display:inline-flex;align-items:center;max-width:100%;margin-bottom:7px;padding:3px 9px;border:1px solid var(--border);border-radius:999px;background:var(--accent-softer);color:var(--accent-ink);font-size:.72rem;font-weight:750;line-height:1.35;overflow-wrap:anywhere;}
 .vocab-box,.formula-box{background:var(--accent-softer); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-top:6px; font-size:.84rem; line-height:1.7; color:var(--ink);}
 .formula-box{border-left:3px solid var(--accent);}
 .fx-title{font-weight:700; margin-bottom:4px;}
@@ -1410,6 +1411,7 @@ button.ghost{min-height:44px;}
 <script src="/kr-phrase-split.js?v=3"></script>
 <script src="/kr-topik1-extra.js?v=4"></script>
 <script src="/kr-antonym-pairs.js?v=4"></script>
+<script src="/kr-multi-sense-examples.js?v=1"></script>
 <script>
 const TOPICS = [
   {id:"giadinh", name:"Gia đình", words:[
@@ -4105,7 +4107,7 @@ function sanitizeExamWords(v){
     const identity = wordIdentity(w); // đồng âm khác nghĩa giữ cả hai mục
     if(seen.has(identity)) return; seen.add(identity);
     const ex = Array.isArray(w.ex) ? w.ex.filter(e=>isPlainObject(e)&&typeof e.kr==='string'&&typeof e.vi==='string')
-      .map(e=>({kr:e.kr, vi:e.vi, ...(typeof e.roman==='string'?{roman:e.roman}:{}), ...(typeof e.g==='string'?{g:e.g}:{})})) : [];
+      .map(e=>({kr:e.kr, vi:e.vi, ...(typeof e.roman==='string'?{roman:e.roman}:{}), ...(typeof e.g==='string'?{g:e.g}:{}), ...(typeof e.sense==='string'&&e.sense.trim()?{sense:e.sense}:{})})) : [];
     out.push({kr:w.kr, vi:w.vi, roman:typeof w.roman==='string'?w.roman:'', ex});
   });
   return out;
@@ -4178,7 +4180,13 @@ function wordKey(w){ return wordIdentity(w); }
 // gloss, đồng nghĩa) sang các từ thành phần.
 function phraseComponents(kr){
   const map = window.KR_PHRASE_SPLIT && window.KR_PHRASE_SPLIT.components;
-  return (map && map[kr]) || null;
+  // Hợp chất trong ví dụ theo nghĩa (30/12/2026): nút + tách về thành phần
+  // đã có trong kho thay vì tạo mục trống 학생회/화재.
+  const local = {
+    '학생회':[['학생','học sinh'],['회','hội']],
+    '화재':[['화','cơn giận; lửa']],
+  };
+  return (map && map[kr]) || local[kr] || null;
 }
 
 // ===== Chỉ mục dùng chung (hiệu năng) =====
@@ -4243,6 +4251,62 @@ function rebuildWordIndex(){
   TOPICS.forEach(t=>(t.words||[]).forEach(w=>{
     const b = best.get(wordIdentity(w));
     if(b && b.vi) w.vi = b.vi;
+  }));
+})();
+// Ví dụ theo từng nghĩa (user yêu cầu 30/12/2026): từ nhiều nghĩa thật
+// (차 xe/trà, 맞다 đúng/vừa/bị mưa...) phải có ít nhất một câu cho mỗi
+// nghĩa, kèm nhãn nghĩa và sắp theo thứ tự nghĩa trên thẻ. Dữ liệu bổ sung
+// chỉ chứa các mục đa nghĩa; cách dịch đồng nghĩa của cùng một nghĩa không
+// bị tách. Áp dụng cho mọi lần xuất hiện của cùng mặt chữ + nghĩa đầy đủ,
+// kể cả tham chiếu TOPIK I/Trái nghĩa dùng chung object hoặc bản sao.
+(function applyMultiSenseExamples(){
+  const rows = window.KR_MULTI_SENSE_EXAMPLES || [];
+  if(!rows.length) return;
+  const byKey = new Map(rows.map(([kr,vi,senses])=>[kr+'\u0000'+vi,senses]));
+  const exampleByKr = new Map();
+  TOPICS.forEach(t=>(t.words||[]).forEach(w=>(w.ex||[]).forEach(e=>{
+    if(e && e.kr && !exampleByKr.has(e.kr)) exampleByKr.set(e.kr,e);
+  })));
+  const seenWords = new Set();
+  TOPICS.forEach(t=>(t.words||[]).forEach(w=>{
+    if(seenWords.has(w)) return;
+    seenWords.add(w);
+    const senses = byKey.get(w.kr+'\u0000'+w.vi);
+    if(!senses) return;
+    const existing = Array.isArray(w.ex) ? w.ex : [];
+    const used = new Set();
+    const ordered = [];
+    senses.forEach(([label, exampleKr, added])=>{
+      let ex = exampleKr
+        ? (existing.find(e=>e && e.kr===exampleKr && !used.has(e))
+          || (exampleByKr.has(exampleKr) ? {...exampleByKr.get(exampleKr)} : null))
+        : null;
+      if(!ex && added){
+        ex = existing.find(e=>e && e.kr===added.kr && !used.has(e)) || {...added};
+      }
+      if(ex){
+        used.add(ex);
+        ex.sense = label;
+        ordered.push(ex);
+      }
+    });
+    // Giữ các ví dụ phụ có sẵn ngoài một câu đại diện cho mỗi nghĩa; gắn
+    // nhãn cho các câu phụ đã rà soát và đặt ngay sau nghĩa tương ứng.
+    const extraSense = {
+      '성적이 많이 올랐어요.':'điểm số',
+      '집으로 택배를 보내요.':'dịch vụ chuyển phát',
+      '한 시 반이에요.':'rưỡi (giờ rưỡi)',
+      '아까 다 비웠어요.':'làm trống',
+      '전주에 시험이 있었어요.':'tuần trước (ít dùng)',
+      '주말에는 보통 집에서 쉬어요.':'thường, thường lệ',
+    };
+    existing.forEach(e=>{
+      if(!e || used.has(e)) return;
+      if(extraSense[e.kr]) e.sense = extraSense[e.kr];
+      const at = e.sense ? ordered.map(x=>x.sense).lastIndexOf(e.sense) : -1;
+      if(at>=0) ordered.splice(at+1,0,e); else ordered.push(e);
+    });
+    w.ex = ordered;
   }));
 })();
 // Chuẩn hóa câu ví dụ trùng toàn cục (F5, kiểm chứng 29/12/2026: 165 nhóm
@@ -10033,6 +10097,9 @@ function glossMissingItems(e, items){
     // 안/못 là phó từ phủ định, không phải dạng bổ nghĩa của 알다/… (audit F3).
     if(surface==='안' || surface==='못') return;
     const prev = (toks[i-1]||'').replace(/[?!.]+$/,'');
+    const compound = phraseComponents(surface)
+      || phraseComponents((glossStripParticleChain(surface, false, e.vi||'')||{}).rest);
+    if(compound && compound.every(([kr])=>coveredKr.has(kr))) return;
     // Trợ động từ/đuôi cấu trúc đứng sau dạng nối của động từ chính.
     if(/^(주세요|줘요|줬어요|주셨어요|주다)$/.test(surface) && /(아|어|해|줘|다)$/.test(prev)) return;
     if(/^(있어요|있습니다|있었어요|있다|없어요|없습니다)$/.test(surface) && /(고|수)$/.test(prev)) return;
@@ -10870,6 +10937,7 @@ function exampleRomanization(e){
 // (user 29/12). Nơi khác dùng khối ví dụ (gõ từ ôn tập) giữ dịch hiện sẵn.
 function exampleBlocksHTML(examples, hideViUntilExplain){
   return examples.map(e=>{ const roman=exampleRomanization(e); return `<div class="example">
+    ${e.sense ? `<div class="ex-sense">Nghĩa: ${escHtml(e.sense)}</div>` : ''}
     <div class="ex-kr-row"><div class="ex-kr" lang="ko">${escHtml(e.kr)}</div><button type="button" class="speak-btn-sm" data-kr="${escHtml(e.kr)}" aria-label="Nghe phát âm">${icon('volume')}</button></div>
     ${hideViUntilExplain ? '' : `<div class="ex-vi">${escHtml(e.vi)}</div>`}
     <button class="ex-toggle" type="button" aria-expanded="false"><span>Giải thích</span><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
