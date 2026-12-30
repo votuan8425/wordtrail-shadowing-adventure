@@ -241,6 +241,33 @@ describe("nút +/✓ từ liên quan là trạng thái đã học bền vững",
     expect(w.examWordIsLearned({ kr: "교사", vi: "giáo viên" })).toBe(false);
   });
 
+  it("liên kết bổ sung của đồng âm chỉ hiện đúng nghĩa của thẻ, nút + đúng trạng thái", () => {
+    const { w } = loadApp({
+      kr_learned: {
+        topik1: {
+          "과일": entry("2026-12-28", 1, "2026-12-30"),
+          "겨울": entry("2026-12-28", 1, "2026-12-30"),
+        },
+      },
+    });
+    const apple = renderRelated(w, "사과", "táo");
+    expect(synBtn(apple, "과일")?.textContent).toBe("✓");
+    expect(synBtn(apple, "사과하다")).toBeUndefined();
+    expect(apple.textContent).not.toContain("sense:사과");
+
+    const apology = renderRelated(w, "사과", "lời xin lỗi");
+    expect(synBtn(apology, "사과하다")?.textContent).toBe("+");
+    expect(synBtn(apology, "과일")).toBeUndefined();
+
+    const snow = renderRelated(w, "눈", "tuyết");
+    expect(synBtn(snow, "겨울")?.textContent).toBe("✓");
+    expect(synBtn(snow, "보다")).toBeUndefined();
+
+    const eye = renderRelated(w, "눈", "mắt");
+    expect(synBtn(eye, "보다")?.textContent).toBe("+");
+    expect(synBtn(eye, "겨울")).toBeUndefined();
+  });
+
   it("khóa cũ mặt chữ trần của đồng âm: nút hiện ✓ và bấm gỡ được về +", () => {
     // 눈 chỉ có khóa trần ở topic không chứa 눈 (không phân giải được nghĩa):
     // identityIsLearned coi là đã học, gỡ phải gỡ khóa trần đó.

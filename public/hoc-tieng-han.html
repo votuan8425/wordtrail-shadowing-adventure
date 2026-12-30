@@ -7494,7 +7494,7 @@ function levenshtein(a,b){
 const EXAM_VOCAB_FULL_IDS = ['dien-cho-trong','chon-ngu-phap-dung','chon-chu-de','chon-cau-tra-loi','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van','chon-hinh-anh','xac-dinh-dia-diem','nghe-hoi-thoai-ngan','nghe-tra-loi-cau-hoi'];
 const LAZY_DATA_SCRIPTS = {
   exam: ['/kr-topik-exam-dien-cho-trong.js?v=7', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=6', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=6', '/kr-topik-exam-y-chinh.js?v=5', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=6', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-exam-vocab-dien-cho-trong.js?v=1', '/kr-topik-exam-vocab-chon-ngu-phap-dung.js?v=1', '/kr-topik-exam-vocab-chon-chu-de.js?v=1', '/kr-topik-exam-vocab-chon-cau-tra-loi.js?v=1', '/kr-topik-exam-vocab-dung-sai-noi-dung.js?v=1', '/kr-topik-exam-vocab-y-chinh.js?v=1', '/kr-topik-exam-vocab-sap-xep-thu-tu.js?v=1', '/kr-topik-exam-vocab-doc-hieu-doan-van.js?v=1', '/kr-topik-exam-vocab-chon-hinh-anh.js?v=1', '/kr-topik-exam-vocab-xac-dinh-dia-diem.js?v=1', '/kr-topik-exam-vocab-nghe-hoi-thoai-ngan.js?v=1', '/kr-topik-exam-vocab-nghe-tra-loi-cau-hoi.js?v=1', '/kr-topik-foundation.js?v=5'],
-  study: ['/example-romanization.js?v=12', '/kr-related-examples.js?v=14', '/kr-synonyms.js?v=8', '/kr-homonyms.js?v=5'],
+  study: ['/example-romanization.js?v=12', '/kr-related-examples.js?v=14', '/kr-synonyms.js?v=9', '/kr-homonyms.js?v=5'],
 };
 const _lazyDataState = {};
 function lazyDataReady(kind){
@@ -10779,6 +10779,11 @@ function synBlockHTML(w){
   // hiện 등 lưng của nghĩa bụng; 쓰다/싸다/적다/반 lọc theo ghi chú nghĩa).
   const cardVi = String(w.vi||'').toLowerCase();
   const synEntryAllowed = ([rawK,v,r,n])=>{
+    // Liên kết bổ sung 30/12/2026 gắn dấu định danh nguồn ở đầu ghi chú
+    // (\u0001sense:<kr|sense>\u0001) để đồng âm chỉ hiện đúng nghĩa của thẻ:
+    // 사과 táo không hiện cặp của 사과 xin lỗi, 눈 tuyết không hiện cặp mắt.
+    const senseMarker = typeof n==='string' && n.match(/^\u0001sense:([^\u0001]+)\u0001/);
+    if(senseMarker) return wordIdentity(w)===senseMarker[1].replace('|','\u0000');
     const target = aliasKr(rawK), note = String(n||'') + ' ' + String(v||'');
     switch(w.kr){
       case '밤': return /đêm/.test(cardVi);
@@ -10807,7 +10812,7 @@ function synBlockHTML(w){
       default: return true;
     }
   };
-  const s=dedupeSyn(d.s).filter(synEntryAllowed), a=dedupeSyn(d.a).filter(synEntryAllowed);
+  const s=dedupeSyn(d.s.filter(synEntryAllowed)), a=dedupeSyn(d.a.filter(synEntryAllowed));
   // Nghĩa khác: chỉ ẩn dòng đúng nghĩa hiện tại (theo khóa nghĩa đồng âm
   // hoặc trùng nguyên văn), không ẩn vì trùng một token chung (이모 dì ở
   // quán ăn, 수입 nhập khẩu, 은행 quả ngân hạnh... vẫn phải hiện).
@@ -10836,7 +10841,7 @@ function synBlockHTML(w){
   const list=(arr)=>arr.map(([rawK,v,r,n])=>{
     const k = aliasKr(rawK);
     if(k!==rawK){ const occ = glossOccurrences(k)[0]; if(occ){ v = occ.vi; r = occ.roman||r; } }
-    const note=n||relatedContent(rawK)?.note||'';
+    const note=String(n||relatedContent(rawK)?.note||'').replace(/^\u0001sense:[^\u0001]+\u0001/,'');
     return `<div class="syn-item"><div class="syn-top"><b lang="ko">${escHtml(k)}</b><button type="button" class="speak-btn-sm" data-kr="${escHtml(k)}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>${synAddBtn(synFindWord(k,v,r))}</div>${r?`<div class="syn-roman">${escHtml(r)}</div>`:''}<div class="syn-vi">${escHtml(v)}</div>${note?`<div class="syn-note">${escHtml(note)}</div>`:''}</div>`;
   }).join('');
   return `<div class="syn-wrap"><div class="syn-title">Từ liên quan</div><div class="syn-row">${s.length?`<button class="syn-btn" data-t="s" type="button" aria-pressed="false">≈ Đồng nghĩa (${s.length})</button>`:''}${a.length?`<button class="syn-btn" data-t="a" type="button" aria-pressed="false">⇄ Đối lập / liên quan (${a.length})</button>`:''}${h.length?`<button class="syn-btn" data-t="h" type="button" aria-pressed="false">✳ Nghĩa khác (${h.length})</button>`:''}</div>

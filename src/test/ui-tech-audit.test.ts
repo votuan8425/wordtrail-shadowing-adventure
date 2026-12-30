@@ -197,7 +197,7 @@ describe("F-34 cache-bust: hash dữ liệu khớp bản đã ghi", () => {
     "kr-adjectives.js": "e19cc1500650da03",
     "kr-homonyms.js": "dd80e49d44754a71",
     "kr-related-examples.js": "3c944530196f5773",
-    "kr-synonyms.js": "b71ec4349cc85071",
+    "kr-synonyms.js": "711306370b98a843",
     "kr-topik-2.js": "3ea536c8aecc1e7c",
     "kr-topik-220.js": "a517de9d4e1b533e",
     "kr-topik-500.js": "1c680206c87025c8",

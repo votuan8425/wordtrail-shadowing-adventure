@@ -26,6 +26,8 @@ for (const file of [
   "kr-topik-220.js",
   "kr-foundation-words.js",
   "kr-gloss-words.js",
+  "kr-exam-words.js",
+  "kr-phrase-split.js",
 ]) {
   vm.runInContext(readFileSync(resolve("public", file), "utf8"), sandbox, { filename: file });
 }
@@ -41,6 +43,8 @@ const globals = sandbox["window"] as {
   KR_TOPIK_220: Record<string, Word[]>;
   KR_FOUNDATION_WORDS: Record<string, Word[]>;
   KR_GLOSS_WORDS: Record<string, Word[]>;
+  KR_EXAM_WORDS: Record<string, Word[]>;
+  KR_PHRASE_SPLIT: { newWords: Record<string, string[][]> };
 };
 
 const knownWords = new Map<string, Word>();
@@ -52,7 +56,15 @@ const allTopics: Topic[] = [
   ...Object.values(globals.KR_TOPIK_220).map((words) => ({ words })),
   ...Object.values(globals.KR_FOUNDATION_WORDS).map((words) => ({ words })),
   ...Object.values(globals.KR_GLOSS_WORDS).map((words) => ({ words })),
+  ...Object.values(globals.KR_EXAM_WORDS).map((words) => ({ words })),
 ];
+// Từ thành phần mới từ tách cụm (vd 사무소 từ 관리 사무소) cũng là mục thật trong kho.
+for (const rows of Object.values(globals.KR_PHRASE_SPLIT.newWords)) {
+  for (const [kr, , vi, exKr, exVi, exRoman, g] of rows) {
+    if (kr && !knownWords.has(kr))
+      knownWords.set(kr, { kr, vi: vi ?? "", ex: [{ kr: exKr ?? "", vi: exVi ?? "", roman: exRoman ?? "", g: g ?? "" }] });
+  }
+}
 for (const topic of allTopics) {
   for (const word of topic.words ?? []) {
     if (!knownWords.has(word.kr)) knownWords.set(word.kr, word);
@@ -265,9 +277,9 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
         }
       }
     }
-    expect(Object.keys(globals.KR_SYN)).toHaveLength(1540); // audit 28/12: bỏ khóa 어플/알러지/종이돈 gộp sang mục chuẩn
-    expect(synDirected).toBe(1210); // audit 28/12: 9 cặp s sai loại chuyển sang a/bỏ + 3 cặp lemma trùng bỏ
-    expect(antDirected).toBe(926); // audit 28/12: +8 chiều liên quan từ các cặp s chuyển loại, -0 (đã trừ trùng biến thể)
+    expect(Object.keys(globals.KR_SYN)).toHaveLength(3226); // 30/12: bổ sung liên kết cho 1.693 định danh trước đây trống
+    expect(synDirected).toBe(1476); // 30/12: +133 cặp đồng/gần nghĩa hai chiều đã kiểm chứng
+    expect(antDirected).toBe(4452); // 30/12: +1.763 cặp trái nghĩa/liên quan hai chiều đã kiểm chứng
     // 5 từ gloss còn thiếu đã có mục từ; 적어지다 có cặp trái nghĩa 많아지다.
     for (const kr of ["물가", "사고", "휴지통", "노래방", "적어지다"]) {
       expect(knownWords.has(kr), `${kr} phải có mục từ`).toBe(true);
@@ -275,5 +287,13 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
     expect(pairs.has("적어지다|a|많아지다")).toBe(true);
     expect(pairs.has("많아지다|a|적어지다")).toBe(true);
     expect(pairs.has("휴지통|s|쓰레기통")).toBe(true);
+    // Liên kết đồng âm bổ sung 30/12 mang dấu định danh nguồn để panel chỉ
+    // hiện đúng nghĩa của thẻ (사과 táo ≠ 사과 xin lỗi, 눈 tuyết ≠ 눈 mắt).
+    const appleRows = globals.KR_SYN["사과"]?.a ?? [];
+    expect(appleRows.some(([kr, , , note]) => kr === "과일" && note?.includes("sense:사과|táo"))).toBe(true);
+    expect(appleRows.some(([kr, , , note]) => kr === "사과하다" && note?.includes("sense:사과|xin-lỗi"))).toBe(true);
+    const snowRows = globals.KR_SYN["눈"]?.a ?? [];
+    expect(snowRows.some(([kr, , , note]) => kr === "겨울" && note?.includes("sense:눈|tuyết"))).toBe(true);
+    expect(snowRows.some(([kr, , , note]) => kr === "보다" && note?.includes("sense:눈|mắt"))).toBe(true);
   });
 });
