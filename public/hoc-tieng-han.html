@@ -7494,7 +7494,7 @@ function levenshtein(a,b){
 const EXAM_VOCAB_FULL_IDS = ['dien-cho-trong','chon-ngu-phap-dung','chon-chu-de','chon-cau-tra-loi','dung-sai-noi-dung','y-chinh','sap-xep-thu-tu','doc-hieu-doan-van','chon-hinh-anh','xac-dinh-dia-diem','nghe-hoi-thoai-ngan','nghe-tra-loi-cau-hoi'];
 const LAZY_DATA_SCRIPTS = {
   exam: ['/kr-topik-exam-dien-cho-trong.js?v=7', '/kr-topik-exam-chon-ngu-phap-dung.js?v=5', '/kr-topik-exam-chon-chu-de.js?v=6', '/kr-topik-exam-chon-cau-tra-loi.js?v=4', '/kr-topik-exam-dung-sai-noi-dung.js?v=6', '/kr-topik-exam-y-chinh.js?v=5', '/kr-topik-exam-sap-xep-thu-tu.js?v=4', '/kr-topik-exam-doc-hieu-doan-van.js?v=6', '/kr-topik-exam-chon-hinh-anh.js?v=4', '/kr-topik-exam-xac-dinh-dia-diem.js?v=4', '/kr-topik-exam-nghe-hoi-thoai-ngan.js?v=4', '/kr-topik-exam-nghe-tra-loi-cau-hoi.js?v=4', '/kr-topik-exam-vocab-dien-cho-trong.js?v=1', '/kr-topik-exam-vocab-chon-ngu-phap-dung.js?v=1', '/kr-topik-exam-vocab-chon-chu-de.js?v=1', '/kr-topik-exam-vocab-chon-cau-tra-loi.js?v=1', '/kr-topik-exam-vocab-dung-sai-noi-dung.js?v=1', '/kr-topik-exam-vocab-y-chinh.js?v=1', '/kr-topik-exam-vocab-sap-xep-thu-tu.js?v=1', '/kr-topik-exam-vocab-doc-hieu-doan-van.js?v=1', '/kr-topik-exam-vocab-chon-hinh-anh.js?v=1', '/kr-topik-exam-vocab-xac-dinh-dia-diem.js?v=1', '/kr-topik-exam-vocab-nghe-hoi-thoai-ngan.js?v=1', '/kr-topik-exam-vocab-nghe-tra-loi-cau-hoi.js?v=1', '/kr-topik-foundation.js?v=5'],
-  study: ['/example-romanization.js?v=12', '/kr-related-examples.js?v=14', '/kr-synonyms.js?v=9', '/kr-homonyms.js?v=5'],
+  study: ['/example-romanization.js?v=12', '/kr-related-examples.js?v=14', '/kr-synonyms.js?v=10', '/kr-homonyms.js?v=5'],
 };
 const _lazyDataState = {};
 function lazyDataReady(kind){
@@ -10838,14 +10838,14 @@ function synBlockHTML(w){
     const ex=ek?[{kr:ek,vi:ev||'',roman:er,g,extra}]:[];
     return `<div class="syn-item"><div class="syn-top"><b lang="ko">${escHtml(w.kr)}</b><span class="syn-vi">= ${escHtml(v)}</span>${synAddBtn({_src:null,_topicId:null,kr:w.kr,vi:v,roman:w.roman,ex})}</div>${ek?`<div class="ex-kr-row" style="margin-top:4px"><div class="syn-vi" lang="ko">${escHtml(ek)}</div><button type="button" class="speak-btn-sm" data-kr="${escHtml(ek)}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button></div>${er?`<div class="syn-roman">${escHtml(er)}</div>`:''}<div class="syn-note">${escHtml(ev||'')}</div>`:''}</div>`;
   }).join('');
-  const list=(arr)=>arr.map(([rawK,v,r,n])=>{
+  const list=(arr,isSyn)=>arr.map(([rawK,v,r,n])=>{
     const k = aliasKr(rawK);
     if(k!==rawK){ const occ = glossOccurrences(k)[0]; if(occ){ v = occ.vi; r = occ.roman||r; } }
     const note=String(n||relatedContent(rawK)?.note||'').replace(/^\u0001sense:[^\u0001]+\u0001/,'');
-    return `<div class="syn-item"><div class="syn-top"><b lang="ko">${escHtml(k)}</b><button type="button" class="speak-btn-sm" data-kr="${escHtml(k)}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>${synAddBtn(synFindWord(k,v,r))}</div>${r?`<div class="syn-roman">${escHtml(r)}</div>`:''}<div class="syn-vi">${escHtml(v)}</div>${note?`<div class="syn-note">${escHtml(note)}</div>`:''}</div>`;
+    return `<div class="syn-item"><div class="syn-top"><b lang="ko">${escHtml(k)}</b><button type="button" class="speak-btn-sm" data-kr="${escHtml(k)}" aria-label="Nghe phát âm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg></button>${synAddBtn(synFindWord(k,v,r))}</div>${r?`<div class="syn-roman">${escHtml(r)}</div>`:''}<div class="syn-vi">${escHtml(v)}</div>${note?`<div class="syn-note">${isSyn?'<b>Khác nhau:</b> ':''}${escHtml(note)}</div>`:''}</div>`;
   }).join('');
   return `<div class="syn-wrap"><div class="syn-title">Từ liên quan</div><div class="syn-row">${s.length?`<button class="syn-btn" data-t="s" type="button" aria-pressed="false">≈ Đồng nghĩa (${s.length})</button>`:''}${a.length?`<button class="syn-btn" data-t="a" type="button" aria-pressed="false">⇄ Đối lập / liên quan (${a.length})</button>`:''}${h.length?`<button class="syn-btn" data-t="h" type="button" aria-pressed="false">✳ Nghĩa khác (${h.length})</button>`:''}</div>
-  <div class="ex-more syn-panel" data-p="s" inert><div class="ex-more-in"><div class="vc-list">${list(s)}</div></div></div>
+  <div class="ex-more syn-panel" data-p="s" inert><div class="ex-more-in"><div class="vc-list">${list(s,true)}</div></div></div>
   <div class="ex-more syn-panel" data-p="a" inert><div class="ex-more-in"><div class="vc-list">${list(a)}</div></div></div>
   <div class="ex-more syn-panel" data-p="h" inert><div class="ex-more-in"><div class="vc-list">${hl}</div></div></div></div>`;
 }

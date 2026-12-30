@@ -296,4 +296,28 @@ describe("Thêm thẻ từ liên quan mở đúng nghĩa", () => {
     expect(snowRows.some(([kr, , , note]) => kr === "겨울" && note?.includes("sense:눈|tuyết"))).toBe(true);
     expect(snowRows.some(([kr, , , note]) => kr === "보다" && note?.includes("sense:눈|mắt"))).toBe(true);
   });
+
+  it("mọi cặp đồng nghĩa đều có giải thích khác nhau ở cả hai chiều (30/12)", () => {
+    let directed = 0;
+    const pairNotes = new Map<string, string>();
+    for (const [base, groups] of Object.entries(globals.KR_SYN)) {
+      for (const [kr, , , rawNote] of groups.s ?? []) {
+        directed++;
+        const note = (rawNote ?? "").replace(/^\u0001sense:[^\u0001]+\u0001/, "").trim();
+        expect(note, `${base} -> ${kr} thiếu giải thích khác nhau`).toBeTruthy();
+        expect(note.length, `${base} -> ${kr} giải thích quá ngắn`).toBeGreaterThan(25);
+        expect(note, `${base} -> ${kr} phải nêu cả hai từ`).toContain(base);
+        expect(note, `${base} -> ${kr} phải nêu cả hai từ`).toContain(kr);
+        const key = [base, kr].sort().join("|");
+        if (pairNotes.has(key)) expect(note, `${key} hai chiều phải cùng giải thích`).toBe(pairNotes.get(key));
+        else pairNotes.set(key, note);
+      }
+    }
+    expect(directed).toBe(1476);
+    expect(pairNotes.size).toBe(738);
+    const yachae = globals.KR_SYN["야채"]?.s?.find(([kr]) => kr === "채소")?.[3] ?? "";
+    expect(yachae).toContain("채소 재배");
+    expect(yachae).toContain("khẩu ngữ");
+    expect(html).toContain("<b>Khác nhau:</b>");
+  });
 });
