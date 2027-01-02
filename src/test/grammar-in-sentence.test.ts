@@ -224,3 +224,124 @@ describe("ngữ pháp trong câu ví dụ (28/12/2026)", () => {
     expect(audit.dup).toBe(0);
   });
 });
+
+describe("tô màu ngữ pháp khi bấm Giải thích ở flashcard (02/01/2027)", () => {
+  function plan(kr: string, vi: string) {
+    return w.eval(
+      `grammarHighlightPlan({kr:${JSON.stringify(kr)},vi:${JSON.stringify(vi)}}, null)
+        .items.map(i=>({pat:i.pat,color:i.color,
+          text:i.spans.map(s=>${JSON.stringify(kr)}.slice(s.start,s.end))}))`,
+    ) as { pat: string; color: number; text: string[] }[];
+  }
+
+  it("에서/까지 được tô đúng âm tiết tiểu từ, tối đa 3 màu, màu theo thứ tự câu", () => {
+    expect(plan("도서관에서 책을 읽었어요.", "Tôi đã đọc sách ở thư viện.")).toEqual([
+      { pat: "에서", color: 0, text: ["에서"] },
+      { pat: "을/를", color: 1, text: ["을"] },
+      { pat: "-았/었어요", color: 2, text: ["었어요"] },
+    ]);
+    const p = plan("집에서 학교까지 걸어갔어요.", "Tôi đi bộ từ nhà đến trường.");
+    expect(p.map((i) => i.pat)).toEqual(["에서", "까지", "-았/었어요"]);
+    expect(p[0]!.text).toEqual(["에서"]);
+    expect(p[1]!.text).toEqual(["까지"]);
+    // Không tô thân từ 걸어, chỉ đuôi quá khứ rút gọn 갔어요.
+    expect(p[2]!.text).toEqual(["갔어요"]);
+  });
+
+  it("câu nhiều ngữ pháp chỉ chọn 3 yếu tố, đa dạng loại, không chồng màu", () => {
+    const p = plan(
+      "피곤해서 버스에서 책을 읽고 집에 갔어요.",
+      "Vì mệt nên tôi đọc sách trên xe buýt rồi về nhà.",
+    );
+    expect(p.length).toBe(3);
+    expect(new Set(p.map((i) => i.color)).size).toBe(3);
+    expect(p.map((i) => i.pat)).toContain("에서");
+  });
+
+  it("은/는·이/가·을/를 tô được; dạng chia 다른/있는 không bị nhận nhầm tiểu từ", () => {
+    expect(plan("우리 가족은 네 명입니다.", "Gia đình tôi có 4 người.").map((i) => i.pat))
+      .toEqual(["은/는", "입니다"]);
+    expect(plan("날씨가 좋아요.", "Thời tiết đẹp.")[0]).toEqual(
+      { pat: "이/가", color: 0, text: ["가"] },
+    );
+    const pats2 = plan("다른 사람에게 물어보세요.", "Hãy hỏi người khác.").map((i) => i.pat);
+    expect(pats2).not.toContain("은/는");
+    expect(pats2).toContain("에게");
+    // 물을 = 물 + 을 (nghĩa nước khớp câu), không phải 묻다 bổ nghĩa.
+    expect(plan("물을 마시고 싶어요.", "Tôi muốn uống nước.").map((i) => i.pat))
+      .toEqual(["을/를", "-고 싶다"]);
+  });
+
+  it("chưa bấm Giải thích câu như cũ; bấm mới tô, màu khớp danh sách; Thu gọn ẩn màu", () => {
+    const out = w.eval(`(()=>{
+      const host=document.createElement('div');
+      host.innerHTML=exampleBlocksHTML([{kr:'도서관에서 책을 읽었어요.',
+        vi:'Tôi đã đọc sách ở thư viện.', g:'도서관: thư viện. 책: sách. 읽다: đọc.'}], true);
+      document.body.appendChild(host); bindExampleSpeakButtons(host);
+      const plain=host.querySelector('.ex-kr-plain'), hl=host.querySelector('.ex-kr-hl');
+      const before={plainHidden:plain.hidden, hlHidden:hl.hidden,
+        plainText:plain.textContent,
+        marks:[...hl.querySelectorAll('mark')].map(m=>m.textContent+'|'+m.className+'|'+m.dataset.pat),
+        gram:[...host.querySelectorAll('.vc-grammar')].map(x=>x.className)};
+      host.querySelector('.ex-toggle').click();
+      const open={plainHidden:plain.hidden, hlHidden:hl.hidden};
+      host.querySelector('.ex-toggle').click();
+      const closed={plainHidden:plain.hidden, hlHidden:hl.hidden};
+      host.remove();
+      return {before, open, closed};
+    })()`) as {
+      before: { plainHidden: boolean; hlHidden: boolean; plainText: string;
+        marks: string[]; gram: string[] };
+      open: { plainHidden: boolean; hlHidden: boolean };
+      closed: { plainHidden: boolean; hlHidden: boolean };
+    };
+    expect(out.before.plainHidden).toBe(false);
+    expect(out.before.hlHidden).toBe(true);
+    expect(out.before.plainText).toBe("도서관에서 책을 읽었어요.");
+    expect(out.before.marks).toEqual([
+      "에서|gram-hl gram-hl-0|에서",
+      "을|gram-hl gram-hl-1|을/를",
+      "었어요|gram-hl gram-hl-2|-았/었어요",
+    ]);
+    // Mục ngữ pháp bên dưới mang cùng màu để đối chiếu.
+    expect(out.before.gram).toEqual([
+      "vc vc-grammar gram-c0",
+      "vc vc-grammar gram-c1",
+      "vc vc-grammar gram-c2",
+    ]);
+    expect(out.open).toEqual({ plainHidden: true, hlHidden: false });
+    expect(out.closed).toEqual({ plainHidden: false, hlHidden: true });
+  });
+
+  it("quét toàn kho: mọi câu tối đa 3 màu, span hợp lệ, không chồng, không rỗng", () => {
+    const audit = w.eval(`(()=>{
+      const exSet=new Map();
+      for(const t of TOPICS) for(const x of (t.words||[])) for(const e of (x.ex||[]))
+        if(e.kr && !exSet.has(e.kr)) exSet.set(e.kr,e);
+      let total=0, withPlan=0, maxColors=0, bad=0;
+      for(const e of exSet.values()){
+        total++;
+        const body = e.extra ? e.extra : splitGlossHTML(e, true);
+        const plan = e._gramPlan;
+        if(!plan || !plan.items.length) continue;
+        withPlan++;
+        maxColors=Math.max(maxColors, new Set(plan.items.map(i=>i.color)).size);
+        let prevEnd=-1;
+        for(const s of plan.spans){
+          if(s.start<0 || s.end>e.kr.length || s.start>=s.end) bad++;
+          if(s.start<prevEnd) bad++;
+          if(!e.kr.slice(s.start,s.end).trim()) bad++;
+          prevEnd=Math.max(prevEnd,s.end);
+        }
+        // Mọi màu trong câu đều có mục cùng màu trong phần Giải thích.
+        for(const it of plan.items)
+          if(!body.includes('gram-c'+it.color)) bad++;
+      }
+      return {total, withPlan, maxColors, bad};
+    })()`) as { total: number; withPlan: number; maxColors: number; bad: number };
+    expect(audit.total).toBeGreaterThan(3900);
+    expect(audit.withPlan).toBeGreaterThan(3900);
+    expect(audit.maxColors).toBe(3);
+    expect(audit.bad).toBe(0);
+  });
+});

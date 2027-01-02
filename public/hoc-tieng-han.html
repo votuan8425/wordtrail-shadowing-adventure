@@ -250,6 +250,17 @@ input[type=number]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--
    ::before (position:absolute, nền đặc) vẽ đè lên và nuốt mất dấu +/✓,
    chỉ còn vòng tròn trống (lỗi user báo 20/12). */
 .vc-grammar{border-left-color:var(--good);}
+/* Tô màu ngữ pháp trong câu ví dụ flashcard khi bấm Giải thích (user
+   02/01/2027): tối đa 3 màu/câu, màu khớp mục NGỮ PHÁP TRONG CÂU bên
+   dưới (viền trái + mẫu ngữ pháp cùng màu) để đối chiếu. Chưa bấm
+   Giải thích câu giữ nguyên như cũ. */
+.gram-hl{border-radius:5px; padding:0 2px; margin:0 -1px; font-weight:800;}
+.gram-hl-0{color:var(--ev0); background:color-mix(in srgb,var(--ev0) 15%,transparent);}
+.gram-hl-1{color:var(--ev1); background:color-mix(in srgb,var(--ev1) 15%,transparent);}
+.gram-hl-2{color:var(--ev2); background:color-mix(in srgb,var(--ev2) 15%,transparent);}
+.vc-grammar.gram-c0{border-left-color:var(--ev0);} .vc-grammar.gram-c0 b{color:var(--ev0);}
+.vc-grammar.gram-c1{border-left-color:var(--ev1);} .vc-grammar.gram-c1 b{color:var(--ev1);}
+.vc-grammar.gram-c2{border-left-color:var(--ev2);} .vc-grammar.gram-c2 b{color:var(--ev2);}
 .vc-gloss{display:flex; align-items:center; gap:2px; padding:2px 2px 2px 10px;}
 .vc-text{flex:1; min-width:0; padding:5px 0;}
 .gloss-add{position:relative; isolation:isolate; flex-shrink:0; width:44px; height:44px; margin:0; padding:0; border:none; background:transparent; color:var(--accent-ink); -webkit-text-fill-color:currentColor; opacity:1; font-family:inherit; font-size:20px; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent;}
@@ -7077,7 +7088,11 @@ function buildVerbExampleExtra(w, e){
   const exclude = form==='past' ? new Set(['-았/었어요','-았/었습니다'])
     : form==='formal' ? new Set(['-(스)ㅂ니다','-(스)ㅂ니까?'])
     : form==='polite' ? new Set(['-아/어요']) : null;
-  if(typeof grammarInSentenceHTML==='function') html += grammarInSentenceHTML(e.kr, e.vi, exclude);
+  // Kế hoạch tô màu ngữ pháp cho flashcard: không chọn đuôi câu đã có
+  // khung công thức giải thích ở trên, màu khớp mục ngữ pháp bên dưới.
+  const plan = (typeof grammarHighlightPlan==='function') ? grammarHighlightPlan(e, exclude) : null;
+  e._gramPlan = plan;
+  if(typeof grammarInSentenceHTML==='function') html += grammarInSentenceHTML(e.kr, e.vi, exclude, plan);
   return html;
 }
 function enhanceVerbExamples(){
@@ -10710,11 +10725,296 @@ function detectSentenceGrammar(kr, vi){
   items.sort((a,b)=>a.idx-b.idx);
   return items;
 }
-function grammarInSentenceHTML(kr, vi, exclude){
-  const items = detectSentenceGrammar(kr, vi).filter(it=>!(exclude && exclude.has(it.pat)));
+function grammarInSentenceHTML(kr, vi, exclude, plan){
+  let items = detectSentenceGrammar(kr, vi).filter(it=>!(exclude && exclude.has(it.pat)));
+  // Flashcard: tiểu từ cơ bản 은/는·이/가·을/를 chỉ vào danh sách khi
+  // được chọn tô màu (tối đa 3 màu/câu) để danh sách không ngập mục;
+  // mục được tô mang class gram-cN khớp màu trong câu ví dụ.
+  if(plan && plan.items.length){
+    const have = new Set(items.map(it=>it.pat));
+    items = items.concat(plan.items.filter(it=>!have.has(it.pat)))
+      .sort((a,b)=>a.idx-b.idx);
+  }
   if(!items.length) return '';
+  const colorOf = new Map(plan ? plan.items.map(it=>[it.pat, it.color]) : []);
   return `<div class="fx-sec"><div class="fx-h">Ngữ pháp trong câu</div><div class="vc-list">${items.map(it=>
-    `<div class="vc vc-grammar"><span class="vc-text"><b lang="ko">${escHtml(it.pat)}</b> <span lang="ko">(${escHtml(it.form)})</span>: ${escHtml(it.desc)}</span></div>`).join('')}</div></div>`;
+    `<div class="vc vc-grammar${colorOf.has(it.pat)?' gram-c'+colorOf.get(it.pat):''}"><span class="vc-text"><b lang="ko">${escHtml(it.pat)}</b> <span lang="ko">(${escHtml(it.form)})</span>: ${escHtml(it.desc)}</span></div>`).join('')}</div></div>`;
+}
+// ===== Tô màu ngữ pháp trong câu ví dụ flashcard (user 02/01/2027) =====
+// Bấm Giải thích mới tô; một câu tối đa 3 màu. Chọn tối đa 3 yếu tố quan
+// trọng nhất trong các yếu tố được giải thích ở NGỮ PHÁP TRONG CÂU
+// (tiểu từ mang nghĩa rõ như 에서/까지 ưu tiên trước, rồi cấu trúc/nối
+// câu, rồi đuôi câu/thì), đa dạng loại: luân phiên tiểu từ → cấu trúc →
+// đuôi câu thay vì 3 tiểu từ liên tiếp. Tiểu từ cơ bản 은/는·이/가·을/를
+// vốn không liệt kê (tránh ngập mục) vẫn được xét tô và khi được chọn
+// thì hiện trong danh sách cùng màu. Chỉ tô đúng phần ngữ pháp (tiểu từ
+// dính sau danh từ, đuôi chia), không tô thân từ chứa cùng âm tiết.
+const GRAM_BASIC_PARTICLES = {
+  '은':'은/는', '는':'은/는', '이':'이/가', '가':'이/가', '을':'을/를', '를':'을/를',
+};
+const GRAM_BASIC_DESC = {
+  '은/는':'trợ từ chủ đề (…thì)', '이/가':'trợ từ chủ ngữ', '을/를':'trợ từ tân ngữ',
+};
+function gramSentenceTokens(kr){
+  const toks = [];
+  for(const m of String(kr||'').matchAll(/\S+/g)){
+    const raw = m[0];
+    const core = raw.replace(/[“”"']/g,'').replace(/[,]+$/,'').replace(/[?!.]+$/,'');
+    const off = core ? raw.indexOf(core) : 0;
+    toks.push({raw, core, start:m.index + (off>0?off:0)});
+  }
+  return toks;
+}
+function gramBasicParticleItems(kr, vi, toks){
+  const items = [], seen = new Set();
+  toks.forEach((t, idx)=>{
+    if(!/[가-힣]/.test(t.core)) return;
+    const st = glossStripParticleChain(t.core, false, vi||'');
+    if(!st || st.particles.length!==1) return;
+    const p = st.particles[0];
+    const pat = GRAM_BASIC_PARTICLES[p];
+    if(!pat || seen.has(pat)) return;
+    const restKnown = glossKnownWord(st.rest);
+    // Token là dạng chia động/tính từ (다른, 있는, 먹는...) không phải
+    // danh từ + tiểu từ cơ bản, dù âm tiết cuối trùng 은/는/이/가. Ngoại
+    // lệ 을/를: 물을 là 물 (nước) + 을 khi nghĩa danh từ khớp câu dịch,
+    // dù cũng đọc được là dạng bổ nghĩa của 묻다.
+    const d = krDeriveSingle(t.core, vi||'');
+    if(d){
+      const restVi = (glossOccurrences(st.rest)[0]||{}).vi || KR_GLOSS[st.rest] || '';
+      const nounObject = (p==='을'||p==='를') && restKnown && restVi
+        && krOverlap(krMeaningTokens(vi||''), krMeaningTokens(restVi))>0;
+      if(!nounObject) return;
+    }
+    if(!restKnown && ((p==='이'||p==='가') || st.rest.length<2)) return;
+    seen.add(pat);
+    items.push({pat, form:t.core, desc:GRAM_BASIC_DESC[pat], idx, basic:p});
+  });
+  return items;
+}
+function gramCategory(pat){
+  if(GRAM_BASIC_DESC[pat] || Object.values(GRAMMAR_PARTICLES).some(v=>v[0]===pat))
+    return 'particle';
+  if(/^(입니다|이에요\/예요|입니까\?|인가요\?|이었어요\/였어요|아닙니다|아니에요|\(이\)라서|\(이\)라도|-았\/었|-아\/어요|-\(스\)ㅂ니다|-\(스\)ㅂ니까\?|-\(으\)세요|-\(으\)십시오|-\(으\)십니다|-\(으\)셨어요|-\(으\)셨습니다|-네요|-지요\?|-군요|-나요\?|-\(으\)ㄹ게요|-\(으\)ㄹ래요|-\(으\)ㄹ까요\?|-\(으\)실래요\?|-\(으\)실까요\?|-겠|있다\/없다|제일\/가장|-ㄴ다\/는다|-았\/었다|-겠다|-아\/어라|-자$|안녕하시다)/.test(pat))
+    return 'ending';
+  return 'structure';
+}
+function gramRank(it){
+  const pat = it.pat;
+  if(GRAM_BASIC_DESC[pat]) return 2;
+  if(gramCategory(pat)==='particle')
+    return ['에','의','도','만'].includes(pat) ? 1 : 0;
+  if(/\+ danh từ$|^-는 것$|^-기$|^-게$|^-던$/.test(pat)) return 1;
+  if(['-아/어요','-(스)ㅂ니다','있다/없다','제일/가장'].includes(pat)) return 1;
+  return 0;
+}
+// Vị trí tô của một mục: các đoạn [start,end) trong câu gốc. form của
+// mục là token/cụm thật trong câu; chỉ lấy phần ngữ pháp ở cuối token
+// (tiểu từ/đuôi chia) hoặc từ ngữ pháp đứng riêng (수 있어요, 싶어요...).
+function gramItemSpans(it, toks){
+  const formToks = String(it.form||'').split(/\s+/).filter(Boolean);
+  if(!formToks.length || !toks.length) return [];
+  let at = -1;
+  for(let s=Math.max(0,it.idx-2); s<=Math.min(toks.length-formToks.length, it.idx+2); s++){
+    if(formToks.every((f,k)=>toks[s+k].core===f)){ at = s; break; }
+  }
+  if(at<0){
+    for(let s=0; s+formToks.length<=toks.length; s++){
+      if(formToks.every((f,k)=>toks[s+k].core===f)){ at = s; break; }
+    }
+  }
+  if(at<0) return [];
+  const T = k=>toks[at+k];
+  const whole = k=>({start:T(k).start, end:T(k).start+T(k).core.length});
+  const suffix = (k, re, allowWhole)=>{
+    const core = T(k).core;
+    const m = core.match(re);
+    if(!m) return null;
+    const len = m[0].length;
+    if(core.length-len<1 && !allowWhole) return whole(k);
+    return {start:T(k).start+core.length-len, end:T(k).start+core.length};
+  };
+  const last = formToks.length-1;
+  const pat = it.pat;
+  // Tiểu từ (kể cả cơ bản): tô đúng âm tiết tiểu từ dính sau danh từ,
+  // kể cả khi còn tiểu từ khác phía sau (친구에게는 tô 에게).
+  if(gramCategory(pat)==='particle'){
+    const surfaces = it.basic ? [it.basic]
+      : pat==='(으)로' ? ['으로','로']
+      : pat==='와/과' ? ['와','과']
+      : pat==='(이)랑' ? ['이랑','랑']
+      : pat==='(이)나' ? ['이나','나']
+      : pat==='보다 (더)' ? ['보다'] : [pat];
+    const core = T(last).core;
+    for(const sf of surfaces){
+      const pos = core.lastIndexOf(sf);
+      if(pos>0 && core.length-pos-sf.length<=2)
+        return [{start:T(last).start+pos, end:T(last).start+pos+sf.length}];
+      if(pos===0 && core===sf) return [whole(last)];
+    }
+    return [whole(last)];
+  }
+  const S = (re, k=last)=>{ const s = suffix(k, re); return s ? [s] : [whole(k)]; };
+  // Cụm hai token: đuôi ở token đầu + từ ngữ pháp token cuối. Dạng chỉ
+  // một token (달라고, 해야) thì chỉ tô đuôi, không tô chồng cả token.
+  const two = (re)=>{ const s = suffix(0, re);
+    return last===0 ? (s?[s]:[whole(0)]) : [...(s?[s]:[]), whole(last)]; };
+  switch(pat){
+    case '입니다': return S(/입니다$/);
+    case '이에요/예요': return S(/(이에요|예요)$/);
+    case '입니까?': return S(/입니까$/);
+    case '인가요?': return S(/인가요$/);
+    case '이었어요/였어요': return S(/(이었어요|였어요)$/);
+    case '(이)라서': return S(/(이라서|라서)$/);
+    case '(이)라도': return S(/(이라도|라도)$/);
+    case '-았/었어요': return S(/(았어요|었어요|였어요|했어요|됐어요|웠어요|갔어요|왔어요|봤어요|줬어요|샀어요|잤어요|탔어요|났어요)$/);
+    case '-았/었습니다': return S(/(았습니다|었습니다|였습니다|했습니다|됐습니다|웠습니다)$/);
+    case '-았/었-': {
+      const core = T(last).core;
+      const m = core.match(/(았|었|였|했|됐|웠)/);
+      return m ? [{start:T(last).start+m.index, end:T(last).start+m.index+1}] : [whole(last)];
+    }
+    case '-아/어요': return S(/(아요|어요|여요|워요|해요)$/);
+    case '-(스)ㅂ니다': return S(/(습니다|합니다|됩니다)$/);
+    case '-(스)ㅂ니까?': return S(/(습니까|합니까)$/);
+    case '-(으)세요': return S(/(으세요|세요)$/);
+    case '-(으)십시오': return S(/(으십시오|십시오)$/);
+    case '-(으)십니다': return S(/십니다$/);
+    case '-(으)셨어요': return S(/셨어요$/);
+    case '-(으)셨습니다': return S(/셨습니다$/);
+    case '-(으)셔서': return S(/셔서$/);
+    case '-네요': return S(/네요$/);
+    case '-지요?': return S(/(지요|죠)$/);
+    case '-군요': return S(/군요$/);
+    case '-나요?': return S(/나요$/);
+    case '-(으)ㄹ게요': return S(/(을게요|게요)$/);
+    case '-(으)ㄹ래요': return S(/(을래요|래요)$/);
+    case '-(으)ㄹ까요?': return S(/(을까요|까요)$/);
+    case '-(으)실래요?': return S(/실래요$/);
+    case '-(으)실까요?': return S(/실까요$/);
+    case '-겠어요': case '-겠-': case '-겠다': return S(/(겠어요|겠습니다|겠습니까|겠다|겠)$/);
+    case '-ㄴ다/는다': return S(/(는다|ㄴ다|다)$/);
+    case '-았/었다': return S(/(았다|었다|였다|했다|됐다|웠다)$/);
+    case '-아/어라': return S(/(아라|어라)$/);
+    case '-자': return S(/자$/);
+    case '-아/어서': return S(/(아서|어서|워서|해서|돼서|와서|가서)$/);
+    case '-(으)니까': return S(/(으니까|니까)$/);
+    case '-(으)니': return S(/니$/);
+    case '-지만': return S(/지만$/);
+    case '-(으)ㄴ데/는데': return S(/(는데|은데)$/);
+    case '-거나': return S(/거나$/);
+    case '-(으)면': return S(/(으면|면)$/);
+    case '-(으)려고': return S(/(으려고|려고)$/);
+    case '-(으)러 가다/오다': return S(/(으러|러)$/, 0);
+    case '-며': return S(/며$/);
+    case '-(으)면서': return S(/(으면서|면서)$/);
+    case '-다가': return S(/다가$/);
+    case '-자마자': return S(/자마자$/);
+    case '-아/어도': return S(/(아도|어도|워도|해도|돼도)$/);
+    case '-고': return S(/고$/);
+    case '-(으)시- + -지만': return S(/시지만$/);
+    case '-(으)시- + -는데': return S(/시는데$/);
+    case '-(으)시- + -(으)면': return S(/(시면|으시면)$/);
+    case '-(으)시- + -고': return S(/시고$/);
+    case '-(으)려면': return S(/(으려면|려면)$/);
+    case '-는 + danh từ': case '-(으)시는 + danh từ': return S(/(는|시는)$/);
+    case '-(으)ㄴ + danh từ': case '-(으)신 + danh từ': return S(/(은|신)$/);
+    case '-(으)ㄹ + danh từ': case '-(으)실 + danh từ': return S(/(을|실)$/);
+    case '-기': return S(/기$/);
+    case '-게': return S(/게$/);
+    case '-던': return S(/던$/);
+    case '-고 싶다': case '-고 있다': case '-고 계시다': return two(/고$/);
+    case '-지 마세요': case '-지 마십시오': case '-지 않다': case '-지 못하다':
+    case '-지 않게': case '-지 않고': case '-지 않으면': case '-지 않으려고':
+      return two(/지$/);
+    case '-아/어야 하다': return two(/(어야|아야|야)$/);
+    case '-아/어도 되다': return two(/(아도|어도|워도|해도|도)$/);
+    case '-(으)면 안 되다': {
+      const s = suffix(0, /(으면|면)$/);
+      return [...(s?[s]:[]), ...formToks.slice(1).map((_,k)=>whole(k+1))];
+    }
+    case '-다고/라고 하다': return two(/(다고|라고|자고|냐고)$/);
+    case '-게 하다': case '-게 되다': return two(/게$/);
+    case '-(으)ㄹ 수 있다': case '-(으)ㄹ 수 없다': {
+      const s = suffix(0, /을$/);
+      return [...(s && T(0).core.length>2 ? [s] : []), whole(1), whole(2)];
+    }
+    case '-(으)ㄹ 거예요': case '-(으)ㄹ 겁니다': case '-(으)실 거예요': {
+      const s = suffix(0, /(을|실)$/);
+      return [...(s ? [s] : [whole(0)]), whole(last)];
+    }
+    case '-는 것': case '-는 것이다': {
+      const s = suffix(0, /는$/);
+      const g = T(last).core.indexOf('것');
+      const gSpan = g>=0 ? {start:T(last).start+g, end:T(last).start+g+1} : whole(last);
+      return [...(s?[s]:[]), gSpan];
+    }
+    case '-(으)ㄴ/는/-(으)ㄹ 것 같다': {
+      const core0 = T(0).core;
+      const g = core0.lastIndexOf('것');
+      const first = g>0 ? {start:T(0).start+g, end:T(0).start+g+1}
+        : suffix(0, /(는|은|을)$/);
+      return [...(first?[first]:[]), whole(last)];
+    }
+    case '-기 전에': case '-(으)ㄴ 후에': case '-는 동안': case '-기 때문에':
+    case '-(으)ㄹ 때': case '-기 위해서':
+      return [whole(last)];
+    case '-고 나서': return two(/고$/);
+    case '-아/어 주다':
+      return formToks.length>1 ? [whole(last)] : S(/(줘요|줍니다|주세요)$/);
+    case '-아/어 보다': case '-아/어 보이다': case '-아/어 있다':
+      return formToks.length>1 ? [whole(last)] : S(/(봐요|보여요)$/);
+    case '-아/어지다':
+      return S(/(어져요|아져요|워져요|어졌어요|아졌어요|워졌어요|어집니다|아집니다)$/);
+    case '안 + động/tính từ': case '못 + động từ':
+      return [whole(0)];
+    default:
+      // 있다/없다, 제일/가장, 말고, 가지고, 제외하고, 에도 불구하고,
+      // 때문에/후에/전에/동안 (danh từ + ...), lời chào...: tô từ ngữ
+      // pháp ở token cuối của dạng trong câu.
+      return [whole(last)];
+  }
+}
+function grammarHighlightPlan(e, exclude){
+  const kr = e && e.kr, vi = (e && e.vi) || '';
+  if(!kr) return {items:[], spans:[]};
+  const toks = gramSentenceTokens(kr);
+  const cands = detectSentenceGrammar(kr, vi)
+    .filter(it=>!(exclude && exclude.has(it.pat)))
+    .concat(gramBasicParticleItems(kr, vi, toks))
+    .map(it=>({...it, cat:gramCategory(it.pat), rank:gramRank(it),
+      spans:gramItemSpans(it, toks)}))
+    .filter(it=>it.spans.length);
+  const byCat = {particle:[], structure:[], ending:[]};
+  cands.forEach(it=>byCat[it.cat].push(it));
+  Object.values(byCat).forEach(a=>a.sort((x,y)=>x.rank-y.rank || x.idx-y.idx));
+  const picked = [], used = [];
+  const overlaps = it=>it.spans.some(s=>used.some(u=>s.start<u.end && u.start<s.end));
+  // Luân phiên loại để 3 màu đa dạng; vòng sau lấy tiếp loại còn mục.
+  for(let round=0; picked.length<3 && round<4; round++){
+    for(const cat of ['particle','structure','ending']){
+      if(picked.length>=3) break;
+      const next = byCat[cat].find(it=>!picked.includes(it) && !overlaps(it));
+      if(next){ picked.push(next); used.push(...next.spans); }
+    }
+  }
+  // Màu theo thứ tự xuất hiện trong câu cho dễ đối chiếu từ trái sang.
+  picked.sort((a,b)=>Math.min(...a.spans.map(s=>s.start)) - Math.min(...b.spans.map(s=>s.start)));
+  picked.forEach((it,i)=>{ it.color = i; });
+  return {items:picked,
+    spans:picked.flatMap(it=>it.spans.map(s=>({...s, color:it.color, pat:it.pat})))
+      .sort((a,b)=>a.start-b.start)};
+}
+function gramHighlightedSentenceHTML(kr, plan){
+  if(!plan || !plan.spans.length) return escHtml(kr);
+  let html = '', pos = 0;
+  for(const s of plan.spans){
+    if(s.start<pos) continue;
+    html += escHtml(kr.slice(pos, s.start));
+    html += `<mark class="gram-hl gram-hl-${s.color}" data-pat="${escHtml(s.pat)}">${escHtml(kr.slice(s.start, s.end))}</mark>`;
+    pos = s.end;
+  }
+  return html + escHtml(kr.slice(pos));
 }
 // Mục TỪ VỰNG MỚI ghi dạng gốc trần (춥다: lạnh) phải hiện dạng chia thật
 // trong câu: 춥다 → 추워서 (nối câu -아/어서), 입다 → 입었어요 (quá khứ).
@@ -10748,8 +11048,15 @@ function glossItemsWithSurfaceForms(items, e){
     return item;
   });
 }
-function splitGlossHTML(e){
-  if(_splitGlossCache.has(e)) return _splitGlossCache.get(e);
+const _splitGlossHlCache = new WeakMap();
+function splitGlossHTML(e, withPlan){
+  // withPlan: bản flashcard có tô màu ngữ pháp (kế hoạch lưu e._gramPlan
+  // để câu ví dụ phía trên tô khớp); bản thường giữ nguyên như cũ.
+  const cache = withPlan ? _splitGlossHlCache : _splitGlossCache;
+  if(cache.has(e)){
+    if(withPlan && !e._gramPlan) e._gramPlan = grammarHighlightPlan(e, null);
+    return cache.get(e);
+  }
   let html = '';
   if(e.g){
     const normVi = (v)=>String(v||'').trim().replace(/[.!?]+$/,'').toLowerCase();
@@ -10777,11 +11084,15 @@ function splitGlossHTML(e){
     if(vocabKr.has('동안')){ exclude.add('동안'); exclude.add('-는 동안'); }
     if(vocabKr.has('마다')) exclude.add('마다');
     if(vocabKr.has('말고')) exclude.add('말고');
-    html += grammarInSentenceHTML(e.kr, e.vi, exclude.size ? exclude : null);
+    const plan = withPlan ? grammarHighlightPlan(e, exclude.size ? exclude : null) : null;
+    if(withPlan) e._gramPlan = plan;
+    html += grammarInSentenceHTML(e.kr, e.vi, exclude.size ? exclude : null, plan);
   } else {
-    html += grammarInSentenceHTML(e.kr, e.vi);
+    const plan = withPlan ? grammarHighlightPlan(e, null) : null;
+    if(withPlan) e._gramPlan = plan;
+    html += grammarInSentenceHTML(e.kr, e.vi, null, plan);
   }
-  _splitGlossCache.set(e, html);
+  cache.set(e, html);
   return html;
 }
 window._synAdd=[];
@@ -10936,15 +11247,26 @@ function exampleRomanization(e){
 // TỪ VỰNG MỚI + NGỮ PHÁP TRONG CÂU, bấm Giải thích mới hiện, Thu gọn ẩn lại
 // (user 29/12). Nơi khác dùng khối ví dụ (gõ từ ôn tập) giữ dịch hiện sẵn.
 function exampleBlocksHTML(examples, hideViUntilExplain){
-  return examples.map(e=>{ const roman=exampleRomanization(e); return `<div class="example">
+  return examples.map(e=>{
+    const roman=exampleRomanization(e);
+    // Flashcard (hideViUntilExplain): dựng phần Giải thích trước để có kế
+    // hoạch tô màu ngữ pháp khớp danh sách bên dưới; câu ví dụ hiện bản
+    // thường như cũ, bấm Giải thích mới đổi sang bản tô màu (tối đa 3
+    // màu), Thu gọn trở về bản thường. Nơi khác không tô.
+    const body = e.extra ? e.extra : splitGlossHTML(e, !!hideViUntilExplain);
+    const plan = hideViUntilExplain ? e._gramPlan : null;
+    const krHTML = plan && plan.spans.length
+      ? `<span class="ex-kr-plain">${escHtml(e.kr)}</span><span class="ex-kr-hl" hidden>${gramHighlightedSentenceHTML(e.kr, plan)}</span>`
+      : escHtml(e.kr);
+    return `<div class="example">
     ${e.sense ? `<div class="ex-sense">Nghĩa: ${escHtml(e.sense)}</div>` : ''}
-    <div class="ex-kr-row"><div class="ex-kr" lang="ko">${escHtml(e.kr)}</div><button type="button" class="speak-btn-sm" data-kr="${escHtml(e.kr)}" aria-label="Nghe phát âm">${icon('volume')}</button></div>
+    <div class="ex-kr-row"><div class="ex-kr" lang="ko">${krHTML}</div><button type="button" class="speak-btn-sm" data-kr="${escHtml(e.kr)}" aria-label="Nghe phát âm">${icon('volume')}</button></div>
     ${hideViUntilExplain ? '' : `<div class="ex-vi">${escHtml(e.vi)}</div>`}
     <button class="ex-toggle" type="button" aria-expanded="false"><span>Giải thích</span><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="ex-more" inert><div class="ex-more-in">
       ${hideViUntilExplain && e.vi ? `<div class="ex-vi">${escHtml(e.vi)}</div>` : ''}
       ${roman ? `<div class="ex-roman"><b lang="vi">Phiên âm (đọc gần giống tiếng Việt)</b>${escHtml(roman)}</div>` : ''}
-      ${e.extra ? e.extra : splitGlossHTML(e)}
+      ${body}
     </div></div>
   </div>`; }).join('');
 }
@@ -10970,7 +11292,11 @@ function bindExampleSpeakButtons(container){
     refreshAllAddButtons();
   }; });
   container.querySelectorAll('.speak-btn-sm').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); speak(b.dataset.kr); }; });
-  container.querySelectorAll('.ex-toggle').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const ex=b.closest('.example'); const o=ex.classList.toggle('open'); b.setAttribute('aria-expanded',o); b.querySelector('span').textContent=o?'Thu gọn':'Giải thích'; const more=ex.querySelector('.ex-more'); if(more) more.inert=!o; }; });
+  container.querySelectorAll('.ex-toggle').forEach(b=>{ b.onclick=(ev)=>{ ev.stopPropagation(); const ex=b.closest('.example'); const o=ex.classList.toggle('open'); b.setAttribute('aria-expanded',o); b.querySelector('span').textContent=o?'Thu gọn':'Giải thích'; const more=ex.querySelector('.ex-more'); if(more) more.inert=!o;
+    // Mở Giải thích: câu ví dụ đổi sang bản tô màu ngữ pháp; Thu gọn
+    // trở về câu thường như cũ.
+    const plain=ex.querySelector('.ex-kr-plain'), hl=ex.querySelector('.ex-kr-hl');
+    if(plain && hl){ plain.hidden=o; hl.hidden=!o; } }; });
 }
 
 
